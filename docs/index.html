@@ -785,6 +785,14 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 </div>
 </div>
 
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Before you start</span>
+    <p>You need a WibeChat account and its API keys. <a href="https://dashboard.wibechat.com/signup">Sign up</a> to create your organization, or <a href="https://dashboard.wibechat.com">log in</a> if you already have one. See <a href="#authentication">Create your account</a>.</p>
+  </div>
+</div>
+
 <!-- React Quick Start -->
 <div class="tab-content active" data-platform="react" data-group="quickstart">
 <div class="steps">
@@ -1332,7 +1340,23 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 </table>
 </div>
 
-<p>Already have an account? <a href="https://dashboard.wibechat.com">Log in to the dashboard</a> with your email and password.</p>
+<h3 class="section-subtitle">Log in</h3>
+<p>Once you have an account, you log in with the same email and password.</p>
+<div class="steps">
+<div class="step">
+<h4>Open the dashboard</h4>
+<p>Go to <a href="https://dashboard.wibechat.com">dashboard.wibechat.com</a>.</p>
+</div>
+<div class="step">
+<h4>Enter your email and password</h4>
+<p>Use the email you signed up with. No code is asked for at login; the email code is only for sign-up.</p>
+</div>
+<div class="step">
+<h4>Use your dashboard</h4>
+<p>You see your own organization only: usage, billing, your profile and your API keys under <strong>Profile → API Credentials</strong>.</p>
+</div>
+</div>
+<p>If your organization was created for you by the WibeChat team, you do not need to sign up: log in with the email and password you were given.</p>
 
 <h3 class="section-subtitle">API Key</h3>
 <p>The <a href="https://dashboard.wibechat.com">WibeChat Admin Portal</a> shows a chat key and a call key for your organization. Use the chat key for <code>/chat/</code> and events endpoints, and the call key for <code>/calls/</code> endpoints. One call key covers both audio and video calls. A key used on another service's endpoints gets <code>403 Forbidden</code>.</p>
