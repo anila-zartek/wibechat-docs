@@ -1243,7 +1243,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="steps">
 <div class="step">
 <h4>Get your API key</h4>
-<p>Retrieve your API key from the <a href="https://admin.wibechat.com">WibeChat Admin Portal</a>. It starts with <code>wb_chat_</code>.</p>
+<p>Retrieve your API key from the <a href="https://dashboard.wibechat.com">WibeChat Admin Portal</a>. It starts with <code>wb_chat_</code>.</p>
 </div>
 <div class="step">
 <h4>List channels</h4>
@@ -1300,8 +1300,42 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <h2 class="section-title">Authentication</h2>
 <p class="section-desc">WibeChat issues one API key per service: chat, audio and video. All API requests require an <code>Authorization: Bearer</code> header. Call tokens are generated via the SDK.</p>
 
+<h3 class="section-subtitle">Create your account</h3>
+<p>You need a WibeChat account to get API keys. Signing up creates your own organization and makes you its admin.</p>
+<div class="steps">
+<div class="step">
+<h4>Open the sign-up page</h4>
+<p>Go to <a href="https://dashboard.wibechat.com/signup">dashboard.wibechat.com/signup</a>.</p>
+</div>
+<div class="step">
+<h4>Enter your details</h4>
+<p>Your name, your organization name, your work email and a password of at least 8 characters.</p>
+</div>
+<div class="step">
+<h4>Confirm your email</h4>
+<p>Enter the 6-digit code we send to your email. The code is valid for 15 minutes; you can ask for a new one after a minute.</p>
+</div>
+<div class="step">
+<h4>Get your API keys</h4>
+<p>You land in the dashboard of your new organization. Open <strong>Profile → API Credentials</strong> and reveal your keys with your login password.</p>
+</div>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>What a new organization gets</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td>Plan</td><td>Free. No card is needed to start.</td></tr>
+    <tr><td>Calls (audio and video)</td><td>Ready at once: use your <code>wb_call_</code> key.</td></tr>
+    <tr><td>Chat</td><td>Enabled on request. Contact the WibeChat team and your <code>wb_chat_</code> key starts working once chat is switched on.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Already have an account? <a href="https://dashboard.wibechat.com">Log in to the dashboard</a> with your email and password.</p>
+
 <h3 class="section-subtitle">API Key</h3>
-<p>The <a href="https://admin.wibechat.com">WibeChat Admin Portal</a> shows a chat key and a call key for your organization. Use the chat key for <code>/chat/</code> and events endpoints, and the call key for <code>/calls/</code> endpoints. One call key covers both audio and video calls. A key used on another service's endpoints gets <code>403 Forbidden</code>.</p>
+<p>The <a href="https://dashboard.wibechat.com">WibeChat Admin Portal</a> shows a chat key and a call key for your organization. Use the chat key for <code>/chat/</code> and events endpoints, and the call key for <code>/calls/</code> endpoints. One call key covers both audio and video calls. A key used on another service's endpoints gets <code>403 Forbidden</code>.</p>
 
 <div class="table-wrap">
 <table>
@@ -3709,7 +3743,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Variable</th><th>Required</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code></td><td><span class="badge-required">Required</span></td><td>Your chat key from the <a href="https://admin.wibechat.com">Admin Portal</a> (<code>wb_chat_</code> prefix)</td></tr>
+    <tr><td><code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code></td><td><span class="badge-required">Required</span></td><td>Your chat key from the <a href="https://dashboard.wibechat.com">Admin Portal</a> (<code>wb_chat_</code> prefix)</td></tr>
     <tr><td><code>NEXT_PUBLIC_WIBECHAT_CALL_API_KEY</code></td><td><span class="badge-optional">Optional</span></td><td>Your call key (<code>wb_call_</code> prefix), for audio and video calling</td></tr>
   </tbody>
 </table>
@@ -3915,7 +3949,7 @@ client = <span class="ty">WibechatClient</span>(
         <h4>Product</h4>
         <a href="#chat">Chat &amp; Messaging</a>
         <a href="#calling">Voice &amp; Video</a>
-        <a href="https://admin.wibechat.com" target="_blank">Admin Portal</a>
+        <a href="https://dashboard.wibechat.com" target="_blank">Admin Portal</a>
       </div>
       <div class="footer-col">
         <h4>Developers</h4>
