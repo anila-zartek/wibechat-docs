@@ -2,26 +2,26 @@
 
 > WibeChat lets you add chat and audio/video calling to your app. You sign up, get an API key per service, and use an SDK or the REST API.
 
-The documentation is one page. Each link below opens a section of it.
+Each link below is one page of the documentation.
 
 ## Start here
 
-- [Quick Start](https://developer.wibechat.com/#quickstart): install an SDK and send the first message or start the first call
-- [Authentication](https://developer.wibechat.com/#authentication): create an account, log in, and use the chat key (`wb_chat_`) and the call key (`wb_call_`)
+- [Quick Start](https://developer.wibechat.com/quickstart/): install an SDK and send the first message or start the first call
+- [Authentication](https://developer.wibechat.com/authentication/): create an account, log in, and use the chat key (`wb_chat_`) and the call key (`wb_call_`)
 
 ## Guides
 
-- [Chat Integration](https://developer.wibechat.com/#chat): channels, messages, users, presence, file uploads
-- [Calling Integration](https://developer.wibechat.com/#calling): call tokens, rooms, audio and video calls
-- [Real-time Events](https://developer.wibechat.com/#realtime): live events over Server-Sent Events
+- [Chat Integration](https://developer.wibechat.com/chat/): channels, messages, users, presence, file uploads
+- [Calling Integration](https://developer.wibechat.com/calling/): call tokens, rooms, audio and video calls
+- [Real-time Events](https://developer.wibechat.com/realtime/): live events over Server-Sent Events
 
 ## Reference
 
-- [API Reference](https://developer.wibechat.com/#api-reference): REST endpoints under `https://api.chat.zartek.in/api/gateway/`
-- [Errors](https://developer.wibechat.com/#errors): every error message, what it means and how to fix it
-- [SDK Reference](https://developer.wibechat.com/#sdk-reference): components, hooks and client methods
-- [Configuration](https://developer.wibechat.com/#configuration): environment variables and options
-- [Changelog](https://developer.wibechat.com/#changelog): what changed in each SDK release
+- [API Reference](https://developer.wibechat.com/api-reference/): REST endpoints under `https://api.chat.zartek.in/api/gateway/`
+- [Errors](https://developer.wibechat.com/api-reference/#errors): every error message, what it means and how to fix it
+- [SDK Reference](https://developer.wibechat.com/sdk-reference/): components, hooks and client methods
+- [Configuration](https://developer.wibechat.com/configuration/): environment variables and options
+- [Changelog](https://developer.wibechat.com/changelog/): what changed in each SDK release
 
 ## Key facts
 
@@ -34,4 +34,4 @@ The documentation is one page. Each link below opens a section of it.
 
 ## Optional
 
-- [Interactive Playground](https://developer.wibechat.com/#playground): try the API in the browser
+- [Interactive Playground](https://developer.wibechat.com/playground/): try the API in the browser
