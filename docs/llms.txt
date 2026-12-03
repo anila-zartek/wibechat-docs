@@ -21,6 +21,7 @@ The documentation is one page. Each link below opens a section of it.
 - [Errors](https://developer.wibechat.com/#errors): every error message, what it means and how to fix it
 - [SDK Reference](https://developer.wibechat.com/#sdk-reference): components, hooks and client methods
 - [Configuration](https://developer.wibechat.com/#configuration): environment variables and options
+- [Changelog](https://developer.wibechat.com/#changelog): what changed in each SDK release
 
 ## Key facts
 
