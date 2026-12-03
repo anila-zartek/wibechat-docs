@@ -67,6 +67,7 @@ code,pre{font-family:'JetBrains Mono','Fira Code',monospace}
 .nav-login:hover{border-color:var(--primary);color:var(--primary)}
 .nav-signup{color:#fff;background:var(--primary);border:1px solid var(--primary)}
 .nav-signup:hover{color:#fff;opacity:.9}
+[data-theme="dark"] .nav-signup,[data-theme="dark"] .nav-signup:hover{color:#171130}
 .mobile-menu-btn{display:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);cursor:pointer;align-items:center;justify-content:center;color:var(--text-secondary)}
 
 /* ---- LAYOUT ---- */
@@ -1316,7 +1317,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   <span>Authentication</span>
 </div>
 <h2 class="section-title">Authentication</h2>
-<p class="section-desc">WibeChat issues one API key per service: chat, audio and video. All API requests require an <code>Authorization: Bearer</code> header. Call tokens are generated via the SDK.</p>
+<p class="section-desc">WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). All API requests require an <code>Authorization: Bearer</code> header. Call tokens are generated via the SDK.</p>
 
 <h3 class="section-subtitle">Create your account</h3>
 <p>You need a WibeChat account to get API keys. Signing up creates your own organization and makes you its admin.</p>
