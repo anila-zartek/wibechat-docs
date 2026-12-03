@@ -554,6 +554,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           <a href="#api-reference" data-nav>API Reference</a>
           <a href="#sdk-reference" data-nav>SDK Reference</a>
           <a href="#configuration" data-nav>Configuration</a>
+          <a href="#changelog" data-nav>Changelog</a>
         </div>
       </div>
 
@@ -3899,6 +3900,76 @@ client = <span class="ty">WibechatClient</span>(
   <a href="#sdk-reference" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">SDK Reference</span>
+  </a>
+  <a href="#changelog" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Changelog</span>
+  </a>
+</div>
+</section>
+
+<!-- ============================================================ CHANGELOG -->
+<section id="changelog">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Reference</span><span class="sep"> / </span>
+  <span>Changelog</span>
+</div>
+<h2 class="section-title">Changelog</h2>
+<p class="section-desc">What changed in each SDK release, newest first. Changes that need an edit in your code are marked <strong>Action needed</strong>.</p>
+
+<h3 class="section-subtitle">Python: wibechat</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
+  <tbody>
+<tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
+<tr><td><code>0.10.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>The call key is read from <code>WIBECHAT_CALL_API_KEY</code>, matching <code>WIBECHAT_CHAT_API_KEY</code> for chat. <code>WIBECHAT_API_KEY</code> is still read if the new variable is not set.</td></tr>
+<tr><td><code>0.9.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td><strong>Action needed:</strong> <code>AccessToken</code> and <code>RoomGrants</code> are removed; get call tokens from <code>WibechatClient.get_token()</code>. The call server constant is <code>DEFAULT_CALL_SERVER_URL</code>, overridden with <code>WIBECHAT_CALL_SERVER_URL</code>. The SDK now depends only on <code>requests</code>.</td></tr>
+<tr><td><code>0.8.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td><strong>Action needed:</strong> the <code>wibechat.integrations</code> module is removed. The SDK is framework-neutral: the same calls work in any Python project.</td></tr>
+<tr><td><code>0.6.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td><code>WibechatClient</code> accepts the single call key, which covers audio and video calls. Existing <code>wb_video_</code> and <code>wb_audio_</code> keys keep working.</td></tr>
+<tr><td><code>0.5.0</code></td><td style="white-space:nowrap">12 Nov 2026</td><td>Dashboard keys work with no other credentials. Added <code>get_presence()</code>, <code>upload_file()</code>, <code>create_channel()</code>, <code>get_org()</code>, <code>stream_events()</code> with automatic reconnect, <code>list_rooms()</code>, <code>create_room()</code>, <code>TokenResponse.server_url</code> and <code>WibechatAPIError</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle">React: @wibechat/react</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
+  <tbody>
+<tr><td><code>2.0.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Added <code>&lt;CallRoom&gt;</code>, a complete call screen; its styles ship in <code>@wibechat/react/styles.css</code>. <strong>Action needed:</strong> the server URL prop of <code>CallButton</code> is now <code>serverUrl</code>, and it defaults to the WibeChat call server.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle">JavaScript: @wibechat/core</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
+  <tbody>
+<tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
+<tr><td><code>1.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Exports <code>DEFAULT_CALL_SERVER_URL</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle">Flutter: wibechat_flutter</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
+  <tbody>
+<tr><td><code>0.2.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Documentation only: call keys start with <code>wb_call_</code>.</td></tr>
+<tr><td><code>0.2.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Video is given as ready widgets, <code>call.remoteVideo</code> and <code>call.localVideo</code>. Added <code>call.switchCamera()</code> and <code>call.setSpeakerphoneEnabled()</code>. <strong>Action needed:</strong> <code>remoteVideoTrack</code>, <code>localVideoTrack</code>, <code>room</code> and <code>VideoTrackRenderer</code> are removed; use the widgets and methods above.</td></tr>
+<tr><td><code>0.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>First release: voice and video calling with <code>WibeChatCall</code> (join, mute, camera, leave), automatic reconnect on network changes, and <code>backendTokenProvider</code> to get the call token from your own backend.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="page-nav">
+  <a href="#configuration" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Configuration</span>
   </a>
   <a href="#hero" class="page-nav-btn next">
     <span class="page-nav-label">&uarr; Back to top</span>
