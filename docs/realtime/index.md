@@ -95,6 +95,39 @@ Webhooks tell **your server** when something happens, without keeping a connecti
 | `call.ended` | A call ended | `room`, `room_id`, `call_type`, `duration_seconds`, `timestamp` |
 | `invoice.created` | A monthly invoice was created | `invoice_id`, `status`, `currency`, `total`, `period_start`, `period_end`, `due_date` |
 | `invoice.paid` | An invoice was paid | the same |
+| `chat.message.created` | A chat message was sent | `message`: `id`, `type` (`channel` or `direct`), `channel`, `channel_id`, `topic`, `recipients` (direct only), `content` (HTML), `sender` (`id`, `email`, `name`), `sent_by_api`, `timestamp` |
+| `chat.message.updated` | A chat message was edited, or moved to another topic | `message_id`, `message_ids`, `content`, `topic`, `previous_topic`, `channel_id`, `edited_by`, `edited_at` |
+| `chat.message.deleted` | A chat message was deleted | `message_ids`, `type`, `channel_id`, `topic` |
+| `chat.channel.created` | A chat channel was created | `channel`: `id`, `name`, `description`, `private` |
+
+### Chat events
+
+Chat events cover what your organization's chat account can see: messages in public channels and in channels it belongs to, and direct messages to or from it. Messages your own server sends through the API arrive too, with `"sent_by_api": true`: check it before replying to a message, or a reply would trigger itself. Events are sent within seconds; if WibeChat is restarting, events from those seconds may not be sent, so use [Get messages](https://developer.wibechat.com/api-reference/) to catch up when you need every message.
+
+`chat.message.created`:
+
+```json
+{
+  "id": "evt_9a2b7c4d1e0f3a6b5c8d7e2f",
+  "type": "chat.message.created",
+  "created": 1764840000,
+  "organization": { "id": 22, "name": "Acme Talk" },
+  "data": {
+    "message": {
+      "id": 12346,
+      "type": "channel",
+      "channel": "general",
+      "channel_id": 3,
+      "topic": "greetings",
+      "recipients": null,
+      "content": "<p>Hello everyone!</p>",
+      "sender": { "id": 42, "email": "alice@example.com", "name": "Alice" },
+      "sent_by_api": false,
+      "timestamp": 1764840000
+    }
+  }
+}
+```
 
 Each event is a `POST` with a JSON body:
 
