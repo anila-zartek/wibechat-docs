@@ -2715,6 +2715,53 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   </div>
 </div>
 
+<h3 class="section-subtitle" id="webhooks">Webhooks</h3>
+<p>Webhooks tell <strong>your server</strong> when something happens, without keeping a connection open. Add an endpoint in the <a href="https://dashboard.wibechat.com/dashboard/webhooks">dashboard</a> under <strong>Webhooks</strong>: a public <code>https://</code> address and the events you want. Each organization can have up to 5 endpoints.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Event</th><th>Sent when</th><th><code>data</code> fields</th></tr></thead>
+  <tbody>
+    <tr><td><code>call.participant_joined</code></td><td>Someone joined a call</td><td><code>room</code>, <code>room_id</code>, <code>call_type</code>, <code>participant</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>call.participant_left</code></td><td>Someone left a call</td><td>the same</td></tr>
+    <tr><td><code>call.ended</code></td><td>A call ended</td><td><code>room</code>, <code>room_id</code>, <code>call_type</code>, <code>duration_seconds</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>invoice.created</code></td><td>A monthly invoice was created</td><td><code>invoice_id</code>, <code>status</code>, <code>currency</code>, <code>total</code>, <code>period_start</code>, <code>period_end</code>, <code>due_date</code></td></tr>
+    <tr><td><code>invoice.paid</code></td><td>An invoice was paid</td><td>the same</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Each event is a <code>POST</code> with a JSON body:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Request body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"id"</span>: <span class="str">"evt_5c1f0a9b2e7d4c3a8b6f1e2d"</span>,
+  <span class="prop">"type"</span>: <span class="str">"call.ended"</span>,
+  <span class="prop">"created"</span>: <span class="num">1764840000</span>,
+  <span class="prop">"organization"</span>: { <span class="prop">"id"</span>: <span class="num">22</span>, <span class="prop">"name"</span>: <span class="str">"Acme Talk"</span> },
+  <span class="prop">"data"</span>: { <span class="prop">"room"</span>: <span class="str">"acmetalk_room1"</span>, <span class="prop">"room_id"</span>: <span class="str">"RM_xxxxxxxx"</span>, <span class="prop">"call_type"</span>: <span class="str">"video"</span>, <span class="prop">"duration_seconds"</span>: <span class="num">312</span>, <span class="prop">"timestamp"</span>: <span class="num">1764840000</span> }
+}</code></pre>
+</div>
+
+<p>Headers: <code>X-WibeChat-Event</code> (the event name), <code>X-WibeChat-Delivery</code> (the event id, the same on every retry, so you can ignore duplicates) and <code>X-WibeChat-Signature</code>.</p>
+
+<h4>Verify the signature</h4>
+<p><code>X-WibeChat-Signature</code> looks like <code>t=1764840000,v1=5f8e…</code>. <code>v1</code> is an HMAC-SHA256, in hex, of <code>&lt;t&gt;.&lt;raw body&gt;</code> made with the endpoint's signing secret (shown in the dashboard). Compare it with your own, and refuse requests older than 5 minutes:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> hashlib, hmac, time
+
+<span class="kw">def</span> <span class="fn">is_from_wibechat</span>(raw_body: bytes, signature_header: str, secret: str) -&gt; bool:
+    parts = <span class="fn">dict</span>(item.split(<span class="str">"="</span>, <span class="num">1</span>) <span class="kw">for</span> item <span class="kw">in</span> signature_header.split(<span class="str">","</span>))
+    timestamp = <span class="fn">int</span>(parts[<span class="str">"t"</span>])
+    <span class="kw">if</span> <span class="fn">abs</span>(time.time() - timestamp) &gt; <span class="num">300</span>:
+        <span class="kw">return</span> <span class="kw">False</span>
+    expected = hmac.new(secret.encode(), <span class="str">f"{timestamp}."</span>.encode() + raw_body, hashlib.sha256).hexdigest()
+    <span class="kw">return</span> hmac.compare_digest(expected, parts[<span class="str">"v1"</span>])</code></pre>
+</div>
+
+<p>Answer with any <code>2xx</code> status within 8 seconds. Any other answer, or no answer, is retried after 1 minute, 5 minutes and 30 minutes (4 attempts in total). Redirects are not followed. Use <strong>Send test event</strong> in the dashboard to try your endpoint.</p>
+
 <div class="page-nav">
   <a href="#calling" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>

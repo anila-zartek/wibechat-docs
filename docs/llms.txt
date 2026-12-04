@@ -14,6 +14,7 @@ Each link below is one page of the documentation.
 - [Chat Integration](https://developer.wibechat.com/chat/): channels, messages, users, presence, file uploads
 - [Calling Integration](https://developer.wibechat.com/calling/): call tokens, rooms, audio and video calls
 - [Real-time Events](https://developer.wibechat.com/realtime/): live events over Server-Sent Events
+- [Webhooks](https://developer.wibechat.com/realtime/#webhooks): signed POST requests to your server for call and invoice events
 
 ## Reference
 
