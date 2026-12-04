@@ -24,6 +24,42 @@ const IS_SPLIT = PAGE !== '';
 const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
 
 // ============================================================
+// FOR AI TOOLS: copy the page as Markdown, or open it in ChatGPT / Claude
+// ============================================================
+function addAiActions() {
+  if (!IS_SPLIT || PAGE === 'home') return;
+  const section = document.getElementById(PAGE);
+  const title = section && section.querySelector('.section-title');
+  if (!title) return;
+  const mdPath = `/${PAGE}/index.md`;
+  const mdUrl = `https://developer.wibechat.com${mdPath}`;
+  const ask = encodeURIComponent(`Read ${mdUrl} (the WibeChat docs for "${title.textContent.trim()}") and help me use it in my project. Keep WibeChat API keys on the server.`);
+  const icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const bar = document.createElement('div');
+  bar.className = 'ai-actions';
+  bar.innerHTML =
+    `<button type="button" class="ai-btn" data-ai-copy>${icon}<span>Copy for AI</span></button>` +
+    `<a class="ai-btn" href="${mdPath}" target="_blank" rel="noopener">View as Markdown</a>` +
+    `<a class="ai-btn" href="https://chatgpt.com/?q=${ask}" target="_blank" rel="noopener">Open in ChatGPT</a>` +
+    `<a class="ai-btn" href="https://claude.ai/new?q=${ask}" target="_blank" rel="noopener">Open in Claude</a>`;
+  const desc = section.querySelector('.section-desc');
+  (desc || title).after(bar);
+  const copyBtn = bar.querySelector('[data-ai-copy]');
+  copyBtn.addEventListener('click', async () => {
+    const label = copyBtn.querySelector('span');
+    try {
+      const text = await (await fetch(mdPath)).text();
+      await navigator.clipboard.writeText(text);
+      label.textContent = 'Copied';
+    } catch (e) {
+      label.textContent = 'Could not copy';
+    }
+    setTimeout(() => { label.textContent = 'Copy for AI'; }, 2000);
+  });
+}
+addAiActions();
+
+// ============================================================
 // DARK MODE
 // ============================================================
 function applyTheme(dark) {

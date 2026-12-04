@@ -1,0 +1,36 @@
+<!-- https://developer.wibechat.com/changelog/ -->
+# Changelog
+
+What changed in each SDK release, newest first. Changes that need an edit in your code are marked **Action needed**.
+
+## Python: wibechat
+
+| Version | Date | What changed |
+|---|---|---|
+| `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
+| `0.10.0` | 23 Nov 2026 | The call key is read from `WIBECHAT_CALL_API_KEY`, matching `WIBECHAT_CHAT_API_KEY` for chat. `WIBECHAT_API_KEY` is still read if the new variable is not set. |
+| `0.9.0` | 23 Nov 2026 | **Action needed:** `AccessToken` and `RoomGrants` are removed; get call tokens from `WibechatClient.get_token()`. The call server constant is `DEFAULT_CALL_SERVER_URL`, overridden with `WIBECHAT_CALL_SERVER_URL`. The SDK now depends only on `requests`. |
+| `0.8.0` | 23 Nov 2026 | **Action needed:** the `wibechat.integrations` module is removed. The SDK is framework-neutral: the same calls work in any Python project. |
+| `0.6.0` | 23 Nov 2026 | `WibechatClient` accepts the single call key, which covers audio and video calls. Existing `wb_video_` and `wb_audio_` keys keep working. |
+| `0.5.0` | 12 Nov 2026 | Dashboard keys work with no other credentials. Added `get_presence()`, `upload_file()`, `create_channel()`, `get_org()`, `stream_events()` with automatic reconnect, `list_rooms()`, `create_room()`, `TokenResponse.server_url` and `WibechatAPIError`. |
+
+## React: @wibechat/react
+
+| Version | Date | What changed |
+|---|---|---|
+| `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
+
+## JavaScript: @wibechat/core
+
+| Version | Date | What changed |
+|---|---|---|
+| `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
+| `1.1.0` | 23 Nov 2026 | Exports `DEFAULT_CALL_SERVER_URL`. |
+
+## Flutter: wibechat_flutter
+
+| Version | Date | What changed |
+|---|---|---|
+| `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
+| `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |
+| `0.1.0` | 23 Nov 2026 | First release: voice and video calling with `WibeChatCall` (join, mute, camera, leave), automatic reconnect on network changes, and `backendTokenProvider` to get the call token from your own backend. |

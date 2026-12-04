@@ -1,0 +1,417 @@
+<!-- https://developer.wibechat.com/api-reference/ -->
+# API Reference
+
+REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
+
+> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
+
+> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
+
+## Organization
+
+Retrieve your organization profile and check which services are enabled for your API key.
+
+### GET `/api/gateway/org/` — Get organization info
+
+Returns the organization profile, credential info, and enabled services.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/org/
+```
+
+*Response 200*:
+
+```json
+{
+  "organization": {
+    "id": 16,
+    "name": "Acme Corp",
+    "slug": "acme-corp"
+  },
+  "credential": {
+    "service": "CHAT",
+    "key_prefix": "wb_chat_"
+  },
+  "services": {
+    "chat": true,
+    "audio": true,
+    "video": true
+  }
+}
+```
+
+## Chat
+
+Endpoints for managing channels, sending and retrieving messages, listing users, tracking presence, and uploading files.
+
+### GET `/api/gateway/chat/channels/` — List channels
+
+Returns all channels the organization has access to.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+*Response 200*:
+
+```json
+{
+  "channels": [
+    {
+      "stream_id": 1,
+      "name": "general",
+      "description": "General discussion"
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/channels/` — Create a channel
+
+Create a new channel (stream) in the organization. All members will be able to subscribe to public channels.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | Required | Channel name (lowercase, no spaces) |
+| `description` | `string` | Optional | Channel description |
+| `is_private` | `boolean` | Optional | Whether the channel is private (default: false) |
+
+*Request Body*:
+
+```json
+{
+  "name": "engineering",
+  "description": "Engineering team discussions",
+  "is_private": false
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+*Response 201*:
+
+```json
+{
+  "channel": {
+    "name": "engineering",
+    "description": "Engineering team discussions",
+    "is_private": false
+  }
+}
+```
+
+### GET `/api/gateway/chat/messages/` — Get messages
+
+Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `anchor` | `string \| number` | Optional | Message anchor (default: `"newest"`) |
+| `num_before` | `integer` | Optional | Messages before anchor (default: 50, max: 500) |
+| `num_after` | `integer` | Optional | Messages after anchor (default: 0, max: 500) |
+| `channel` | `string` | Optional | Filter by channel name |
+| `topic` | `string` | Optional | Filter by topic (requires channel) |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+```
+
+*Response 200*:
+
+```json
+{
+  "messages": [
+    {
+      "id": 12345,
+      "type": "stream",
+      "display_recipient": "general",
+      "subject": "greetings",
+      "content": "Hello everyone!",
+      "sender_id": 42,
+      "sender_email": "alice@example.com",
+      "sender_full_name": "Alice",
+      "timestamp": 1718456400,
+      "avatar_url": "https://example.com/avatars/alice.png"
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/messages/` — Send a message
+
+Send a new message to a channel (stream) or as a direct message to one or more users.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (DM). Default: `"stream"` |
+| `to` | `string` | Required | Channel name or comma-separated emails for DM |
+| `content` | `string` | Required | Message content (Markdown supported) |
+| `topic` | `string` | Optional | Topic name (for stream messages) |
+
+*Request Body*:
+
+```json
+{
+  "type": "stream",
+  "to": "general",
+  "content": "Hello everyone!",
+  "topic": "greetings"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/
+```
+
+*Response 201*:
+
+```json
+{ "id": 12346 }
+```
+
+### GET `/api/gateway/chat/users/` — List users
+
+Returns all users in the organization.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/users/
+```
+
+*Response 200*:
+
+```json
+{
+  "users": [
+    {
+      "user_id": 42,
+      "email": "alice@example.com",
+      "full_name": "Alice",
+      "is_active": true,
+      "avatar_url": "https://example.com/avatars/alice.png"
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/presence/` — Get user presence
+
+Returns presence status for all users (active, idle, or offline).
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/presence/
+```
+
+*Response 200*:
+
+```json
+{
+  "presences": {
+    "alice@example.com": {
+      "aggregated": {
+        "status": "active",
+        "timestamp": 1718456400
+      }
+    }
+  }
+}
+```
+
+### POST `/api/gateway/chat/files/` — Upload a file
+
+Upload a file via multipart form data. Returns a URI to include in messages.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `file` | `File` | Required | The file to upload (multipart/form-data) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -F "file=@report.pdf" \
+  https://api.chat.zartek.in/api/gateway/chat/files/
+```
+
+*Response 201*:
+
+```json
+{ "uri": "/user_uploads/1/abc123/report.pdf" }
+```
+
+## Calling
+
+Endpoints for generating call tokens and managing call rooms in your organization.
+
+### POST `/api/gateway/calls/token/` — Generate a call token
+
+Generates a short-lived call token (a JWT) for joining a call room. Pass the returned token to `<CallRoom>` in React or `WibeChatCall` in Flutter.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `room` | `string` | Required | Room name |
+| `identity` | `string` | Required | Participant identity, e.g. email |
+| `name` | `string` | Optional | Display name |
+| `ttl` | `integer` | Optional | Token TTL in seconds (60–86400, default: 3600) |
+
+*Request Body*:
+
+```json
+{
+  "room": "standup-room",
+  "identity": "alice@example.com",
+  "name": "Alice",
+  "ttl": 3600
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
+  https://api.chat.zartek.in/api/gateway/calls/token/
+```
+
+*Response 200*:
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiIs..." }
+```
+
+### GET `/api/gateway/calls/rooms/` — List active rooms
+
+Returns all currently active call rooms in your organization.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/
+```
+
+*Response 200*:
+
+```json
+{
+  "rooms": [
+    {
+      "name": "standup-room",
+      "sid": "RM_abc123",
+      "num_participants": 3,
+      "creation_time": 1718456400
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/calls/rooms/` — Create a room
+
+Creates a call room, or confirms it exists. Rooms are also created automatically when the first participant joins using a token.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | Required | Room name |
+| `empty_timeout` | `integer` | Optional | Seconds before empty room auto-closes (default: 300) |
+| `max_participants` | `integer` | Optional | Max participants, 0 = unlimited (default: 0) |
+
+*Request Body*:
+
+```json
+{
+  "name": "standup-room",
+  "max_participants": 10,
+  "empty_timeout": 300
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"standup-room","max_participants":10,"empty_timeout":300}' \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/
+```
+
+*Response 201*:
+
+```json
+{
+  "room": {
+    "name": "standup-room",
+    "sid": "RM_abc123",
+    "num_participants": 0,
+    "creation_time": 1718456400
+  }
+}
+```
+
+## Events (SSE)
+
+Server-Sent Events endpoint for receiving real-time updates without polling.
+
+### GET `/api/gateway/events/stream/` — Real-time event stream (SSE)
+
+Server-Sent Events stream. Pass your API key as a query parameter: `?api_key=wb_chat_xxxxxxxxxxxx`. The SDK handles this automatically via `client.connectRealTime()`.
+
+Events are sent as JSON with `type` and `payload` fields. See the [Real-time Events](https://developer.wibechat.com/realtime/) section for all event types.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `api_key` | `string` | Required | Your organization API key, passed as a query parameter |
+
+*Example Request*:
+
+```bash
+curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
+```
+
+## Errors
+
+Every error is JSON. Find the message you received in this table. The text is exactly what the API returns.
+
+| Status | Response | What it means | What to do |
+|---|---|---|---|
+| `401` | `{"detail": "Authentication credentials were not provided."}` | No key was sent, or the header is not in the right form. | Send `Authorization: Bearer wb_chat_...` or `wb_call_...`. The key must start with `wb_`. |
+| `401` | `{"detail": "Invalid or inactive API key."}` | The key is wrong, was regenerated, is disabled, or your organization is inactive. | Copy the current key from **Profile → API Credentials** in the [dashboard](https://dashboard.wibechat.com) and check it is enabled. |
+| `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If chat is still being set up, wait until the dashboard shows it as ready. |
+| `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
+| `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
+| `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
+| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
+| `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
+| `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
+| `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |

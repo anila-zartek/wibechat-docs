@@ -1,0 +1,2509 @@
+# WibeChat documentation (full text)
+
+> WibeChat adds chat and audio/video calling to your app. You sign up, get a chat key (`wb_chat_`) and a call key (`wb_call_`), and use an SDK or the REST API. Keep keys on your server.
+
+Source: https://developer.wibechat.com. Each page is also at https://developer.wibechat.com/<page>/index.md. Rules for AI coding tools: https://developer.wibechat.com/ai/AGENTS.md
+
+---
+
+Page: https://developer.wibechat.com/quickstart/
+
+# Quick Start
+
+Get up and running with WibeChat in 5 steps. Choose your platform to see tailored instructions.
+
+> **Before you start:** You need a WibeChat account and its API keys. [Sign up](https://dashboard.wibechat.com/signup) to create your organization, or [log in](https://dashboard.wibechat.com) if you already have one. See [Create your account](https://developer.wibechat.com/authentication/).
+
+**React**
+
+### Install the SDK
+
+Install the WibeChat React SDK. The core client (`@wibechat/core`) is included automatically as a dependency.
+
+```bash
+npm install @wibechat/react
+```
+
+### Set your API key
+
+Add your chat and call keys to `.env.local`. You get them from the WibeChat Admin Portal.
+
+`.env.local`:
+
+```bash
+NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+NEXT_PUBLIC_WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+### Wrap your app with WibeChatProvider
+
+The provider initializes the SDK client and provides context to all child components. Import the styles CSS for pre-built component styling.
+
+`app/layout.tsx`:
+
+```tsx
+import { WibeChatProvider } from '@wibechat/react';
+import '@wibechat/react/styles.css';
+
+export default function RootLayout({ children }) {
+  return (
+    <WibeChatProvider
+      apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY}
+    >
+      {children}
+    </WibeChatProvider>
+  );
+}
+```
+
+### Add a chat window
+
+Drop in a fully-featured chat UI with channels, messages, and input — all in one component.
+
+`components/Chat.tsx`:
+
+```tsx
+import { ChatWindow } from '@wibechat/react';
+
+export default function Chat() {
+  return (
+    <ChatWindow
+      defaultChannel="general"
+      height="600px"
+      showChannelList
+    />
+  );
+}
+```
+
+### Add a call button
+
+Generate a call token with `CallButton`, then show the call with `CallRoom`. Both come with `@wibechat/react`; the call screen's styles are in the stylesheet you imported above.
+
+`components/Call.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { CallButton, CallRoom, WibeChatProvider } from '@wibechat/react';
+
+export default function Call() {
+  const [callState, setCallState] = useState(null);
+
+  if (callState) {
+    return (
+      <CallRoom
+        token={callState.token}
+        serverUrl={callState.serverUrl}
+        style={{ height: '100vh' }}
+        onLeave={() => setCallState(null)}
+      />
+    );
+  }
+
+  // Calls need your call key, so CallButton gets its own provider.
+  return (
+    <WibeChatProvider apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}>
+      <CallButton
+        room="standup-room"
+        identity="alice@example.com"
+        name="Alice"
+        onTokenGenerated={(token, serverUrl, room) => {
+          setCallState({ token, serverUrl, room });
+        }}
+      />
+    </WibeChatProvider>
+  );
+}
+```
+
+**Python**
+
+Choose your framework. The WibeChat SDK is the same in both; only the way you load settings and write endpoints differs.
+
+**Framework: Django**
+
+### Install the SDK
+
+Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
+
+```bash
+pip install "wibechat>=0.11.0" python-decouple
+```
+
+### Set your API keys
+
+Add your chat and call keys from the WibeChat dashboard (**Profile → API Credentials**) to your `.env` file.
+
+`.env`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+### Load the keys and create the clients
+
+Django settings do not put `.env` values into the process environment, so pass the keys to the SDK yourself. Create each client once and reuse it.
+
+`settings.py`:
+
+```python
+from decouple import config
+
+WIBECHAT_CHAT_API_KEY = config("WIBECHAT_CHAT_API_KEY")
+WIBECHAT_CALL_API_KEY = config("WIBECHAT_CALL_API_KEY")
+```
+
+`wibechat_clients.py`:
+
+```python
+from django.conf import settings
+from wibechat import WibechatChat, WibechatClient
+
+# Create each client once and reuse it: it keeps an HTTP session open.
+chat = WibechatChat(api_key=settings.WIBECHAT_CHAT_API_KEY)
+calls = WibechatClient(api_key=settings.WIBECHAT_CALL_API_KEY)
+```
+
+### Add a call token endpoint
+
+Your web or mobile app asks this endpoint for a call token. Take the identity from the logged-in user, never from the request, and check here that this user may join this room.
+
+`calls/views.py`:
+
+```python
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from wibechat import WibechatAPIError
+
+from wibechat_clients import calls
+
+class CallTokenView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        room = str(request.data.get("room", "")).strip()
+        if not room:
+            return Response({"detail": "room is required."}, status=400)
+        try:
+            token = calls.get_token(
+                room_name=room,
+                user_identity=str(request.user.pk),  # from the login, never from the request
+                user_name=request.user.get_username(),
+            )
+        except WibechatAPIError:
+            return Response({"detail": "Calls are unavailable right now."}, status=503)
+        return Response({"token": token.access_token, "server_url": token.server_url})
+```
+
+The reply, `{"token": "...", "server_url": "..."}`, is what `<CallRoom>` in React and `WibeChatCall` in Flutter need to join the call.
+
+### Send a chat message
+
+Call the SDK directly from a view, a service or a background task.
+
+`chat/views.py`:
+
+```python
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from wibechat_clients import chat
+
+class SendMessageView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        result = chat.send_message(
+            to=request.data["channel"],
+            content=request.data["content"],
+            topic="general",
+        )
+        return Response({"id": result["id"]})
+```
+
+**Framework: FastAPI**
+
+### Install the SDK
+
+Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
+
+```bash
+pip install "wibechat>=0.11.0" pydantic-settings
+```
+
+### Set your API keys
+
+Add your chat and call keys from the WibeChat dashboard (**Profile → API Credentials**) to your `.env` file.
+
+`.env`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+### Load the keys and create the clients
+
+Read the keys through your settings and pass them to the SDK. Create each client once and reuse it.
+
+`config.py`:
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    wibechat_chat_api_key: str
+    wibechat_call_api_key: str
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+settings = Settings()
+```
+
+`wibechat_clients.py`:
+
+```python
+from wibechat import WibechatChat, WibechatClient
+
+from config import settings
+
+# Create each client once and reuse it: it keeps an HTTP session open.
+chat = WibechatChat(api_key=settings.wibechat_chat_api_key)
+calls = WibechatClient(api_key=settings.wibechat_call_api_key)
+```
+
+### Add a call token endpoint
+
+Your web or mobile app asks this endpoint for a call token. Take the identity from the logged-in user, never from the request, and check here that this user may join this room.
+
+`calls.py`:
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+from wibechat import WibechatAPIError
+
+from auth import current_user  # your own login dependency
+from wibechat_clients import calls
+
+router = APIRouter()
+
+class CallTokenRequest(BaseModel):
+    room: str
+
+@router.post("/calls/token")
+async def call_token(body: CallTokenRequest, user=Depends(current_user)):
+    try:
+        # The SDK is synchronous, so run it off the event loop.
+        token = await run_in_threadpool(
+            calls.get_token,
+            room_name=body.room,
+            user_identity=str(user.id),  # from the login, never from the request
+            user_name=user.name,
+        )
+    except WibechatAPIError:
+        raise HTTPException(503, "Calls are unavailable right now.")
+    return {"token": token.access_token, "server_url": token.server_url}
+```
+
+The reply, `{"token": "...", "server_url": "..."}`, is what `<CallRoom>` in React and `WibeChatCall` in Flutter need to join the call.
+
+### Send a chat message
+
+The SDK is synchronous, so run each call through `run_in_threadpool` inside an `async def` endpoint.
+
+`messages.py`:
+
+```python
+from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+
+from auth import current_user  # your own login dependency
+from wibechat_clients import chat
+
+router = APIRouter()
+
+class MessageRequest(BaseModel):
+    channel: str
+    content: str
+
+@router.post("/messages")
+async def send_message(body: MessageRequest, user=Depends(current_user)):
+    result = await run_in_threadpool(
+        chat.send_message,
+        to=body.channel,
+        content=body.content,
+        topic="general",
+    )
+    return {"id": result["id"]}
+```
+
+**JavaScript**
+
+### Install the SDK
+
+Install the WibeChat core JavaScript SDK. Works in any browser or Node.js environment.
+
+```bash
+npm install @wibechat/core
+```
+
+### Set your API keys
+
+Add your WibeChat chat and call keys to your `.env` file.
+
+`.env`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+### Initialize the client
+
+Create a `WibeChatClient` instance and use it throughout your app.
+
+`client.js`:
+
+```javascript
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({
+  apiKey: 'wb_chat_xxxxxxxxxxxx',
+});
+```
+
+### Send a message
+
+Send messages to channels using the chat namespace.
+
+`send.js`:
+
+```javascript
+await client.chat.sendMessage({
+  to: 'general',
+  content: 'Hello from vanilla JS!',
+  topic: 'greetings',
+});
+```
+
+### Generate a call token
+
+Get a call token for joining a call room. Calls need your call key, so create a second client with it.
+
+`call.js`:
+
+```javascript
+const callClient = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+
+const token = await callClient.calls.createToken({
+  room: 'standup-room',
+  identity: 'alice@example.com',
+  name: 'Alice',
+  ttl: 3600,
+});
+console.log(token); // call token (a JWT string)
+```
+
+**REST API**
+
+### Get your API key
+
+Retrieve your API key from the [WibeChat Admin Portal](https://dashboard.wibechat.com). It starts with `wb_chat_`.
+
+### List channels
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+### Send a message
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/
+```
+
+### Generate a call token
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice"}' \
+  https://api.chat.zartek.in/api/gateway/calls/token/
+```
+
+---
+
+Page: https://developer.wibechat.com/authentication/
+
+# Authentication
+
+WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). All API requests require an `Authorization: Bearer` header. Call tokens are generated via the SDK.
+
+## Create your account
+
+You need a WibeChat account to get API keys. Signing up creates your own organization and makes you its admin.
+
+### Open the sign-up page
+
+Go to [dashboard.wibechat.com/signup](https://dashboard.wibechat.com/signup).
+
+### Fill in the form
+
+Your first and last name, your organization name, a region, your work email and a password of at least 8 characters.
+
+### Choose what you need
+
+Under **What do you need?** tick **Chat**, **Calls**, or both. Your dashboard and API keys follow this choice.
+
+### Confirm your email
+
+Press **Get Code** next to the verification code box and enter the 6-digit code we send to your email. The code is valid for 15 minutes; you can ask for a new one after a minute.
+
+### Create the account
+
+Accept the Terms of Service and Privacy Policy, then press **Create account**.
+
+### Get your API keys
+
+The last sign-up step, **Your account is ready**, shows your keys. Press **Download keys** to save them as a file of `.env` lines, the form used in this documentation, or copy a key with its copy icon. Keep them private. Then press **Go to dashboard**. Your keys are always in the dashboard under **Profile → API Credentials**.
+
+| What a new organization gets | Details |
+|---|---|
+| Plan | Free. No card is needed to start. |
+| Calls (audio and video), if you ticked Calls | Ready at once. The Audio and Video tabs are on in your dashboard and your `wb_call_` key works straight away. |
+| Chat, if you ticked Chat | Set up by the WibeChat team after you sign up. Your dashboard shows **Chat is being set up** until then; the Chat tab and your `wb_chat_` key switch on when it is ready. |
+
+## Log in
+
+Once you have an account, you log in with the same email and password.
+
+### Open the dashboard
+
+Go to [dashboard.wibechat.com](https://dashboard.wibechat.com).
+
+### Enter your email and password
+
+Use the email you signed up with. No code is asked for at login; the email code is only for sign-up.
+
+### Use your dashboard
+
+You see your own organization only: usage, billing, your profile and your API keys under **Profile → API Credentials**.
+
+If your organization was created for you by the WibeChat team, you do not need to sign up: log in with the email and password you were given.
+
+## API Key
+
+The [WibeChat Admin Portal](https://dashboard.wibechat.com) shows a key for each service your organization has: a chat key, a call key, or both. Use the chat key for `/chat/` and events endpoints, and the call key for `/calls/` endpoints. One call key covers both audio and video calls. A key used on another service's endpoints gets `403 Forbidden`.
+
+| Key Prefix | Example | Description |
+|---|---|---|
+| `wb_chat_` | `wb_chat_a1b2c3d4e5f6` | Chat: channels, messages, users, presence, files, real-time events |
+| `wb_call_` | `wb_call_a1b2c3d4e5f6` | Calls, audio and video: call tokens and rooms |
+
+Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. New integrations should use the `wb_call_` call key.
+
+> **One client per key:** A `WibeChatClient` or `WibeChatProvider` holds one key. To use chat and calling in the same app, create one for each: for example, a provider with your chat key around chat components and another with your call key around `CallButton`.
+
+## Python SDK
+
+The Python SDK (`pip install "wibechat>=0.11.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+
+## Using the API Key
+
+All requests to the WibeChat gateway require the API key in the `Authorization` header.
+
+**React**
+
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+
+// The SDK handles auth headers automatically
+const client = new WibeChatClient({
+  apiKey: 'wb_chat_xxxxxxxxxxxx',
+});
+
+// Or use the React provider (handles it for you)
+<WibeChatProvider apiKey="wb_chat_xxxxxxxxxxxx">
+  {children}
+</WibeChatProvider>
+```
+
+```typescript
+// All API requests use Bearer token auth
+const response = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+  headers: {
+    'Authorization': 'Bearer wb_chat_xxxxxxxxxxxx',
+    'Content-Type': 'application/json',
+  },
+});
+```
+
+**Python**
+
+**Framework: Django**
+
+In Django, call the SDK directly from a view, a service or a background task, using the clients from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: FastAPI**
+
+The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+```python
+from wibechat import WibechatChat, WibechatClient
+
+# Chat uses your wb_chat_ key
+chat = WibechatChat(api_key="wb_chat_xxxxxxxxxxxx")
+
+# Calling uses your wb_call_ call key
+client = WibechatClient(api_key="wb_call_xxxxxxxxxxxx")
+
+# Or read them from WIBECHAT_CHAT_API_KEY and WIBECHAT_CALL_API_KEY
+chat = WibechatChat()
+client = WibechatClient()
+```
+
+**JavaScript**
+
+```javascript
+import { WibeChatClient } from '@wibechat/core';
+
+// The SDK handles auth headers automatically
+const client = new WibeChatClient({
+  apiKey: 'wb_chat_xxxxxxxxxxxx',
+});
+
+// Or use raw HTTP with Bearer token
+const res = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+  headers: { 'Authorization': 'Bearer wb_chat_xxxxxxxxxxxx' },
+});
+```
+
+**REST API**
+
+```bash
+# Pass your API key as a Bearer token in every request
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/org/
+```
+
+## Call Room Tokens
+
+Joining a call room requires a call token. Generate one using `client.calls.createToken()`.
+
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+
+// Generate a call token
+const token = await client.calls.createToken({
+  room: 'standup-room',
+  identity: 'alice@example.com',
+  name: 'Alice',
+  ttl: 3600,  // 1 hour (60–86400 seconds)
+});
+
+// Pass this token to the CallRoom component
+```
+
+> **Token security:** The `wb_chat_` API key is a publishable key — it's safe to use in client-side code (similar to Stripe's publishable key). Call tokens are short-lived JWTs generated through the WibeChat gateway. For additional security, you can proxy API calls through your backend.
+
+---
+
+Page: https://developer.wibechat.com/ai/
+
+# Build with AI
+
+Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs, add our rules file, and start from a ready prompt.
+
+## Give your AI the docs
+
+Paste one of these links into your AI tool, or tell it to read them before it writes code.
+
+| Link | What it is |
+|---|---|
+| [`developer.wibechat.com/llms-full.txt`](https://developer.wibechat.com/llms-full.txt) | All of the documentation in one plain-text file. The best single link to give an AI. |
+| [`developer.wibechat.com/llms.txt`](https://developer.wibechat.com/llms.txt) | A short index of the pages, for tools that read one page at a time. |
+| `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
+
+Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.
+
+## Add WibeChat rules to your project
+
+A rules file tells your AI tool how to use WibeChat correctly every time: which key to use, to keep keys on the server, which SDK calls exist. Save it where your tool looks for it.
+
+| Tool | Save the file as |
+|---|---|
+| Claude Code | `CLAUDE.md` in your project (or add a line `@AGENTS.md` to it) |
+| Cursor | `.cursor/rules/wibechat.mdc` |
+| GitHub Copilot | `.github/copilot-instructions.md` |
+| OpenAI Codex, Windsurf, Gemini CLI and others | `AGENTS.md` in your project |
+
+Download: [`AGENTS.md`](https://developer.wibechat.com/ai/AGENTS.md) · [`wibechat.mdc`](https://developer.wibechat.com/ai/wibechat.mdc) (Cursor). Or from your project folder:
+
+```bash
+# Codex, Windsurf, Gemini CLI and others
+curl -o AGENTS.md https://developer.wibechat.com/ai/AGENTS.md
+
+# Cursor
+mkdir -p .cursor/rules && curl -o .cursor/rules/wibechat.mdc https://developer.wibechat.com/ai/wibechat.mdc
+
+# Claude Code
+curl -o AGENTS.md https://developer.wibechat.com/ai/AGENTS.md && echo "@AGENTS.md" >> CLAUDE.md
+
+# GitHub Copilot
+mkdir -p .github && curl -o .github/copilot-instructions.md https://developer.wibechat.com/ai/AGENTS.md
+```
+
+> **If you already have a rules file:** Add the contents of `AGENTS.md` to it instead of replacing it.
+
+## Ready prompts
+
+Copy a prompt into your AI tool and change the parts that differ in your project. Each prompt asks the AI to read the right page first, so it uses real method names instead of guessing.
+
+### Calls: Flutter app with a Django backend
+
+```text
+Add WibeChat audio and video calls to my project. My backend is Django (Django REST Framework) and my app is Flutter.
+First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
+
+Backend:
+- Install `wibechat>=0.11.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Create one WibechatClient(api_key=...) and reuse it.
+- Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}. Return 503 on WibechatAPIError.
+- Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK).
+
+Flutter:
+- Add wibechat_flutter ^0.2.0 and the Android and iOS camera/microphone permissions from the docs.
+- Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
+- Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo.
+- The call key must never be in the Flutter app.
+
+Show me every file you change and how to test a call between two devices.
+```
+
+### Calls: React or Next.js web app
+
+```text
+Add WibeChat video calls to my React (Next.js) app. Read https://developer.wibechat.com/calling/index.md first.
+
+- Keep the call key (WIBECHAT_CALL_API_KEY, starts with wb_call_) on the server. Do not use a NEXT_PUBLIC_ variable for it.
+- Add a server route POST /api/calls/token that checks the logged-in user, creates a call token with @wibechat/core (new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY }).calls.createToken({ room, identity, name })) using the user's own id as identity, and returns { token, serverUrl: "wss://call.wibechat.com" }.
+- In the page, install @wibechat/react, import '@wibechat/react/styles.css', fetch a token from my route and show <CallRoom token={...} serverUrl={...} onLeave={...} />.
+- Add a "Join call" button and a simple error message if the token request fails.
+
+List the files you change and how to test it with two browser windows.
+```
+
+### Chat: send and show messages from my backend
+
+```text
+Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
+
+- Install wibechat>=0.11.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
+- Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
+- Use real-time events for new messages instead of polling (the API allows 1,000 requests an hour per key).
+- Handle errors as documented at https://developer.wibechat.com/api-reference/#errors.
+
+Show the changed files and a curl command to test each endpoint.
+```
+
+### Webhooks: receive call and invoice events
+
+```text
+Add a WibeChat webhook receiver to my backend. Read https://developer.wibechat.com/realtime/index.md (Webhooks) first.
+
+- Add POST /webhooks/wibechat. Read the raw request body before parsing JSON.
+- Verify X-WibeChat-Signature: it looks like t=<unix time>,v1=<hex>; v1 is HMAC-SHA256 of "<t>.<raw body>" with my signing secret from the environment variable WIBECHAT_WEBHOOK_SECRET. Use a constant-time compare and refuse requests older than 5 minutes (return 400).
+- Ignore duplicates using X-WibeChat-Delivery.
+- Handle call.ended (save the call length) and invoice.paid (mark the invoice paid); answer 200 quickly and do slow work in the background.
+- Add tests for a valid signature, a wrong signature and an old timestamp.
+```
+
+### Fix a WibeChat error
+
+```text
+My WibeChat request fails. Here is the request (without the key) and the full response:
+
+<paste the request and the response here>
+
+Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://developer.wibechat.com/authentication/index.md, then tell me the cause and the fix. Remember: the chat key (wb_chat_) is only for chat and events, the call key (wb_call_) only for calls, and both are sent as Authorization: Bearer <key>.
+```
+
+> **Check what the AI wrote:** Before you ship, check that no `wb_chat_` or `wb_call_` key is in your app or in git, and that call tokens are made on your backend for the logged-in user.
+
+---
+
+Page: https://developer.wibechat.com/chat/
+
+# Chat Integration
+
+Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.
+
+> **Pre-built components vs hooks:** Use pre-built components (`<ChatWindow>`, `<ChannelList>`, `<MessageList>`) for the fastest integration. Use hooks (`useChannels`, `useMessages`) when you need full control over the UI or want to build custom interfaces.
+
+## Channels
+
+Channels are group conversations. List, create, and select channels using the `useChannels` hook or pre-built components.
+
+**React**
+
+`components/ChannelSidebar.tsx`:
+
+```tsx
+import { ChannelList, useChannels } from '@wibechat/react';
+
+// Option 1: Pre-built component
+export default function Sidebar() {
+  return (
+    <ChannelList
+      onChannelSelect={(name) => console.log(`Selected: ${name}`)}
+    />
+  );
+}
+
+// Option 2: Hook for custom UI
+function CustomChannelList() {
+  const { channels, loading, error, refetch } = useChannels();
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error.message}</p>;
+
+  return (
+    <ul>
+      {channels.map(ch => (
+        <li key={ch.stream_id}>#{ch.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+**Python**
+
+**Framework: Django**
+
+In Django, call the SDK directly from a view, a service or a background task, using the clients from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: FastAPI**
+
+The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+`channels.py`:
+
+```python
+from wibechat import WibechatChat
+
+chat = WibechatChat()  # uses WIBECHAT_CHAT_API_KEY
+
+# List all channels
+for s in chat.get_streams():
+    print(f"#{s.name} (id={s.id}) — {s.description}")
+
+# Create a channel
+chat.create_channel(name="engineering", description="Engineering team")
+```
+
+**JavaScript**
+
+```javascript
+const channels = await client.chat.getChannels();
+channels.forEach(ch => console.log(`#${ch.name}`));
+```
+
+**REST API**
+
+```bash
+# List channels
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+## Messages
+
+Fetch message history with infinite scroll and send new messages using the `useMessages` hook.
+
+**React**
+
+`components/Messages.tsx`:
+
+```tsx
+import { useMessages, MessageList, MessageInput } from '@wibechat/react';
+
+// Option 1: Pre-built components
+function ChatView({ channel }) {
+  return (
+    <div>
+      <MessageList channel={channel} />
+      <MessageInput channel={channel} placeholder="Type a message..." />
+    </div>
+  );
+}
+
+// Option 2: Hook for custom UI
+function CustomMessages({ channel }) {
+  const {
+    messages, loading, hasMore,
+    loadMore, sendMessage,
+  } = useMessages({ channel, pageSize: 50 });
+
+  return (
+    <div>
+      {hasMore && <button onClick={loadMore}>Load older</button>}
+      {messages.map(msg => (
+        <div key={msg.id}>
+          <strong>{msg.sender_full_name}</strong>: {msg.content}
+        </div>
+      ))}
+      <button onClick={() => sendMessage('Hello!')}>Send</button>
+    </div>
+  );
+}
+```
+
+**Python**
+
+**Framework: Django**
+
+In Django, call the SDK directly from a view, a service or a background task, using the clients from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: FastAPI**
+
+The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+`messages.py`:
+
+```python
+# Send a message to a channel
+chat.send_message(
+    to="general",
+    content="Hello everyone!",
+    topic="greetings",
+)
+
+# Send a direct message
+chat.send_direct_message(
+    to="alice@example.com",
+    content="Hey, check this out.",
+)
+
+# Fetch message history
+messages = chat.get_messages(
+    stream="general",
+    num_before=50,
+)
+for msg in messages:
+    print(f"{msg.sender_name}: {msg.content}")  # content is rendered HTML
+```
+
+**JavaScript**
+
+```javascript
+// Send a message
+await client.chat.sendMessage({
+  to: 'general',
+  content: 'Hello!',
+  topic: 'greetings',
+});
+
+// Fetch message history
+const messages = await client.chat.getMessages({
+  channel: 'general',
+  num_before: 50,
+});
+```
+
+**REST API**
+
+```bash
+# Get messages
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+
+# Send a message
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/
+```
+
+## Users & Presence
+
+Show online/idle/offline status for users in your organization.
+
+**React**
+
+`components/UserSidebar.tsx`:
+
+```tsx
+import { UserList, useUsers, usePresence } from '@wibechat/react';
+
+// Option 1: Pre-built component with presence indicators
+<UserList />
+
+// Option 2: Hooks for custom UI
+function OnlineUsers() {
+  const { users, loading } = useUsers();
+  const { presences } = usePresence();
+
+  return (
+    <ul>
+      {users.map(user => {
+        const status = presences[user.email]?.aggregated?.status ?? 'offline';
+        return (
+          <li key={user.user_id}>
+            {user.full_name} — {status}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+```
+
+**Python**
+
+**Framework: Django**
+
+In Django, call the SDK directly from a view, a service or a background task, using the clients from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: FastAPI**
+
+The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+`users.py`:
+
+```python
+# List all users
+for u in chat.get_users():
+    print(f"{u['full_name']} ({u['email']})")
+
+# Presence for everyone, keyed by email
+for email, p in chat.get_presence().items():
+    print(f"{email}: {p['aggregated']['status']}")
+```
+
+**JavaScript**
+
+```javascript
+const users = await client.chat.getUsers();
+const presence = await client.chat.getPresence();
+```
+
+**REST API**
+
+```bash
+# List users
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/users/
+
+# Get presence
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/presence/
+```
+
+## File Uploads
+
+Upload files and include them in messages.
+
+`components/FileUpload.tsx`:
+
+```tsx
+import { useChat } from '@wibechat/react';
+
+function FileUploader() {
+  const client = useChat();  // returns the WibeChatClient instance
+
+  const handleUpload = async (file) => {
+    // Upload a file
+    const { uri } = await client.chat.uploadFile(file);
+
+    // Send a message with the file link
+    await client.chat.sendMessage({
+      to: 'general',
+      content: `Shared a file: [${file.name}](${uri})`,
+      topic: 'files',
+    });
+  };
+
+  return <input type="file" onChange={e => handleUpload(e.target.files[0])} />;
+}
+```
+
+---
+
+Page: https://developer.wibechat.com/calling/
+
+# Calling Integration
+
+Add voice and video calls. WibeChat issues call tokens, runs the call server and manages rooms; the SDKs give you the call screen.
+
+## CallButton Component
+
+The simplest way to add calling. `CallButton` generates a call token on click and fires a callback with the token and the call server URL; pass both to `CallRoom` to show the call. Wrap it in a `WibeChatProvider` that holds your call key, since the chat key cannot create call tokens.
+
+**React**
+
+`components/VideoCall.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { CallButton, CallRoom, WibeChatProvider } from '@wibechat/react';
+
+export default function VideoCall() {
+  const [callState, setCallState] = useState(null);
+
+  if (callState) {
+    return (
+      <CallRoom
+        token={callState.token}
+        serverUrl={callState.serverUrl}
+        style={{ height: '100vh' }}
+        onLeave={() => setCallState(null)}
+      />
+    );
+  }
+
+  // Calls need your call key, so CallButton gets its own provider.
+  return (
+    <WibeChatProvider apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}>
+      <CallButton
+        room="standup-room"
+        identity="alice@example.com"
+        name="Alice"
+        label="Join Call"
+        onTokenGenerated={(token, serverUrl, room) => {
+          setCallState({ token, serverUrl, room });
+        }}
+      />
+    </WibeChatProvider>
+  );
+}
+```
+
+**Python**
+
+`calls.py`:
+
+```python
+from wibechat import WibechatClient
+
+client = WibechatClient()  # uses WIBECHAT_CALL_API_KEY (your wb_call_ call key)
+# If your keys live in project settings (Django, for example), pass it instead:
+# client = WibechatClient(api_key=settings.WIBECHAT_CALL_API_KEY)
+
+# Generate a call token
+token = client.get_token(
+    room_name="standup-room",
+    user_identity="alice@example.com",
+    user_name="Alice",
+    ttl_seconds=3600,
+)
+
+print(token.access_token)       # call token (JWT)
+print(token.server_url)         # wss://call.wibechat.com
+print(token.room_name)          # "standup-room"
+print(token.expires_in_seconds) # 3600
+
+# Rooms
+client.create_room(name="standup-room", max_participants=10)
+for room in client.list_rooms():
+    print(room["name"], room["num_participants"])
+```
+
+### A call token endpoint for your app
+
+Your web or mobile app asks your backend for a call token; the backend checks who is logged in and asks WibeChat. The endpoint returns `{"token": "...", "server_url": "..."}`, which is what `<CallRoom>` in React and `WibeChatCall` in Flutter need. Take the identity from the logged-in user, never from the request, and check here that this user may join this room. The clients come from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: Django**
+
+`calls/views.py`:
+
+```python
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from wibechat import WibechatAPIError
+
+from wibechat_clients import calls
+
+class CallTokenView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        room = str(request.data.get("room", "")).strip()
+        if not room:
+            return Response({"detail": "room is required."}, status=400)
+        try:
+            token = calls.get_token(
+                room_name=room,
+                user_identity=str(request.user.pk),  # from the login, never from the request
+                user_name=request.user.get_username(),
+            )
+        except WibechatAPIError:
+            return Response({"detail": "Calls are unavailable right now."}, status=503)
+        return Response({"token": token.access_token, "server_url": token.server_url})
+```
+
+`rooms`:
+
+```
+from wibechat_clients import calls
+
+# Rooms are also created when the first person joins.
+room = calls.create_room(name="standup-room", max_participants=10)
+rooms = calls.list_rooms()
+```
+
+**Framework: FastAPI**
+
+`calls.py`:
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+from wibechat import WibechatAPIError
+
+from auth import current_user  # your own login dependency
+from wibechat_clients import calls
+
+router = APIRouter()
+
+class CallTokenRequest(BaseModel):
+    room: str
+
+@router.post("/calls/token")
+async def call_token(body: CallTokenRequest, user=Depends(current_user)):
+    try:
+        # The SDK is synchronous, so run it off the event loop.
+        token = await run_in_threadpool(
+            calls.get_token,
+            room_name=body.room,
+            user_identity=str(user.id),  # from the login, never from the request
+            user_name=user.name,
+        )
+    except WibechatAPIError:
+        raise HTTPException(503, "Calls are unavailable right now.")
+    return {"token": token.access_token, "server_url": token.server_url}
+```
+
+The SDK is synchronous. Calling it through `run_in_threadpool` keeps it from blocking other requests.
+
+`rooms`:
+
+```
+from fastapi.concurrency import run_in_threadpool
+
+from wibechat_clients import calls
+
+# Rooms are also created when the first person joins.
+room = await run_in_threadpool(calls.create_room, name="standup-room", max_participants=10)
+rooms = await run_in_threadpool(calls.list_rooms)
+```
+
+**JavaScript**
+
+```javascript
+const callClient = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+
+const token = await callClient.calls.createToken({
+  room: 'standup-room',
+  identity: 'alice@example.com',
+  name: 'Alice',
+  ttl: 3600,
+});
+console.log(token); // call token (a JWT string)
+```
+
+**Flutter**
+
+Use the WibeChat Flutter package, [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter). Your backend creates the call token (see the **Python** or **REST API** tab); the package connects the app, handles the microphone, camera and speaker, shows the video, reports the call status, and recovers from network changes.
+
+> **Keep the call key on your backend:** Do not put the `wb_call_` call key inside a mobile app. Anyone who extracts it from the app can create call tokens for any room in your organization. The app asks your backend for a token; only the backend talks to WibeChat with the key.
+
+### Add a token endpoint to your backend
+
+Your backend needs one endpoint the app can call, for example `POST /calls/token`. It checks who the logged-in user is and whether they may join the room, asks WibeChat for a token with the `wb_call_` call key, and returns `{"token": "...", "server_url": "wss://call.wibechat.com"}`. Take the user's identity from their login, never from the request body, so one user cannot join as another. Each user needs a unique identity: if the same identity joins a room twice, the first connection is dropped.
+
+### Add the package
+
+`pubspec.yaml`:
+
+```yaml
+dependencies:
+  wibechat_flutter: ^0.2.0
+```
+
+### Add the permissions
+
+Android:
+
+`AndroidManifest.xml`:
+
+```xml
+<!-- android/app/src/main/AndroidManifest.xml, inside <manifest> -->
+<uses-feature android:name="android.hardware.camera" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+```
+
+iOS (minimum deployment target 12.1):
+
+`Info.plist`:
+
+```xml
+<!-- ios/Runner/Info.plist -->
+<key>NSCameraUsageDescription</key>
+<string>$(PRODUCT_NAME) uses your camera for video calls</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>$(PRODUCT_NAME) uses your microphone for calls</string>
+<!-- keeps the call audio running when the app is in the background -->
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
+### Join, mute and leave
+
+Create one `WibeChatCall` per call. Audio and video calls use the same code: an audio call leaves the camera off.
+
+`lib/call.dart`:
+
+```dart
+import 'package:wibechat_flutter/wibechat_flutter.dart';
+
+final call = WibeChatCall(
+  // Asks YOUR backend for a call token. It sends {"room": "<room name>"}
+  // and expects {"token": "...", "server_url": "wss://call.wibechat.com"}.
+  tokenProvider: backendTokenProvider(
+    Uri.parse('https://your-backend.example.com/calls/token'),
+    headers: () async => {'Authorization': 'Bearer $loginToken'},
+  ),
+);
+
+await call.join('standup-room', video: true);  // video: false for audio
+
+await call.setMicrophoneEnabled(false);  // mute
+await call.setCameraEnabled(false);      // camera off
+await call.switchCamera();               // front / back
+await call.setSpeakerphoneEnabled(true); // loudspeaker
+
+await call.leave();
+```
+
+### Show the call on screen
+
+`WibeChatCall` notifies its listeners whenever the call changes. Rebuild from `call.status`. `call.remoteVideo` is a ready widget showing the other person's camera, or `null` while their camera is off.
+
+`lib/call_screen.dart`:
+
+```dart
+// In your call screen's State class
+@override
+void initState() {
+  super.initState();
+  call.addListener(_onCallChanged);   // rebuild when the call changes
+}
+
+void _onCallChanged() {
+  if (!mounted) return;
+  if (call.status == WibeChatCallStatus.ended) {
+    Navigator.of(context).pop();      // call.endReason says why
+    return;
+  }
+  setState(() {});
+}
+
+String get statusText => switch (call.status) {
+      WibeChatCallStatus.connecting => 'Connecting...',
+      WibeChatCallStatus.waiting => 'Ringing...',
+      WibeChatCallStatus.connected => 'Connected',
+      WibeChatCallStatus.reconnecting => 'Reconnecting...',  // keep the screen open
+      _ => '',
+    };
+
+@override
+Widget build(BuildContext context) {
+  return call.remoteVideo ?? Center(child: Text(statusText));
+}
+
+@override
+void dispose() {
+  call.removeListener(_onCallChanged);
+  call.dispose();                     // leaves the call
+  super.dispose();
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `connecting` | Getting a token and connecting |
+| `waiting` | In the room; nobody else is there yet, or the other person has left |
+| `connected` | In the room with the other person |
+| `reconnecting` | The network changed and the call is being restored. Not the end of the call |
+| `ended` | The call is over. `call.endReason` is `left`, `failed`, `connectionLost` or `endedByServer` |
+
+### Test it with a backend on your computer
+
+While developing, your backend usually runs on your computer over plain `http`. A few things are needed for the app to reach it:
+
+- **On a phone, use your computer's network address.** `localhost` on a phone is the phone itself. Use an address such as `http://192.168.1.20:8000`, with the phone on the same Wi-Fi, and start the backend so it listens on all addresses (for example `runserver 0.0.0.0:8000`).
+- **Android blocks plain `http` by default.** For testing only, add `android:usesCleartextTraffic="true"` to the `<application>` tag in `AndroidManifest.xml`.
+- **iOS blocks plain `http` by default.** For testing only, add `NSAppTransportSecurity` with `NSAllowsLocalNetworking` set to `true` in `Info.plist`.
+- **In a browser, the backend must allow the app's address.** If you run the app as Flutter web, enable CORS on your backend for the address the app is served from.
+- **Two users in a browser need the built app.** `flutter run -d chrome` only works in the one window it opens. To test a call between two windows, run `flutter build web` and serve the `build/web` folder.
+
+Remove the two `http` settings once your backend is on `https`.
+
+### What your app handles itself
+
+- **Ringing and incoming calls.** WibeChat does not ring the other phone. Your backend sends a push notification (for example with Firebase Cloud Messaging), and the app shows the incoming call screen and joins when the user accepts.
+- **Call start, duration and end.** WibeChat does not tell your backend when a user joins or leaves. If you need call length or billing, the app reports start, a regular heartbeat and end to your backend, and the backend treats a missing heartbeat as the end. Keep sending heartbeats while the status is `reconnecting`.
+- **The other person leaving.** The status goes back to `waiting`. In a one-to-one call, call `leave()` then.
+- **Refused permissions.** The first time the microphone or camera is turned on, the system asks the user. If they refuse, `join` or `setCameraEnabled` can throw: catch it, show a message and offer a way to open the app settings.
+- **Real devices.** Test on real phones. The iOS simulator has no camera.
+
+Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to `reconnecting` and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.
+
+**REST API**
+
+```bash
+# Generate a call token
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
+  https://api.chat.zartek.in/api/gateway/calls/token/
+```
+
+## useCallToken Hook
+
+For more control, use the `useCallToken` hook to generate tokens programmatically. Like `CallButton`, it must be inside a `WibeChatProvider` that holds your call key.
+
+`hooks/useCall.ts`:
+
+```typescript
+import { useCallToken, CallRoom } from '@wibechat/react';
+
+function CustomCallUI() {
+  const { token, loading, error, generateToken } = useCallToken();
+
+  const joinCall = async () => {
+    const t = await generateToken({
+      room: 'standup-room',
+      identity: 'alice@example.com',
+      name: 'Alice',
+      ttl: 3600,
+    });
+    // t is the call token string: pass it to CallRoom
+  };
+
+  if (token) {
+    return (
+      <CallRoom token={token} style={{ height: '100vh' }} />
+    );
+  }
+
+  return <button onClick={joinCall} disabled={loading}>Join Call</button>;
+}
+```
+
+## Room Management
+
+Create and list call rooms using the core client. Use it inside a `WibeChatProvider` that holds your call key.
+
+`components/RoomManager.tsx`:
+
+```tsx
+import { useChat } from '@wibechat/react';
+
+function RoomManager() {
+  const client = useChat();  // the provider's client: must hold a call key
+
+  const createRoom = async () => {
+    const room = await client.calls.createRoom({
+      name: 'standup-room',
+      max_participants: 10,
+      empty_timeout: 300,  // auto-close after 5 min empty
+    });
+    console.log(`Created: ${room.name} (${room.sid})`);
+  };
+
+  const listRooms = async () => {
+    const rooms = await client.calls.listRooms();
+    rooms.forEach(r =>
+      console.log(`${r.name}: ${r.num_participants} participants`)
+    );
+  };
+}
+```
+
+---
+
+Page: https://developer.wibechat.com/realtime/
+
+# Real-time Events
+
+Subscribe to live events via Server-Sent Events (SSE) for messages, typing indicators, presence changes, and more.
+
+## Connecting
+
+Enable real-time events either via the provider prop or manually via the client.
+
+```typescript
+// Option 1: Via the provider (auto-connects on mount)
+<WibeChatProvider
+  apiKey="wb_chat_xxxxxxxxxxxx"
+  connectRealTime={true}
+>
+  {children}
+</WibeChatProvider>
+
+// Option 2: Manual connection via core client
+const client = new WibeChatClient({ apiKey: 'wb_chat_xxxxxxxxxxxx' });
+client.connectRealTime();
+```
+
+## Event Types
+
+Subscribe to specific event types using `client.events.on()`. Each subscription returns an unsubscribe function.
+
+| Event | Payload | Description |
+|---|---|---|
+| `message` | `{ message: Message }` | New message received |
+| `update_message` | `{ message_id, content?, subject? }` | Message edited |
+| `delete_message` | `{ message_id, message_type }` | Message deleted |
+| `typing` | `{ op: 'start'\|'stop', sender: { user_id, email } }` | Typing indicator |
+| `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline |
+| `channel_created` | `{ channel: { stream_id, name, description } }` | New channel created |
+| `channel_deleted` | `{ channel: { stream_id, name, description } }` | Channel deleted |
+| `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, user_id }` | Reaction added/removed |
+| `heartbeat` | `{}` | Keep-alive signal |
+
+```typescript
+import { useChat } from '@wibechat/react';
+import { useEffect } from 'react';
+
+function RealtimeListener() {
+  const client = useChat();
+
+  useEffect(() => {
+    // Subscribe to new messages
+    const unsubMsg = client.events.on('message', (event) => {
+      console.log('New message:', event.payload.message.content);
+    });
+
+    // Subscribe to typing events
+    const unsubTyping = client.events.on('typing', (event) => {
+      const { op, sender } = event.payload;
+      console.log(`${sender.email} ${op === 'start' ? 'is typing...' : 'stopped typing'}`);
+    });
+
+    // Subscribe to presence changes
+    const unsubPresence = client.events.on('presence', (event) => {
+      const { user_email, presence } = event.payload;
+      console.log(`${user_email} is ${presence.status}`);
+    });
+
+    // Monitor connection state
+    const unsubState = client.events.onStateChange((state) => {
+      console.log('Connection:', state);
+      // 'disconnected' | 'connecting' | 'connected' | 'reconnecting'
+    });
+
+    return () => {
+      unsubMsg();
+      unsubTyping();
+      unsubPresence();
+      unsubState();
+    };
+  }, [client]);
+
+  return null;
+}
+```
+
+> **Auto-reconnect:** The SSE connection automatically reconnects with exponential backoff (3s to 60s cap) if the connection drops. You don't need to handle reconnection logic manually.
+
+## Webhooks
+
+Webhooks tell **your server** when something happens, without keeping a connection open. Add an endpoint in the [dashboard](https://dashboard.wibechat.com/dashboard/webhooks) under **Webhooks**: a public `https://` address and the events you want. Each organization can have up to 5 endpoints.
+
+| Event | Sent when | `data` fields |
+|---|---|---|
+| `call.participant_joined` | Someone joined a call | `room`, `room_id`, `call_type`, `participant`, `timestamp` |
+| `call.participant_left` | Someone left a call | the same |
+| `call.ended` | A call ended | `room`, `room_id`, `call_type`, `duration_seconds`, `timestamp` |
+| `invoice.created` | A monthly invoice was created | `invoice_id`, `status`, `currency`, `total`, `period_start`, `period_end`, `due_date` |
+| `invoice.paid` | An invoice was paid | the same |
+
+Each event is a `POST` with a JSON body:
+
+*Request body*:
+
+```json
+{
+  "id": "evt_5c1f0a9b2e7d4c3a8b6f1e2d",
+  "type": "call.ended",
+  "created": 1764840000,
+  "organization": { "id": 22, "name": "Acme Talk" },
+  "data": { "room": "acmetalk_room1", "room_id": "RM_xxxxxxxx", "call_type": "video", "duration_seconds": 312, "timestamp": 1764840000 }
+}
+```
+
+Headers: `X-WibeChat-Event` (the event name), `X-WibeChat-Delivery` (the event id, the same on every retry, so you can ignore duplicates) and `X-WibeChat-Signature`.
+
+### Verify the signature
+
+`X-WibeChat-Signature` looks like `t=1764840000,v1=5f8e…`. `v1` is an HMAC-SHA256, in hex, of `<t>.<raw body>` made with the endpoint's signing secret (shown in the dashboard). Compare it with your own, and refuse requests older than 5 minutes:
+
+```python
+import hashlib, hmac, time
+
+def is_from_wibechat(raw_body: bytes, signature_header: str, secret: str) -> bool:
+    parts = dict(item.split("=", 1) for item in signature_header.split(","))
+    timestamp = int(parts["t"])
+    if abs(time.time() - timestamp) > 300:
+        return False
+    expected = hmac.new(secret.encode(), f"{timestamp}.".encode() + raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, parts["v1"])
+```
+
+Answer with any `2xx` status within 8 seconds. Any other answer, or no answer, is retried after 1 minute, 5 minutes and 30 minutes (4 attempts in total). Redirects are not followed. Use **Send test event** in the dashboard to try your endpoint.
+
+---
+
+Page: https://developer.wibechat.com/api-reference/
+
+# API Reference
+
+REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
+
+> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
+
+> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
+
+## Organization
+
+Retrieve your organization profile and check which services are enabled for your API key.
+
+### GET `/api/gateway/org/` — Get organization info
+
+Returns the organization profile, credential info, and enabled services.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/org/
+```
+
+*Response 200*:
+
+```json
+{
+  "organization": {
+    "id": 16,
+    "name": "Acme Corp",
+    "slug": "acme-corp"
+  },
+  "credential": {
+    "service": "CHAT",
+    "key_prefix": "wb_chat_"
+  },
+  "services": {
+    "chat": true,
+    "audio": true,
+    "video": true
+  }
+}
+```
+
+## Chat
+
+Endpoints for managing channels, sending and retrieving messages, listing users, tracking presence, and uploading files.
+
+### GET `/api/gateway/chat/channels/` — List channels
+
+Returns all channels the organization has access to.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+*Response 200*:
+
+```json
+{
+  "channels": [
+    {
+      "stream_id": 1,
+      "name": "general",
+      "description": "General discussion"
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/channels/` — Create a channel
+
+Create a new channel (stream) in the organization. All members will be able to subscribe to public channels.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | Required | Channel name (lowercase, no spaces) |
+| `description` | `string` | Optional | Channel description |
+| `is_private` | `boolean` | Optional | Whether the channel is private (default: false) |
+
+*Request Body*:
+
+```json
+{
+  "name": "engineering",
+  "description": "Engineering team discussions",
+  "is_private": false
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+```
+
+*Response 201*:
+
+```json
+{
+  "channel": {
+    "name": "engineering",
+    "description": "Engineering team discussions",
+    "is_private": false
+  }
+}
+```
+
+### GET `/api/gateway/chat/messages/` — Get messages
+
+Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `anchor` | `string \| number` | Optional | Message anchor (default: `"newest"`) |
+| `num_before` | `integer` | Optional | Messages before anchor (default: 50, max: 500) |
+| `num_after` | `integer` | Optional | Messages after anchor (default: 0, max: 500) |
+| `channel` | `string` | Optional | Filter by channel name |
+| `topic` | `string` | Optional | Filter by topic (requires channel) |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+```
+
+*Response 200*:
+
+```json
+{
+  "messages": [
+    {
+      "id": 12345,
+      "type": "stream",
+      "display_recipient": "general",
+      "subject": "greetings",
+      "content": "Hello everyone!",
+      "sender_id": 42,
+      "sender_email": "alice@example.com",
+      "sender_full_name": "Alice",
+      "timestamp": 1718456400,
+      "avatar_url": "https://example.com/avatars/alice.png"
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/messages/` — Send a message
+
+Send a new message to a channel (stream) or as a direct message to one or more users.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (DM). Default: `"stream"` |
+| `to` | `string` | Required | Channel name or comma-separated emails for DM |
+| `content` | `string` | Required | Message content (Markdown supported) |
+| `topic` | `string` | Optional | Topic name (for stream messages) |
+
+*Request Body*:
+
+```json
+{
+  "type": "stream",
+  "to": "general",
+  "content": "Hello everyone!",
+  "topic": "greetings"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/
+```
+
+*Response 201*:
+
+```json
+{ "id": 12346 }
+```
+
+### GET `/api/gateway/chat/users/` — List users
+
+Returns all users in the organization.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/users/
+```
+
+*Response 200*:
+
+```json
+{
+  "users": [
+    {
+      "user_id": 42,
+      "email": "alice@example.com",
+      "full_name": "Alice",
+      "is_active": true,
+      "avatar_url": "https://example.com/avatars/alice.png"
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/presence/` — Get user presence
+
+Returns presence status for all users (active, idle, or offline).
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/presence/
+```
+
+*Response 200*:
+
+```json
+{
+  "presences": {
+    "alice@example.com": {
+      "aggregated": {
+        "status": "active",
+        "timestamp": 1718456400
+      }
+    }
+  }
+}
+```
+
+### POST `/api/gateway/chat/files/` — Upload a file
+
+Upload a file via multipart form data. Returns a URI to include in messages.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `file` | `File` | Required | The file to upload (multipart/form-data) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -F "file=@report.pdf" \
+  https://api.chat.zartek.in/api/gateway/chat/files/
+```
+
+*Response 201*:
+
+```json
+{ "uri": "/user_uploads/1/abc123/report.pdf" }
+```
+
+## Calling
+
+Endpoints for generating call tokens and managing call rooms in your organization.
+
+### POST `/api/gateway/calls/token/` — Generate a call token
+
+Generates a short-lived call token (a JWT) for joining a call room. Pass the returned token to `<CallRoom>` in React or `WibeChatCall` in Flutter.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `room` | `string` | Required | Room name |
+| `identity` | `string` | Required | Participant identity, e.g. email |
+| `name` | `string` | Optional | Display name |
+| `ttl` | `integer` | Optional | Token TTL in seconds (60–86400, default: 3600) |
+
+*Request Body*:
+
+```json
+{
+  "room": "standup-room",
+  "identity": "alice@example.com",
+  "name": "Alice",
+  "ttl": 3600
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
+  https://api.chat.zartek.in/api/gateway/calls/token/
+```
+
+*Response 200*:
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiIs..." }
+```
+
+### GET `/api/gateway/calls/rooms/` — List active rooms
+
+Returns all currently active call rooms in your organization.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/
+```
+
+*Response 200*:
+
+```json
+{
+  "rooms": [
+    {
+      "name": "standup-room",
+      "sid": "RM_abc123",
+      "num_participants": 3,
+      "creation_time": 1718456400
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/calls/rooms/` — Create a room
+
+Creates a call room, or confirms it exists. Rooms are also created automatically when the first participant joins using a token.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | Required | Room name |
+| `empty_timeout` | `integer` | Optional | Seconds before empty room auto-closes (default: 300) |
+| `max_participants` | `integer` | Optional | Max participants, 0 = unlimited (default: 0) |
+
+*Request Body*:
+
+```json
+{
+  "name": "standup-room",
+  "max_participants": 10,
+  "empty_timeout": 300
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"standup-room","max_participants":10,"empty_timeout":300}' \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/
+```
+
+*Response 201*:
+
+```json
+{
+  "room": {
+    "name": "standup-room",
+    "sid": "RM_abc123",
+    "num_participants": 0,
+    "creation_time": 1718456400
+  }
+}
+```
+
+## Events (SSE)
+
+Server-Sent Events endpoint for receiving real-time updates without polling.
+
+### GET `/api/gateway/events/stream/` — Real-time event stream (SSE)
+
+Server-Sent Events stream. Pass your API key as a query parameter: `?api_key=wb_chat_xxxxxxxxxxxx`. The SDK handles this automatically via `client.connectRealTime()`.
+
+Events are sent as JSON with `type` and `payload` fields. See the [Real-time Events](https://developer.wibechat.com/realtime/) section for all event types.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `api_key` | `string` | Required | Your organization API key, passed as a query parameter |
+
+*Example Request*:
+
+```bash
+curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
+```
+
+## Errors
+
+Every error is JSON. Find the message you received in this table. The text is exactly what the API returns.
+
+| Status | Response | What it means | What to do |
+|---|---|---|---|
+| `401` | `{"detail": "Authentication credentials were not provided."}` | No key was sent, or the header is not in the right form. | Send `Authorization: Bearer wb_chat_...` or `wb_call_...`. The key must start with `wb_`. |
+| `401` | `{"detail": "Invalid or inactive API key."}` | The key is wrong, was regenerated, is disabled, or your organization is inactive. | Copy the current key from **Profile → API Credentials** in the [dashboard](https://dashboard.wibechat.com) and check it is enabled. |
+| `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If chat is still being set up, wait until the dashboard shows it as ready. |
+| `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
+| `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
+| `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
+| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
+| `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
+| `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
+| `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |
+
+---
+
+Page: https://developer.wibechat.com/sdk-reference/
+
+# SDK Reference
+
+Complete reference for all SDK components, hooks, types, and methods.
+
+**React**
+
+## Components
+
+| Component | Description | Key Props |
+|---|---|---|
+| `<WibeChatProvider>` | Root provider — wraps your app | `apiKey`, `baseUrl?`, `connectRealTime?`, `colorScheme?`, `theme?` |
+| `<ChatWindow>` | Full chat UI (sidebar + messages + input) | `defaultChannel?`, `height?`, `width?`, `showChannelList?` |
+| `<ChannelList>` | Channel sidebar list | `selectedChannel?`, `onChannelSelect?` |
+| `<MessageList>` | Scrollable message area with infinite scroll | `channel?`, `topic?` |
+| `<MessageBubble>` | Single message display | `message` |
+| `<MessageInput>` | Text input with file upload | `channel?`, `topic?`, `placeholder?`, `onMessageSent?` |
+| `<UserList>` | User list with presence indicators | `className?` |
+| `<CallButton>` | Generates a call token on click | `room`, `identity`, `name?`, `serverUrl?`, `ttl?`, `onTokenGenerated?`, `label?` |
+| `<CallRoom>` | Complete call screen: video, microphone, camera, screen share, leave | `token`, `serverUrl?`, `video?`, `audio?`, `onLeave?`, `style?`, `className?` |
+
+## Hooks
+
+| Hook | Returns | Description |
+|---|---|---|
+| `useChat()` | `WibeChatClient` | Returns the core client instance from the provider |
+| `useChannels()` | `{ channels, loading, error, refetch }` | Fetches channels with real-time updates |
+| `useMessages(opts?)` | `{ messages, loading, error, hasMore, loadMore, sendMessage, refetch }` | Messages with infinite scroll and real-time |
+| `useUsers()` | `{ users, loading, error, refetch }` | Fetches organization users |
+| `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
+| `useCallToken()` | `{ token, loading, error, generateToken }` | On-demand call token generation |
+
+## Core Client (`@wibechat/core`)
+
+```typescript
+new WibeChatClient({
+  apiKey: string,              // Required — your API key
+  baseUrl?: string,            // Default: 'https://api.chat.zartek.in'
+  timeout?: number,            // Default: 30000 (ms)
+})
+```
+
+## Client Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `getOrgInfo()` | — | `Promise<OrgInfo>` — organization, credentials, enabled services |
+| `connectRealTime()` | — | `void` — connect to the SSE event stream |
+| `disconnectRealTime()` | — | `void` — disconnect from the SSE event stream |
+
+## client.chat — Chat Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `getChannels()` | — | `Promise<Channel[]>` |
+| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
+| `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
+| `getUsers()` | — | `Promise<User[]>` |
+| `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
+| `getPresence()` | — | `Promise<PresenceData>` |
+
+## client.calls — Calling Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
+| `listRooms()` | — | `Promise<Room[]>` |
+| `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+
+## client.events — Real-time
+
+| Method | Parameters | Description |
+|---|---|---|
+| `connect()` | — | Connect to SSE stream |
+| `disconnect()` | — | Disconnect from SSE stream |
+| `on(type, listener)` | `EventType, (event) => void` | Subscribe to event; returns unsubscribe fn |
+| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes |
+
+## TypeScript Types
+
+```typescript
+interface OrgInfo {
+  organization: { id: number; name: string; slug: string };
+  credential: { service: 'CHAT' | 'AUDIO' | 'VIDEO'; key_prefix: string };
+  services: { chat: boolean; audio: boolean; video: boolean };
+}
+
+interface Channel {
+  stream_id: number;
+  name: string;
+  description: string;
+}
+
+interface Message {
+  id: number;
+  type: 'stream' | 'direct';
+  display_recipient: string;
+  subject: string;
+  content: string;
+  sender_id: number;
+  sender_email?: string;
+  sender_full_name?: string;
+  timestamp: number;          // Unix seconds
+  avatar_url?: string;
+}
+
+interface User {
+  user_id: number;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  avatar_url?: string;
+}
+
+interface Room {
+  name: string;
+  sid: string;
+  num_participants: number;
+  creation_time: number;
+  metadata?: string;
+}
+
+type PresenceData = Record<string, {
+  aggregated: { status: 'active' | 'idle' | 'offline'; timestamp: number };
+}>;
+
+type EventType =
+  | 'message' | 'update_message' | 'delete_message'
+  | 'typing' | 'presence'
+  | 'channel_created' | 'channel_deleted'
+  | 'reaction' | 'heartbeat';
+
+type ConnectionState =
+  'disconnected' | 'connecting' | 'connected' | 'reconnecting';
+```
+
+## Error Classes
+
+| Class | Status | Description |
+|---|---|---|
+| `WibeChatError` | — | Base error class (`message`, `status?`, `code?`) |
+| `AuthenticationError` | 401 | Invalid or inactive API key |
+| `ForbiddenError` | 403 | No permission for the requested service |
+| `NotFoundError` | 404 | Resource not found |
+| `RateLimitError` | 429 | Rate limit exceeded (`retryAfter?` seconds) |
+| `ServerError` | 5xx | Server or gateway error |
+| `NetworkError` | — | Could not reach the server |
+| `TimeoutError` | — | Request timed out |
+
+**Python**
+
+**Framework: Django**
+
+In Django, call the SDK directly from a view, a service or a background task, using the clients from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
+
+**Framework: FastAPI**
+
+The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+## WibechatChat — Chat Client
+
+```python
+from wibechat import WibechatChat
+
+chat = WibechatChat(
+    api_key: str,  # your wb_chat_ key, or WIBECHAT_CHAT_API_KEY env var
+)
+```
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `send_message()` | to, content, topic?, message_type? | dict with `id` |
+| `send_direct_message()` | to, content | dict with `id` |
+| `get_messages()` | anchor?, num_before?, num_after?, stream?, topic? | `list[Message]` |
+| `get_streams()` | — | `list[Stream]` |
+| `create_channel()` | name, description?, is_private? | dict |
+| `get_users()` | — | `list[dict]` |
+| `get_presence()` | — | dict keyed by email |
+| `upload_file()` | file (path or binary file), filename? | dict with `uri` |
+| `get_org()` | — | dict: organization and enabled services |
+| `stream_events()` | event_types? | iterator of event dicts |
+
+## WibechatClient — Calling Client
+
+```python
+from wibechat import WibechatClient
+
+client = WibechatClient(
+    api_key: str,  # your wb_call_ call key, or WIBECHAT_CALL_API_KEY env var
+)
+```
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `get_token()` | room_name, user_identity, user_name?, ttl_seconds? | `TokenResponse` |
+| `list_rooms()` | — | `list[dict]` |
+| `create_room()` | name, max_participants?, empty_timeout? | dict |
+
+## Data Classes
+
+```python
+@dataclass
+class Message:
+    id: int
+    sender_email: str
+    sender_name: str
+    content: str           # rendered HTML
+    timestamp: int
+    stream: str | None
+    topic: str | None
+    type: str              # "stream" or "direct"
+
+@dataclass
+class Stream:
+    id: int
+    name: str
+    description: str
+
+@dataclass
+class TokenResponse:
+    access_token: str
+    server_url: str        # call server, wss://call.wibechat.com
+    room_name: str
+    expires_in_seconds: int
+    issued_at: str
+```
+
+## Real-time Events
+
+`stream_events()` yields events as they happen and reconnects on its own if the connection drops.
+
+```python
+for event in chat.stream_events(event_types=["message", "typing", "presence"]):
+    if event["type"] == "message":
+        print("New message:", event["payload"]["message"]["content"])
+```
+
+## Errors
+
+API errors raise `WibechatAPIError`, a `requests.HTTPError` with the status code and the server's message.
+
+```python
+from wibechat import WibechatAPIError
+
+try:
+    chat.send_message(to="general", content="")
+except WibechatAPIError as e:
+    print(e.status_code, e.message)  # 400 content: This field may not be blank.
+```
+
+**JavaScript**
+
+## Core Client (`@wibechat/core`)
+
+```javascript
+new WibeChatClient({
+  apiKey: string,       // Required — your API key
+  baseUrl?: string,     // Default: 'https://api.chat.zartek.in'
+  timeout?: number,     // Default: 30000 (ms)
+})
+```
+
+## Client Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `getOrgInfo()` | — | `Promise<OrgInfo>` |
+| `connectRealTime()` | — | `void` |
+| `disconnectRealTime()` | — | `void` |
+
+## client.chat — Chat Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `getChannels()` | — | `Promise<Channel[]>` |
+| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
+| `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
+| `getUsers()` | — | `Promise<User[]>` |
+| `getPresence()` | — | `Promise<PresenceData>` |
+| `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
+
+## client.calls — Calling Methods
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
+| `listRooms()` | — | `Promise<Room[]>` |
+| `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+
+## client.events — Real-time
+
+| Method | Parameters | Description |
+|---|---|---|
+| `connect()` | — | Connect to SSE stream |
+| `disconnect()` | — | Disconnect from SSE stream |
+| `on(type, listener)` | `EventType, (event) => void` | Subscribe; returns unsubscribe fn |
+| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes |
+
+**Flutter**
+
+Package [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter), version 0.2.0. Calling only.
+
+## WibeChatCall
+
+| Member | Description |
+|---|---|
+| `WibeChatCall({tokenProvider, rejoinWhenConnectionLost})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost |
+| `join(roomName, {video})` | Joins the room with the microphone on, and the camera on when `video` is `true`. Throws if the token or the connection fails |
+| `leave()` | Leaves the call. Safe to call more than once |
+| `setMicrophoneEnabled(bool)` | Mutes or unmutes the microphone |
+| `setCameraEnabled(bool)` | Turns the camera on or off |
+| `status` | `idle`, `connecting`, `waiting`, `connected`, `reconnecting` or `ended` |
+| `endReason` | Set when the call has ended: `left`, `failed`, `connectionLost` or `endedByServer` |
+| `microphoneEnabled`, `cameraEnabled` | Current microphone and camera state |
+| `remoteParticipantCount` | How many other people are in the room |
+| `connectedAt` | When another participant was first in the room with this user |
+| `switchCamera()` | Switches between the front and back camera |
+| `setSpeakerphoneEnabled(bool)` | Loudspeaker or earpiece. Phones only |
+| `remoteVideo`, `localVideo` | Ready widgets showing the other person's camera and this user's own; `null` while that camera is off |
+| `addListener` / `removeListener` / `dispose` | `WibeChatCall` is a `ChangeNotifier`. `dispose` also leaves the call |
+
+## Tokens
+
+| Member | Description |
+|---|---|
+| `backendTokenProvider(endpoint, {headers, timeout})` | Sends `POST endpoint` with `{"room": roomName}` and reads `{"token", "server_url"}`. `headers` is called for every request, so it can return the user's current login token |
+| `WibeChatTokenProvider` | Any function that takes a room name and returns a `WibeChatCallToken`, for a backend endpoint with a different shape |
+| `WibeChatCallToken(token, serverUrl)` | What the app needs to join one call |
+| `WibeChatTokenException` | Your backend could not or would not give a token. `statusCode` holds its HTTP status |
+
+**REST API**
+
+The REST API is the foundation for all WibeChat integrations. Every SDK method maps directly to a REST endpoint.
+
+## Base URL
+
+```bash
+https://api.chat.zartek.in
+```
+
+## Endpoint Overview
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/gateway/org/` | Organization info & services |
+| GET | `/api/gateway/chat/channels/` | List channels |
+| POST | `/api/gateway/chat/channels/` | Create a channel |
+| GET | `/api/gateway/chat/messages/` | Get messages |
+| POST | `/api/gateway/chat/messages/` | Send a message |
+| GET | `/api/gateway/chat/users/` | List users |
+| GET | `/api/gateway/chat/presence/` | Get user presence |
+| POST | `/api/gateway/chat/files/` | Upload a file |
+| POST | `/api/gateway/calls/token/` | Generate a call token |
+| GET | `/api/gateway/calls/rooms/` | List active call rooms |
+| POST | `/api/gateway/calls/rooms/` | Create a call room |
+| GET | `/api/gateway/events/stream/` | Real-time SSE stream |
+
+See the full [API Reference](https://developer.wibechat.com/api-reference/) for request/response schemas and parameters.
+
+---
+
+Page: https://developer.wibechat.com/configuration/
+
+# Configuration
+
+Setup guides and configuration reference.
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY` | Required | Your chat key from the [Admin Portal](https://dashboard.wibechat.com) (`wb_chat_` prefix) |
+| `NEXT_PUBLIC_WIBECHAT_CALL_API_KEY` | Optional | Your call key (`wb_call_` prefix), for audio and video calling |
+
+> **Client-side API keys:** The `wb_chat_` API key is a publishable key and is safe to expose in the browser (prefixed with `NEXT_PUBLIC_`). The gateway enforces rate limits and permissions per organization. For additional security, you can proxy API calls through your backend.
+
+## WibeChatProvider Options
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `apiKey` | `string` | Required | — | Your WibeChat API key. |
+| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL |
+| `timeout` | `number` | Optional | `30000` | Request timeout in milliseconds |
+| `connectRealTime` | `boolean` | Optional | `false` | Auto-connect to SSE on mount |
+| `colorScheme` | `'light' \| 'dark' \| 'auto'` | Optional | `'light'` | Color scheme for built-in components |
+| `theme` | `WibeChatTheme` | Optional | — | Custom theme overrides |
+
+## Theming
+
+Override the default theme by passing a `theme` object to `WibeChatProvider`, or override CSS custom properties directly.
+
+`app/layout.tsx`:
+
+```tsx
+<WibeChatProvider
+  apiKey="wb_chat_xxxxxxxxxxxx"
+  theme={{
+    colorPrimary: '#0E7C86',
+    colorPrimaryHover: '#096169',
+    colorBg: '#ffffff',
+    colorBgSecondary: '#f8fafc',
+    colorText: '#0f172a',
+    colorTextSecondary: '#64748b',
+    colorBorder: '#e2e8f0',
+    radius: '8px',
+    fontFamily: "'Inter', system-ui, sans-serif",
+    sidebarWidth: '280px',
+  }}
+>
+  {children}
+</WibeChatProvider>
+```
+
+## CSS Custom Properties
+
+All components use CSS custom properties prefixed with `--wc-`. Override them in your stylesheet for global theming.
+
+| Property | Default | Description |
+|---|---|---|
+| `--wc-color-primary` | `#6366f1` | Primary/accent color |
+| `--wc-color-primary-hover` | `#4f46e5` | Hover state |
+| `--wc-color-bg` | `#ffffff` | Background |
+| `--wc-color-bg-secondary` | `#f8fafc` | Sidebar background |
+| `--wc-color-text` | `#0f172a` | Primary text |
+| `--wc-color-text-secondary` | `#64748b` | Secondary text |
+| `--wc-color-border` | `#e2e8f0` | Borders |
+| `--wc-color-online` | `#22c55e` | Online status indicator |
+| `--wc-color-idle` | `#f59e0b` | Idle status indicator |
+| `--wc-color-offline` | `#94a3b8` | Offline status indicator |
+| `--wc-radius` | `8px` | Border radius |
+| `--wc-font-family` | System fonts | Font stack |
+| `--wc-sidebar-width` | `280px` | Sidebar width |
+
+## Call Screen
+
+The call screen is part of the SDKs: `<CallRoom>` in `@wibechat/react` and `WibeChatCall` in `wibechat_flutter`. There is nothing else to install. Calls connect to the WibeChat call server at `wss://call.wibechat.com`, which is the default `serverUrl`.
+
+> **One stylesheet:** In React, the call screen's styles ship in `@wibechat/react/styles.css`, the same stylesheet as the chat components. Import it once in your app.
+
+---
+
+Page: https://developer.wibechat.com/changelog/
+
+# Changelog
+
+What changed in each SDK release, newest first. Changes that need an edit in your code are marked **Action needed**.
+
+## Python: wibechat
+
+| Version | Date | What changed |
+|---|---|---|
+| `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
+| `0.10.0` | 23 Nov 2026 | The call key is read from `WIBECHAT_CALL_API_KEY`, matching `WIBECHAT_CHAT_API_KEY` for chat. `WIBECHAT_API_KEY` is still read if the new variable is not set. |
+| `0.9.0` | 23 Nov 2026 | **Action needed:** `AccessToken` and `RoomGrants` are removed; get call tokens from `WibechatClient.get_token()`. The call server constant is `DEFAULT_CALL_SERVER_URL`, overridden with `WIBECHAT_CALL_SERVER_URL`. The SDK now depends only on `requests`. |
+| `0.8.0` | 23 Nov 2026 | **Action needed:** the `wibechat.integrations` module is removed. The SDK is framework-neutral: the same calls work in any Python project. |
+| `0.6.0` | 23 Nov 2026 | `WibechatClient` accepts the single call key, which covers audio and video calls. Existing `wb_video_` and `wb_audio_` keys keep working. |
+| `0.5.0` | 12 Nov 2026 | Dashboard keys work with no other credentials. Added `get_presence()`, `upload_file()`, `create_channel()`, `get_org()`, `stream_events()` with automatic reconnect, `list_rooms()`, `create_room()`, `TokenResponse.server_url` and `WibechatAPIError`. |
+
+## React: @wibechat/react
+
+| Version | Date | What changed |
+|---|---|---|
+| `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
+
+## JavaScript: @wibechat/core
+
+| Version | Date | What changed |
+|---|---|---|
+| `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
+| `1.1.0` | 23 Nov 2026 | Exports `DEFAULT_CALL_SERVER_URL`. |
+
+## Flutter: wibechat_flutter
+
+| Version | Date | What changed |
+|---|---|---|
+| `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
+| `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |
+| `0.1.0` | 23 Nov 2026 | First release: voice and video calling with `WibeChatCall` (join, mute, camera, leave), automatic reconnect on network changes, and `backendTokenProvider` to get the call token from your own backend. |
+
+---
+
+Page: https://developer.wibechat.com/playground/
+
+# Interactive Playground
+
+Try the WibeChat API without writing any code. Use simulated responses with no setup, or switch to Live API to call the real API with your own keys.
+
+Open it in a browser: https://developer.wibechat.com/playground/. For the endpoints themselves, see https://developer.wibechat.com/api-reference/index.md

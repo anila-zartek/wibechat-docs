@@ -48,11 +48,11 @@ code,pre{font-family:'JetBrains Mono','Fira Code',monospace}
 [data-theme="dark"] .navbar.scrolled{background:rgba(23,17,48,0.90)}
 .navbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
 .navbar-logo:hover{text-decoration:none}
-.nav-logo-icon{width:32px;height:32px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0}
-.nav-logo-name{font-weight:700;font-size:16px;color:var(--text)}
+.nav-logo-icon{width:34px;height:34px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0}
+.nav-logo-name{font-weight:700;font-size:19px;letter-spacing:-.01em;color:var(--primary)}
 .nav-docs-badge{font-size:11px;font-weight:600;color:var(--text-muted);background:var(--bg-subtle);border:1px solid var(--border);padding:2px 7px;border-radius:6px;margin-left:4px}
 .navbar-links{display:flex;align-items:center;gap:4px;margin-left:16px}
-.navbar-links a{font-size:14px;font-weight:500;color:var(--text-secondary);padding:6px 12px;border-radius:6px;transition:var(--transition);text-decoration:none}
+.navbar-links a{font-size:14.5px;font-weight:500;color:var(--text-secondary);padding:9px 13px;border-radius:100px;transition:var(--transition);text-decoration:none}
 .navbar-links a:hover{color:var(--text);background:var(--bg-subtle);text-decoration:none}
 .navbar-links a.active{color:var(--primary)}
 .navbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -61,13 +61,12 @@ code,pre{font-family:'JetBrains Mono','Fira Code',monospace}
 .search-btn-kbd{background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:11px;padding:1px 5px;margin-left:auto;color:var(--text-muted)}
 .theme-toggle{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:var(--transition)}
 .theme-toggle:hover{border-color:var(--primary);color:var(--primary)}
-.nav-auth{font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;text-decoration:none;white-space:nowrap;transition:var(--transition)}
+.nav-auth{font-size:14px;font-weight:600;padding:8px 18px;border-radius:100px;text-decoration:none;white-space:nowrap;transition:var(--transition)}
 .nav-auth:hover{text-decoration:none}
-.nav-login{color:var(--text-secondary);border:1px solid var(--border);background:var(--bg-subtle)}
-.nav-login:hover{border-color:var(--primary);color:var(--primary)}
-.nav-signup{color:#fff;background:var(--primary);border:1px solid var(--primary)}
-.nav-signup:hover{color:#fff;opacity:.9}
-[data-theme="dark"] .nav-signup,[data-theme="dark"] .nav-signup:hover{color:#171130}
+.nav-login{color:var(--text);border:1px solid var(--border);background:transparent}
+.nav-login:hover{border-color:var(--text-muted);color:var(--text)}
+.nav-signup{color:#fff;background:var(--grad);border:1px solid transparent}
+.nav-signup:hover{color:#fff;box-shadow:0 10px 26px rgba(70,48,155,.32)}
 .mobile-menu-btn{display:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);cursor:pointer;align-items:center;justify-content:center;color:var(--text-secondary)}
 
 /* ---- LAYOUT ---- */
@@ -84,10 +83,9 @@ code,pre{font-family:'JetBrains Mono','Fira Code',monospace}
 .nav-group.collapsed .nav-chevron{transform:rotate(-90deg)}
 .nav-group-links{overflow:hidden;transition:max-height 0.25s ease}
 .nav-group.collapsed .nav-group-links{max-height:0!important}
-.sidebar nav a{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;color:var(--text-secondary);font-size:14px;font-weight:500;transition:var(--transition);position:relative;text-decoration:none}
+.sidebar nav a{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:100px;color:var(--text-secondary);font-size:14px;font-weight:500;transition:var(--transition);position:relative;text-decoration:none}
 .sidebar nav a:hover{background:var(--bg-subtle);color:var(--text);text-decoration:none}
-.sidebar nav a.active{background:var(--primary-light);color:var(--primary);font-weight:600}
-.sidebar nav a.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--primary);border-radius:0 2px 2px 0}
+.sidebar nav a.active{background:var(--grad);color:#fff;font-weight:500}
 .sidebar::-webkit-scrollbar{width:4px}
 .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
@@ -135,6 +133,11 @@ section{padding-top:16px;margin-bottom:48px}
 .section-title{font-size:30px;font-weight:600;color:var(--text);letter-spacing:-0.03em;margin-bottom:8px}
 .section-subtitle{font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--text);margin-top:40px;margin-bottom:12px}
 .section-desc{color:var(--text-secondary);margin-bottom:28px;font-size:15px}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 28px}
+.ai-btn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 Inter,sans-serif;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text-secondary);text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.ai-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.ai-btn svg{flex-shrink:0}
+[data-theme="dark"] .ai-btn{background:transparent}
 p{color:var(--text-secondary);margin-bottom:14px;font-size:15px;line-height:1.75}
 code{background:var(--bg-subtle);color:var(--text);padding:2px 6px;border-radius:4px;font-size:0.875em;border:1px solid var(--border)}
 [data-theme="dark"] code{background:#2A2250;color:#E7E3F2}
@@ -292,7 +295,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .footer-grid{display:grid;grid-template-columns:1fr repeat(3,auto);gap:40px;align-items:start;margin-bottom:36px}
 .footer-brand .logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .footer-brand .flogo{width:30px;height:30px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
-.footer-brand strong{font-size:16px;font-weight:700;color:var(--text)}
+.footer-brand strong{font-size:16px;font-weight:700;color:var(--primary)}
 .footer-brand p{font-size:13px;color:var(--text-muted);line-height:1.5;max-width:220px;margin:0}
 .footer-col h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:12px}
 .footer-col a{display:block;font-size:13.5px;color:var(--text-secondary);margin-bottom:8px;transition:var(--transition);text-decoration:none}
@@ -485,7 +488,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 <nav class="navbar" id="navbar">
   <a class="navbar-logo" href="#hero">
     <div class="nav-logo-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 5.5 L8 18.5 L12 9 L16 18.5 L20 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <span class="nav-logo-name">WibeChat</span>
+    <span class="nav-logo-name">Wibe Chat</span>
     <span class="nav-docs-badge">Docs</span>
   </a>
   <div class="navbar-links" id="navbarLinks">
@@ -532,6 +535,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
         <div class="nav-group-links">
           <a href="#quickstart" data-nav>Quick Start</a>
           <a href="#authentication" data-nav>Authentication</a>
+          <a href="#ai" data-nav>Build with AI</a>
         </div>
       </div>
 
@@ -1347,7 +1351,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 </div>
 <div class="step">
 <h4>Get your API keys</h4>
-<p>You land in the dashboard of your new organization. Open <strong>Profile → API Credentials</strong> and reveal your keys with your login password.</p>
+<p>The last sign-up step, <strong>Your account is ready</strong>, shows your keys. Press <strong>Download keys</strong> to save them as a file of <code>.env</code> lines, the form used in this documentation, or copy a key with its copy icon. Keep them private. Then press <strong>Go to dashboard</strong>. Your keys are always in the dashboard under <strong>Profile → API Credentials</strong>.</p>
 </div>
 </div>
 
@@ -1593,6 +1597,149 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   <a href="#quickstart" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Quick Start</span>
+  </a>
+  <a href="#ai" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Build with AI</span>
+  </a>
+</div>
+</section>
+
+<!-- ============================================================ BUILD WITH AI -->
+<section id="ai">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Getting Started</span><span class="sep"> / </span>
+  <span>Build with AI</span>
+</div>
+<h2 class="section-title">Build with AI</h2>
+<p class="section-desc">Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs, add our rules file, and start from a ready prompt.</p>
+
+<h3 class="section-subtitle">Give your AI the docs</h3>
+<p>Paste one of these links into your AI tool, or tell it to read them before it writes code.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Link</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="/llms-full.txt"><code>developer.wibechat.com/llms-full.txt</code></a></td><td>All of the documentation in one plain-text file. The best single link to give an AI.</td></tr>
+<tr><td><a href="/llms.txt"><code>developer.wibechat.com/llms.txt</code></a></td><td>A short index of the pages, for tools that read one page at a time.</td></tr>
+<tr><td><code>developer.wibechat.com/&lt;page&gt;/index.md</code></td><td>Any page as Markdown, for example <a href="/calling/index.md"><code>/calling/index.md</code></a>.</td></tr>
+</tbody></table></div>
+<p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title.</p>
+
+<h3 class="section-subtitle">Add WibeChat rules to your project</h3>
+<p>A rules file tells your AI tool how to use WibeChat correctly every time: which key to use, to keep keys on the server, which SDK calls exist. Save it where your tool looks for it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tool</th><th>Save the file as</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>CLAUDE.md</code> in your project (or add a line <code>@AGENTS.md</code> to it)</td></tr>
+<tr><td>Cursor</td><td><code>.cursor/rules/wibechat.mdc</code></td></tr>
+<tr><td>GitHub Copilot</td><td><code>.github/copilot-instructions.md</code></td></tr>
+<tr><td>OpenAI Codex, Windsurf, Gemini CLI and others</td><td><code>AGENTS.md</code> in your project</td></tr>
+</tbody></table></div>
+<p>Download: <a href="/ai/AGENTS.md"><code>AGENTS.md</code></a> &middot; <a href="/ai/wibechat.mdc"><code>wibechat.mdc</code></a> (Cursor). Or from your project folder:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code># Codex, Windsurf, Gemini CLI and others
+curl -o AGENTS.md https://developer.wibechat.com/ai/AGENTS.md
+
+# Cursor
+mkdir -p .cursor/rules &amp;&amp; curl -o .cursor/rules/wibechat.mdc https://developer.wibechat.com/ai/wibechat.mdc
+
+# Claude Code
+curl -o AGENTS.md https://developer.wibechat.com/ai/AGENTS.md &amp;&amp; echo &quot;@AGENTS.md&quot; &gt;&gt; CLAUDE.md
+
+# GitHub Copilot
+mkdir -p .github &amp;&amp; curl -o .github/copilot-instructions.md https://developer.wibechat.com/ai/AGENTS.md</code></pre>
+</div>
+
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">If you already have a rules file</span>
+    <p>Add the contents of <code>AGENTS.md</code> to it instead of replacing it.</p>
+  </div>
+</div>
+
+<h3 class="section-subtitle">Ready prompts</h3>
+<p>Copy a prompt into your AI tool and change the parts that differ in your project. Each prompt asks the AI to read the right page first, so it uses real method names instead of guessing.</p>
+<h4>Calls: Flutter app with a Django backend</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>Add WibeChat audio and video calls to my project. My backend is Django (Django REST Framework) and my app is Flutter.
+First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
+
+Backend:
+- Install `wibechat&gt;=0.11.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Create one WibechatClient(api_key=...) and reuse it.
+- Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {&quot;token&quot;: token.access_token, &quot;server_url&quot;: token.server_url}. Return 503 on WibechatAPIError.
+- Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK).
+
+Flutter:
+- Add wibechat_flutter ^0.2.0 and the Android and iOS camera/microphone permissions from the docs.
+- Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
+- Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo.
+- The call key must never be in the Flutter app.
+
+Show me every file you change and how to test a call between two devices.</code></pre>
+</div>
+<h4>Calls: React or Next.js web app</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>Add WibeChat video calls to my React (Next.js) app. Read https://developer.wibechat.com/calling/index.md first.
+
+- Keep the call key (WIBECHAT_CALL_API_KEY, starts with wb_call_) on the server. Do not use a NEXT_PUBLIC_ variable for it.
+- Add a server route POST /api/calls/token that checks the logged-in user, creates a call token with @wibechat/core (new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY }).calls.createToken({ room, identity, name })) using the user&#x27;s own id as identity, and returns { token, serverUrl: &quot;wss://call.wibechat.com&quot; }.
+- In the page, install @wibechat/react, import &#x27;@wibechat/react/styles.css&#x27;, fetch a token from my route and show &lt;CallRoom token={...} serverUrl={...} onLeave={...} /&gt;.
+- Add a &quot;Join call&quot; button and a simple error message if the token request fails.
+
+List the files you change and how to test it with two browser windows.</code></pre>
+</div>
+<h4>Chat: send and show messages from my backend</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
+
+- Install wibechat&gt;=0.11.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
+- Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
+- Use real-time events for new messages instead of polling (the API allows 1,000 requests an hour per key).
+- Handle errors as documented at https://developer.wibechat.com/api-reference/#errors.
+
+Show the changed files and a curl command to test each endpoint.</code></pre>
+</div>
+<h4>Webhooks: receive call and invoice events</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>Add a WibeChat webhook receiver to my backend. Read https://developer.wibechat.com/realtime/index.md (Webhooks) first.
+
+- Add POST /webhooks/wibechat. Read the raw request body before parsing JSON.
+- Verify X-WibeChat-Signature: it looks like t=&lt;unix time&gt;,v1=&lt;hex&gt;; v1 is HMAC-SHA256 of &quot;&lt;t&gt;.&lt;raw body&gt;&quot; with my signing secret from the environment variable WIBECHAT_WEBHOOK_SECRET. Use a constant-time compare and refuse requests older than 5 minutes (return 400).
+- Ignore duplicates using X-WibeChat-Delivery.
+- Handle call.ended (save the call length) and invoice.paid (mark the invoice paid); answer 200 quickly and do slow work in the background.
+- Add tests for a valid signature, a wrong signature and an old timestamp.</code></pre>
+</div>
+<h4>Fix a WibeChat error</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>My WibeChat request fails. Here is the request (without the key) and the full response:
+
+&lt;paste the request and the response here&gt;
+
+Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://developer.wibechat.com/authentication/index.md, then tell me the cause and the fix. Remember: the chat key (wb_chat_) is only for chat and events, the call key (wb_call_) only for calls, and both are sent as Authorization: Bearer &lt;key&gt;.</code></pre>
+</div>
+
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Check what the AI wrote</span>
+    <p>Before you ship, check that no <code>wb_chat_</code> or <code>wb_call_</code> key is in your app or in git, and that call tokens are made on your backend for the logged-in user.</p>
+  </div>
+</div>
+
+<div class="page-nav">
+  <a href="#authentication" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Authentication</span>
   </a>
   <a href="#chat" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -2120,9 +2267,9 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div>
 
 <div class="page-nav">
-  <a href="#authentication" class="page-nav-btn prev">
+  <a href="#ai" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Authentication</span>
+    <span class="page-nav-title">Build with AI</span>
   </a>
   <a href="#calling" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -2716,6 +2863,53 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <p>The SSE connection automatically reconnects with exponential backoff (3s to 60s cap) if the connection drops. You don't need to handle reconnection logic manually.</p>
   </div>
 </div>
+
+<h3 class="section-subtitle" id="webhooks">Webhooks</h3>
+<p>Webhooks tell <strong>your server</strong> when something happens, without keeping a connection open. Add an endpoint in the <a href="https://dashboard.wibechat.com/dashboard/webhooks">dashboard</a> under <strong>Webhooks</strong>: a public <code>https://</code> address and the events you want. Each organization can have up to 5 endpoints.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Event</th><th>Sent when</th><th><code>data</code> fields</th></tr></thead>
+  <tbody>
+    <tr><td><code>call.participant_joined</code></td><td>Someone joined a call</td><td><code>room</code>, <code>room_id</code>, <code>call_type</code>, <code>participant</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>call.participant_left</code></td><td>Someone left a call</td><td>the same</td></tr>
+    <tr><td><code>call.ended</code></td><td>A call ended</td><td><code>room</code>, <code>room_id</code>, <code>call_type</code>, <code>duration_seconds</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>invoice.created</code></td><td>A monthly invoice was created</td><td><code>invoice_id</code>, <code>status</code>, <code>currency</code>, <code>total</code>, <code>period_start</code>, <code>period_end</code>, <code>due_date</code></td></tr>
+    <tr><td><code>invoice.paid</code></td><td>An invoice was paid</td><td>the same</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Each event is a <code>POST</code> with a JSON body:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Request body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"id"</span>: <span class="str">"evt_5c1f0a9b2e7d4c3a8b6f1e2d"</span>,
+  <span class="prop">"type"</span>: <span class="str">"call.ended"</span>,
+  <span class="prop">"created"</span>: <span class="num">1764840000</span>,
+  <span class="prop">"organization"</span>: { <span class="prop">"id"</span>: <span class="num">22</span>, <span class="prop">"name"</span>: <span class="str">"Acme Talk"</span> },
+  <span class="prop">"data"</span>: { <span class="prop">"room"</span>: <span class="str">"acmetalk_room1"</span>, <span class="prop">"room_id"</span>: <span class="str">"RM_xxxxxxxx"</span>, <span class="prop">"call_type"</span>: <span class="str">"video"</span>, <span class="prop">"duration_seconds"</span>: <span class="num">312</span>, <span class="prop">"timestamp"</span>: <span class="num">1764840000</span> }
+}</code></pre>
+</div>
+
+<p>Headers: <code>X-WibeChat-Event</code> (the event name), <code>X-WibeChat-Delivery</code> (the event id, the same on every retry, so you can ignore duplicates) and <code>X-WibeChat-Signature</code>.</p>
+
+<h4>Verify the signature</h4>
+<p><code>X-WibeChat-Signature</code> looks like <code>t=1764840000,v1=5f8e…</code>. <code>v1</code> is an HMAC-SHA256, in hex, of <code>&lt;t&gt;.&lt;raw body&gt;</code> made with the endpoint's signing secret (shown in the dashboard). Compare it with your own, and refuse requests older than 5 minutes:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> hashlib, hmac, time
+
+<span class="kw">def</span> <span class="fn">is_from_wibechat</span>(raw_body: bytes, signature_header: str, secret: str) -&gt; bool:
+    parts = <span class="fn">dict</span>(item.split(<span class="str">"="</span>, <span class="num">1</span>) <span class="kw">for</span> item <span class="kw">in</span> signature_header.split(<span class="str">","</span>))
+    timestamp = <span class="fn">int</span>(parts[<span class="str">"t"</span>])
+    <span class="kw">if</span> <span class="fn">abs</span>(time.time() - timestamp) &gt; <span class="num">300</span>:
+        <span class="kw">return</span> <span class="kw">False</span>
+    expected = hmac.new(secret.encode(), <span class="str">f"{timestamp}."</span>.encode() + raw_body, hashlib.sha256).hexdigest()
+    <span class="kw">return</span> hmac.compare_digest(expected, parts[<span class="str">"v1"</span>])</code></pre>
+</div>
+
+<p>Answer with any <code>2xx</code> status within 8 seconds. Any other answer, or no answer, is retried after 1 minute, 5 minutes and 30 minutes (4 attempts in total). Redirects are not followed. Use <strong>Send test event</strong> in the dashboard to try your endpoint.</p>
 
 <div class="page-nav">
   <a href="#calling" class="page-nav-btn prev">
@@ -4078,7 +4272,7 @@ client = <span class="ty">WibechatClient</span>(
       <div class="footer-brand">
         <div class="logo-row">
           <div class="flogo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5.5 L8 18.5 L12 9 L16 18.5 L20 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <strong>WibeChat</strong>
+          <strong>Wibe Chat</strong>
         </div>
         <p>Add chat and calling to your app in minutes. Production-ready components and APIs. Built by Zartek.</p>
       </div>
@@ -4144,6 +4338,42 @@ let activePlatform = localStorage.getItem('wb-docs-platform') || 'react';
 const PAGE = document.body.dataset.page || '';
 const IS_SPLIT = PAGE !== '';
 const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
+
+// ============================================================
+// FOR AI TOOLS: copy the page as Markdown, or open it in ChatGPT / Claude
+// ============================================================
+function addAiActions() {
+  if (!IS_SPLIT || PAGE === 'home') return;
+  const section = document.getElementById(PAGE);
+  const title = section && section.querySelector('.section-title');
+  if (!title) return;
+  const mdPath = `/${PAGE}/index.md`;
+  const mdUrl = `https://developer.wibechat.com${mdPath}`;
+  const ask = encodeURIComponent(`Read ${mdUrl} (the WibeChat docs for "${title.textContent.trim()}") and help me use it in my project. Keep WibeChat API keys on the server.`);
+  const icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const bar = document.createElement('div');
+  bar.className = 'ai-actions';
+  bar.innerHTML =
+    `<button type="button" class="ai-btn" data-ai-copy>${icon}<span>Copy for AI</span></button>` +
+    `<a class="ai-btn" href="${mdPath}" target="_blank" rel="noopener">View as Markdown</a>` +
+    `<a class="ai-btn" href="https://chatgpt.com/?q=${ask}" target="_blank" rel="noopener">Open in ChatGPT</a>` +
+    `<a class="ai-btn" href="https://claude.ai/new?q=${ask}" target="_blank" rel="noopener">Open in Claude</a>`;
+  const desc = section.querySelector('.section-desc');
+  (desc || title).after(bar);
+  const copyBtn = bar.querySelector('[data-ai-copy]');
+  copyBtn.addEventListener('click', async () => {
+    const label = copyBtn.querySelector('span');
+    try {
+      const text = await (await fetch(mdPath)).text();
+      await navigator.clipboard.writeText(text);
+      label.textContent = 'Copied';
+    } catch (e) {
+      label.textContent = 'Could not copy';
+    }
+    setTimeout(() => { label.textContent = 'Copy for AI'; }, 2000);
+  });
+}
+addAiActions();
 
 // ============================================================
 // DARK MODE
