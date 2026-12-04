@@ -11,6 +11,7 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 |---|---|
 | [`developer.wibechat.com/llms-full.txt`](https://developer.wibechat.com/llms-full.txt) | All of the documentation in one plain-text file. The best single link to give an AI. |
 | [`developer.wibechat.com/llms.txt`](https://developer.wibechat.com/llms.txt) | A short index of the pages, for tools that read one page at a time. |
+| [`developer.wibechat.com/openapi.json`](https://developer.wibechat.com/openapi.json) | The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK. |
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
 Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.

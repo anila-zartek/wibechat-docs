@@ -744,6 +744,7 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 |---|---|
 | [`developer.wibechat.com/llms-full.txt`](https://developer.wibechat.com/llms-full.txt) | All of the documentation in one plain-text file. The best single link to give an AI. |
 | [`developer.wibechat.com/llms.txt`](https://developer.wibechat.com/llms.txt) | A short index of the pages, for tools that read one page at a time. |
+| [`developer.wibechat.com/openapi.json`](https://developer.wibechat.com/openapi.json) | The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK. |
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
 Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.
@@ -1829,6 +1830,8 @@ Page: https://developer.wibechat.com/api-reference/
 
 REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
 
+> **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
+
 > **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
 
 > **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
@@ -2199,8 +2202,8 @@ curl -X POST \
   "room": {
     "name": "standup-room",
     "sid": "RM_abc123",
-    "num_participants": 0,
-    "creation_time": 1718456400
+    "empty_timeout": 300,
+    "max_participants": 10
   }
 }
 ```

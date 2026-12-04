@@ -16,6 +16,7 @@ Writes docs/           (what the site serves: never edit these by hand)
     docs/ai/AGENTS.md            rules file for AI coding tools (from src/ai/AGENTS.md)
     docs/ai/wibechat.mdc         the same rules as a Cursor rule
     docs/api/_docs.json          the pages, cut at their sub-headings, for the docs MCP server (docs/api/mcp.js)
+    docs/openapi.json            the REST API as OpenAPI 3.1 (copied from src/openapi.json)
     docs/sitemap.xml
 
 Files in docs/ that this script does not write (llms.txt) are left alone.
@@ -221,6 +222,8 @@ def main() -> None:
         (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
         full.append(f"\n---\n\nPage: {SITE}/{section['id']}/\n\n" + md.split("\n", 1)[1])
     (OUT / "llms-full.txt").write_text("".join(full), encoding="utf-8")
+
+    shutil.copyfile(ROOT / "src" / "openapi.json", OUT / "openapi.json")
 
     rules = (ROOT / "src" / "ai" / "AGENTS.md").read_text(encoding="utf-8")
     (OUT / "ai").mkdir(exist_ok=True)

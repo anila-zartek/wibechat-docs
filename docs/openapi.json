@@ -1,0 +1,1250 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WibeChat REST API",
+    "version": "1.0.0",
+    "summary": "Chat and audio/video calls for your app.",
+    "description": "The WibeChat gateway API. Every request sends one of your organization's API keys as `Authorization: Bearer <key>`:\n\n- the **chat key** (`wb_chat_...`) for `/org/`, `/chat/...` and the event stream;\n- the **call key** (`wb_call_...`) for `/org/` and `/calls/...`. One call key covers audio and video.\n\nKeep keys on your server: never put them in a browser or mobile app. Get them from the dashboard (https://dashboard.wibechat.com → Profile → API Credentials).\n\nLimit: 1,000 requests an hour per key. Errors are JSON; see https://developer.wibechat.com/api-reference/#errors.",
+    "contact": {
+      "name": "WibeChat",
+      "url": "https://developer.wibechat.com"
+    }
+  },
+  "externalDocs": {
+    "description": "WibeChat developer documentation",
+    "url": "https://developer.wibechat.com"
+  },
+  "servers": [
+    {
+      "url": "https://api.chat.zartek.in/api/gateway",
+      "description": "WibeChat API"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Organization",
+      "description": "Which organization and services a key belongs to."
+    },
+    {
+      "name": "Chat",
+      "description": "Channels, messages, users, presence and file uploads. Use the chat key."
+    },
+    {
+      "name": "Calls",
+      "description": "Call tokens and rooms. Use the call key."
+    },
+    {
+      "name": "Events",
+      "description": "Real-time events (Server-Sent Events). Use the chat key."
+    }
+  ],
+  "paths": {
+    "/org/": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "operationId": "getOrganization",
+        "summary": "Get organization info",
+        "description": "The organization, the kind of key used, and which services are switched on. Works with the chat key or the call key.",
+        "responses": {
+          "200": {
+            "description": "Organization info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgInfo"
+                },
+                "example": {
+                  "organization": {
+                    "id": 16,
+                    "name": "Acme Corp",
+                    "slug": "acme-corp"
+                  },
+                  "credential": {
+                    "service": "CHAT",
+                    "key_prefix": "wb_chat_"
+                  },
+                  "services": {
+                    "chat": true,
+                    "audio": true,
+                    "video": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/chat/channels/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listChannels",
+        "summary": "List channels",
+        "responses": {
+          "200": {
+            "description": "The organization's channels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "channels"
+                  ],
+                  "properties": {
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Channel"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "channels": [
+                    {
+                      "stream_id": 1,
+                      "name": "general",
+                      "description": "General discussion",
+                      "invite_only": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "createChannel",
+        "summary": "Create a channel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChannel"
+              },
+              "example": {
+                "name": "engineering",
+                "description": "Engineering team discussions",
+                "is_private": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Channel created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "channel"
+                  ],
+                  "properties": {
+                    "channel": {
+                      "$ref": "#/components/schemas/CreatedChannel"
+                    }
+                  }
+                },
+                "example": {
+                  "channel": {
+                    "name": "engineering",
+                    "description": "Engineering team discussions",
+                    "is_private": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getMessages",
+        "summary": "Get messages",
+        "description": "Message history, newest first by default. Page with `anchor`; filter by channel and topic.",
+        "parameters": [
+          {
+            "name": "anchor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "newest"
+            },
+            "description": "A message id, or `newest`, `oldest`, `first_unread`."
+          },
+          {
+            "name": "num_before",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500,
+              "default": 50
+            }
+          },
+          {
+            "name": "num_after",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500,
+              "default": 0
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only messages in this channel."
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only messages in this topic (needs `channel`)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "messages"
+                  ],
+                  "properties": {
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Message"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "messages": [
+                    {
+                      "id": 12345,
+                      "type": "stream",
+                      "display_recipient": "general",
+                      "subject": "greetings",
+                      "content": "Hello everyone!",
+                      "sender_id": 42,
+                      "sender_email": "alice@example.com",
+                      "sender_full_name": "Alice",
+                      "timestamp": 1718456400,
+                      "avatar_url": "https://example.com/avatars/alice.png"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "sendMessage",
+        "summary": "Send a message",
+        "description": "Send to a channel (`type: stream`, `to` = channel name, with a `topic`) or as a direct message (`type: direct`, `to` = comma-separated emails).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessage"
+              },
+              "example": {
+                "type": "stream",
+                "to": "general",
+                "content": "Hello everyone!",
+                "topic": "greetings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Message sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "The new message's id."
+                    }
+                  }
+                },
+                "example": {
+                  "id": 12346
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/users/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listUsers",
+        "summary": "List users",
+        "responses": {
+          "200": {
+            "description": "The organization's chat users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "users"
+                  ],
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "users": [
+                    {
+                      "user_id": 42,
+                      "email": "alice@example.com",
+                      "full_name": "Alice",
+                      "is_active": true,
+                      "avatar_url": "https://example.com/avatars/alice.png"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/presence/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getPresence",
+        "summary": "Get user presence",
+        "description": "Online status of every user, keyed by email: `active`, `idle` or `offline`.",
+        "responses": {
+          "200": {
+            "description": "Presence by email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "presences"
+                  ],
+                  "properties": {
+                    "presences": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/Presence"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "presences": {
+                    "alice@example.com": {
+                      "aggregated": {
+                        "status": "active",
+                        "timestamp": 1718456400
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/files/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "uploadFile",
+        "summary": "Upload a file",
+        "description": "Upload a file and get a link to put in a message, for example `[report.pdf](/user_uploads/...)`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "uri"
+                  ],
+                  "properties": {
+                    "uri": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "uri": "/user_uploads/1/abc123/report.pdf"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/calls/token/": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "createCallToken",
+        "summary": "Create a call token",
+        "description": "A short-lived token (JWT) for one person to join one room. Create it on your server for the logged-in user and send only the token to the app, together with the call server address `wss://call.wibechat.com`. Each person needs a unique `identity`: the same identity joining twice drops the first connection.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCallToken"
+              },
+              "example": {
+                "room": "standup-room",
+                "identity": "user-42",
+                "name": "Alice",
+                "ttl": 3600
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Call token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "token"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "JWT. Connect to wss://call.wibechat.com with it."
+                    }
+                  }
+                },
+                "example": {
+                  "token": "eyJhbGciOiJIUzI1NiIs..."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/CallsUnavailable"
+          }
+        }
+      }
+    },
+    "/calls/rooms/": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "listRooms",
+        "summary": "List active rooms",
+        "responses": {
+          "200": {
+            "description": "Rooms with people in them now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "rooms"
+                  ],
+                  "properties": {
+                    "rooms": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Room"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "rooms": [
+                    {
+                      "name": "standup-room",
+                      "sid": "RM_abc123",
+                      "num_participants": 3,
+                      "creation_time": 1718456400,
+                      "metadata": ""
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/CallsUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "createRoom",
+        "summary": "Create a room",
+        "description": "Optional: a room is also created when the first person joins with a token. Use this to set a limit or how long an empty room stays open.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoom"
+              },
+              "example": {
+                "name": "standup-room",
+                "max_participants": 10,
+                "empty_timeout": 300
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Room created (or already there)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "room"
+                  ],
+                  "properties": {
+                    "room": {
+                      "$ref": "#/components/schemas/CreatedRoom"
+                    }
+                  }
+                },
+                "example": {
+                  "room": {
+                    "name": "standup-room",
+                    "sid": "RM_abc123",
+                    "empty_timeout": 300,
+                    "max_participants": 10
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/CallsUnavailable"
+          }
+        }
+      }
+    },
+    "/events/stream/": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "operationId": "streamEvents",
+        "summary": "Real-time events (Server-Sent Events)",
+        "description": "A Server-Sent Events stream of new messages, typing, presence and more. Browsers' EventSource cannot send headers, so this endpoint takes the chat key in the `api_key` query parameter: open it from your server, or through a route on your server that adds the key. Each event is JSON with `type` and `payload`; see https://developer.wibechat.com/realtime/.",
+        "security": [
+          {
+            "apiKeyQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "api_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Your chat key (wb_chat_...)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An event stream that stays open",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "data: {\"type\": \"message\", \"payload\": {\"id\": 12346, \"content\": \"Hello\"}}\n\n"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your chat key (wb_chat_...) or call key (wb_call_...), depending on the endpoint."
+      },
+      "apiKeyQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "api_key",
+        "description": "Your chat key, for the event stream only."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "Most errors have `detail`; chat and call service errors have `error`.",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "description": "Each invalid field with its messages.",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "OrgInfo": {
+        "type": "object",
+        "required": [
+          "organization",
+          "credential",
+          "services"
+        ],
+        "properties": {
+          "organization": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            }
+          },
+          "credential": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "enum": [
+                  "CHAT",
+                  "CALL",
+                  "AUDIO",
+                  "VIDEO"
+                ],
+                "description": "AUDIO and VIDEO are older keys that still work."
+              },
+              "key_prefix": {
+                "type": "string"
+              }
+            }
+          },
+          "services": {
+            "type": "object",
+            "properties": {
+              "chat": {
+                "type": "boolean"
+              },
+              "audio": {
+                "type": "boolean"
+              },
+              "video": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Channel": {
+        "type": "object",
+        "properties": {
+          "stream_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "invite_only": {
+            "type": "boolean",
+            "description": "True for a private channel."
+          }
+        },
+        "additionalProperties": true
+      },
+      "CreateChannel": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          },
+          "is_private": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "CreatedChannel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "is_private": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "stream",
+              "private"
+            ]
+          },
+          "display_recipient": {
+            "description": "Channel name, or the list of people in a direct message.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "description": "The topic."
+          },
+          "content": {
+            "type": "string",
+            "description": "The message as HTML."
+          },
+          "sender_id": {
+            "type": "integer"
+          },
+          "sender_email": {
+            "type": "string"
+          },
+          "sender_full_name": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix time in seconds."
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "SendMessage": {
+        "type": "object",
+        "required": [
+          "to",
+          "content"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "stream",
+              "direct"
+            ],
+            "default": "stream"
+          },
+          "to": {
+            "type": "string",
+            "description": "Channel name (stream) or comma-separated emails (direct)."
+          },
+          "content": {
+            "type": "string",
+            "description": "Markdown."
+          },
+          "topic": {
+            "type": "string",
+            "default": "",
+            "description": "Topic, for channel messages."
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "Presence": {
+        "type": "object",
+        "properties": {
+          "aggregated": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "idle",
+                  "offline"
+                ]
+              },
+              "timestamp": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "CreateCallToken": {
+        "type": "object",
+        "required": [
+          "room",
+          "identity"
+        ],
+        "properties": {
+          "room": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "identity": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Unique per person; take it from your login, not from the app."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Name shown in the call."
+          },
+          "ttl": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 86400,
+            "default": 3600,
+            "description": "Seconds the token stays valid."
+          }
+        }
+      },
+      "Room": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sid": {
+            "type": "string"
+          },
+          "num_participants": {
+            "type": "integer"
+          },
+          "creation_time": {
+            "type": "integer",
+            "description": "Unix time in seconds."
+          },
+          "metadata": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateRoom": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "empty_timeout": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 300,
+            "description": "Seconds an empty room stays open."
+          },
+          "max_participants": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "0 = no limit."
+          }
+        }
+      },
+      "CreatedRoom": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sid": {
+            "type": "string"
+          },
+          "empty_timeout": {
+            "type": "integer"
+          },
+          "max_participants": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "No key, a wrong or regenerated key, or a disabled key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "Invalid or inactive API key."
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The key is for the other service (a chat key on /calls/, or a call key on /chat/), or the service is off for your organization.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "You do not have permission to perform this action."
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "More than 1,000 requests in an hour with this key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "detail": "Request was throttled. Expected available in 120 seconds."
+            }
+          }
+        }
+      },
+      "ChatError": {
+        "description": "The chat service refused the request; the reason follows the colon.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Chat error: Stream 'nope' does not exist"
+            }
+          }
+        }
+      },
+      "CallsUnavailable": {
+        "description": "Calls are not set up for your organization, or the call service is unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Calling is not set up on the server."
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "A field is missing or not valid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "example": {
+              "content": [
+                "This field is required."
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

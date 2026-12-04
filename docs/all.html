@@ -945,6 +945,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <tbody>
 <tr><td><a href="/llms-full.txt"><code>developer.wibechat.com/llms-full.txt</code></a></td><td>All of the documentation in one plain-text file. The best single link to give an AI.</td></tr>
 <tr><td><a href="/llms.txt"><code>developer.wibechat.com/llms.txt</code></a></td><td>A short index of the pages, for tools that read one page at a time.</td></tr>
+<tr><td><a href="/openapi.json"><code>developer.wibechat.com/openapi.json</code></a></td><td>The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK.</td></tr>
 <tr><td><code>developer.wibechat.com/&lt;page&gt;/index.md</code></td><td>Any page as Markdown, for example <a href="/calling/index.md"><code>/calling/index.md</code></a>.</td></tr>
 </tbody></table></div>
 <p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title.</p>
@@ -2353,6 +2354,14 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 <h2 class="section-title">API Reference</h2>
 <p class="section-desc">REST API endpoints for direct integration. Base URL: <code>https://api.chat.zartek.in</code></p>
 
+<div class="callout tip">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">OpenAPI file</span>
+    <p>Every endpoint below is also in <a href="/openapi.json"><code>openapi.json</code></a> (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as <code>openapi-generator</code>.</p>
+  </div>
+</div>
+
 <div class="callout info">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
   <div class="callout-body">
@@ -2811,8 +2820,8 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   <span class="prop">"room"</span>: {
     <span class="prop">"name"</span>: <span class="str">"standup-room"</span>,
     <span class="prop">"sid"</span>: <span class="str">"RM_abc123"</span>,
-    <span class="prop">"num_participants"</span>: <span class="num">0</span>,
-    <span class="prop">"creation_time"</span>: <span class="num">1718456400</span>
+    <span class="prop">"empty_timeout"</span>: <span class="num">300</span>,
+    <span class="prop">"max_participants"</span>: <span class="num">10</span>
   }
 }</code></pre>
     </div>
