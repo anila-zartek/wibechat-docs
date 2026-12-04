@@ -3,6 +3,8 @@
 
 REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
 
+> **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
+
 > **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
 
 > **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
@@ -373,8 +375,8 @@ curl -X POST \
   "room": {
     "name": "standup-room",
     "sid": "RM_abc123",
-    "num_participants": 0,
-    "creation_time": 1718456400
+    "empty_timeout": 300,
+    "max_participants": 10
   }
 }
 ```

@@ -37,6 +37,7 @@ Docs MCP server (search and read the docs from your AI tool): https://developer.
 ## REST API essentials
 
 - Base URL: `https://api.chat.zartek.in/api/gateway/`
+- Full machine-readable description (OpenAPI 3.1): https://developer.wibechat.com/openapi.json
 - Call token: `POST calls/token/` with the call key, body `{"room": "...", "identity": "...", "name": "..."}`.
 - Send a message: `POST chat/messages/` with the chat key, body `{"to": "<channel>", "content": "...", "topic": "..."}`.
 - Limit: 1,000 requests an hour per key (HTTP 429 past it; use real-time events instead of polling).
