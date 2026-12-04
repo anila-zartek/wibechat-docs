@@ -78,7 +78,7 @@ code,pre{font-family:'JetBrains Mono','Fira Code',monospace}
 .nav-group.collapsed .nav-group-links{max-height:0!important}
 .sidebar nav a{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:100px;color:var(--text-secondary);font-size:14px;font-weight:500;transition:var(--transition);position:relative;text-decoration:none}
 .sidebar nav a:hover{background:var(--bg-subtle);color:var(--text);text-decoration:none}
-.sidebar nav a.active{background:var(--text);color:var(--bg);font-weight:500}
+.sidebar nav a.active{background:var(--grad);color:#fff;font-weight:500}
 .sidebar::-webkit-scrollbar{width:4px}
 .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
