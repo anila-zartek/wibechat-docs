@@ -11,6 +11,10 @@ Writes docs/           (what the site serves: never edit these by hand)
     docs/assets/docs.css         the page styles
     docs/assets/docs.js          the page script
     docs/all.html                every section in one file, read by the search box
+    docs/<section>/index.md      each page as Markdown, for AI tools
+    docs/llms-full.txt           every page as Markdown in one file, for AI tools
+    docs/ai/AGENTS.md            rules file for AI coding tools (from src/ai/AGENTS.md)
+    docs/ai/wibechat.mdc         the same rules as a Cursor rule
     docs/sitemap.xml
 
 Files in docs/ that this script does not write (llms.txt) are left alone.
@@ -21,6 +25,8 @@ import html
 import re
 import shutil
 from pathlib import Path
+
+from markdown_export import section_markdown
 
 ROOT = Path(__file__).parent
 SOURCE = ROOT / "src" / "index.html"
@@ -180,6 +186,46 @@ def main() -> None:
     )
     (OUT / "all.html").write_text(all_html, encoding="utf-8")
 
+    # --- for AI tools: each page as Markdown, all of it in one file, the rules file ----
+    def absolute(href: str) -> str:
+        if href.startswith("#"):
+            target = href[1:]
+            if target in ("", "top", "hero"):
+                return f"{SITE}/"
+            if target in section_ids:
+                return f"{SITE}/{target}/"
+            if target in owner:
+                return f"{SITE}/{owner[target]}/#{target}"
+            return ""
+        if href.startswith("/"):
+            return SITE + href
+        return href
+
+    full = [
+        "# WibeChat documentation (full text)\n\n"
+        "> WibeChat adds chat and audio/video calling to your app. You sign up, get a chat key (`wb_chat_`) and a call key "
+        "(`wb_call_`), and use an SDK or the REST API. Keep keys on your server.\n\n"
+        f"Source: {SITE}. Each page is also at {SITE}/<page>/index.md. Rules for AI coding tools: {SITE}/ai/AGENTS.md\n"
+    ]
+    for section in sections:
+        if section["id"] == "playground":  # an interactive page: nothing an AI can read
+            md = (f"# {section['title']}\n\n{section['description']}\n\n"
+                  f"Open it in a browser: {SITE}/playground/. For the endpoints themselves, see {SITE}/api-reference/index.md\n")
+        else:
+            md = section_markdown(section["html"], absolute)
+        md = f"<!-- {SITE}/{section['id']}/ -->\n" + md
+        (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
+        full.append(f"\n---\n\nPage: {SITE}/{section['id']}/\n\n" + md.split("\n", 1)[1])
+    (OUT / "llms-full.txt").write_text("".join(full), encoding="utf-8")
+
+    rules = (ROOT / "src" / "ai" / "AGENTS.md").read_text(encoding="utf-8")
+    (OUT / "ai").mkdir(exist_ok=True)
+    (OUT / "ai" / "AGENTS.md").write_text(rules, encoding="utf-8")
+    (OUT / "ai" / "wibechat.mdc").write_text(
+        "---\ndescription: How to use WibeChat (chat and audio/video calls) in this project\nalwaysApply: true\n---\n\n" + rules,
+        encoding="utf-8",
+    )
+
     urls = ["/"] + [f'/{s["id"]}/' for s in sections]
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -187,6 +233,7 @@ def main() -> None:
     )
     (OUT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
 
+    print(f"Markdown for AI: {len(sections)} pages, llms-full.txt ({len(''.join(full)) // 1024} KB), ai/AGENTS.md, ai/wibechat.mdc")
     print(f"Built {len(sections) + 1} pages into {OUT.relative_to(ROOT)}/: home, " + ", ".join(s["id"] for s in sections))
 
 

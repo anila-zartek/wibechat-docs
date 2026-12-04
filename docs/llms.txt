@@ -2,27 +2,29 @@
 
 > WibeChat lets you add chat and audio/video calling to your app. You sign up, get an API key per service, and use an SDK or the REST API.
 
-Each link below is one page of the documentation.
+Each link below is one page of the documentation, as Markdown. All pages in one file: https://developer.wibechat.com/llms-full.txt
+Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.mdc or .github/copilot-instructions.md): https://developer.wibechat.com/ai/AGENTS.md
 
 ## Start here
 
-- [Quick Start](https://developer.wibechat.com/quickstart/): install an SDK and send the first message or start the first call
-- [Authentication](https://developer.wibechat.com/authentication/): create an account, log in, and use the chat key (`wb_chat_`) and the call key (`wb_call_`)
+- [Quick Start](https://developer.wibechat.com/quickstart/index.md): install an SDK and send the first message or start the first call
+- [Authentication](https://developer.wibechat.com/authentication/index.md): create an account, log in, and use the chat key (`wb_chat_`) and the call key (`wb_call_`)
+- [Build with AI](https://developer.wibechat.com/ai/index.md): ready prompts and rules files for AI coding tools
 
 ## Guides
 
-- [Chat Integration](https://developer.wibechat.com/chat/): channels, messages, users, presence, file uploads
-- [Calling Integration](https://developer.wibechat.com/calling/): call tokens, rooms, audio and video calls
-- [Real-time Events](https://developer.wibechat.com/realtime/): live events over Server-Sent Events
-- [Webhooks](https://developer.wibechat.com/realtime/#webhooks): signed POST requests to your server for call and invoice events
+- [Chat Integration](https://developer.wibechat.com/chat/index.md): channels, messages, users, presence, file uploads
+- [Calling Integration](https://developer.wibechat.com/calling/index.md): call tokens, rooms, audio and video calls
+- [Real-time Events](https://developer.wibechat.com/realtime/index.md): live events over Server-Sent Events
+- [Webhooks](https://developer.wibechat.com/realtime/index.md#webhooks): signed POST requests to your server for call and invoice events
 
 ## Reference
 
-- [API Reference](https://developer.wibechat.com/api-reference/): REST endpoints under `https://api.chat.zartek.in/api/gateway/`
-- [Errors](https://developer.wibechat.com/api-reference/#errors): every error message, what it means and how to fix it
-- [SDK Reference](https://developer.wibechat.com/sdk-reference/): components, hooks and client methods
-- [Configuration](https://developer.wibechat.com/configuration/): environment variables and options
-- [Changelog](https://developer.wibechat.com/changelog/): what changed in each SDK release
+- [API Reference](https://developer.wibechat.com/api-reference/index.md): REST endpoints under `https://api.chat.zartek.in/api/gateway/`
+- [Errors](https://developer.wibechat.com/api-reference/index.md#errors): every error message, what it means and how to fix it
+- [SDK Reference](https://developer.wibechat.com/sdk-reference/index.md): components, hooks and client methods
+- [Configuration](https://developer.wibechat.com/configuration/index.md): environment variables and options
+- [Changelog](https://developer.wibechat.com/changelog/index.md): what changed in each SDK release
 
 ## Key facts
 
