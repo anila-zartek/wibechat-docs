@@ -8,6 +8,7 @@ alwaysApply: true
 This project uses WibeChat for chat and/or audio and video calls.
 Full documentation for AI tools: https://developer.wibechat.com/llms-full.txt
 Each docs page is also available as Markdown: add `index.md` to its address, for example https://developer.wibechat.com/calling/index.md
+Docs MCP server (search and read the docs from your AI tool): https://developer.wibechat.com/mcp
 
 ## Keys
 

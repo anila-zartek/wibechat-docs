@@ -1,7 +1,7 @@
 <!-- https://developer.wibechat.com/ai/ -->
 # Build with AI
 
-Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs, add our rules file, and start from a ready prompt.
+Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.
 
 ## Give your AI the docs
 
@@ -14,6 +14,88 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
 Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.
+
+## Connect the docs to your AI tool (MCP)
+
+The WibeChat docs are also an MCP server. Connect it once and your AI tool can search and read the docs itself whenever you ask a WibeChat question, so its answers come from the current docs. It is free, needs no key, and only reads the documentation.
+
+Server address: `https://developer.wibechat.com/mcp` (HTTP).
+
+### Claude Code
+
+```bash
+claude mcp add --transport http wibechat-docs https://developer.wibechat.com/mcp
+```
+
+### Cursor
+
+`.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "wibechat-docs": {
+      "url": "https://developer.wibechat.com/mcp"
+    }
+  }
+}
+```
+
+### VS Code (GitHub Copilot)
+
+`.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "wibechat-docs": {
+      "type": "http",
+      "url": "https://developer.wibechat.com/mcp"
+    }
+  }
+}
+```
+
+### Windsurf
+
+`~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "wibechat-docs": {
+      "serverUrl": "https://developer.wibechat.com/mcp"
+    }
+  }
+}
+```
+
+### Gemini CLI
+
+`~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "wibechat-docs": {
+      "httpUrl": "https://developer.wibechat.com/mcp"
+    }
+  }
+}
+```
+
+### Claude (desktop app and claude.ai)
+
+Open **Settings → Connectors → Add custom connector**, name it `WibeChat Docs` and paste the server address.
+
+| Tool the AI can use | What it does |
+|---|---|
+| `search_wibechat_docs` | Finds the parts of the docs that answer a question, with links. Can prefer one platform (React, Python, Flutter, REST API, Django, FastAPI). |
+| `get_wibechat_page` | Reads a whole page, such as `calling` or `api-reference`. |
+| `list_wibechat_pages` | Lists all pages. |
+| `get_wibechat_integration_rules` | Returns the rules in `AGENTS.md`: which key to use, keeping keys on the server, the real SDK methods. |
+
+Then just ask, for example: *“Using the WibeChat docs, add a call token endpoint to my FastAPI app.”*
 
 ## Add WibeChat rules to your project
 

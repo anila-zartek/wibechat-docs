@@ -15,6 +15,7 @@ Writes docs/           (what the site serves: never edit these by hand)
     docs/llms-full.txt           every page as Markdown in one file, for AI tools
     docs/ai/AGENTS.md            rules file for AI coding tools (from src/ai/AGENTS.md)
     docs/ai/wibechat.mdc         the same rules as a Cursor rule
+    docs/api/_docs.json          the pages, cut at their sub-headings, for the docs MCP server (docs/api/mcp.js)
     docs/sitemap.xml
 
 Files in docs/ that this script does not write (llms.txt) are left alone.
@@ -22,6 +23,7 @@ Only the Python standard library is used.
 """
 import hashlib
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -207,12 +209,14 @@ def main() -> None:
         "(`wb_call_`), and use an SDK or the REST API. Keep keys on your server.\n\n"
         f"Source: {SITE}. Each page is also at {SITE}/<page>/index.md. Rules for AI coding tools: {SITE}/ai/AGENTS.md\n"
     ]
+    pages_md: dict[str, str] = {}
     for section in sections:
         if section["id"] == "playground":  # an interactive page: nothing an AI can read
             md = (f"# {section['title']}\n\n{section['description']}\n\n"
                   f"Open it in a browser: {SITE}/playground/. For the endpoints themselves, see {SITE}/api-reference/index.md\n")
         else:
             md = section_markdown(section["html"], absolute)
+        pages_md[section["id"]] = md
         md = f"<!-- {SITE}/{section['id']}/ -->\n" + md
         (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
         full.append(f"\n---\n\nPage: {SITE}/{section['id']}/\n\n" + md.split("\n", 1)[1])
@@ -225,6 +229,50 @@ def main() -> None:
         "---\ndescription: How to use WibeChat (chat and audio/video calls) in this project\nalwaysApply: true\n---\n\n" + rules,
         encoding="utf-8",
     )
+
+    # --- for the docs MCP server: every page, cut at its sub-headings ---------------
+    chunks = []
+    for section in sections:
+        sid, md = section["id"], pages_md[section["id"]]
+        anchors = {plain(t): i for i, t in re.findall(r'<h3[^>]*\bid="([^"]+)"[^>]*>(.*?)</h3>', section["html"], flags=re.S)}
+        parts = re.split(r"(?m)^## ", md)
+        intro = parts[0].strip()
+        if intro:
+            chunks.append({"page": sid, "title": section["title"], "heading": section["title"],
+                           "url": f"{SITE}/{sid}/", "text": intro})
+        for part in parts[1:]:
+            heading, _, body = part.partition("\n")
+            heading = heading.strip()
+            anchor = anchors.get(re.sub(r"`", "", heading)) or anchors.get(heading)
+            chunks.append({"page": sid, "title": section["title"], "heading": heading,
+                           "url": f"{SITE}/{sid}/" + (f"#{anchor}" if anchor else ""),
+                           "text": f"## {heading}\n{body}".strip()})
+    # Long pieces (one block per platform) are cut again at each platform, so a search
+    # returns the Python part without the React, Flutter and REST ones.
+    marker = re.compile(r"(?m)^\*\*((?:Framework: )?[A-Z][A-Za-z ]+)\*\*$")
+    split = []
+    for c in chunks:
+        bits = marker.split(c["text"])
+        if len(c["text"]) <= 5000 or len(bits) < 3:
+            split.append(c)
+            continue
+        head = bits[0].strip()
+        if head:
+            split.append({**c, "text": head})
+        for name, body in zip(bits[1::2], bits[2::2]):
+            split.append({**c, "heading": f"{c['heading']} ({name})", "text": f"## {c['heading']} ({name})\n{body.strip()}"})
+    chunks = split
+    chunks.append({"page": "rules", "title": "Rules for AI coding tools", "heading": "WibeChat integration rules",
+                   "url": f"{SITE}/ai/AGENTS.md", "text": rules})
+    (OUT / "api").mkdir(exist_ok=True)
+    (OUT / "api" / "_docs.json").write_text(json.dumps({
+        "site": SITE,
+        "pages": [{"id": s["id"], "title": s["title"], "description": s["description"], "url": f"{SITE}/{s['id']}/",
+                   "markdown": pages_md[s["id"]]} for s in sections],
+        "rules": rules,
+        "chunks": chunks,
+    }, ensure_ascii=False), encoding="utf-8")
+    print(f"MCP index: {len(chunks)} pieces in api/_docs.json")
 
     urls = ["/"] + [f'/{s["id"]}/' for s in sections]
     sitemap = (

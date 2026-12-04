@@ -3,6 +3,7 @@
 > WibeChat lets you add chat and audio/video calling to your app. You sign up, get an API key per service, and use an SDK or the REST API.
 
 Each link below is one page of the documentation, as Markdown. All pages in one file: https://developer.wibechat.com/llms-full.txt
+Docs MCP server (HTTP, no key; tools: search_wibechat_docs, get_wibechat_page, list_wibechat_pages, get_wibechat_integration_rules): https://developer.wibechat.com/mcp
 Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.mdc or .github/copilot-instructions.md): https://developer.wibechat.com/ai/AGENTS.md
 
 ## Start here
