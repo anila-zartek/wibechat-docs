@@ -7,8 +7,10 @@ Setup guides and configuration reference.
 
 | Variable | Required | Description |
 |---|---|---|
-| `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY` | Required | Your chat key from the [Admin Portal](https://dashboard.wibechat.com) (`wb_chat_` prefix) |
-| `NEXT_PUBLIC_WIBECHAT_CALL_API_KEY` | Optional | Your call key (`wb_call_` prefix), for audio and video calling |
+| `WIBECHAT_CHAT_API_KEY` | Required | Your chat key from the [dashboard](https://dashboard.wibechat.com) (`wb_chat_` prefix). Server only. |
+| `WIBECHAT_CALL_API_KEY` | Optional | Your call key (`wb_call_` prefix), for audio and video calls. Server only. |
+
+Never give these a `NEXT_PUBLIC_` prefix or put them in browser or mobile app code. Older guides used `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY`: move the key to the server as shown in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
 > **Client-side API keys:** The `wb_chat_` API key is a publishable key and is safe to expose in the browser (prefixed with `NEXT_PUBLIC_`). The gateway enforces rate limits and permissions per organization. For additional security, you can proxy API calls through your backend.
 
@@ -16,8 +18,8 @@ Setup guides and configuration reference.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `apiKey` | `string` | Required | — | Your WibeChat API key. |
-| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL |
+| `apiKey` | `string` | Required | — | In a browser app, any text (for example `"wb_proxy"`) together with `baseUrl` pointing at your own server route that adds the real key. Never pass a real key here in code that runs in the browser. |
+| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL. In a browser app, set it to your own site (`window.location.origin`) so requests go through your server route, which adds the key. |
 | `timeout` | `number` | Optional | `30000` | Request timeout in milliseconds |
 | `connectRealTime` | `boolean` | Optional | `false` | Auto-connect to SSE on mount |
 | `colorScheme` | `'light' \| 'dark' \| 'auto'` | Optional | `'light'` | Color scheme for built-in components |
@@ -31,7 +33,8 @@ Override the default theme by passing a `theme` object to `WibeChatProvider`, or
 
 ```tsx
 <WibeChatProvider
-  apiKey="wb_chat_xxxxxxxxxxxx"
+  apiKey="wb_proxy"
+  baseUrl={baseUrl} // your own site, as in the Quick Start
   theme={{
     colorPrimary: '#0E7C86',
     colorPrimaryHover: '#096169',

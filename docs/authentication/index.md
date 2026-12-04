@@ -78,25 +78,27 @@ All requests to the WibeChat gateway require the API key in the `Authorization` 
 
 **React**
 
+Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the [Quick Start](https://developer.wibechat.com/quickstart/) for a chat route and a call token route.
+
+`app/api/channels/route.ts`:
+
 ```typescript
 import { WibeChatClient } from '@wibechat/core';
 
-// The SDK handles auth headers automatically
-const client = new WibeChatClient({
-  apiKey: 'wb_chat_xxxxxxxxxxxx',
-});
+// Server only: the SDK adds the Authorization header for you.
+const chat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY! });
 
-// Or use the React provider (handles it for you)
-<WibeChatProvider apiKey="wb_chat_xxxxxxxxxxxx">
-  {children}
-</WibeChatProvider>
+export async function GET() {
+  const channels = await chat.chat.getChannels();
+  return Response.json({ channels });
+}
 ```
 
 ```typescript
-// All API requests use Bearer token auth
+// Without the SDK: every request sends the key as a Bearer token (server only).
 const response = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
   headers: {
-    'Authorization': 'Bearer wb_chat_xxxxxxxxxxxx',
+    Authorization: `Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`,
     'Content-Type': 'application/json',
   },
 });
@@ -133,7 +135,7 @@ import { WibeChatClient } from '@wibechat/core';
 
 // The SDK handles auth headers automatically
 const client = new WibeChatClient({
-  apiKey: 'wb_chat_xxxxxxxxxxxx',
+  apiKey: process.env.WIBECHAT_CHAT_API_KEY,
 });
 
 // Or use raw HTTP with Bearer token
@@ -157,7 +159,7 @@ Joining a call room requires a call token. Generate one using `client.calls.crea
 ```typescript
 import { WibeChatClient } from '@wibechat/core';
 
-const client = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 // Generate a call token
 const token = await client.calls.createToken({

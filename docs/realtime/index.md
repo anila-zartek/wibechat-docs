@@ -8,16 +8,18 @@ Subscribe to live events via Server-Sent Events (SSE) for messages, typing indic
 Enable real-time events either via the provider prop or manually via the client.
 
 ```typescript
-// Option 1: Via the provider (auto-connects on mount)
+// Option 1, in the browser: via the provider (connects on mount). Requests go
+// through your own /api/gateway route, which adds the key (see the Quick Start).
 <WibeChatProvider
-  apiKey="wb_chat_xxxxxxxxxxxx"
+  apiKey="wb_proxy"
+  baseUrl={window.location.origin}
   connectRealTime={true}
 >
   {children}
 </WibeChatProvider>
 
-// Option 2: Manual connection via core client
-const client = new WibeChatClient({ apiKey: 'wb_chat_xxxxxxxxxxxx' });
+// Option 2, on your server (Node.js): the core client with your chat key
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.connectRealTime();
 ```
 
