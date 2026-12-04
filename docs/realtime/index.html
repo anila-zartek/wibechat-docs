@@ -252,8 +252,38 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>call.ended</code></td><td>A call ended</td><td><code>room</code>, <code>room_id</code>, <code>call_type</code>, <code>duration_seconds</code>, <code>timestamp</code></td></tr>
     <tr><td><code>invoice.created</code></td><td>A monthly invoice was created</td><td><code>invoice_id</code>, <code>status</code>, <code>currency</code>, <code>total</code>, <code>period_start</code>, <code>period_end</code>, <code>due_date</code></td></tr>
     <tr><td><code>invoice.paid</code></td><td>An invoice was paid</td><td>the same</td></tr>
+    <tr><td><code>chat.message.created</code></td><td>A chat message was sent</td><td><code>message</code>: <code>id</code>, <code>type</code> (<code>channel</code> or <code>direct</code>), <code>channel</code>, <code>channel_id</code>, <code>topic</code>, <code>recipients</code> (direct only), <code>content</code> (HTML), <code>sender</code> (<code>id</code>, <code>email</code>, <code>name</code>), <code>sent_by_api</code>, <code>timestamp</code></td></tr>
+    <tr><td><code>chat.message.updated</code></td><td>A chat message was edited, or moved to another topic</td><td><code>message_id</code>, <code>message_ids</code>, <code>content</code>, <code>topic</code>, <code>previous_topic</code>, <code>channel_id</code>, <code>edited_by</code>, <code>edited_at</code></td></tr>
+    <tr><td><code>chat.message.deleted</code></td><td>A chat message was deleted</td><td><code>message_ids</code>, <code>type</code>, <code>channel_id</code>, <code>topic</code></td></tr>
+    <tr><td><code>chat.channel.created</code></td><td>A chat channel was created</td><td><code>channel</code>: <code>id</code>, <code>name</code>, <code>description</code>, <code>private</code></td></tr>
   </tbody>
 </table>
+</div>
+
+<h4>Chat events</h4>
+<p>Chat events cover what your organization's chat account can see: messages in public channels and in channels it belongs to, and direct messages to or from it. Messages your own server sends through the API arrive too, with <code>"sent_by_api": true</code>: check it before replying to a message, or a reply would trigger itself. Events are sent within seconds; if WibeChat is restarting, events from those seconds may not be sent, so use <a href="/api-reference/">Get messages</a> to catch up when you need every message.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">chat.message.created</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  &quot;id&quot;: &quot;evt_9a2b7c4d1e0f3a6b5c8d7e2f&quot;,
+  &quot;type&quot;: &quot;chat.message.created&quot;,
+  &quot;created&quot;: 1764840000,
+  &quot;organization&quot;: { &quot;id&quot;: 22, &quot;name&quot;: &quot;Acme Talk&quot; },
+  &quot;data&quot;: {
+    &quot;message&quot;: {
+      &quot;id&quot;: 12346,
+      &quot;type&quot;: &quot;channel&quot;,
+      &quot;channel&quot;: &quot;general&quot;,
+      &quot;channel_id&quot;: 3,
+      &quot;topic&quot;: &quot;greetings&quot;,
+      &quot;recipients&quot;: null,
+      &quot;content&quot;: &quot;&lt;p&gt;Hello everyone!&lt;/p&gt;&quot;,
+      &quot;sender&quot;: { &quot;id&quot;: 42, &quot;email&quot;: &quot;alice@example.com&quot;, &quot;name&quot;: &quot;Alice&quot; },
+      &quot;sent_by_api&quot;: false,
+      &quot;timestamp&quot;: 1764840000
+    }
+  }
+}</code></pre>
 </div>
 
 <p>Each event is a <code>POST</code> with a JSON body:</p>
