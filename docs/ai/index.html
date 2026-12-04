@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Build with AI | WibeChat Docs</title>
-<meta name="description" content="Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs, add our rules file, and start from a ready prompt.">
+<meta name="description" content="Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.">
 <link rel="canonical" href="https://developer.wibechat.com/ai/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/docs.css?v=d445a92b64">
@@ -146,7 +146,7 @@
   <span>Build with AI</span>
 </div>
 <h2 class="section-title">Build with AI</h2>
-<p class="section-desc">Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs, add our rules file, and start from a ready prompt.</p>
+<p class="section-desc">Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.</p>
 
 <h3 class="section-subtitle" id="ai-give-your-ai-the-docs">Give your AI the docs</h3>
 <p>Paste one of these links into your AI tool, or tell it to read them before it writes code.</p>
@@ -158,6 +158,76 @@
 <tr><td><code>developer.wibechat.com/&lt;page&gt;/index.md</code></td><td>Any page as Markdown, for example <a href="/calling/index.md"><code>/calling/index.md</code></a>.</td></tr>
 </tbody></table></div>
 <p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title.</p>
+
+<h3 class="section-subtitle" id="ai-connect-the-docs-to-your-ai-tool-mcp">Connect the docs to your AI tool (MCP)</h3>
+<p>The WibeChat docs are also an MCP server. Connect it once and your AI tool can search and read the docs itself whenever you ask a WibeChat question, so its answers come from the current docs. It is free, needs no key, and only reads the documentation.</p>
+<p>Server address: <code>https://developer.wibechat.com/mcp</code> (HTTP).</p>
+<h4>Claude Code</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>claude mcp add --transport http wibechat-docs https://developer.wibechat.com/mcp</code></pre>
+</div>
+
+<h4>Cursor</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.cursor/mcp.json</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;wibechat-docs&quot;: {
+      &quot;url&quot;: &quot;https://developer.wibechat.com/mcp&quot;
+    }
+  }
+}</code></pre>
+</div>
+
+<h4>VS Code (GitHub Copilot)</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.vscode/mcp.json</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  &quot;servers&quot;: {
+    &quot;wibechat-docs&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://developer.wibechat.com/mcp&quot;
+    }
+  }
+}</code></pre>
+</div>
+
+<h4>Windsurf</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">~/.codeium/windsurf/mcp_config.json</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;wibechat-docs&quot;: {
+      &quot;serverUrl&quot;: &quot;https://developer.wibechat.com/mcp&quot;
+    }
+  }
+}</code></pre>
+</div>
+
+<h4>Gemini CLI</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">~/.gemini/settings.json</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;wibechat-docs&quot;: {
+      &quot;httpUrl&quot;: &quot;https://developer.wibechat.com/mcp&quot;
+    }
+  }
+}</code></pre>
+</div>
+
+<h4>Claude (desktop app and claude.ai)</h4>
+<p>Open <b>Settings → Connectors → Add custom connector</b>, name it <code>WibeChat Docs</code> and paste the server address.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tool the AI can use</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>search_wibechat_docs</code></td><td>Finds the parts of the docs that answer a question, with links. Can prefer one platform (React, Python, Flutter, REST API, Django, FastAPI).</td></tr>
+<tr><td><code>get_wibechat_page</code></td><td>Reads a whole page, such as <code>calling</code> or <code>api-reference</code>.</td></tr>
+<tr><td><code>list_wibechat_pages</code></td><td>Lists all pages.</td></tr>
+<tr><td><code>get_wibechat_integration_rules</code></td><td>Returns the rules in <code>AGENTS.md</code>: which key to use, keeping keys on the server, the real SDK methods.</td></tr>
+</tbody></table></div>
+<p>Then just ask, for example: <i>&ldquo;Using the WibeChat docs, add a call token endpoint to my FastAPI app.&rdquo;</i></p>
 
 <h3 class="section-subtitle" id="ai-add-wibechat-rules-to-your-project">Add WibeChat rules to your project</h3>
 <p>A rules file tells your AI tool how to use WibeChat correctly every time: which key to use, to keep keys on the server, which SDK calls exist. Save it where your tool looks for it.</p>
