@@ -1,59 +1,132 @@
 <!-- https://developer.wibechat.com/quickstart/ -->
 # Quick Start
 
-Get up and running with WibeChat in 5 steps. Choose your platform to see tailored instructions.
+Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.
 
 > **Before you start:** You need a WibeChat account and its API keys. [Sign up](https://dashboard.wibechat.com/signup) to create your organization, or [log in](https://dashboard.wibechat.com) if you already have one. See [Create your account](https://developer.wibechat.com/authentication/).
 
 **React**
 
+> **Keep your keys on the server:** Never put a `wb_chat_` or `wb_call_` key in browser code or in a `NEXT_PUBLIC_` variable: anyone could copy it from your site. In this guide the browser talks to your own Next.js routes, and only those routes use the keys.
+
 ### Install the SDK
 
-Install the WibeChat React SDK. The core client (`@wibechat/core`) is included automatically as a dependency.
+Install the WibeChat React SDK and the core client. The core client is used on your server.
 
 ```bash
-npm install @wibechat/react
+npm install @wibechat/react @wibechat/core
 ```
 
-### Set your API key
+### Set your API keys on the server
 
-Add your chat and call keys to `.env.local`. You get them from the WibeChat Admin Portal.
+Add your chat and call keys to `.env.local`. Copy them from the dashboard (Profile → API Credentials). Do not use the `NEXT_PUBLIC_` prefix.
 
 `.env.local`:
 
 ```bash
-NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
-NEXT_PUBLIC_WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+# Server only: no NEXT_PUBLIC_ prefix, so Next.js never sends these to the browser.
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+### Add a chat route on your server
+
+The chat components send their requests to this route. It checks that the user is logged in and adds your chat key. Replace `getCurrentUser` with your own login check.
+
+`app/api/gateway/[...path]/route.ts`:
+
+```typescript
+import { NextRequest } from 'next/server';
+import { getCurrentUser } from '@/lib/auth'; // your own login check
+
+export const dynamic = 'force-dynamic';
+
+const WIBECHAT_API = 'https://api.chat.zartek.in';
+const ALLOWED = ['chat', 'events', 'org']; // what the chat key may reach
+
+// The browser sends its chat requests here. This route checks the login and
+// adds your chat key on the server, so the key never reaches the browser.
+async function forward(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  const user = await getCurrentUser(req);
+  if (!user) return Response.json({ detail: 'Log in first.' }, { status: 401 });
+
+  const { path } = await params;
+  if (!ALLOWED.includes(path[0])) return Response.json({ detail: 'Not found.' }, { status: 404 });
+
+  const key = process.env.WIBECHAT_CHAT_API_KEY!;
+  const url = new URL(`/api/gateway/${path.join('/')}/`, WIBECHAT_API);
+  req.nextUrl.searchParams.forEach((value, name) => {
+    if (name !== 'api_key') url.searchParams.set(name, value);
+  });
+  if (path[0] === 'events') url.searchParams.set('api_key', key); // the event stream takes the key in the address
+
+  const upstream = await fetch(url, {
+    method: req.method,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      Accept: req.headers.get('accept') ?? 'application/json',
+      ...(req.headers.get('content-type') ? { 'Content-Type': req.headers.get('content-type')! } : {}),
+    },
+    body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.arrayBuffer(),
+  });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: { 'Content-Type': upstream.headers.get('content-type') ?? 'application/json' },
+  });
+}
+
+export { forward as GET, forward as POST, forward as PATCH, forward as DELETE };
 ```
 
 ### Wrap your app with WibeChatProvider
 
-The provider initializes the SDK client and provides context to all child components. Import the styles CSS for pre-built component styling.
+Point the provider at your own site, so its requests go through the route above. Import the styles for the ready-made components.
 
-`app/layout.tsx`:
+`components/WibeChat.tsx`:
 
 ```tsx
+'use client';
+
 import { WibeChatProvider } from '@wibechat/react';
 import '@wibechat/react/styles.css';
 
-export default function RootLayout({ children }) {
+// Chat requests go to your own /api/gateway route (the proxy above), which adds
+// the real key on the server. The SDK still needs an apiKey value: any text works.
+export default function WibeChat({ children }: { children: React.ReactNode }) {
+  const baseUrl = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
   return (
-    <WibeChatProvider
-      apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY}
-    >
+    <WibeChatProvider apiKey="wb_proxy" baseUrl={baseUrl}>
       {children}
     </WibeChatProvider>
   );
 }
 ```
 
+`app/layout.tsx`:
+
+```tsx
+import WibeChat from '@/components/WibeChat';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <WibeChat>{children}</WibeChat>
+      </body>
+    </html>
+  );
+}
+```
+
 ### Add a chat window
 
-Drop in a fully-featured chat UI with channels, messages, and input — all in one component.
+Drop in a full chat screen with channels, messages and input in one component.
 
 `components/Chat.tsx`:
 
 ```tsx
+'use client';
+
 import { ChatWindow } from '@wibechat/react';
 
 export default function Chat() {
@@ -67,42 +140,75 @@ export default function Chat() {
 }
 ```
 
-### Add a call button
+### Add calls
 
-Generate a call token with `CallButton`, then show the call with `CallRoom`. Both come with `@wibechat/react`; the call screen's styles are in the stylesheet you imported above.
+Your server creates the call token with the call key; the page only receives the token and shows the call with `CallRoom`.
+
+`app/api/calls/token/route.ts`:
+
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+import { getCurrentUser } from '@/lib/auth'; // your own login check
+
+// Created once, on the server, with your call key.
+const wibechat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY! });
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser(req);
+  if (!user) return Response.json({ detail: 'Log in first.' }, { status: 401 });
+
+  const { room } = await req.json();
+  if (!room) return Response.json({ detail: 'room is required.' }, { status: 400 });
+  // Check here that this user may join this room.
+
+  const token = await wibechat.calls.createToken({
+    room,
+    identity: String(user.id), // from the login, never from the request
+    name: user.name,
+  });
+  return Response.json({ token, serverUrl: 'wss://call.wibechat.com' });
+}
+```
 
 `components/Call.tsx`:
 
 ```tsx
+'use client';
+
 import { useState } from 'react';
-import { CallButton, CallRoom, WibeChatProvider } from '@wibechat/react';
+import { CallRoom } from '@wibechat/react';
 
-export default function Call() {
-  const [callState, setCallState] = useState(null);
+export default function Call({ room }: { room: string }) {
+  const [call, setCall] = useState<{ token: string; serverUrl: string } | null>(null);
+  const [error, setError] = useState('');
 
-  if (callState) {
+  async function join() {
+    setError('');
+    // Ask YOUR server for a call token; the call key stays there.
+    const res = await fetch('/api/calls/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room }),
+    });
+    if (!res.ok) return setError('Could not start the call. Try again.');
+    setCall(await res.json());
+  }
+
+  if (call) {
     return (
       <CallRoom
-        token={callState.token}
-        serverUrl={callState.serverUrl}
+        token={call.token}
+        serverUrl={call.serverUrl}
         style={{ height: '100vh' }}
-        onLeave={() => setCallState(null)}
+        onLeave={() => setCall(null)}
       />
     );
   }
-
-  // Calls need your call key, so CallButton gets its own provider.
   return (
-    <WibeChatProvider apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}>
-      <CallButton
-        room="standup-room"
-        identity="alice@example.com"
-        name="Alice"
-        onTokenGenerated={(token, serverUrl, room) => {
-          setCallState({ token, serverUrl, room });
-        }}
-      />
-    </WibeChatProvider>
+    <div>
+      <button onClick={join}>Join call</button>
+      {error && <p>{error}</p>}
+    </div>
   );
 }
 ```
@@ -338,7 +444,7 @@ async def send_message(body: MessageRequest, user=Depends(current_user)):
 
 ### Install the SDK
 
-Install the WibeChat core JavaScript SDK. Works in any browser or Node.js environment.
+Install the WibeChat core JavaScript SDK. Use it in your server code (Node.js, or the server side of Next.js, Remix and the like): the keys must not reach the browser.
 
 ```bash
 npm install @wibechat/core
@@ -365,7 +471,7 @@ Create a `WibeChatClient` instance and use it throughout your app.
 import { WibeChatClient } from '@wibechat/core';
 
 const client = new WibeChatClient({
-  apiKey: 'wb_chat_xxxxxxxxxxxx',
+  apiKey: process.env.WIBECHAT_CHAT_API_KEY,
 });
 ```
 
@@ -390,7 +496,7 @@ Get a call token for joining a call room. Calls need your call key, so create a 
 `call.js`:
 
 ```javascript
-const callClient = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+const callClient = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 const token = await callClient.calls.createToken({
   room: 'standup-room',

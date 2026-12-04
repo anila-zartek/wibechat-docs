@@ -153,16 +153,18 @@
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// Option 1: Via the provider (auto-connects on mount)</span>
+<pre><code><span class="cm">// Option 1, in the browser: via the provider (connects on mount). Requests go</span>
+<span class="cm">// through your own /api/gateway route, which adds the key (see the Quick Start).</span>
 &lt;<span class="ty">WibeChatProvider</span>
-  <span class="prop">apiKey</span>=<span class="str">"wb_chat_xxxxxxxxxxxx"</span>
+  <span class="prop">apiKey</span>=<span class="str">"wb_proxy"</span>
+  <span class="prop">baseUrl</span>={window.location.origin}
   <span class="prop">connectRealTime</span>={<span class="kw">true</span>}
 &gt;
   {children}
 &lt;/<span class="ty">WibeChatProvider</span>&gt;
 
-<span class="cm">// Option 2: Manual connection via core client</span>
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_chat_xxxxxxxxxxxx'</span> });
+<span class="cm">// Option 2, on your server (Node.js): the core client with your chat key</span>
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.<span class="fn">connectRealTime</span>();</code></pre>
 </div>
 

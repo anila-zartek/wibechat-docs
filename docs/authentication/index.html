@@ -251,27 +251,26 @@
 </div>
 
 <div class="tab-content active" data-platform="react" data-group="auth-token">
+<p>Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the <a href="/quickstart/">Quick Start</a> for a chat route and a call token route.</p>
 <div class="code-block">
-<div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+<div class="code-header"><span class="code-lang">app/api/channels/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
 
-<span class="cm">// The SDK handles auth headers automatically</span>
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  apiKey: <span class="str">'wb_chat_xxxxxxxxxxxx'</span>,
-});
+<span class="cm">// Server only: the SDK adds the Authorization header for you.</span>
+<span class="kw">const</span> chat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.<span class="ty">WIBECHAT_CHAT_API_KEY</span>! });
 
-<span class="cm">// Or use the React provider (handles it for you)</span>
-&lt;<span class="ty">WibeChatProvider</span> <span class="prop">apiKey</span>=<span class="str">"wb_chat_xxxxxxxxxxxx"</span>&gt;
-  {children}
-&lt;/<span class="ty">WibeChatProvider</span>&gt;</code></pre>
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="ty">GET</span>() {
+  <span class="kw">const</span> channels = <span class="kw">await</span> chat.chat.getChannels();
+  <span class="kw">return</span> <span class="ty">Response</span>.json({ channels });
+}</code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// All API requests use Bearer token auth</span>
-<span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.chat.zartek.in/api/gateway/chat/channels/'</span>, {
+<pre><code><span class="cm">// Without the SDK: every request sends the key as a Bearer token (server only).</span>
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://api.chat.zartek.in/api/gateway/chat/channels/&#x27;</span>, {
   headers: {
-    <span class="str">'Authorization'</span>: <span class="str">'Bearer wb_chat_xxxxxxxxxxxx'</span>,
-    <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+    <span class="ty">Authorization</span>: <span class="str">`Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`</span>,
+    <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span>,
   },
 });</code></pre>
 </div>
@@ -312,7 +311,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 
 <span class="cm">// The SDK handles auth headers automatically</span>
 <span class="kw">const</span> <span class="var">client</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  <span class="prop">apiKey</span>: <span class="str">'wb_chat_xxxxxxxxxxxx'</span>,
+  <span class="prop">apiKey</span>: process.env.WIBECHAT_CHAT_API_KEY,
 });
 
 <span class="cm">// Or use raw HTTP with Bearer token</span>
@@ -394,7 +393,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
 
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_call_xxxxxxxxxxxx'</span> });
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 <span class="cm">// Generate a call token</span>
 <span class="kw">const</span> token = <span class="kw">await</span> client.calls.<span class="fn">createToken</span>({

@@ -3,48 +3,84 @@
 
 Add voice and video calls. WibeChat issues call tokens, runs the call server and manages rooms; the SDKs give you the call screen.
 
-## CallButton Component
+## Join a call
 
-The simplest way to add calling. `CallButton` generates a call token on click and fires a callback with the token and the call server URL; pass both to `CallRoom` to show the call. Wrap it in a `WibeChatProvider` that holds your call key, since the chat key cannot create call tokens.
+Your server creates a call token with the call key (`wb_call_`) for the logged-in user; the app receives only the token and the call server address and joins the call. The chat key cannot create call tokens.
 
 **React**
 
-`components/VideoCall.tsx`:
+Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`.
+
+`app/api/calls/token/route.ts`:
+
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+import { getCurrentUser } from '@/lib/auth'; // your own login check
+
+// Created once, on the server, with your call key.
+const wibechat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY! });
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser(req);
+  if (!user) return Response.json({ detail: 'Log in first.' }, { status: 401 });
+
+  const { room } = await req.json();
+  if (!room) return Response.json({ detail: 'room is required.' }, { status: 400 });
+  // Check here that this user may join this room.
+
+  const token = await wibechat.calls.createToken({
+    room,
+    identity: String(user.id), // from the login, never from the request
+    name: user.name,
+  });
+  return Response.json({ token, serverUrl: 'wss://call.wibechat.com' });
+}
+```
+
+`components/Call.tsx`:
 
 ```tsx
+'use client';
+
 import { useState } from 'react';
-import { CallButton, CallRoom, WibeChatProvider } from '@wibechat/react';
+import { CallRoom } from '@wibechat/react';
 
-export default function VideoCall() {
-  const [callState, setCallState] = useState(null);
+export default function Call({ room }: { room: string }) {
+  const [call, setCall] = useState<{ token: string; serverUrl: string } | null>(null);
+  const [error, setError] = useState('');
 
-  if (callState) {
+  async function join() {
+    setError('');
+    // Ask YOUR server for a call token; the call key stays there.
+    const res = await fetch('/api/calls/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room }),
+    });
+    if (!res.ok) return setError('Could not start the call. Try again.');
+    setCall(await res.json());
+  }
+
+  if (call) {
     return (
       <CallRoom
-        token={callState.token}
-        serverUrl={callState.serverUrl}
+        token={call.token}
+        serverUrl={call.serverUrl}
         style={{ height: '100vh' }}
-        onLeave={() => setCallState(null)}
+        onLeave={() => setCall(null)}
       />
     );
   }
-
-  // Calls need your call key, so CallButton gets its own provider.
   return (
-    <WibeChatProvider apiKey={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}>
-      <CallButton
-        room="standup-room"
-        identity="alice@example.com"
-        name="Alice"
-        label="Join Call"
-        onTokenGenerated={(token, serverUrl, room) => {
-          setCallState({ token, serverUrl, room });
-        }}
-      />
-    </WibeChatProvider>
+    <div>
+      <button onClick={join}>Join call</button>
+      {error && <p>{error}</p>}
+    </div>
   );
 }
 ```
+
+`CallButton` creates the token in the browser, so it needs the call key there. Use it only for a quick test on your own computer, never in an app other people use.
 
 **Python**
 
@@ -170,7 +206,7 @@ rooms = await run_in_threadpool(calls.list_rooms)
 **JavaScript**
 
 ```javascript
-const callClient = new WibeChatClient({ apiKey: 'wb_call_xxxxxxxxxxxx' });
+const callClient = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 const token = await callClient.calls.createToken({
   room: 'standup-room',
@@ -351,7 +387,7 @@ curl -X POST \
 
 ## useCallToken Hook
 
-For more control, use the `useCallToken` hook to generate tokens programmatically. Like `CallButton`, it must be inside a `WibeChatProvider` that holds your call key.
+`useCallToken` creates the token in the browser, so, like `CallButton`, it needs a `WibeChatProvider` holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in [Join a call](https://developer.wibechat.com/calling/).
 
 `hooks/useCall.ts`:
 
@@ -383,7 +419,7 @@ function CustomCallUI() {
 
 ## Room Management
 
-Create and list call rooms using the core client. Use it inside a `WibeChatProvider` that holds your call key.
+Create and list call rooms with the core client, in your server code with your call key.
 
 `components/RoomManager.tsx`:
 

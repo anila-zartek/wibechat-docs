@@ -785,7 +785,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
   <span>Quick Start</span>
 </div>
 <h2 class="section-title">Quick Start</h2>
-<p class="section-desc">Get up and running with WibeChat in 5 steps. Choose your platform to see tailored instructions.</p>
+<p class="section-desc">Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.</p>
 
 <div class="platform-tabs-wrapper" data-tab-group="quickstart">
 <div class="platform-tabs">
@@ -813,42 +813,115 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 
 <!-- React Quick Start -->
 <div class="tab-content active" data-platform="react" data-group="quickstart">
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Keep your keys on the server</span>
+    <p>Never put a <code>wb_chat_</code> or <code>wb_call_</code> key in browser code or in a <code>NEXT_PUBLIC_</code> variable: anyone could copy it from your site. In this guide the browser talks to your own Next.js routes, and only those routes use the keys.</p>
+  </div>
+</div>
 <div class="steps">
 
 <div class="step">
 <h4>Install the SDK</h4>
-<p>Install the WibeChat React SDK. The core client (<code>@wibechat/core</code>) is included automatically as a dependency.</p>
+<p>Install the WibeChat React SDK and the core client. The core client is used on your server.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>npm install @wibechat/react</code></pre>
+<pre><code>npm install @wibechat/react @wibechat/core</code></pre>
 </div>
 </div>
 
 <div class="step">
-<h4>Set your API key</h4>
-<p>Add your chat and call keys to <code>.env.local</code>. You get them from the WibeChat Admin Portal.</p>
+<h4>Set your API keys on the server</h4>
+<p>Add your chat and call keys to <code>.env.local</code>. Copy them from the dashboard (Profile → API Credentials). Do not use the <code>NEXT_PUBLIC_</code> prefix.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">.env.local</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="var">NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</span>=<span class="str">wb_chat_xxxxxxxxxxxx</span>
-<span class="var">NEXT_PUBLIC_WIBECHAT_CALL_API_KEY</span>=<span class="str">wb_call_xxxxxxxxxxxx</span></code></pre>
+<pre><code># Server only: no NEXT_PUBLIC_ prefix, so Next.js never sends these to the browser.
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
+</div>
+</div>
+
+<div class="step">
+<h4>Add a chat route on your server</h4>
+<p>The chat components send their requests to this route. It checks that the user is logged in and adds your chat key. Replace <code>getCurrentUser</code> with your own login check.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">app/api/gateway/[...path]/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">NextRequest</span> } <span class="kw">from</span> <span class="str">&#x27;next/server&#x27;</span>;
+<span class="kw">import</span> { getCurrentUser } <span class="kw">from</span> <span class="str">&#x27;@/lib/auth&#x27;</span>; <span class="cm">// your own login check</span>
+
+<span class="kw">export</span> <span class="kw">const</span> dynamic = <span class="str">&#x27;force-dynamic&#x27;</span>;
+
+<span class="kw">const</span> <span class="ty">WIBECHAT_API</span> = <span class="str">&#x27;https://api.chat.zartek.in&#x27;</span>;
+<span class="kw">const</span> <span class="ty">ALLOWED</span> = [<span class="str">&#x27;chat&#x27;</span>, <span class="str">&#x27;events&#x27;</span>, <span class="str">&#x27;org&#x27;</span>]; <span class="cm">// what the chat key may reach</span>
+
+<span class="cm">// The browser sends its chat requests here. This route checks the login and</span>
+<span class="cm">// adds your chat key on the server, so the key never reaches the browser.</span>
+<span class="kw">async</span> <span class="kw">function</span> forward(req: <span class="ty">NextRequest</span>, { params }: { params: <span class="ty">Promise</span>&lt;{ path: string[] }&gt; }) {
+  <span class="kw">const</span> user = <span class="kw">await</span> getCurrentUser(req);
+  <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;Log in first.&#x27;</span> }, { status: 401 });
+
+  <span class="kw">const</span> { path } = <span class="kw">await</span> params;
+  <span class="kw">if</span> (!<span class="ty">ALLOWED</span>.includes(path[0])) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;Not found.&#x27;</span> }, { status: 404 });
+
+  <span class="kw">const</span> key = process.env.<span class="ty">WIBECHAT_CHAT_API_KEY</span>!;
+  <span class="kw">const</span> url = <span class="kw">new</span> <span class="ty">URL</span>(<span class="str">`/api/gateway/${path.join(&#x27;/&#x27;)}/`</span>, <span class="ty">WIBECHAT_API</span>);
+  req.nextUrl.searchParams.forEach((value, name) =&gt; {
+    <span class="kw">if</span> (name !== <span class="str">&#x27;api_key&#x27;</span>) url.searchParams.set(name, value);
+  });
+  <span class="kw">if</span> (path[0] === <span class="str">&#x27;events&#x27;</span>) url.searchParams.set(<span class="str">&#x27;api_key&#x27;</span>, key); <span class="cm">// the event stream takes the key in the address</span>
+
+  <span class="kw">const</span> upstream = <span class="kw">await</span> fetch(url, {
+    method: req.method,
+    headers: {
+      <span class="ty">Authorization</span>: <span class="str">`Bearer ${key}`</span>,
+      <span class="ty">Accept</span>: req.headers.get(<span class="str">&#x27;accept&#x27;</span>) ?? <span class="str">&#x27;application/json&#x27;</span>,
+      ...(req.headers.get(<span class="str">&#x27;content-type&#x27;</span>) ? { <span class="str">&#x27;Content-Type&#x27;</span>: req.headers.get(<span class="str">&#x27;content-type&#x27;</span>)! } : {}),
+    },
+    body: [<span class="str">&#x27;GET&#x27;</span>, <span class="str">&#x27;HEAD&#x27;</span>].includes(req.method) ? <span class="kw">undefined</span> : <span class="kw">await</span> req.arrayBuffer(),
+  });
+  <span class="kw">return</span> <span class="kw">new</span> <span class="ty">Response</span>(upstream.body, {
+    status: upstream.status,
+    headers: { <span class="str">&#x27;Content-Type&#x27;</span>: upstream.headers.get(<span class="str">&#x27;content-type&#x27;</span>) ?? <span class="str">&#x27;application/json&#x27;</span> },
+  });
+}
+
+<span class="kw">export</span> { forward <span class="kw">as</span> <span class="ty">GET</span>, forward <span class="kw">as</span> <span class="ty">POST</span>, forward <span class="kw">as</span> <span class="ty">PATCH</span>, forward <span class="kw">as</span> <span class="ty">DELETE</span> };</code></pre>
 </div>
 </div>
 
 <div class="step">
 <h4>Wrap your app with WibeChatProvider</h4>
-<p>The provider initializes the SDK client and provides context to all child components. Import the styles CSS for pre-built component styling.</p>
+<p>Point the provider at your own site, so its requests go through the route above. Import the styles for the ready-made components.</p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">app/layout.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="ty">WibeChatProvider</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
-<span class="kw">import</span> <span class="str">'@wibechat/react/styles.css'</span>;
+<div class="code-header"><span class="code-lang">components/WibeChat.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="str">&#x27;use client&#x27;</span>;
 
-<span class="kw">export default function</span> <span class="fn">RootLayout</span>({ children }) {
+<span class="kw">import</span> { <span class="ty">WibeChatProvider</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/react&#x27;</span>;
+<span class="kw">import</span> <span class="str">&#x27;@wibechat/react/styles.css&#x27;</span>;
+
+<span class="cm">// Chat requests go to your own /api/gateway route (the proxy above), which adds</span>
+<span class="cm">// the real key on the server. The SDK still needs an apiKey value: any text works.</span>
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">WibeChat</span>({ children }: { children: <span class="ty">React</span>.<span class="ty">ReactNode</span> }) {
+  <span class="kw">const</span> baseUrl = <span class="kw">typeof</span> window === <span class="str">&#x27;undefined&#x27;</span> ? <span class="str">&#x27;http://localhost&#x27;</span> : window.location.origin;
   <span class="kw">return</span> (
-    &lt;<span class="ty">WibeChatProvider</span>
-      <span class="prop">apiKey</span>={process.env.NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY}
-    &gt;
+    &lt;<span class="ty">WibeChatProvider</span> apiKey=<span class="str">&quot;wb_proxy&quot;</span> baseUrl={baseUrl}&gt;
       {children}
     &lt;/<span class="ty">WibeChatProvider</span>&gt;
+  );
+}</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">app/layout.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> <span class="ty">WibeChat</span> <span class="kw">from</span> <span class="str">&#x27;@/components/WibeChat&#x27;</span>;
+
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">RootLayout</span>({ children }: { children: <span class="ty">React</span>.<span class="ty">ReactNode</span> }) {
+  <span class="kw">return</span> (
+    &lt;html lang=<span class="str">&quot;en&quot;</span>&gt;
+      &lt;body&gt;
+        &lt;<span class="ty">WibeChat</span>&gt;{children}&lt;/<span class="ty">WibeChat</span>&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
   );
 }</code></pre>
 </div>
@@ -856,17 +929,19 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 
 <div class="step">
 <h4>Add a chat window</h4>
-<p>Drop in a fully-featured chat UI with channels, messages, and input — all in one component.</p>
+<p>Drop in a full chat screen with channels, messages and input in one component.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/Chat.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="ty">ChatWindow</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="str">&#x27;use client&#x27;</span>;
 
-<span class="kw">export default function</span> <span class="fn">Chat</span>() {
+<span class="kw">import</span> { <span class="ty">ChatWindow</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/react&#x27;</span>;
+
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">Chat</span>() {
   <span class="kw">return</span> (
     &lt;<span class="ty">ChatWindow</span>
-      <span class="prop">defaultChannel</span>=<span class="str">"general"</span>
-      <span class="prop">height</span>=<span class="str">"600px"</span>
-      <span class="prop">showChannelList</span>
+      defaultChannel=<span class="str">&quot;general&quot;</span>
+      height=<span class="str">&quot;600px&quot;</span>
+      showChannelList
     /&gt;
   );
 }</code></pre>
@@ -874,48 +949,78 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 </div>
 
 <div class="step">
-<h4>Add a call button</h4>
-<p>Generate a call token with <code>CallButton</code>, then show the call with <code>CallRoom</code>. Both come with <code>@wibechat/react</code>; the call screen's styles are in the stylesheet you imported above.</p>
+<h4>Add calls</h4>
+<p>Your server creates the call token with the call key; the page only receives the token and shows the call with <code>CallRoom</code>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">app/api/calls/token/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
+<span class="kw">import</span> { getCurrentUser } <span class="kw">from</span> <span class="str">&#x27;@/lib/auth&#x27;</span>; <span class="cm">// your own login check</span>
+
+<span class="cm">// Created once, on the server, with your call key.</span>
+<span class="kw">const</span> wibechat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.<span class="ty">WIBECHAT_CALL_API_KEY</span>! });
+
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="ty">POST</span>(req: <span class="ty">Request</span>) {
+  <span class="kw">const</span> user = <span class="kw">await</span> getCurrentUser(req);
+  <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;Log in first.&#x27;</span> }, { status: 401 });
+
+  <span class="kw">const</span> { room } = <span class="kw">await</span> req.json();
+  <span class="kw">if</span> (!room) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;room is required.&#x27;</span> }, { status: 400 });
+  <span class="cm">// Check here that this user may join this room.</span>
+
+  <span class="kw">const</span> token = <span class="kw">await</span> wibechat.calls.createToken({
+    room,
+    identity: <span class="ty">String</span>(user.id), <span class="cm">// from the login, never from the request</span>
+    name: user.name,
+  });
+  <span class="kw">return</span> <span class="ty">Response</span>.json({ token, serverUrl: <span class="str">&#x27;wss://call.wibechat.com&#x27;</span> });
+}</code></pre>
+</div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
-<span class="kw">import</span> { <span class="ty">CallButton</span>, <span class="ty">CallRoom</span>, <span class="ty">WibeChatProvider</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="str">&#x27;use client&#x27;</span>;
 
-<span class="kw">export default function</span> <span class="fn">Call</span>() {
-  <span class="kw">const</span> [callState, setCallState] = useState(<span class="kw">null</span>);
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">&#x27;react&#x27;</span>;
+<span class="kw">import</span> { <span class="ty">CallRoom</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/react&#x27;</span>;
 
-  <span class="kw">if</span> (callState) {
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">Call</span>({ room }: { room: string }) {
+  <span class="kw">const</span> [call, setCall] = useState&lt;{ token: string; serverUrl: string } | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> [error, setError] = useState(<span class="str">&#x27;&#x27;</span>);
+
+  <span class="kw">async</span> <span class="kw">function</span> join() {
+    setError(<span class="str">&#x27;&#x27;</span>);
+    <span class="cm">// Ask YOUR server for a call token; the call key stays there.</span>
+    <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">&#x27;/api/calls/token&#x27;</span>, {
+      method: <span class="str">&#x27;POST&#x27;</span>,
+      headers: { <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span> },
+      body: <span class="ty">JSON</span>.stringify({ room }),
+    });
+    <span class="kw">if</span> (!res.ok) <span class="kw">return</span> setError(<span class="str">&#x27;Could not start the call. Try again.&#x27;</span>);
+    setCall(<span class="kw">await</span> res.json());
+  }
+
+  <span class="kw">if</span> (call) {
     <span class="kw">return</span> (
       &lt;<span class="ty">CallRoom</span>
-        <span class="prop">token</span>={callState.token}
-        <span class="prop">serverUrl</span>={callState.serverUrl}
-        <span class="prop">style</span>={{ height: <span class="str">'100vh'</span> }}
-        <span class="prop">onLeave</span>={() =&gt; setCallState(<span class="kw">null</span>)}
+        token={call.token}
+        serverUrl={call.serverUrl}
+        style={{ height: <span class="str">&#x27;100vh&#x27;</span> }}
+        onLeave={() =&gt; setCall(<span class="kw">null</span>)}
       /&gt;
     );
   }
-
-  <span class="cm">// Calls need your call key, so CallButton gets its own provider.</span>
   <span class="kw">return</span> (
-    &lt;<span class="ty">WibeChatProvider</span> <span class="prop">apiKey</span>={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}&gt;
-      &lt;<span class="ty">CallButton</span>
-        <span class="prop">room</span>=<span class="str">"standup-room"</span>
-        <span class="prop">identity</span>=<span class="str">"alice@example.com"</span>
-        <span class="prop">name</span>=<span class="str">"Alice"</span>
-        <span class="prop">onTokenGenerated</span>={(token, serverUrl, room) =&gt; {
-          setCallState({ token, serverUrl, room });
-        }}
-      /&gt;
-    &lt;/<span class="ty">WibeChatProvider</span>&gt;
+    &lt;div&gt;
+      &lt;button onClick={join}&gt;<span class="ty">Join</span> call&lt;/button&gt;
+      {error &amp;&amp; &lt;p&gt;{error}&lt;/p&gt;}
+    &lt;/div&gt;
   );
 }</code></pre>
 </div>
 </div>
 
-</div><!-- /steps -->
-</div><!-- /react tab -->
+</div>
+</div>
 
-<!-- Python Quick Start -->
 <div class="tab-content" data-platform="python" data-group="quickstart">
 <p>Choose your framework. The WibeChat SDK is the same in both; only the way you load settings and write endpoints differs.</p>
 <div class="fw-switch" role="group" aria-label="Python framework">
@@ -1143,7 +1248,7 @@ router = APIRouter()
 <div class="steps">
 <div class="step">
 <h4>Install the SDK</h4>
-<p>Install the WibeChat core JavaScript SDK. Works in any browser or Node.js environment.</p>
+<p>Install the WibeChat core JavaScript SDK. Use it in your server code (Node.js, or the server side of Next.js, Remix and the like): the keys must not reach the browser.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>npm install @wibechat/core</code></pre>
@@ -1166,7 +1271,7 @@ router = APIRouter()
 <pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
 
 <span class="kw">const</span> <span class="var">client</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  <span class="prop">apiKey</span>: <span class="str">'wb_chat_xxxxxxxxxxxx'</span>,
+  <span class="prop">apiKey</span>: process.env.WIBECHAT_CHAT_API_KEY,
 });</code></pre>
 </div>
 </div>
@@ -1187,7 +1292,7 @@ router = APIRouter()
 <p>Get a call token for joining a call room. Calls need your call key, so create a second client with it.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">call.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> <span class="var">callClient</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_call_xxxxxxxxxxxx'</span> });
+<pre><code><span class="kw">const</span> <span class="var">callClient</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 <span class="kw">const</span> <span class="var">token</span> = <span class="kw">await</span> <span class="var">callClient</span>.calls.<span class="fn">createToken</span>({
   <span class="prop">room</span>: <span class="str">'standup-room'</span>,
@@ -1429,27 +1534,26 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 </div>
 
 <div class="tab-content active" data-platform="react" data-group="auth-token">
+<p>Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the <a href="#quickstart">Quick Start</a> for a chat route and a call token route.</p>
 <div class="code-block">
-<div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+<div class="code-header"><span class="code-lang">app/api/channels/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
 
-<span class="cm">// The SDK handles auth headers automatically</span>
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  apiKey: <span class="str">'wb_chat_xxxxxxxxxxxx'</span>,
-});
+<span class="cm">// Server only: the SDK adds the Authorization header for you.</span>
+<span class="kw">const</span> chat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.<span class="ty">WIBECHAT_CHAT_API_KEY</span>! });
 
-<span class="cm">// Or use the React provider (handles it for you)</span>
-&lt;<span class="ty">WibeChatProvider</span> <span class="prop">apiKey</span>=<span class="str">"wb_chat_xxxxxxxxxxxx"</span>&gt;
-  {children}
-&lt;/<span class="ty">WibeChatProvider</span>&gt;</code></pre>
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="ty">GET</span>() {
+  <span class="kw">const</span> channels = <span class="kw">await</span> chat.chat.getChannels();
+  <span class="kw">return</span> <span class="ty">Response</span>.json({ channels });
+}</code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// All API requests use Bearer token auth</span>
-<span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.chat.zartek.in/api/gateway/chat/channels/'</span>, {
+<pre><code><span class="cm">// Without the SDK: every request sends the key as a Bearer token (server only).</span>
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://api.chat.zartek.in/api/gateway/chat/channels/&#x27;</span>, {
   headers: {
-    <span class="str">'Authorization'</span>: <span class="str">'Bearer wb_chat_xxxxxxxxxxxx'</span>,
-    <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+    <span class="ty">Authorization</span>: <span class="str">`Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`</span>,
+    <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span>,
   },
 });</code></pre>
 </div>
@@ -1490,7 +1594,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 
 <span class="cm">// The SDK handles auth headers automatically</span>
 <span class="kw">const</span> <span class="var">client</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  <span class="prop">apiKey</span>: <span class="str">'wb_chat_xxxxxxxxxxxx'</span>,
+  <span class="prop">apiKey</span>: process.env.WIBECHAT_CHAT_API_KEY,
 });
 
 <span class="cm">// Or use raw HTTP with Bearer token</span>
@@ -1572,7 +1676,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
 
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_call_xxxxxxxxxxxx'</span> });
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 <span class="cm">// Generate a call token</span>
 <span class="kw">const</span> token = <span class="kw">await</span> client.calls.<span class="fn">createToken</span>({
@@ -2358,8 +2462,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <h2 class="section-title">Calling Integration</h2>
 <p class="section-desc">Add voice and video calls. WibeChat issues call tokens, runs the call server and manages rooms; the SDKs give you the call screen.</p>
 
-<h3 class="section-subtitle">CallButton Component</h3>
-<p>The simplest way to add calling. <code>CallButton</code> generates a call token on click and fires a callback with the token and the call server URL; pass both to <code>CallRoom</code> to show the call. Wrap it in a <code>WibeChatProvider</code> that holds your call key, since the chat key cannot create call tokens.</p>
+<h3 class="section-subtitle">Join a call</h3>
+<p>Your server creates a call token with the call key (<code>wb_call_</code>) for the logged-in user; the app receives only the token and the call server address and joins the call. The chat key cannot create call tokens.</p>
 
 <div class="platform-tabs-wrapper" data-tab-group="call-join">
 <div class="platform-tabs">
@@ -2377,42 +2481,75 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="call-join">
-<div class="code-block">
-<div class="code-header"><span class="code-lang">components/VideoCall.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
-<span class="kw">import</span> { <span class="ty">CallButton</span>, <span class="ty">CallRoom</span>, <span class="ty">WibeChatProvider</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<p>Create the call token on your server with the call key, and give the page only the token. The page shows the call with <code>CallRoom</code>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">app/api/calls/token/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
+<span class="kw">import</span> { getCurrentUser } <span class="kw">from</span> <span class="str">&#x27;@/lib/auth&#x27;</span>; <span class="cm">// your own login check</span>
 
-<span class="kw">export default function</span> <span class="fn">VideoCall</span>() {
-  <span class="kw">const</span> [callState, setCallState] = useState(<span class="kw">null</span>);
+<span class="cm">// Created once, on the server, with your call key.</span>
+<span class="kw">const</span> wibechat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.<span class="ty">WIBECHAT_CALL_API_KEY</span>! });
 
-  <span class="kw">if</span> (callState) {
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="ty">POST</span>(req: <span class="ty">Request</span>) {
+  <span class="kw">const</span> user = <span class="kw">await</span> getCurrentUser(req);
+  <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;Log in first.&#x27;</span> }, { status: 401 });
+
+  <span class="kw">const</span> { room } = <span class="kw">await</span> req.json();
+  <span class="kw">if</span> (!room) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;room is required.&#x27;</span> }, { status: 400 });
+  <span class="cm">// Check here that this user may join this room.</span>
+
+  <span class="kw">const</span> token = <span class="kw">await</span> wibechat.calls.createToken({
+    room,
+    identity: <span class="ty">String</span>(user.id), <span class="cm">// from the login, never from the request</span>
+    name: user.name,
+  });
+  <span class="kw">return</span> <span class="ty">Response</span>.json({ token, serverUrl: <span class="str">&#x27;wss://call.wibechat.com&#x27;</span> });
+}</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="str">&#x27;use client&#x27;</span>;
+
+<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">&#x27;react&#x27;</span>;
+<span class="kw">import</span> { <span class="ty">CallRoom</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/react&#x27;</span>;
+
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">Call</span>({ room }: { room: string }) {
+  <span class="kw">const</span> [call, setCall] = useState&lt;{ token: string; serverUrl: string } | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+  <span class="kw">const</span> [error, setError] = useState(<span class="str">&#x27;&#x27;</span>);
+
+  <span class="kw">async</span> <span class="kw">function</span> join() {
+    setError(<span class="str">&#x27;&#x27;</span>);
+    <span class="cm">// Ask YOUR server for a call token; the call key stays there.</span>
+    <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">&#x27;/api/calls/token&#x27;</span>, {
+      method: <span class="str">&#x27;POST&#x27;</span>,
+      headers: { <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span> },
+      body: <span class="ty">JSON</span>.stringify({ room }),
+    });
+    <span class="kw">if</span> (!res.ok) <span class="kw">return</span> setError(<span class="str">&#x27;Could not start the call. Try again.&#x27;</span>);
+    setCall(<span class="kw">await</span> res.json());
+  }
+
+  <span class="kw">if</span> (call) {
     <span class="kw">return</span> (
       &lt;<span class="ty">CallRoom</span>
-        <span class="prop">token</span>={callState.token}
-        <span class="prop">serverUrl</span>={callState.serverUrl}
-        <span class="prop">style</span>={{ height: <span class="str">'100vh'</span> }}
-        <span class="prop">onLeave</span>={() =&gt; setCallState(<span class="kw">null</span>)}
+        token={call.token}
+        serverUrl={call.serverUrl}
+        style={{ height: <span class="str">&#x27;100vh&#x27;</span> }}
+        onLeave={() =&gt; setCall(<span class="kw">null</span>)}
       /&gt;
     );
   }
-
-  <span class="cm">// Calls need your call key, so CallButton gets its own provider.</span>
   <span class="kw">return</span> (
-    &lt;<span class="ty">WibeChatProvider</span> <span class="prop">apiKey</span>={process.env.NEXT_PUBLIC_WIBECHAT_CALL_API_KEY}&gt;
-      &lt;<span class="ty">CallButton</span>
-        <span class="prop">room</span>=<span class="str">"standup-room"</span>
-        <span class="prop">identity</span>=<span class="str">"alice@example.com"</span>
-        <span class="prop">name</span>=<span class="str">"Alice"</span>
-        <span class="prop">label</span>=<span class="str">"Join Call"</span>
-        <span class="prop">onTokenGenerated</span>={(token, serverUrl, room) =&gt; {
-          setCallState({ token, serverUrl, room });
-        }}
-      /&gt;
-    &lt;/<span class="ty">WibeChatProvider</span>&gt;
+    &lt;div&gt;
+      &lt;button onClick={join}&gt;<span class="ty">Join</span> call&lt;/button&gt;
+      {error &amp;&amp; &lt;p&gt;{error}&lt;/p&gt;}
+    &lt;/div&gt;
   );
 }</code></pre>
 </div>
+<p><code>CallButton</code> creates the token in the browser, so it needs the call key there. Use it only for a quick test on your own computer, never in an app other people use.</p>
 </div>
+
 <div class="tab-content" data-platform="python" data-group="call-join">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">calls.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2533,7 +2670,7 @@ rooms = <span class="kw">await</span> run_in_threadpool(calls.list_rooms)</code>
 <div class="tab-content" data-platform="javascript" data-group="call-join">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> <span class="var">callClient</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_call_xxxxxxxxxxxx'</span> });
+<pre><code><span class="kw">const</span> <span class="var">callClient</span> = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
 
 <span class="kw">const</span> <span class="var">token</span> = <span class="kw">await</span> <span class="var">callClient</span>.calls.<span class="fn">createToken</span>({
   <span class="prop">room</span>: <span class="str">'standup-room'</span>,
@@ -2765,7 +2902,7 @@ curl -X POST \
 </div>
 
 <h3 class="section-subtitle">useCallToken Hook</h3>
-<p>For more control, use the <code>useCallToken</code> hook to generate tokens programmatically. Like <code>CallButton</code>, it must be inside a <code>WibeChatProvider</code> that holds your call key.</p>
+<p><code>useCallToken</code> creates the token in the browser, so, like <code>CallButton</code>, it needs a <code>WibeChatProvider</code> holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in <a href="#calling">Join a call</a>.</p>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">hooks/useCall.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2795,7 +2932,7 @@ curl -X POST \
 </div>
 
 <h3 class="section-subtitle">Room Management</h3>
-<p>Create and list call rooms using the core client. Use it inside a <code>WibeChatProvider</code> that holds your call key.</p>
+<p>Create and list call rooms with the core client, in your server code with your call key.</p>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/RoomManager.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2849,16 +2986,18 @@ curl -X POST \
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// Option 1: Via the provider (auto-connects on mount)</span>
+<pre><code><span class="cm">// Option 1, in the browser: via the provider (connects on mount). Requests go</span>
+<span class="cm">// through your own /api/gateway route, which adds the key (see the Quick Start).</span>
 &lt;<span class="ty">WibeChatProvider</span>
-  <span class="prop">apiKey</span>=<span class="str">"wb_chat_xxxxxxxxxxxx"</span>
+  <span class="prop">apiKey</span>=<span class="str">"wb_proxy"</span>
+  <span class="prop">baseUrl</span>={window.location.origin}
   <span class="prop">connectRealTime</span>={<span class="kw">true</span>}
 &gt;
   {children}
 &lt;/<span class="ty">WibeChatProvider</span>&gt;
 
-<span class="cm">// Option 2: Manual connection via core client</span>
-<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: <span class="str">'wb_chat_xxxxxxxxxxxx'</span> });
+<span class="cm">// Option 2, on your server (Node.js): the core client with your chat key</span>
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.<span class="fn">connectRealTime</span>();</code></pre>
 </div>
 
@@ -4074,11 +4213,12 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Variable</th><th>Required</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code></td><td><span class="badge-required">Required</span></td><td>Your chat key from the <a href="https://dashboard.wibechat.com">Admin Portal</a> (<code>wb_chat_</code> prefix)</td></tr>
-    <tr><td><code>NEXT_PUBLIC_WIBECHAT_CALL_API_KEY</code></td><td><span class="badge-optional">Optional</span></td><td>Your call key (<code>wb_call_</code> prefix), for audio and video calling</td></tr>
+    <tr><td><code>WIBECHAT_CHAT_API_KEY</code></td><td><span class="badge-required">Required</span></td><td>Your chat key from the <a href="https://dashboard.wibechat.com">dashboard</a> (<code>wb_chat_</code> prefix). Server only.</td></tr>
+    <tr><td><code>WIBECHAT_CALL_API_KEY</code></td><td><span class="badge-optional">Optional</span></td><td>Your call key (<code>wb_call_</code> prefix), for audio and video calls. Server only.</td></tr>
   </tbody>
 </table>
 </div>
+<p>Never give these a <code>NEXT_PUBLIC_</code> prefix or put them in browser or mobile app code. Older guides used <code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code>: move the key to the server as shown in the <a href="#quickstart">Quick Start</a>.</p>
 
 <div class="callout note">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
@@ -4093,8 +4233,8 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>—</td><td>Your WibeChat API key.</td></tr>
-    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>'https://api.chat.zartek.in'</code></td><td>API base URL</td></tr>
+    <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>—</td><td>In a browser app, any text (for example <code>"wb_proxy"</code>) together with <code>baseUrl</code> pointing at your own server route that adds the real key. Never pass a real key here in code that runs in the browser.</td></tr>
+    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>'https://api.chat.zartek.in'</code></td><td>API base URL. In a browser app, set it to your own site (<code>window.location.origin</code>) so requests go through your server route, which adds the key.</td></tr>
     <tr><td><code>timeout</code></td><td><code>number</code></td><td><span class="badge-optional">Optional</span></td><td><code>30000</code></td><td>Request timeout in milliseconds</td></tr>
     <tr><td><code>connectRealTime</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>false</code></td><td>Auto-connect to SSE on mount</td></tr>
     <tr><td><code>colorScheme</code></td><td><code>'light' | 'dark' | 'auto'</code></td><td><span class="badge-optional">Optional</span></td><td><code>'light'</code></td><td>Color scheme for built-in components</td></tr>
@@ -4109,7 +4249,8 @@ client = <span class="ty">WibechatClient</span>(
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/layout.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>&lt;<span class="ty">WibeChatProvider</span>
-  <span class="prop">apiKey</span>=<span class="str">"wb_chat_xxxxxxxxxxxx"</span>
+  <span class="prop">apiKey</span>=<span class="str">"wb_proxy"</span>
+  <span class="prop">baseUrl</span>={baseUrl} <span class="cm">// your own site, as in the Quick Start</span>
   <span class="prop">theme</span>={{
     colorPrimary: <span class="str">'#0E7C86'</span>,
     colorPrimaryHover: <span class="str">'#096169'</span>,
