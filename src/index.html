@@ -2308,6 +2308,18 @@ asha.<span class="fn">send_message</span>(to=<span class="str">"general"</span>,
 
 chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com"</span>)  <span class="cm"># when the user leaves</span></code></pre>
 </div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.2.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
+
+<span class="kw">await</span> client.chat.<span class="fn">createUser</span>({ email: <span class="str">'asha@example.com'</span>, full_name: <span class="str">'Asha'</span> });  <span class="cm">// once</span>
+<span class="kw">const</span> login = <span class="kw">await</span> client.chat.<span class="fn">getUserLogin</span>(<span class="str">'asha@example.com'</span>);
+<span class="cm">// { email, api_key, server_url }  -> return this to the user's app</span>
+
+<span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
+</div>
 <p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
 <p>On the <a href="#chat-sandbox">test chat</a> these user endpoints answer <code>503</code>; they work once your own chat workspace is connected.</p>
 
@@ -3917,6 +3929,9 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
@@ -4179,6 +4194,9 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>
@@ -4510,6 +4528,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.2.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>chat.createUser()</code>, <code>chat.getUserLogin()</code> and <code>chat.deactivateUser()</code>: create your app's users in chat and get each user's login with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>.</td></tr>
 <tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
 <tr><td><code>1.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Exports <code>DEFAULT_CALL_SERVER_URL</code>.</td></tr>
   </tbody>

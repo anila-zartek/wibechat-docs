@@ -57,6 +57,9 @@ new WibeChatClient({
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
 | `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
 | `getUsers()` | — | `Promise<User[]>` |
+| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
+| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
+| `deactivateUser(email)` | `string` | `Promise<void>` |
 | `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 
@@ -278,6 +281,9 @@ new WibeChatClient({
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
 | `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
 | `getUsers()` | — | `Promise<User[]>` |
+| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
+| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
+| `deactivateUser(email)` | `string` | `Promise<void>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 | `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
 

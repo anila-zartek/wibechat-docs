@@ -230,6 +230,20 @@ asha.send_message(to="general", topic="hello", content="Hi!")
 chat.deactivate_user("asha@example.com")  # when the user leaves
 ```
 
+*JavaScript / Node.js (@wibechat/core 1.2.0 or later)*:
+
+```
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
+
+await client.chat.createUser({ email: 'asha@example.com', full_name: 'Asha' });  // once
+const login = await client.chat.getUserLogin('asha@example.com');
+// { email, api_key, server_url }  -> return this to the user's app
+
+await client.chat.deactivateUser('asha@example.com');  // when the user leaves
+```
+
 Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
 
 On the [test chat](https://developer.wibechat.com/chat/#chat-sandbox) these user endpoints answer `503`; they work once your own chat workspace is connected.
