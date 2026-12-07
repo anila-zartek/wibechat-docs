@@ -473,8 +473,13 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .aib-top{padding:22px 24px 6px}
 .aib-title{font:700 20px/1.3 Inter,sans-serif;color:var(--text);margin:0 0 6px}
 .aib-desc{font-size:14px;color:var(--text-secondary);margin:0 0 16px;line-height:1.55}
-.aib-steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 18px;padding:0;list-style:none;font-size:13px;color:var(--text-secondary)}
-.aib-steps li b{color:var(--primary);margin-right:4px}
+.aib-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 22px;padding:0;list-style:none}
+.aib-steps li{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--primary-light)}
+.aib-num{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font:700 15px/1 Inter,sans-serif}
+.aib-step-title{display:block;font:700 15px/1.3 Inter,sans-serif;color:var(--text);margin-bottom:3px}
+.aib-step-desc{display:block;font-size:12.5px;line-height:1.45;color:var(--text-secondary)}
+.aib-step-desc a{color:var(--primary);font-weight:600}
+@media (max-width:760px){.aib-steps{grid-template-columns:1fr}}
 .aib-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .aib-label{font:600 12px/1 Inter,sans-serif;color:var(--text-secondary);min-width:64px}
 .aib-chip{font:600 13px/1 Inter,sans-serif;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text-secondary);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
@@ -620,9 +625,9 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           <h2 class="aib-title">Build your chat and calling app with one prompt</h2>
           <p class="aib-desc">Pick your stack, copy the prompt and paste it into ChatGPT, Claude, Cursor, GitHub Copilot or any AI coding tool. It tells the AI exactly how to use WibeChat, so you get working chat and audio/video calls without reading the whole documentation.</p>
           <ol class="aib-steps">
-            <li><b>1</b>Get your chat and call keys on the <a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">dashboard</a></li>
-            <li><b>2</b>Choose your stack</li>
-            <li><b>3</b>Copy the prompt into your AI tool</li>
+            <li><span class="aib-num">1</span><span><span class="aib-step-title">Get your keys</span><span class="aib-step-desc">Sign up on the <a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">dashboard</a> and copy your chat and call keys.</span></span></li>
+            <li><span class="aib-num">2</span><span><span class="aib-step-title">Choose your stack</span><span class="aib-step-desc">Pick your backend and your app below.</span></span></li>
+            <li><span class="aib-num">3</span><span><span class="aib-step-title">Copy the prompt</span><span class="aib-step-desc">Paste it into ChatGPT, Claude, Cursor or Copilot.</span></span></li>
           </ol>
           <div class="aib-row" role="group" aria-label="Backend">
             <span class="aib-label">Backend</span>
