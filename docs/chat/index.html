@@ -522,6 +522,18 @@ asha.<span class="fn">send_message</span>(to=<span class="str">"general"</span>,
 
 chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com"</span>)  <span class="cm"># when the user leaves</span></code></pre>
 </div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.2.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
+
+<span class="kw">await</span> client.chat.<span class="fn">createUser</span>({ email: <span class="str">'asha@example.com'</span>, full_name: <span class="str">'Asha'</span> });  <span class="cm">// once</span>
+<span class="kw">const</span> login = <span class="kw">await</span> client.chat.<span class="fn">getUserLogin</span>(<span class="str">'asha@example.com'</span>);
+<span class="cm">// { email, api_key, server_url }  -> return this to the user's app</span>
+
+<span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
+</div>
 <p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
 <p>On the <a href="#chat-sandbox">test chat</a> these user endpoints answer <code>503</code>; they work once your own chat workspace is connected.</p>
 

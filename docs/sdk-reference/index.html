@@ -232,6 +232,9 @@
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
@@ -494,6 +497,9 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>

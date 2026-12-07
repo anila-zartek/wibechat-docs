@@ -25,6 +25,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.2.0` | 7 Dec 2026 | Added `chat.createUser()`, `chat.getUserLogin()` and `chat.deactivateUser()`: create your app's users in chat and get each user's login with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
 | `1.1.0` | 23 Nov 2026 | Exports `DEFAULT_CALL_SERVER_URL`. |
 
