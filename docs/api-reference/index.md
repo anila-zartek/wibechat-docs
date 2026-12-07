@@ -249,11 +249,11 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ### POST `/api/gateway/chat/files/` — Upload a file
 
-Upload a file via multipart form data. Returns a URI to include in messages.
+Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `file` | `File` | Required | The file to upload (multipart/form-data) |
+| `file` | `File` | Required | The file to upload (multipart/form-data), up to 100 MB |
 
 *Example Request*:
 
@@ -413,6 +413,7 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
 | `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
+| `413` | `413 Request Entity Too Large` | The uploaded file is larger than 100 MB. | Send a smaller file, or compress or split it. |
 | `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |

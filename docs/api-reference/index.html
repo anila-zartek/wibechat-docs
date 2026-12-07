@@ -467,12 +467,12 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Upload a file via multipart form data. Returns a URI to include in messages.</p>
+    <p>Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: <strong>100 MB</strong>. A larger file returns <code>413</code>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>file</code></td><td><code>File</code></td><td><span class="badge-required">Required</span></td><td>The file to upload (multipart/form-data)</td></tr>
+        <tr><td><code>file</code></td><td><code>File</code></td><td><span class="badge-required">Required</span></td><td>The file to upload (multipart/form-data), up to 100 MB</td></tr>
       </tbody>
     </table>
     </div>
@@ -666,6 +666,7 @@
     <tr><td><code>403</code></td><td><code>{"error": "Calling is not available for this organization."}</code></td><td>Calls are not switched on for your organization.</td><td>Contact the WibeChat team to enable calls.</td></tr>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
     <tr><td><code>404</code></td><td><code>{"detail": "Not found."}</code></td><td>The path or the item does not exist.</td><td>Check the URL and the ID.</td></tr>
+    <tr><td><code>413</code></td><td><code>413 Request Entity Too Large</code></td><td>The uploaded file is larger than 100 MB.</td><td>Send a smaller file, or compress or split it.</td></tr>
     <tr><td><code>429</code></td><td><code>{"detail": "Request was throttled. Expected available in 120 seconds."}</code></td><td>The key passed the limit of 1,000 requests an hour.</td><td>Wait the number of seconds in the message, then retry. Use <a href="/realtime/">real-time events</a> instead of polling.</td></tr>
     <tr><td><code>502</code></td><td><code>{"error": "Chat error: ..."}</code></td><td>The chat server refused the request. The reason follows the colon.</td><td>Read the reason: most often a channel or user that does not exist, or a name already in use.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Chat is not set up for this organization."}</code></td><td>Chat is switched on but its set-up is not finished.</td><td>Contact the WibeChat team.</td></tr>

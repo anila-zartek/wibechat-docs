@@ -500,7 +500,7 @@
         ],
         "operationId": "uploadFile",
         "summary": "Upload a file",
-        "description": "Upload a file and get a link to put in a message, for example `[report.pdf](/user_uploads/...)`.",
+        "description": "Upload a file and get a link to put in a message, for example `[report.pdf](/user_uploads/...)`. Maximum file size: 100 MB.",
         "requestBody": {
           "required": true,
           "content": {
@@ -556,6 +556,9 @@
           },
           "502": {
             "$ref": "#/components/responses/ChatError"
+          },
+          "413": {
+            "description": "File larger than 100 MB"
           }
         }
       }

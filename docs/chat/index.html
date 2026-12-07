@@ -631,7 +631,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div>
 
 <h3 class="section-subtitle" id="chat-file-uploads">File Uploads</h3>
-<p>Upload files and include them in messages.</p>
+<p>Upload files and include them in messages. Each file can be up to <strong>100 MB</strong>; a larger file is refused with <code>413</code>.</p>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/FileUpload.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>

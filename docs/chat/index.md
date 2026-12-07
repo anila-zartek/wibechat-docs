@@ -268,7 +268,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ## File Uploads
 
-Upload files and include them in messages.
+Upload files and include them in messages. Each file can be up to **100 MB**; a larger file is refused with `413`.
 
 `components/FileUpload.tsx`:
 
