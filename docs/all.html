@@ -925,7 +925,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   </a>
   <a href="#ai" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
-    <span class="page-nav-title">Build with AI</span>
+    <span class="page-nav-title">Integrate with AI</span>
   </a>
 </div>
 </section>
@@ -933,11 +933,41 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <div class="breadcrumbs">
   <a href="#hero">Home</a><span class="sep"> / </span>
   <span>Getting Started</span><span class="sep"> / </span>
-  <span>Build with AI</span>
+  <span>Integrate with AI</span>
 </div>
-<h2 class="section-title">Build with AI</h2>
+<h2 class="section-title">Integrate with AI</h2>
 <p class="section-desc">Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.</p>
-<p><b>Starting a new app?</b> The <a href="/#integrate-with-ai">Integrate with AI</a> box on the home page builds one prompt for your backend and app that creates a whole chat and calling app.</p>
+
+      <div class="aib" id="integrate-with-ai">
+        <div class="aib-top">
+          <h3 class="aib-title">Build your chat and calling app with one prompt</h3>
+          <p class="aib-desc">Pick your stack, copy the prompt and paste it into ChatGPT, Claude, Cursor, GitHub Copilot or any AI coding tool. It tells the AI exactly how to use WibeChat, so you get working chat and audio/video calls without reading the whole documentation.</p>
+          <ol class="aib-steps">
+            <li><span class="aib-num">1</span><span><span class="aib-step-title">Get your keys</span><span class="aib-step-desc">Sign up on the <a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">dashboard</a> and copy your chat and call keys.</span></span></li>
+            <li><span class="aib-num">2</span><span><span class="aib-step-title">Choose your stack</span><span class="aib-step-desc">Pick your backend and your app below.</span></span></li>
+            <li><span class="aib-num">3</span><span><span class="aib-step-title">Copy the prompt</span><span class="aib-step-desc">Paste it into ChatGPT, Claude, Cursor or Copilot.</span></span></li>
+          </ol>
+          <div class="aib-row" role="group" aria-label="Backend">
+            <span class="aib-label">Backend</span>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="django" aria-pressed="true">Django</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="fastapi" aria-pressed="false">FastAPI</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="node" aria-pressed="false">Node.js</button>
+          </div>
+          <div class="aib-row" role="group" aria-label="App">
+            <span class="aib-label">App</span>
+            <button type="button" class="aib-chip" data-aib="app" data-value="react" aria-pressed="true">React / Next.js (web)</button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="flutter" aria-pressed="false">Flutter (Android &amp; iOS)</button>
+          </div>
+        </div>
+        <div class="aib-actions">
+          <button type="button" class="aib-primary" id="aibCopy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy prompt</span></button>
+          <a class="ai-btn" id="aibChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a>
+          <a class="ai-btn" id="aibClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
+        </div>
+        <pre id="aibPrompt" aria-label="Prompt to copy"></pre>
+        <div class="aib-foot">Using Cursor, Claude Code or Copilot? Also add the rules file and the docs MCP server below, so the AI stays correct as you keep building.</div>
+      </div>
+
 
 <h3 class="section-subtitle" id="ai-give-your-ai-the-docs">Give your AI the docs</h3>
 <p>Paste one of these links into your AI tool, or tell it to read them before it writes code.</p>
@@ -1715,7 +1745,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <div class="page-nav">
   <a href="#ai" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Build with AI</span>
+    <span class="page-nav-title">Integrate with AI</span>
   </a>
   <a href="#calling" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>

@@ -216,7 +216,14 @@ def main() -> None:
             md = (f"# {section['title']}\n\n{section['description']}\n\n"
                   f"Open it in a browser: {SITE}/playground/. For the endpoints themselves, see {SITE}/api-reference/index.md\n")
         else:
-            md = section_markdown(section["html"], absolute)
+            body = section["html"]
+            if section["id"] == "ai":  # the prompt builder is interactive: point to it instead
+                body = re.sub(
+                    r'<div class="aib" id="integrate-with-ai">.*?<div class="aib-foot">.*?</div>\s*</div>',
+                    '<p>On this page in a browser, pick a backend (Django, FastAPI or Node.js) and an app '
+                    '(React / Next.js or Flutter) to get one prompt that builds a whole chat and calling app.</p>',
+                    body, count=1, flags=re.S)
+            md = section_markdown(body, absolute)
         pages_md[section["id"]] = md
         md = f"<!-- {SITE}/{section['id']}/ -->\n" + md
         (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
