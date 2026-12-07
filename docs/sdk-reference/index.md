@@ -350,6 +350,9 @@ https://api.chat.zartek.in
 | GET | `/api/gateway/chat/messages/` | Get messages |
 | POST | `/api/gateway/chat/messages/` | Send a message |
 | GET | `/api/gateway/chat/users/` | List users |
+| POST | `/api/gateway/chat/users/` | Create a chat user |
+| POST | `/api/gateway/chat/users/token/` | Get a user's chat login |
+| DELETE | `/api/gateway/chat/users/{email}/` | Deactivate a chat user |
 | GET | `/api/gateway/chat/presence/` | Get user presence |
 | POST | `/api/gateway/chat/files/` | Upload a file |
 | POST | `/api/gateway/calls/token/` | Generate a call token |

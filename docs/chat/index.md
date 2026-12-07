@@ -191,6 +191,33 @@ curl -X POST \
   https://api.chat.zartek.in/api/gateway/chat/messages/
 ```
 
+## Your App's Users
+
+Your backend creates each of your app's users in chat and gets the login their app needs, with only your chat key. Do this on your server: the chat key must never be in an app.
+
+1. When someone signs up in your app, create them: `POST /api/gateway/chat/users/`.
+2. When they sign in, get their chat login: `POST /api/gateway/chat/users/token/` returns `email`, `api_key` and `server_url`.
+3. Pass these to the user's app. It uses chat as that user at `server_url`.
+
+*Python (wibechat 0.12.0 or later)*:
+
+```
+from wibechat import WibechatChat
+
+chat = WibechatChat()  # reads WIBECHAT_CHAT_API_KEY
+
+chat.create_user(email="asha@example.com", full_name="Asha")   # once, at sign-up
+login = chat.get_user_login("asha@example.com")
+# {"email": ..., "api_key": ..., "server_url": ...}  -> return this to the user's app
+
+asha = chat.as_user("asha@example.com")  # or act as the user from your backend
+asha.send_message(to="general", topic="hello", content="Hi!")
+
+chat.deactivate_user("asha@example.com")  # when the user leaves
+```
+
+Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
+
 ## Users & Presence
 
 Show online/idle/offline status for users in your organization.

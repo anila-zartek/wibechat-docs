@@ -436,6 +436,78 @@
             "$ref": "#/components/responses/ChatError"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "createChatUser",
+        "summary": "Create a chat user",
+        "description": "Creates one of your app's users in your organization's chat. Leave out `password` and WibeChat makes one; the login then needs only the email. An email that already has a chat account returns 409 and nothing is changed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "full_name"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "full_name": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              },
+              "example": {
+                "email": "asha@example.com",
+                "full_name": "Asha"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "user_id": 501,
+                  "email": "asha@example.com",
+                  "full_name": "Asha"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "The email already has a chat account"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
       }
     },
     "/chat/presence/": {
@@ -790,6 +862,108 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/chat/users/token/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getChatUserLogin",
+        "summary": "Get a user's chat login",
+        "description": "Returns the user's chat `api_key` and the `server_url` to use it with (HTTP basic auth with the user's email). `password` is needed only for users not created with POST /chat/users/.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "email": "asha@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The user's chat login",
+            "content": {
+              "application/json": {
+                "example": {
+                  "email": "asha@example.com",
+                  "api_key": "Xk2...user-chat-key",
+                  "server_url": "https://your-org.chat.zartek.in"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong password"
+          },
+          "403": {
+            "description": "User deactivated, or not a chat key"
+          },
+          "404": {
+            "description": "User not created with the chat key and no password sent"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/users/{email}/": {
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "deactivateChatUser",
+        "summary": "Deactivate a chat user",
+        "description": "Deactivates a user created with POST /chat/users/. Other chat accounts cannot be deactivated here.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deactivated"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Not a user created with the chat key"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
           }
         }
       }

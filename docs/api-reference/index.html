@@ -8,7 +8,7 @@
 <meta name="description" content="REST API endpoints for direct integration. Base URL: https://api.chat.zartek.in">
 <link rel="canonical" href="https://developer.wibechat.com/api-reference/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=d445a92b64">
+<link rel="stylesheet" href="/assets/docs.css?v=b0f58a0fa8">
 </head>
 <body data-page="api-reference">
 
@@ -426,6 +426,103 @@
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-users-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/users/</span>
+    <span class="endpoint-desc">Create a chat user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Creates one of your app's users in your organization's chat. Call it once, when the user signs up in your app. An email that already has a chat account returns <code>409</code> and nothing is changed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>email</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The user's email</td></tr>
+        <tr><td><code>full_name</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Name shown in chat</td></tr>
+        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>At least 8 characters. Leave it out and WibeChat makes one; the login then needs only the email.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">&#x27;{&quot;email&quot;: &quot;asha@example.com&quot;, &quot;full_name&quot;: &quot;Asha&quot;}&#x27;</span> \
+  https://api.chat.zartek.in/api/gateway/chat/users/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"user_id"</span>: <span class="num">501</span>, <span class="prop">"email"</span>: <span class="str">"asha@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Asha"</span> }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-users-token-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/users/token/</span>
+    <span class="endpoint-desc">Get a user's chat login</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Returns what an app needs to use chat as one user: their <code>api_key</code> and the <code>server_url</code> to send it to. The app then calls the chat API at <code>server_url</code> with the user's email and <code>api_key</code> (HTTP basic auth). Call this from your backend and pass the result to the signed-in user's app; never put your <code>wb_chat_</code> key in an app.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>email</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The user's email</td></tr>
+        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Needed only for users that were not created with <code>POST /chat/users/</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">&#x27;{&quot;email&quot;: &quot;asha@example.com&quot;}&#x27;</span> \
+  https://api.chat.zartek.in/api/gateway/chat/users/token/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"email"</span>: <span class="str">"asha@example.com"</span>,
+  <span class="prop">"api_key"</span>: <span class="str">"Xk2...user-chat-key"</span>,
+  <span class="prop">"server_url"</span>: <span class="str">"https://your-org.chat.zartek.in"</span>
+}</code></pre>
+    </div>
+    <p>Errors: <code>401</code> wrong password, <code>403</code> user deactivated, <code>404</code> user not created with the chat key and no password sent.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-users-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/</span>
+    <span class="endpoint-desc">Deactivate a chat user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Deactivates a user that was created with <code>POST /chat/users/</code>, for example when they delete their account in your app. Other chat accounts cannot be deactivated here (<code>404</code>).</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/chat/users/asha@example.com/</code></pre>
+    </div>
+    <p>Returns <code>204 No Content</code>.</p>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-presence-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -738,6 +835,6 @@
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=d445a92b64"></script>
+<script src="/assets/docs.js?v=b0f58a0fa8"></script>
 </body>
 </html>
