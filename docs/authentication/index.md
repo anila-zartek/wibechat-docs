@@ -35,7 +35,7 @@ The last sign-up step, **Your account is ready**, shows your keys. Press **Downl
 |---|---|
 | Plan | Free. No card is needed to start. |
 | Calls (audio and video), if you ticked Calls | Ready at once. The Audio and Video tabs are on in your dashboard and your `wb_call_` key works straight away. |
-| Chat, if you ticked Chat | Set up by the WibeChat team after you sign up. Your dashboard shows **Chat is being set up** until then; the Chat tab and your `wb_chat_` key switch on when it is ready. |
+| Chat, if you ticked Chat | Your `wb_chat_` key works at once on a private [test chat](https://developer.wibechat.com/chat/#chat-sandbox), so you can start building straight away. The WibeChat team then sets up your own chat workspace; when it is connected, the same key moves to it with no change on your side. |
 
 ## Log in
 

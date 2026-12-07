@@ -589,7 +589,7 @@ The last sign-up step, **Your account is ready**, shows your keys. Press **Downl
 |---|---|
 | Plan | Free. No card is needed to start. |
 | Calls (audio and video), if you ticked Calls | Ready at once. The Audio and Video tabs are on in your dashboard and your `wb_call_` key works straight away. |
-| Chat, if you ticked Chat | Set up by the WibeChat team after you sign up. Your dashboard shows **Chat is being set up** until then; the Chat tab and your `wb_chat_` key switch on when it is ready. |
+| Chat, if you ticked Chat | Your `wb_chat_` key works at once on a private [test chat](https://developer.wibechat.com/chat/#chat-sandbox), so you can start building straight away. The WibeChat team then sets up your own chat workspace; when it is connected, the same key moves to it with no change on your side. |
 
 ## Log in
 
@@ -946,6 +946,20 @@ Embed full-featured messaging in your application: channels, messages, users, pr
 
 > **Pre-built components vs hooks:** Use pre-built components (`<ChatWindow>`, `<ChannelList>`, `<MessageList>`) for the fastest integration. Use hooks (`useChannels`, `useMessages`) when you need full control over the UI or want to build custom interfaces.
 
+## Test Chat (Sandbox)
+
+If you signed up on the website and chose chat, your chat key works at once on a **private test chat** while the WibeChat team sets up your own chat workspace. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.
+
+| On the test chat | Details |
+|---|---|
+| Works | Channels (starts with `general`), sending and reading messages, users, presence, file uploads and [real-time events](https://developer.wibechat.com/realtime/). |
+| Private | Only your organization's key can see it. Nothing is shared with other organizations. |
+| One user | Every message is sent as your organization's owner account. [Creating chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post) and [user logins](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post) answer `503` until your workspace is connected. |
+| Limits | Keeps your last 500 messages and up to 50 channels. Uploaded files are accepted (you get a `uri`) but not stored. |
+| Moving to your workspace | Done by the WibeChat team; you keep the same key. Messages from the test chat are not copied over. |
+
+To check which one your key is using, call [`GET /api/gateway/org/`](https://developer.wibechat.com/api-reference/#ep-org-get): `"chat_sandbox": true` means the test chat, `false` means your own workspace.
+
 ## Channels
 
 Channels are group conversations. List, create, and select channels using the `useChannels` hook or pre-built components.
@@ -1158,6 +1172,8 @@ chat.deactivate_user("asha@example.com")  # when the user leaves
 ```
 
 Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
+
+On the [test chat](https://developer.wibechat.com/chat/#chat-sandbox) these user endpoints answer `503`; they work once your own chat workspace is connected.
 
 ## Users & Presence
 
@@ -1861,7 +1877,7 @@ REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in
 
 > **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
 
-> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
+> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization, or a chat-user endpoint called while on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
 
 ## Organization
 
@@ -1869,7 +1885,7 @@ Retrieve your organization profile and check which services are enabled for your
 
 ### GET `/api/gateway/org/` — Get organization info
 
-Returns the organization profile, credential info, and enabled services.
+Returns the organization profile, credential info, and enabled services. `chat_sandbox` is `true` while chat runs on your [test chat](https://developer.wibechat.com/chat/#chat-sandbox) and `false` once your own chat workspace is connected.
 
 *Example Request*:
 
@@ -1895,7 +1911,8 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
     "chat": true,
     "audio": true,
     "video": true
-  }
+  },
+  "chat_sandbox": false
 }
 ```
 
@@ -2334,7 +2351,7 @@ Every error is JSON. Find the message you received in this table. The text is ex
 |---|---|---|---|
 | `401` | `{"detail": "Authentication credentials were not provided."}` | No key was sent, or the header is not in the right form. | Send `Authorization: Bearer wb_chat_...` or `wb_call_...`. The key must start with `wb_`. |
 | `401` | `{"detail": "Invalid or inactive API key."}` | The key is wrong, was regenerated, is disabled, or your organization is inactive. | Copy the current key from **Profile → API Credentials** in the [dashboard](https://dashboard.wibechat.com) and check it is enabled. |
-| `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If chat is still being set up, wait until the dashboard shows it as ready. |
+| `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on. |
 | `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
 | `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
@@ -2342,6 +2359,7 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
+| `503` | `{"error": "Chat users can be created once your chat workspace is connected. Until then your chat key works on a private test chat."}` | You called a chat-user endpoint while your organization is on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). | Build with the other chat endpoints for now. These work as soon as the WibeChat team connects your workspace. |
 | `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |
 
 ---

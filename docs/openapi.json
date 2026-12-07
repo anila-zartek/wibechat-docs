@@ -74,7 +74,8 @@
                     "chat": true,
                     "audio": true,
                     "video": true
-                  }
+                  },
+                  "chat_sandbox": false
                 }
               }
             }
@@ -506,6 +507,9 @@
           },
           "502": {
             "$ref": "#/components/responses/ChatError"
+          },
+          "503": {
+            "description": "The organization is on the test chat; chat users work once its chat workspace is connected"
           }
         }
       }
@@ -926,6 +930,9 @@
           },
           "502": {
             "$ref": "#/components/responses/ChatError"
+          },
+          "503": {
+            "description": "The organization is on the test chat; chat users work once its chat workspace is connected"
           }
         }
       }
@@ -1059,6 +1066,10 @@
                 "type": "boolean"
               }
             }
+          },
+          "chat_sandbox": {
+            "type": "boolean",
+            "description": "True while chat runs on the organization's private test chat (no chat workspace connected yet)."
           }
         }
       },
