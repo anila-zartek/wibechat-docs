@@ -994,3 +994,134 @@ window.addEventListener('scroll', () => {
   updateActiveNav();
   updateTOC();
 }, { passive: true });
+// ============================================================
+// INTEGRATE WITH AI — home page prompt builder
+// ============================================================
+(function () {
+  const box = document.getElementById('aibPrompt');
+  if (!box) return;
+  const pick = { backend: 'django', app: 'react' };
+
+  const BACKEND = {
+    django: {
+      name: 'Django with Django REST Framework',
+      lines: [
+        'Install the Python SDK: pip install "wibechat>=0.12.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.',
+        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up. My chat endpoints act as the logged-in user with chat.as_user(email), so every message shows the right sender.',
+        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
+      ],
+    },
+    fastapi: {
+      name: 'FastAPI',
+      lines: [
+        'Install the Python SDK: pip install "wibechat>=0.12.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.',
+        'The SDK is synchronous: call it through run_in_threadpool in async routes.',
+        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up. My chat endpoints act as the logged-in user with chat.as_user(email), so every message shows the right sender.',
+        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
+      ],
+    },
+    node: {
+      name: 'Node.js (Express, or Next.js route handlers if my app is Next.js)',
+      lines: [
+        'Install the JavaScript SDK: npm install @wibechat/core (1.2.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.',
+        'Chat users: client.chat.createUser({ email, full_name }) once at sign-up.',
+        'Chat requests from the app go through my backend, which checks the login and forwards them to the WibeChat gateway with the chat key (see the gateway route in the React quick start).',
+        'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
+      ],
+    },
+  };
+
+  const APP = {
+    react: {
+      name: 'React / Next.js web app',
+      lines: [
+        'Install @wibechat/react and @wibechat/core and import "@wibechat/react/styles.css".',
+        'Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} />. Do not use CallButton (it needs the key in the browser) and never put a key in a NEXT_PUBLIC_ variable.',
+        'Chat: use ChatWindow inside WibeChatProvider with baseUrl set to my own backend, or build the chat screens on my backend\'s chat endpoints.',
+      ],
+    },
+    flutter: {
+      name: 'Flutter app for Android and iOS',
+      lines: [
+        'Calls: add wibechat_flutter ^0.2.0. Use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.',
+        'Chat: there is no Flutter chat SDK yet, so build the chat screens on my backend\'s chat endpoints (list channels, list messages, send a message, live updates).',
+      ],
+    },
+  };
+
+  function build() {
+    const b = BACKEND[pick.backend], a = APP[pick.app];
+    return [
+      'Build a chat and calling app for me with WibeChat.',
+      '',
+      'My stack',
+      '- Backend: ' + b.name,
+      '- App: ' + a.name,
+      '',
+      'Read these first, and do not guess method names or endpoints:',
+      '- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)',
+      '- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)',
+      'Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.',
+      '',
+      'Keys',
+      '- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).',
+      '- Read them on the backend only, from the environment variables WIBECHAT_CHAT_API_KEY and WIBECHAT_CALL_API_KEY. Add both names, without values, to .env.example.',
+      '- Never hard-code a key, never commit one, and never put one in the app.',
+      '',
+      'What to build',
+      '1. Sign-up and login for my users. Use what my project already has; if it has none, add simple email and password login.',
+      '2. When someone signs up, create them once as a WibeChat chat user.',
+      '3. Chat: a list of channels, the messages of the selected channel, a box to send a message, and new messages that appear live. Use WibeChat real-time events, not polling (the limit is 1,000 requests an hour per key).',
+      '4. Calls: "Voice call" and "Video call" buttons. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {"token": "...", "server_url": "..."}.',
+      '5. A call screen with join, mute, camera on/off, leave and the other people\'s video.',
+      '6. Clear error messages when a request fails (errors are listed at https://developer.wibechat.com/api-reference/#errors).',
+      '',
+      'Backend details',
+      ...b.lines.map(l => '- ' + l),
+      '',
+      'App details',
+      ...a.lines.map(l => '- ' + l),
+      '',
+      'When you are done',
+      '- List every file you created or changed.',
+      '- Give me the commands to install and run everything, and how to test chat and a call between two users (two browser windows or two phones).',
+      '- Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.',
+      '- Check that no wb_chat_ or wb_call_ key is in the app code or in git.',
+    ].join('\n');
+  }
+
+  const chatgpt = document.getElementById('aibChatGPT');
+  const claude = document.getElementById('aibClaude');
+  function render() {
+    const text = build();
+    box.textContent = text;
+    const q = encodeURIComponent(text);
+    chatgpt.href = 'https://chatgpt.com/?q=' + q;
+    claude.href = 'https://claude.ai/new?q=' + q;
+  }
+
+  document.querySelectorAll('[data-aib]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.aib;
+      pick[group] = btn.dataset.value;
+      document.querySelectorAll('[data-aib="' + group + '"]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+    });
+  });
+
+  const copyBtn = document.getElementById('aibCopy');
+  copyBtn.addEventListener('click', async () => {
+    const label = copyBtn.querySelector('span');
+    try {
+      await navigator.clipboard.writeText(box.textContent);
+      label.textContent = 'Copied! Paste it into your AI tool';
+    } catch (e) {
+      const range = document.createRange(); range.selectNodeContents(box);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      label.textContent = 'Press Ctrl+C / Cmd+C to copy';
+    }
+    setTimeout(() => { label.textContent = 'Copy prompt'; }, 2500);
+  });
+
+  render();
+})();

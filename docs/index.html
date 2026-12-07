@@ -8,7 +8,7 @@
 <meta name="description" content="Add chat and audio/video calling to your app with the WibeChat SDKs and REST API.">
 <link rel="canonical" href="https://developer.wibechat.com/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=b0f58a0fa8">
+<link rel="stylesheet" href="/assets/docs.css?v=43b6c2e63c">
 </head>
 <body data-page="home">
 
@@ -132,6 +132,39 @@
   <div class="hero-section">
     <h1 class="hero-title">WibeChat <span>Documentation</span></h1>
     <p class="hero-subtitle">Add chat and calling to your app in minutes.</p>
+
+    <div class="hero-section-block" id="integrate-with-ai">
+      <p class="hero-cards-label">Integrate with AI</p>
+      <div class="aib">
+        <div class="aib-top">
+          <h2 class="aib-title">Build your chat and calling app with one prompt</h2>
+          <p class="aib-desc">Pick your stack, copy the prompt and paste it into ChatGPT, Claude, Cursor, GitHub Copilot or any AI coding tool. It tells the AI exactly how to use WibeChat, so you get working chat and audio/video calls without reading the whole documentation.</p>
+          <ol class="aib-steps">
+            <li><b>1</b>Get your chat and call keys on the <a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">dashboard</a></li>
+            <li><b>2</b>Choose your stack</li>
+            <li><b>3</b>Copy the prompt into your AI tool</li>
+          </ol>
+          <div class="aib-row" role="group" aria-label="Backend">
+            <span class="aib-label">Backend</span>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="django" aria-pressed="true">Django</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="fastapi" aria-pressed="false">FastAPI</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="node" aria-pressed="false">Node.js</button>
+          </div>
+          <div class="aib-row" role="group" aria-label="App">
+            <span class="aib-label">App</span>
+            <button type="button" class="aib-chip" data-aib="app" data-value="react" aria-pressed="true">React / Next.js (web)</button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="flutter" aria-pressed="false">Flutter (Android &amp; iOS)</button>
+          </div>
+        </div>
+        <div class="aib-actions">
+          <button type="button" class="aib-primary" id="aibCopy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy prompt</span></button>
+          <a class="ai-btn" id="aibChatGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a>
+          <a class="ai-btn" id="aibClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
+        </div>
+        <pre id="aibPrompt" aria-label="Prompt to copy"></pre>
+        <div class="aib-foot">Using Cursor, Claude Code or Copilot? Also add our rules file and docs MCP server so the AI stays correct as you keep building: <a href="/ai/">Build with AI &rarr;</a></div>
+      </div>
+    </div>
 
     <div class="hero-section-block">
       <p class="hero-cards-label">Get Started</p>
@@ -368,6 +401,6 @@
 </div><!-- /page-layout -->
 
 <script>window.WB_ANCHORS={"ai":"ai","ai-add-wibechat-rules-to-your-project":"ai","ai-connect-the-docs-to-your-ai-tool-mcp":"ai","ai-give-your-ai-the-docs":"ai","ai-ready-prompts":"ai","api-reference":"api-reference","api-reference-calling":"api-reference","api-reference-chat":"api-reference","api-reference-events-sse":"api-reference","api-reference-organization":"api-reference","authentication":"authentication","authentication-api-key":"authentication","authentication-call-room-tokens":"authentication","authentication-create-your-account":"authentication","authentication-log-in":"authentication","authentication-python-sdk":"authentication","authentication-using-the-api-key":"authentication","calling":"calling","calling-join-a-call":"calling","calling-room-management":"calling","calling-usecalltoken-hook":"calling","changelog":"changelog","changelog-flutter-wibechat-flutter":"changelog","changelog-javascript-wibechat-core":"changelog","changelog-python-wibechat":"changelog","changelog-react-wibechat-react":"changelog","chat":"chat","chat-channels":"chat","chat-file-uploads":"chat","chat-messages":"chat","chat-sandbox":"chat","chat-users-presence":"chat","chat-your-app-s-users":"chat","chatInput":"playground","chatMessages":"playground","chatTyping":"playground","configuration":"configuration","configuration-call-screen":"configuration","configuration-css-custom-properties":"configuration","configuration-environment-variables":"configuration","configuration-theming":"configuration","configuration-wibechatprovider-options":"configuration","ep-calls-rooms-get":"api-reference","ep-calls-rooms-post":"api-reference","ep-calls-token-post":"api-reference","ep-chat-channels-get":"api-reference","ep-chat-channels-post":"api-reference","ep-chat-files-post":"api-reference","ep-chat-messages-get":"api-reference","ep-chat-messages-post":"api-reference","ep-chat-presence-get":"api-reference","ep-chat-users-delete":"api-reference","ep-chat-users-get":"api-reference","ep-chat-users-post":"api-reference","ep-chat-users-token-post":"api-reference","ep-events-stream-get":"api-reference","ep-org-get":"api-reference","errors":"api-reference","pgEndpointList":"playground","pgKeys":"playground","pgLiveCallKey":"playground","pgLiveChatKey":"playground","pgParamFields":"playground","pgParams":"playground","pgRequestBody":"playground","pgResponseBar":"playground","pgResponseBody":"playground","pgResponseTime":"playground","pgSendBtn":"playground","pgStatusBadge":"playground","playground":"playground","quickstart":"quickstart","realtime":"realtime","realtime-connecting":"realtime","realtime-event-types":"realtime","sdk-reference":"sdk-reference","sdk-reference-base-url":"sdk-reference","sdk-reference-client-calls-calling-methods":"sdk-reference","sdk-reference-client-calls-calling-methods-2":"sdk-reference","sdk-reference-client-chat-chat-methods":"sdk-reference","sdk-reference-client-chat-chat-methods-2":"sdk-reference","sdk-reference-client-events-real-time":"sdk-reference","sdk-reference-client-events-real-time-2":"sdk-reference","sdk-reference-client-methods":"sdk-reference","sdk-reference-client-methods-2":"sdk-reference","sdk-reference-components":"sdk-reference","sdk-reference-core-client-wibechat-core":"sdk-reference","sdk-reference-core-client-wibechat-core-2":"sdk-reference","sdk-reference-data-classes":"sdk-reference","sdk-reference-endpoint-overview":"sdk-reference","sdk-reference-error-classes":"sdk-reference","sdk-reference-errors":"sdk-reference","sdk-reference-hooks":"sdk-reference","sdk-reference-real-time-events":"sdk-reference","sdk-reference-tokens":"sdk-reference","sdk-reference-typescript-types":"sdk-reference","sdk-reference-wibechatcall":"sdk-reference","sdk-reference-wibechatchat-chat-client":"sdk-reference","sdk-reference-wibechatclient-calling-client":"sdk-reference","webhooks":"realtime"};</script>
-<script src="/assets/docs.js?v=b0f58a0fa8"></script>
+<script src="/assets/docs.js?v=43b6c2e63c"></script>
 </body>
 </html>

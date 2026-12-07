@@ -461,3 +461,22 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .tab-content > p:first-child,.tab-content > .fw-switch:first-child{margin-top:18px}
 .fw-content{display:none}
 .fw-content.active{display:block}
+/* Integrate with AI (home page) */
+.aib{max-width:960px;margin:0 auto;text-align:left;border:1px solid var(--border);border-radius:16px;background:var(--bg);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.aib-top{padding:22px 24px 6px}
+.aib-title{font:700 20px/1.3 Inter,sans-serif;color:var(--text);margin:0 0 6px}
+.aib-desc{font-size:14px;color:var(--text-secondary);margin:0 0 16px;line-height:1.55}
+.aib-steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 18px;padding:0;list-style:none;font-size:13px;color:var(--text-secondary)}
+.aib-steps li b{color:var(--primary);margin-right:4px}
+.aib-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.aib-label{font:600 12px/1 Inter,sans-serif;color:var(--text-secondary);min-width:64px}
+.aib-chip{font:600 13px/1 Inter,sans-serif;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text-secondary);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.aib-chip:hover{border-color:var(--primary);color:var(--primary)}
+.aib-chip[aria-pressed="true"]{border-color:var(--primary);background:var(--primary);color:#fff}
+.aib-actions{display:flex;flex-wrap:wrap;gap:8px;padding:6px 24px 18px}
+.aib-primary{display:inline-flex;align-items:center;gap:7px;font:700 13.5px/1 Inter,sans-serif;padding:11px 18px;border:0;border-radius:999px;background:var(--primary);color:#fff;cursor:pointer}
+.aib-primary:hover{background:var(--primary-hover)}
+.aib pre{margin:0;max-height:260px;overflow:auto;padding:18px 24px;background:var(--code-bg);color:#E8E4FA;font:12.5px/1.6 ui-monospace,'SF Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;border-top:1px solid var(--code-line)}
+.aib-foot{padding:12px 24px;font-size:12.5px;color:var(--text-secondary);border-top:1px solid var(--border)}
+.aib-foot a{color:var(--primary)}
+@media (max-width:640px){.aib-top,.aib-actions,.aib pre,.aib-foot{padding-left:16px;padding-right:16px}.aib-label{min-width:100%}}
