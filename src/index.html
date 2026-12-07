@@ -1430,7 +1430,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   <span>Authentication</span>
 </div>
 <h2 class="section-title">Authentication</h2>
-<p class="section-desc">WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). All API requests require an <code>Authorization: Bearer</code> header. Call tokens are generated via the SDK.</p>
+<p class="section-desc">WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). Your organization gets a key only for the services it has: a calls-only organization has just a call key, a chat-only organization just a chat key. All API requests require an <code>Authorization: Bearer</code> header. Call tokens are generated via the SDK.</p>
 
 <h3 class="section-subtitle">Create your account</h3>
 <p>You need a WibeChat account to get API keys. Signing up creates your own organization and makes you its admin.</p>
@@ -1467,7 +1467,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   <tbody>
     <tr><td>Plan</td><td>Free. No card is needed to start.</td></tr>
     <tr><td>Calls (audio and video), if you ticked Calls</td><td>Ready at once. The Audio and Video tabs are on in your dashboard and your <code>wb_call_</code> key works straight away.</td></tr>
-    <tr><td>Chat, if you ticked Chat</td><td>Your <code>wb_chat_</code> key works at once on a private <a href="#chat-sandbox">test chat</a>, so you can start building straight away. The WibeChat team then sets up your own chat workspace; when it is connected, the same key moves to it with no change on your side.</td></tr>
+    <tr><td>Chat, if you ticked Chat</td><td>Your own chat workspace is created automatically, usually within a minute, and you get a "Chat is ready" email. Your <code>wb_chat_</code> key works from the first second: on a private <a href="#chat-sandbox">test chat</a> until the workspace is ready, then on the workspace, with no change on your side. You can also open your chat site (the link is in the email) and log in with your WibeChat email and password.</td></tr>
   </tbody>
 </table>
 </div>
@@ -1943,7 +1943,7 @@ Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://
 </div>
 
 <h3 class="section-subtitle" id="chat-sandbox">Test Chat (Sandbox)</h3>
-<p>If you signed up on the website and chose chat, your chat key works at once on a <strong>private test chat</strong> while the WibeChat team sets up your own chat workspace. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.</p>
+<p>If you signed up on the website and chose chat, your own chat workspace is created automatically, usually within a minute. Until it is ready, your chat key works on a <strong>private test chat</strong>. If the workspace cannot be created automatically, the WibeChat team finishes it and you stay on the test chat meanwhile. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>On the test chat</th><th>Details</th></tr></thead>
@@ -1952,7 +1952,7 @@ Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://
     <tr><td>Private</td><td>Only your organization's key can see it. Nothing is shared with other organizations.</td></tr>
     <tr><td>One user</td><td>Every message is sent as your organization's owner account. <a href="#ep-chat-users-post">Creating chat users</a> and <a href="#ep-chat-users-token-post">user logins</a> answer <code>503</code> until your workspace is connected.</td></tr>
     <tr><td>Limits</td><td>Keeps your last 500 messages and up to 50 channels. Uploaded files are accepted (you get a <code>uri</code>) but not stored.</td></tr>
-    <tr><td>Moving to your workspace</td><td>Done by the WibeChat team; you keep the same key. Messages from the test chat are not copied over.</td></tr>
+    <tr><td>Moving to your workspace</td><td>Automatic; you keep the same key and get a "Chat is ready" email. Messages from the test chat are not copied over.</td></tr>
   </tbody>
 </table>
 </div>
@@ -3805,7 +3805,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>429</code></td><td><code>{"detail": "Request was throttled. Expected available in 120 seconds."}</code></td><td>The key passed the limit of 1,000 requests an hour.</td><td>Wait the number of seconds in the message, then retry. Use <a href="#realtime">real-time events</a> instead of polling.</td></tr>
     <tr><td><code>502</code></td><td><code>{"error": "Chat error: ..."}</code></td><td>The chat server refused the request. The reason follows the colon.</td><td>Read the reason: most often a channel or user that does not exist, or a name already in use.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Chat is not set up for this organization."}</code></td><td>Chat is switched on but its set-up is not finished.</td><td>Contact the WibeChat team.</td></tr>
-    <tr><td><code>503</code></td><td><code>{"error": "Chat users can be created once your chat workspace is connected. Until then your chat key works on a private test chat."}</code></td><td>You called a chat-user endpoint while your organization is on the <a href="#chat-sandbox">test chat</a>.</td><td>Build with the other chat endpoints for now. These work as soon as the WibeChat team connects your workspace.</td></tr>
+    <tr><td><code>503</code></td><td><code>{"error": "Chat users can be created once your chat workspace is connected. Until then your chat key works on a private test chat."}</code></td><td>You called a chat-user endpoint while your organization is on the <a href="#chat-sandbox">test chat</a>.</td><td>Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Calling is not set up on the server."}</code></td><td>A problem on the WibeChat side.</td><td>Retry in a minute. If it continues, contact the WibeChat team.</td></tr>
   </tbody>
 </table>
@@ -4484,6 +4484,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>The call key is read from <code>WIBECHAT_CALL_API_KEY</code>, matching <code>WIBECHAT_CHAT_API_KEY</code> for chat. <code>WIBECHAT_API_KEY</code> is still read if the new variable is not set.</td></tr>
 <tr><td><code>0.9.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td><strong>Action needed:</strong> <code>AccessToken</code> and <code>RoomGrants</code> are removed; get call tokens from <code>WibechatClient.get_token()</code>. The call server constant is <code>DEFAULT_CALL_SERVER_URL</code>, overridden with <code>WIBECHAT_CALL_SERVER_URL</code>. The SDK now depends only on <code>requests</code>.</td></tr>

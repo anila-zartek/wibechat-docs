@@ -7,7 +7,7 @@ Embed full-featured messaging in your application: channels, messages, users, pr
 
 ## Test Chat (Sandbox)
 
-If you signed up on the website and chose chat, your chat key works at once on a **private test chat** while the WibeChat team sets up your own chat workspace. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.
+If you signed up on the website and chose chat, your own chat workspace is created automatically, usually within a minute. Until it is ready, your chat key works on a **private test chat**. If the workspace cannot be created automatically, the WibeChat team finishes it and you stay on the test chat meanwhile. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.
 
 | On the test chat | Details |
 |---|---|
@@ -15,7 +15,7 @@ If you signed up on the website and chose chat, your chat key works at once on a
 | Private | Only your organization's key can see it. Nothing is shared with other organizations. |
 | One user | Every message is sent as your organization's owner account. [Creating chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post) and [user logins](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post) answer `503` until your workspace is connected. |
 | Limits | Keeps your last 500 messages and up to 50 channels. Uploaded files are accepted (you get a `uri`) but not stored. |
-| Moving to your workspace | Done by the WibeChat team; you keep the same key. Messages from the test chat are not copied over. |
+| Moving to your workspace | Automatic; you keep the same key and get a "Chat is ready" email. Messages from the test chat are not copied over. |
 
 To check which one your key is using, call [`GET /api/gateway/org/`](https://developer.wibechat.com/api-reference/#ep-org-get): `"chat_sandbox": true` means the test chat, `false` means your own workspace.
 
