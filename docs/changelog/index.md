@@ -7,6 +7,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.12.0` | 7 Dec 2026 | Added `create_user()`, `get_user_login()`, `as_user()` and `deactivate_user()` on chat: create your app's users in chat and use chat as each of them with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Existing chat accounts are never changed. |
 | `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
 | `0.10.0` | 23 Nov 2026 | The call key is read from `WIBECHAT_CALL_API_KEY`, matching `WIBECHAT_CHAT_API_KEY` for chat. `WIBECHAT_API_KEY` is still read if the new variable is not set. |
 | `0.9.0` | 23 Nov 2026 | **Action needed:** `AccessToken` and `RoomGrants` are removed; get call tokens from `WibechatClient.get_token()`. The call server constant is `DEFAULT_CALL_SERVER_URL`, overridden with `WIBECHAT_CALL_SERVER_URL`. The SDK now depends only on `requests`. |

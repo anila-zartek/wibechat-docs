@@ -1,7 +1,7 @@
 <!-- https://developer.wibechat.com/authentication/ -->
 # Authentication
 
-WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). All API requests require an `Authorization: Bearer` header. Call tokens are generated via the SDK.
+WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). Your organization gets a key only for the services it has: a calls-only organization has just a call key, a chat-only organization just a chat key. All API requests require an `Authorization: Bearer` header. Call tokens are generated via the SDK.
 
 ## Create your account
 
@@ -35,7 +35,7 @@ The last sign-up step, **Your account is ready**, shows your keys. Press **Downl
 |---|---|
 | Plan | Free. No card is needed to start. |
 | Calls (audio and video), if you ticked Calls | Ready at once. The Audio and Video tabs are on in your dashboard and your `wb_call_` key works straight away. |
-| Chat, if you ticked Chat | Your `wb_chat_` key works at once on a private [test chat](https://developer.wibechat.com/chat/#chat-sandbox), so you can start building straight away. The WibeChat team then sets up your own chat workspace; when it is connected, the same key moves to it with no change on your side. |
+| Chat, if you ticked Chat | Your own chat workspace is created automatically, usually within a minute, and you get a "Chat is ready" email. Your `wb_chat_` key works from the first second: on a private [test chat](https://developer.wibechat.com/chat/#chat-sandbox) until the workspace is ready, then on the workspace, with no change on your side. You can also open your chat site (the link is in the email) and log in with your WibeChat email and password. |
 
 ## Log in
 

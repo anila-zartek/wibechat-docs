@@ -153,6 +153,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="/api-reference/#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>The call key is read from <code>WIBECHAT_CALL_API_KEY</code>, matching <code>WIBECHAT_CHAT_API_KEY</code> for chat. <code>WIBECHAT_API_KEY</code> is still read if the new variable is not set.</td></tr>
 <tr><td><code>0.9.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td><strong>Action needed:</strong> <code>AccessToken</code> and <code>RoomGrants</code> are removed; get call tokens from <code>WibechatClient.get_token()</code>. The call server constant is <code>DEFAULT_CALL_SERVER_URL</code>, overridden with <code>WIBECHAT_CALL_SERVER_URL</code>. The SDK now depends only on <code>requests</code>.</td></tr>
