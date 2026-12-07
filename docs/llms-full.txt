@@ -736,6 +736,8 @@ Page: https://developer.wibechat.com/ai/
 
 Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.
 
+**Starting a new app?** The [Integrate with AI](https://developer.wibechat.com/#integrate-with-ai) box on the home page builds one prompt for your backend and app that creates a whole chat and calling app.
+
 ## Give your AI the docs
 
 Paste one of these links into your AI tool, or tell it to read them before it writes code.
