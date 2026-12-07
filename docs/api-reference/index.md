@@ -221,6 +221,77 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 }
 ```
 
+### POST `/api/gateway/chat/users/` — Create a chat user
+
+Creates one of your app's users in your organization's chat. Call it once, when the user signs up in your app. An email that already has a chat account returns `409` and nothing is changed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `email` | `string` | Required | The user's email |
+| `full_name` | `string` | Required | Name shown in chat |
+| `password` | `string` | Optional | At least 8 characters. Leave it out and WibeChat makes one; the login then needs only the email. |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "asha@example.com", "full_name": "Asha"}' \
+  https://api.chat.zartek.in/api/gateway/chat/users/
+```
+
+*Response 201*:
+
+```json
+{ "user_id": 501, "email": "asha@example.com", "full_name": "Asha" }
+```
+
+### POST `/api/gateway/chat/users/token/` — Get a user's chat login
+
+Returns what an app needs to use chat as one user: their `api_key` and the `server_url` to send it to. The app then calls the chat API at `server_url` with the user's email and `api_key` (HTTP basic auth). Call this from your backend and pass the result to the signed-in user's app; never put your `wb_chat_` key in an app.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `email` | `string` | Required | The user's email |
+| `password` | `string` | Optional | Needed only for users that were not created with `POST /chat/users/` |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "asha@example.com"}' \
+  https://api.chat.zartek.in/api/gateway/chat/users/token/
+```
+
+*Response 200*:
+
+```json
+{
+  "email": "asha@example.com",
+  "api_key": "Xk2...user-chat-key",
+  "server_url": "https://your-org.chat.zartek.in"
+}
+```
+
+Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key and no password sent.
+
+### DELETE `/api/gateway/chat/users/{email}/` — Deactivate a chat user
+
+Deactivates a user that was created with `POST /chat/users/`, for example when they delete their account in your app. Other chat accounts cannot be deactivated here (`404`).
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/chat/users/asha@example.com/
+```
+
+Returns `204 No Content`.
+
 ### GET `/api/gateway/chat/presence/` — Get user presence
 
 Returns presence status for all users (active, idle, or offline).

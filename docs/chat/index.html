@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=d445a92b64">
+<link rel="stylesheet" href="/assets/docs.css?v=b0f58a0fa8">
 </head>
 <body data-page="chat">
 
@@ -484,6 +484,30 @@ curl -X POST \
 </div>
 </div>
 
+<h3 class="section-subtitle" id="chat-your-app-s-users">Your App's Users</h3>
+<p>Your backend creates each of your app's users in chat and gets the login their app needs, with only your chat key. Do this on your server: the chat key must never be in an app.</p>
+<ol>
+<li>When someone signs up in your app, create them: <code>POST /api/gateway/chat/users/</code>.</li>
+<li>When they sign in, get their chat login: <code>POST /api/gateway/chat/users/token/</code> returns <code>email</code>, <code>api_key</code> and <code>server_url</code>.</li>
+<li>Pass these to the user's app. It uses chat as that user at <code>server_url</code>.</li>
+</ol>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python (wibechat 0.12.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat
+
+chat = <span class="fn">WibechatChat</span>()  <span class="cm"># reads WIBECHAT_CHAT_API_KEY</span>
+
+chat.<span class="fn">create_user</span>(email=<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha"</span>)   <span class="cm"># once, at sign-up</span>
+login = chat.<span class="fn">get_user_login</span>(<span class="str">"asha@example.com"</span>)
+<span class="cm"># {"email": ..., "api_key": ..., "server_url": ...}  -> return this to the user's app</span>
+
+asha = chat.<span class="fn">as_user</span>(<span class="str">"asha@example.com"</span>)  <span class="cm"># or act as the user from your backend</span>
+asha.<span class="fn">send_message</span>(to=<span class="str">"general"</span>, topic=<span class="str">"hello"</span>, content=<span class="str">"Hi!"</span>)
+
+chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com"</span>)  <span class="cm"># when the user leaves</span></code></pre>
+</div>
+<p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
+
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
 
@@ -719,6 +743,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=d445a92b64"></script>
+<script src="/assets/docs.js?v=b0f58a0fa8"></script>
 </body>
 </html>
