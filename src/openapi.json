@@ -974,6 +974,162 @@
           }
         }
       }
+    },
+    "/calls/rooms/{room}/participants/": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "listParticipants",
+        "summary": "List people in a room",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Room name, as used in call tokens"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "People in the room now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "room",
+                    "participants"
+                  ],
+                  "properties": {
+                    "room": {
+                      "type": "string"
+                    },
+                    "participants": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Participant"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "room": "standup-room",
+                  "participants": [
+                    {
+                      "identity": "user-42",
+                      "name": "Asha",
+                      "joined_at": 1764840000,
+                      "state": "active"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No call is running in this room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "No call is running in this room."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/CallsUnavailable"
+          }
+        }
+      }
+    },
+    "/calls/rooms/{room}/participants/{identity}/": {
+      "delete": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "removeParticipant",
+        "summary": "Remove someone from a call",
+        "description": "Backend only (call key). Ends the person's current connection; a call token that has not expired lets them join again, so stop issuing them tokens first. Sends call.participant_left.",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Room name, as used in call tokens"
+          },
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The identity in their call token (URL-encoded)"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "404": {
+            "description": "That person is not in this room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "That person is not in this room."
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The call server could not do this right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "The call server could not do this right now."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/CallsUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1348,6 +1504,37 @@
           },
           "max_participants": {
             "type": "integer"
+          }
+        }
+      },
+      "Participant": {
+        "type": "object",
+        "required": [
+          "identity",
+          "name",
+          "joined_at",
+          "state"
+        ],
+        "properties": {
+          "identity": {
+            "type": "string",
+            "description": "The identity in the person's call token"
+          },
+          "name": {
+            "type": "string"
+          },
+          "joined_at": {
+            "type": "integer",
+            "description": "Unix time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "joining",
+              "joined",
+              "active",
+              "disconnected"
+            ]
           }
         }
       }

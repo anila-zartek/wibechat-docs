@@ -3172,6 +3172,61 @@ call.addListener(() {
 </div>
 <p>Always verify the signature first and ignore repeats with <code>X-WibeChat-Delivery</code>: see <a href="#realtime">Real-time Events → Webhooks</a>.</p>
 
+<h3 class="section-subtitle">Remove someone from a call</h3>
+<p>Your <b>backend</b> can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.</p>
+<ol>
+<li>Optionally list who is in the room: <code>GET /api/gateway/calls/rooms/&lt;room&gt;/participants/</code>.</li>
+<li>Remove the person by the <code>identity</code> you put in their call token: <code>DELETE /api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code>. The answer is <code>204</code>, or <code>404</code> if they are not in the room.</li>
+</ol>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># Who is in the room now</span>
+curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+
+<span class="cm"># Remove one person (the identity from their call token)</span>
+curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> os, requests
+<span class="kw">from</span> urllib.parse <span class="kw">import</span> quote
+
+API = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"</span>}
+
+<span class="kw">def</span> <span class="fn">remove_from_call</span>(room: str, identity: str) -&gt; bool:
+    <span class="cm">"""True if removed, False if they were not in the room."""</span>
+    url = <span class="str">f"{API}/calls/rooms/{quote(room)}/participants/{quote(identity)}/"</span>
+    r = requests.delete(url, headers=HEADERS, timeout=<span class="num">10</span>)
+    <span class="kw">if</span> r.status_code == <span class="num">404</span>:
+        <span class="kw">return</span> <span class="kw">False</span>
+    r.raise_for_status()
+    <span class="kw">return</span> <span class="kw">True</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">async</span> <span class="kw">function</span> removeFromCall(room, identity) {
+  <span class="kw">const</span> url = <span class="str">`https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`</span>;
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(url, {
+    method: <span class="str">'DELETE'</span>,
+    headers: { Authorization: <span class="str">`Bearer ${process.env.WIBECHAT_CALL_API_KEY}`</span> },
+  });
+  <span class="kw">if</span> (res.status === <span class="num">404</span>) <span class="kw">return</span> <span class="kw">false</span>; <span class="cm">// not in the room</span>
+  <span class="kw">if</span> (!res.ok) <span class="kw">throw</span> <span class="kw">new</span> Error(<span class="str">`Remove failed: ${res.status}`</span>);
+  <span class="kw">return</span> <span class="kw">true</span>;
+}</code></pre>
+</div>
+<p>What happens next: the removed person&rsquo;s app is disconnected at once. In Flutter the status becomes <code>ended</code> with <code>endReason</code> <code>endedByServer</code>; in React, <code>onLeave</code> runs. The others see them leave, and your server gets <code>call.participant_left</code>.</p>
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Also stop giving them call tokens</span>
+    <p>Removing ends their current connection only. A call token that has not expired yet lets them join again. Before removing someone, mark them in your own database as not allowed in that room, so your call token endpoint refuses them. Short token lifetimes (<code>ttl</code>) help too.</p>
+  </div>
+</div>
+
 <h3 class="section-subtitle">useCallToken Hook</h3>
 <p><code>useCallToken</code> creates the token in the browser, so, like <code>CallButton</code>, it needs a <code>WibeChatProvider</code> holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in <a href="#calling">Join a call</a>.</p>
 
@@ -3982,6 +4037,68 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   }
 }</code></pre>
     </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-participants-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/calls/rooms/{room}/participants/</span>
+    <span class="endpoint-desc">List people in a room</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Who is in one of your rooms right now. <code>room</code> is the room name you use in call tokens.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"room"</span>: <span class="str">"standup-room"</span>,
+  <span class="prop">"participants"</span>: [
+    {
+      <span class="prop">"identity"</span>: <span class="str">"user-42"</span>,
+      <span class="prop">"name"</span>: <span class="str">"Asha"</span>,
+      <span class="prop">"joined_at"</span>: <span class="num">1764840000</span>,
+      <span class="prop">"state"</span>: <span class="str">"active"</span>
+    }
+  ]
+}</code></pre>
+</div>
+    <p><code>state</code> is <code>joining</code>, <code>joined</code>, <code>active</code> or <code>disconnected</code>. <code>404</code> means no call is running in that room.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-participants-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/calls/rooms/{room}/participants/{identity}/</span>
+    <span class="endpoint-desc">Remove from call</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Removes one person from a running call. Use it from your backend only. <code>identity</code> is the identity in their call token; URL-encode it (an email works). They can join again with a call token that has not expired, so stop giving them tokens first.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>204</code></td><td>Removed. Their app is disconnected and <code>call.participant_left</code> is sent.</td></tr>
+        <tr><td><code>404</code></td><td><code>{"error": "That person is not in this room."}</code></td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
     </div>
   </div>
 </div>

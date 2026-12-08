@@ -453,6 +453,53 @@ curl -X POST \
 }
 ```
 
+### GET `/api/gateway/calls/rooms/{room}/participants/` — List people in a room
+
+Who is in one of your rooms right now. `room` is the room name you use in call tokens.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+```
+
+*Response 200*:
+
+```json
+{
+  "room": "standup-room",
+  "participants": [
+    {
+      "identity": "user-42",
+      "name": "Asha",
+      "joined_at": 1764840000,
+      "state": "active"
+    }
+  ]
+}
+```
+
+`state` is `joining`, `joined`, `active` or `disconnected`. `404` means no call is running in that room.
+
+### DELETE `/api/gateway/calls/rooms/{room}/participants/{identity}/` — Remove from call
+
+Removes one person from a running call. Use it from your backend only. `identity` is the identity in their call token; URL-encode it (an email works). They can join again with a call token that has not expired, so stop giving them tokens first.
+
+*Example Request*:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+```
+
+| Status | Meaning |
+|---|---|
+| `204` | Removed. Their app is disconnected and `call.participant_left` is sent. |
+| `404` | `{"error": "That person is not in this room."}` |
+| `401` / `403` | Missing key, or not a call key. |
+| `502` | The call server could not do it right now. Try again. |
+
 ## Events (SSE)
 
 Server-Sent Events endpoint for receiving real-time updates without polling.
