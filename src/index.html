@@ -3098,6 +3098,99 @@ curl -X POST \
 }</code></pre>
 </div>
 
+<h4>Python backend: a leave endpoint (Django / FastAPI)</h4>
+<p>The app normally leaves by itself, as above. Add a leave endpoint to your backend for the cases the app cannot handle: the user logs out, closes the app in the middle of a call, or is in the call on another device. It takes the logged-in user out of the room with the call key. Like the call token endpoint, it takes the identity from the login, never from the request.</p>
+<div class="fw-switch" role="group" aria-label="Python framework">
+  <span class="fw-switch-label">Framework</span>
+  <button type="button" class="fw-btn" data-framework="django" onclick="setFramework('django')">Django</button>
+  <button type="button" class="fw-btn" data-framework="fastapi" onclick="setFramework('fastapi')">FastAPI</button>
+</div>
+<div class="fw-content" data-framework="django">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">calls/views.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> urllib.parse <span class="kw">import</span> quote
+
+<span class="kw">import</span> requests
+<span class="kw">from</span> django.conf <span class="kw">import</span> settings
+<span class="kw">from</span> rest_framework.permissions <span class="kw">import</span> IsAuthenticated
+<span class="kw">from</span> rest_framework.response <span class="kw">import</span> Response
+<span class="kw">from</span> rest_framework.views <span class="kw">import</span> APIView
+
+GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+
+
+<span class="kw">class</span> <span class="ty">LeaveCallView</span>(APIView):
+    permission_classes = [IsAuthenticated]
+
+    <span class="kw">def</span> <span class="fn">post</span>(self, request):
+        room = str(request.data.get(<span class="str">"room"</span>, <span class="str">""</span>)).strip()
+        <span class="kw">if</span> <span class="kw">not</span> room:
+            <span class="kw">return</span> Response({<span class="str">"detail"</span>: <span class="str">"room is required."</span>}, status=<span class="num">400</span>)
+        identity = str(request.user.pk)  <span class="cm"># the same identity you put in the call token</span>
+        url = <span class="str">f"{GATEWAY}/calls/rooms/{quote(room, safe='')}/participants/{quote(identity, safe='')}/"</span>
+        <span class="kw">try</span>:
+            r = requests.delete(
+                url,
+                headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {settings.WIBECHAT_CALL_API_KEY}"</span>},
+                timeout=<span class="num">10</span>,
+            )
+        <span class="kw">except</span> requests.RequestException:
+            <span class="kw">return</span> Response({<span class="str">"detail"</span>: <span class="str">"Could not leave the call right now."</span>}, status=<span class="num">503</span>)
+        <span class="kw">if</span> r.status_code <span class="kw">not</span> <span class="kw">in</span> (<span class="num">204</span>, <span class="num">404</span>):  <span class="cm"># 404: the user was not in the call any more</span>
+            <span class="kw">return</span> Response({<span class="str">"detail"</span>: <span class="str">"Could not leave the call right now."</span>}, status=<span class="num">503</span>)
+        <span class="kw">return</span> Response(status=<span class="num">204</span>)</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">calls/urls.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> django.urls <span class="kw">import</span> path
+
+<span class="kw">from</span> .views <span class="kw">import</span> CallTokenView, LeaveCallView
+
+urlpatterns = [
+    path(<span class="str">"calls/token"</span>, CallTokenView.as_view()),
+    path(<span class="str">"calls/leave"</span>, LeaveCallView.as_view()),
+]</code></pre>
+</div>
+</div>
+<div class="fw-content" data-framework="fastapi">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">calls.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> urllib.parse <span class="kw">import</span> quote
+
+<span class="kw">import</span> httpx
+<span class="kw">from</span> fastapi <span class="kw">import</span> APIRouter, Depends, HTTPException, Response
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+
+<span class="kw">from</span> auth <span class="kw">import</span> current_user  <span class="cm"># your own login dependency</span>
+<span class="kw">from</span> config <span class="kw">import</span> settings
+
+router = APIRouter()
+GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+
+
+<span class="kw">class</span> <span class="ty">LeaveCallRequest</span>(BaseModel):
+    room: str
+
+
+<span class="ty">@router.post</span>(<span class="str">"/calls/leave"</span>, status_code=<span class="num">204</span>)
+<span class="kw">async</span> <span class="kw">def</span> <span class="fn">leave_call</span>(body: LeaveCallRequest, user=Depends(current_user)):
+    identity = str(user.id)  <span class="cm"># the same identity you put in the call token</span>
+    url = <span class="str">f"{GATEWAY}/calls/rooms/{quote(body.room, safe='')}/participants/{quote(identity, safe='')}/"</span>
+    <span class="kw">try</span>:
+        <span class="kw">async</span> <span class="kw">with</span> httpx.AsyncClient(timeout=<span class="num">10</span>) <span class="kw">as</span> client:
+            r = <span class="kw">await</span> client.delete(
+                url, headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {settings.wibechat_call_api_key}"</span>}
+            )
+    <span class="kw">except</span> httpx.HTTPError:
+        <span class="kw">raise</span> HTTPException(<span class="num">503</span>, <span class="str">"Could not leave the call right now."</span>)
+    <span class="kw">if</span> r.status_code <span class="kw">not</span> <span class="kw">in</span> (<span class="num">204</span>, <span class="num">404</span>):  <span class="cm"># 404: the user was not in the call any more</span>
+        <span class="kw">raise</span> HTTPException(<span class="num">503</span>, <span class="str">"Could not leave the call right now."</span>)
+    <span class="kw">return</span> Response(status_code=<span class="num">204</span>)</code></pre>
+</div>
+<p>This uses <code>httpx</code> (<code>pip install httpx</code>) so the request does not block other requests.</p>
+</div>
+<p>The app calls <code>POST /calls/leave</code> with <code>{"room": "standup-room"}</code>. The answer is <code>204</code> also when the user had already left, so it is safe to call more than once, for example on every logout.</p>
+
 <h3 class="section-subtitle">Know when someone left the call</h3>
 <h4>In the app</h4>
 <p>The call screen updates by itself: when someone leaves, their video tile disappears. In Flutter, when the last other person leaves, the status goes from <code>connected</code> back to <code>waiting</code>, and <code>remoteParticipantCount</code> tells you how many others are still there. In a one-to-one call, end the call for this user too:</p>
@@ -3142,8 +3235,14 @@ call.addListener(() {
 }</code></pre>
 </div>
 <p><code>room</code> is the room name on the call server: your organization&rsquo;s prefix (<code>acmetalk_</code> here) followed by the room name you used.</p>
+<div class="fw-switch" role="group" aria-label="Python framework">
+  <span class="fw-switch-label">Framework</span>
+  <button type="button" class="fw-btn" data-framework="django" onclick="setFramework('django')">Django</button>
+  <button type="button" class="fw-btn" data-framework="fastapi" onclick="setFramework('fastapi')">FastAPI</button>
+</div>
+<div class="fw-content" data-framework="django">
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">Python (Django)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">calls/webhooks.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> json
 <span class="kw">from</span> django.http <span class="kw">import</span> HttpResponse
 <span class="kw">from</span> django.views.decorators.csrf <span class="kw">import</span> csrf_exempt
@@ -3157,6 +3256,27 @@ call.addListener(() {
         <span class="cm"># participant = the identity you put in that user's call token</span>
         mark_left(user_id=data[<span class="str">"participant"</span>], room=data[<span class="str">"room"</span>], at=data[<span class="str">"timestamp"</span>])
     <span class="kw">return</span> HttpResponse(status=<span class="num">200</span>)</code></pre>
+</div>
+</div>
+<div class="fw-content" data-framework="fastapi">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">webhooks.py</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> fastapi <span class="kw">import</span> APIRouter, Request, Response
+
+router = APIRouter()
+
+
+<span class="ty">@router.post</span>(<span class="str">"/webhooks/wibechat"</span>)
+<span class="kw">async</span> <span class="kw">def</span> <span class="fn">wibechat_webhook</span>(request: Request):
+    raw = <span class="kw">await</span> request.body()
+    <span class="cm"># First verify X-WibeChat-Signature on the raw body (see Real-time Events → Webhooks).</span>
+    event = <span class="kw">await</span> request.json()
+    <span class="kw">if</span> event[<span class="str">"type"</span>] == <span class="str">"call.participant_left"</span>:
+        data = event[<span class="str">"data"</span>]
+        <span class="cm"># participant = the identity you put in that user's call token</span>
+        <span class="kw">await</span> mark_left(user_id=data[<span class="str">"participant"</span>], room=data[<span class="str">"room"</span>], at=data[<span class="str">"timestamp"</span>])
+    <span class="kw">return</span> Response(status_code=<span class="num">200</span>)</code></pre>
+</div>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Node.js (Express)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>

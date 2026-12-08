@@ -424,6 +424,100 @@ void dispose() {
 }
 ```
 
+### Python backend: a leave endpoint (Django / FastAPI)
+
+The app normally leaves by itself, as above. Add a leave endpoint to your backend for the cases the app cannot handle: the user logs out, closes the app in the middle of a call, or is in the call on another device. It takes the logged-in user out of the room with the call key. Like the call token endpoint, it takes the identity from the login, never from the request.
+
+**Framework: Django**
+
+`calls/views.py`:
+
+```python
+from urllib.parse import quote
+
+import requests
+from django.conf import settings
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+GATEWAY = "https://api.chat.zartek.in/api/gateway"
+
+class LeaveCallView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        room = str(request.data.get("room", "")).strip()
+        if not room:
+            return Response({"detail": "room is required."}, status=400)
+        identity = str(request.user.pk)  # the same identity you put in the call token
+        url = f"{GATEWAY}/calls/rooms/{quote(room, safe='')}/participants/{quote(identity, safe='')}/"
+        try:
+            r = requests.delete(
+                url,
+                headers={"Authorization": f"Bearer {settings.WIBECHAT_CALL_API_KEY}"},
+                timeout=10,
+            )
+        except requests.RequestException:
+            return Response({"detail": "Could not leave the call right now."}, status=503)
+        if r.status_code not in (204, 404):  # 404: the user was not in the call any more
+            return Response({"detail": "Could not leave the call right now."}, status=503)
+        return Response(status=204)
+```
+
+`calls/urls.py`:
+
+```python
+from django.urls import path
+
+from .views import CallTokenView, LeaveCallView
+
+urlpatterns = [
+    path("calls/token", CallTokenView.as_view()),
+    path("calls/leave", LeaveCallView.as_view()),
+]
+```
+
+**Framework: FastAPI**
+
+`calls.py`:
+
+```python
+from urllib.parse import quote
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel
+
+from auth import current_user  # your own login dependency
+from config import settings
+
+router = APIRouter()
+GATEWAY = "https://api.chat.zartek.in/api/gateway"
+
+class LeaveCallRequest(BaseModel):
+    room: str
+
+@router.post("/calls/leave", status_code=204)
+async def leave_call(body: LeaveCallRequest, user=Depends(current_user)):
+    identity = str(user.id)  # the same identity you put in the call token
+    url = f"{GATEWAY}/calls/rooms/{quote(body.room, safe='')}/participants/{quote(identity, safe='')}/"
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            r = await client.delete(
+                url, headers={"Authorization": f"Bearer {settings.wibechat_call_api_key}"}
+            )
+    except httpx.HTTPError:
+        raise HTTPException(503, "Could not leave the call right now.")
+    if r.status_code not in (204, 404):  # 404: the user was not in the call any more
+        raise HTTPException(503, "Could not leave the call right now.")
+    return Response(status_code=204)
+```
+
+This uses `httpx` (`pip install httpx`) so the request does not block other requests.
+
+The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is `204` also when the user had already left, so it is safe to call more than once, for example on every logout.
+
 ## Know when someone left the call
 
 ### In the app
@@ -477,9 +571,11 @@ When anyone leaves a call, WibeChat sends `call.participant_left` to your webhoo
 
 `room` is the room name on the call server: your organization’s prefix (`acmetalk_` here) followed by the room name you used.
 
-*Python (Django)*:
+**Framework: Django**
 
-```
+`calls/webhooks.py`:
+
+```python
 import json
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -493,6 +589,27 @@ def wibechat_webhook(request):
         # participant = the identity you put in that user's call token
         mark_left(user_id=data["participant"], room=data["room"], at=data["timestamp"])
     return HttpResponse(status=200)
+```
+
+**Framework: FastAPI**
+
+`webhooks.py`:
+
+```python
+from fastapi import APIRouter, Request, Response
+
+router = APIRouter()
+
+@router.post("/webhooks/wibechat")
+async def wibechat_webhook(request: Request):
+    raw = await request.body()
+    # First verify X-WibeChat-Signature on the raw body (see Real-time Events → Webhooks).
+    event = await request.json()
+    if event["type"] == "call.participant_left":
+        data = event["data"]
+        # participant = the identity you put in that user's call token
+        await mark_left(user_id=data["participant"], room=data["room"], at=data["timestamp"])
+    return Response(status_code=200)
 ```
 
 *Node.js (Express)*:
