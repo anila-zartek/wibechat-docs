@@ -721,6 +721,68 @@
   </div>
 </div>
 
+<div class="endpoint" id="ep-calls-participants-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/calls/rooms/{room}/participants/</span>
+    <span class="endpoint-desc">List people in a room</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Who is in one of your rooms right now. <code>room</code> is the room name you use in call tokens.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"room"</span>: <span class="str">"standup-room"</span>,
+  <span class="prop">"participants"</span>: [
+    {
+      <span class="prop">"identity"</span>: <span class="str">"user-42"</span>,
+      <span class="prop">"name"</span>: <span class="str">"Asha"</span>,
+      <span class="prop">"joined_at"</span>: <span class="num">1764840000</span>,
+      <span class="prop">"state"</span>: <span class="str">"active"</span>
+    }
+  ]
+}</code></pre>
+</div>
+    <p><code>state</code> is <code>joining</code>, <code>joined</code>, <code>active</code> or <code>disconnected</code>. <code>404</code> means no call is running in that room.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-participants-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/calls/rooms/{room}/participants/{identity}/</span>
+    <span class="endpoint-desc">Remove from call</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Removes one person from a running call. Use it from your backend only. <code>identity</code> is the identity in their call token; URL-encode it (an email works). They can join again with a call token that has not expired, so stop giving them tokens first.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>204</code></td><td>Removed. Their app is disconnected and <code>call.participant_left</code> is sent.</td></tr>
+        <tr><td><code>404</code></td><td><code>{"error": "That person is not in this room."}</code></td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
+    </div>
+  </div>
+</div>
+
 <h3 class="section-subtitle" id="api-reference-events-sse">Events (SSE)</h3>
 <p>Server-Sent Events endpoint for receiving real-time updates without polling.</p>
 

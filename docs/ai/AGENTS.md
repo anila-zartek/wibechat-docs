@@ -34,6 +34,7 @@ Docs MCP server (search and read the docs from your AI tool): https://developer.
 - Base URL: `https://api.chat.zartek.in/api/gateway/`
 - Full machine-readable description (OpenAPI 3.1): https://developer.wibechat.com/openapi.json
 - Call token: `POST calls/token/` with the call key, body `{"room": "...", "identity": "...", "name": "..."}`.
+- Remove someone from a call (backend only): `DELETE calls/rooms/<room>/participants/<identity>/` with the call key (204; 404 if not in the room); `GET calls/rooms/<room>/participants/` lists who is there. Also stop issuing that user call tokens, or they can rejoin.
 - Send a message: `POST chat/messages/` with the chat key, body `{"to": "<channel>", "content": "...", "topic": "..."}`.
 - Limit: 1,000 requests an hour per key (HTTP 429 past it; use real-time events instead of polling).
 - Errors are JSON, usually `{"detail": "..."}` (sometimes `{"error": "..."}`, or per-field messages on 400). 401 = missing/wrong key, 403 = wrong key for the service (chat key on a call endpoint or the reverse). Full table: https://developer.wibechat.com/api-reference/#errors

@@ -511,6 +511,59 @@ app.post('/webhooks/wibechat', express.raw({ type: 'application/json' }), (req, 
 
 Always verify the signature first and ignore repeats with `X-WibeChat-Delivery`: see [Real-time Events → Webhooks](https://developer.wibechat.com/realtime/).
 
+## Remove someone from a call
+
+Your **backend** can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.
+
+1. Optionally list who is in the room: `GET /api/gateway/calls/rooms/<room>/participants/`.
+2. Remove the person by the `identity` you put in their call token: `DELETE /api/gateway/calls/rooms/<room>/participants/<identity>/`. The answer is `204`, or `404` if they are not in the room.
+
+```bash
+# Who is in the room now
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+
+# Remove one person (the identity from their call token)
+curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+```
+
+```python
+import os, requests
+from urllib.parse import quote
+
+API = "https://api.chat.zartek.in/api/gateway"
+HEADERS = {"Authorization": f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"}
+
+def remove_from_call(room: str, identity: str) -> bool:
+    """True if removed, False if they were not in the room."""
+    url = f"{API}/calls/rooms/{quote(room)}/participants/{quote(identity)}/"
+    r = requests.delete(url, headers=HEADERS, timeout=10)
+    if r.status_code == 404:
+        return False
+    r.raise_for_status()
+    return True
+```
+
+`Node.js`:
+
+```javascript
+async function removeFromCall(room, identity) {
+  const url = `https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`;
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${process.env.WIBECHAT_CALL_API_KEY}` },
+  });
+  if (res.status === 404) return false; // not in the room
+  if (!res.ok) throw new Error(`Remove failed: ${res.status}`);
+  return true;
+}
+```
+
+What happens next: the removed person’s app is disconnected at once. In Flutter the status becomes `ended` with `endReason` `endedByServer`; in React, `onLeave` runs. The others see them leave, and your server gets `call.participant_left`.
+
+> **Also stop giving them call tokens:** Removing ends their current connection only. A call token that has not expired yet lets them join again. Before removing someone, mark them in your own database as not allowed in that room, so your call token endpoint refuses them. Short token lifetimes (`ttl`) help too.
+
 ## useCallToken Hook
 
 `useCallToken` creates the token in the browser, so, like `CallButton`, it needs a `WibeChatProvider` holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in [Join a call](https://developer.wibechat.com/calling/).
