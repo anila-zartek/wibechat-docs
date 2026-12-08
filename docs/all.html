@@ -2168,7 +2168,7 @@ Widget build(BuildContext context) {
 <h4>What your app handles itself</h4>
 <ul>
   <li><b>Ringing and incoming calls.</b> WibeChat does not ring the other phone. Your backend sends a push notification (for example with Firebase Cloud Messaging), and the app shows the incoming call screen and joins when the user accepts.</li>
-  <li><b>Call start, duration and end.</b> WibeChat does not tell your backend when a user joins or leaves. If you need call length or billing, the app reports start, a regular heartbeat and end to your backend, and the backend treats a missing heartbeat as the end. Keep sending heartbeats while the status is <code>reconnecting</code>.</li>
+  <li><b>Call start, duration and end.</b> Your backend learns when people join and leave from the <code>call.participant_joined</code>, <code>call.participant_left</code> and <code>call.ended</code> webhooks (see <a href="#calling-know-when-someone-left-the-call">Know when someone left the call</a>). <code>call.ended</code> includes the call length.</li>
   <li><b>The other person leaving.</b> The status goes back to <code>waiting</code>. In a one-to-one call, call <code>leave()</code> then.</li>
   <li><b>Refused permissions.</b> The first time the microphone or camera is turned on, the system asks the user. If they refuse, <code>join</code> or <code>setCameraEnabled</code> can throw: catch it, show a message and offer a way to open the app settings.</li>
   <li><b>Real devices.</b> Test on real phones. The iOS simulator has no camera.</li>
@@ -2229,6 +2229,112 @@ curl -X POST \
   https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
 </div>
 </div>
+
+<h3 class="section-subtitle" id="calling-leave-a-call">Leave a call</h3>
+<p>Leaving happens in the app. When a user leaves, the call ends for that user only: the others stay in the room. The room closes by itself after the last person has left, and WibeChat then sends <code>call.ended</code>.</p>
+
+<h4>React</h4>
+<p><code>CallRoom</code> has its own Leave button. <code>onLeave</code> runs when the user leaves, and also when the connection is lost for good or the call server ends the connection, so close the call screen there. To leave from your own button, remove <code>CallRoom</code> from the page.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>&lt;<span class="ty">CallRoom</span>
+  token={call.token}
+  serverUrl={call.serverUrl}
+  onLeave={() =&gt; setCall(<span class="kw">null</span>)} <span class="cm">// the user left: close the call screen</span>
+/&gt;
+
+<span class="cm">// Your own Leave button: remove CallRoom from the page and the user leaves.</span>
+&lt;button onClick={() =&gt; setCall(<span class="kw">null</span>)}&gt;Leave&lt;/button&gt;</code></pre>
+</div>
+
+<h4>Flutter</h4>
+<p>Call <code>leave()</code>. The status becomes <code>ended</code> and <code>endReason</code> is <code>left</code>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">call_screen.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">await</span> call.leave();       <span class="cm">// this user leaves; the others stay in the call</span>
+<span class="cm">// call.status is now ended and call.endReason is left.</span>
+
+<span class="cm">// Leaving the screen? dispose() leaves the call too.</span>
+<span class="ty">@override</span>
+<span class="kw">void</span> dispose() {
+  call.dispose();
+  <span class="kw">super</span>.dispose();
+}</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="calling-know-when-someone-left-the-call">Know when someone left the call</h3>
+<h4>In the app</h4>
+<p>The call screen updates by itself: when someone leaves, their video tile disappears. In Flutter, when the last other person leaves, the status goes from <code>connected</code> back to <code>waiting</code>, and <code>remoteParticipantCount</code> tells you how many others are still there. In a one-to-one call, end the call for this user too:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">call_screen.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="ty">WibeChatCallStatus</span>? previous;
+
+call.addListener(() {
+  <span class="kw">final</span> now = call.status;
+  <span class="kw">if</span> (previous == <span class="ty">WibeChatCallStatus</span>.connected &amp;&amp; now == <span class="ty">WibeChatCallStatus</span>.waiting) {
+    <span class="cm">// The last other person left.</span>
+    ScaffoldMessenger.of(context).showSnackBar(
+      <span class="kw">const</span> SnackBar(content: Text(<span class="str">'The other person left the call'</span>)),
+    );
+    call.leave(); <span class="cm">// in a one-to-one call, end it for this user too</span>
+  }
+  <span class="kw">if</span> (now == <span class="ty">WibeChatCallStatus</span>.ended) {
+    <span class="cm">// call.endReason: left, failed, connectionLost or endedByServer</span>
+    Navigator.of(context).pop();
+  }
+  previous = now;
+  setState(() {});
+});</code></pre>
+</div>
+
+<h4>On your server: the <code>call.participant_left</code> webhook</h4>
+<p>When anyone leaves a call, WibeChat sends <code>call.participant_left</code> to your webhook endpoint (add it in the dashboard under <b>Webhooks</b> and tick this event). <code>participant</code> is the identity you put in that user&rsquo;s call token, so you know exactly who left. <code>call.participant_joined</code> has the same fields, and <code>call.ended</code> adds <code>duration_seconds</code>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">call.participant_left</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="str">"id"</span>: <span class="str">"evt_8a2d4f1c9b3e4a7d8c6b5a4f"</span>,
+  <span class="str">"type"</span>: <span class="str">"call.participant_left"</span>,
+  <span class="str">"created"</span>: <span class="num">1764840312</span>,
+  <span class="str">"organization"</span>: { <span class="str">"id"</span>: <span class="num">22</span>, <span class="str">"name"</span>: <span class="str">"Acme Talk"</span> },
+  <span class="str">"data"</span>: {
+    <span class="str">"room"</span>: <span class="str">"acmetalk_room1"</span>,
+    <span class="str">"room_id"</span>: <span class="str">"RM_xxxxxxxx"</span>,
+    <span class="str">"call_type"</span>: <span class="str">"video"</span>,
+    <span class="str">"participant"</span>: <span class="str">"42"</span>,
+    <span class="str">"timestamp"</span>: <span class="num">1764840312</span>
+  }
+}</code></pre>
+</div>
+<p><code>room</code> is the room name on the call server: your organization&rsquo;s prefix (<code>acmetalk_</code> here) followed by the room name you used.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python (Django)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> json
+<span class="kw">from</span> django.http <span class="kw">import</span> HttpResponse
+<span class="kw">from</span> django.views.decorators.csrf <span class="kw">import</span> csrf_exempt
+
+<span class="ty">@csrf_exempt</span>
+<span class="kw">def</span> <span class="fn">wibechat_webhook</span>(request):
+    <span class="cm"># First verify X-WibeChat-Signature (see Real-time Events → Webhooks).</span>
+    event = json.loads(request.body)
+    <span class="kw">if</span> event[<span class="str">"type"</span>] == <span class="str">"call.participant_left"</span>:
+        data = event[<span class="str">"data"</span>]
+        <span class="cm"># participant = the identity you put in that user's call token</span>
+        mark_left(user_id=data[<span class="str">"participant"</span>], room=data[<span class="str">"room"</span>], at=data[<span class="str">"timestamp"</span>])
+    <span class="kw">return</span> HttpResponse(status=<span class="num">200</span>)</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js (Express)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>app.post(<span class="str">'/webhooks/wibechat'</span>, express.raw({ type: <span class="str">'application/json'</span> }), (req, res) =&gt; {
+  <span class="cm">// First verify X-WibeChat-Signature (see Real-time Events → Webhooks).</span>
+  <span class="kw">const</span> event = <span class="ty">JSON</span>.parse(req.body.toString());
+  <span class="kw">if</span> (event.type === <span class="str">'call.participant_left'</span>) {
+    <span class="kw">const</span> { participant, room, timestamp } = event.data;
+    markLeft({ userId: participant, room, at: timestamp }); <span class="cm">// your own code</span>
+  }
+  res.sendStatus(<span class="num">200</span>);
+});</code></pre>
+</div>
+<p>Always verify the signature first and ignore repeats with <code>X-WibeChat-Delivery</code>: see <a href="#realtime">Real-time Events → Webhooks</a>.</p>
 
 <h3 class="section-subtitle" id="calling-usecalltoken-hook">useCallToken Hook</h3>
 <p><code>useCallToken</code> creates the token in the browser, so, like <code>CallButton</code>, it needs a <code>WibeChatProvider</code> holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in <a href="#calling">Join a call</a>.</p>
