@@ -995,6 +995,43 @@ window.addEventListener('scroll', () => {
   updateTOC();
 }, { passive: true });
 // ============================================================
+// INTEGRATE WITH AI — "Request a technology" (opens the visitor's mail app)
+// ============================================================
+(function () {
+  const form = document.getElementById('aibReq');
+  const open = document.getElementById('aibReqOpen');
+  if (!form || !open) return;
+  const TO = 'wibechat.hq@gmail.com';
+  const msg = document.getElementById('aibReqMsg');
+
+  open.addEventListener('click', () => {
+    form.hidden = !form.hidden;
+    open.setAttribute('aria-expanded', String(!form.hidden));
+    if (!form.hidden) form.elements.tech.focus();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tech = form.elements.tech.value.trim();
+    const email = form.elements.email.value.trim();
+    if (!tech) { msg.textContent = 'Please enter a technology.'; form.elements.tech.focus(); return; }
+    if (email && !form.elements.email.checkValidity()) { msg.textContent = 'That email address does not look right.'; form.elements.email.focus(); return; }
+    const kind = form.elements.kind.value;
+    const subject = 'Integrate with AI: please add ' + tech + ' (' + kind + ')';
+    const body = [
+      'Technology: ' + tech,
+      'Used for: ' + kind,
+      'Reply to: ' + (email || '(not given)'),
+      '',
+      form.elements.note.value.trim() || '(no note)',
+      '',
+      'Sent from ' + location.href,
+    ].join('\n');
+    location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    msg.innerHTML = 'Your mail app should open with the request ready to send. If it does not, email <a href="mailto:' + TO + '">' + TO + '</a>.';
+  });
+})();
+// ============================================================
 // INTEGRATE WITH AI — home page prompt builder
 // ============================================================
 (function () {
@@ -1029,6 +1066,56 @@ window.addEventListener('scroll', () => {
         'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
       ],
     },
+    go: {
+      name: 'Go',
+      lines: [
+        'There is no WibeChat SDK for this language yet. Call the REST API directly: base URL https://api.chat.zartek.in/api/gateway, header Authorization: Bearer <key> (the chat key for /chat/ endpoints, the call key for /calls/ endpoints). The exact request and response of every endpoint is in https://developer.wibechat.com/openapi.json.',
+        'Use the standard net/http client (or the HTTP client my project already uses), with a timeout, and one shared client.',
+        'Chat users: POST /chat/users/ with {"email", "full_name"} once at sign-up (409 means the user already exists: treat it as done). To act as a user, get their chat login with POST /chat/users/token/ as the docs describe; do not invent another way.',
+        'Call tokens: POST /calls/token/ with the call key and {"room", "identity", "name"} (identity = the logged-in user\'s own id), and return {"token": "...", "server_url": "wss://call.wibechat.com"}.',
+        'Live chat updates: the event stream GET /events/stream/ (server-sent events). Open it from my backend, never with the key in the app.',
+      ],
+    },
+    java: {
+      name: 'Java with Spring Boot',
+      lines: [
+        'There is no WibeChat SDK for this language yet. Call the REST API directly: base URL https://api.chat.zartek.in/api/gateway, header Authorization: Bearer <key> (the chat key for /chat/ endpoints, the call key for /calls/ endpoints). The exact request and response of every endpoint is in https://developer.wibechat.com/openapi.json.',
+        'Use Spring\'s RestClient or WebClient (whichever my project already uses), with a timeout, in one service class.',
+        'Chat users: POST /chat/users/ with {"email", "full_name"} once at sign-up (409 means the user already exists: treat it as done). To act as a user, get their chat login with POST /chat/users/token/ as the docs describe; do not invent another way.',
+        'Call tokens: POST /calls/token/ with the call key and {"room", "identity", "name"} (identity = the logged-in user\'s own id), and return {"token": "...", "server_url": "wss://call.wibechat.com"}.',
+        'Live chat updates: the event stream GET /events/stream/ (server-sent events). Open it from my backend, never with the key in the app.',
+      ],
+    },
+    rails: {
+      name: 'Ruby on Rails',
+      lines: [
+        'There is no WibeChat SDK for this language yet. Call the REST API directly: base URL https://api.chat.zartek.in/api/gateway, header Authorization: Bearer <key> (the chat key for /chat/ endpoints, the call key for /calls/ endpoints). The exact request and response of every endpoint is in https://developer.wibechat.com/openapi.json.',
+        'Use Net::HTTP or Faraday (whichever my project already uses), with a timeout, in one service object.',
+        'Chat users: POST /chat/users/ with {"email", "full_name"} once at sign-up (409 means the user already exists: treat it as done). To act as a user, get their chat login with POST /chat/users/token/ as the docs describe; do not invent another way.',
+        'Call tokens: POST /calls/token/ with the call key and {"room", "identity", "name"} (identity = the logged-in user\'s own id), and return {"token": "...", "server_url": "wss://call.wibechat.com"}.',
+        'Live chat updates: the event stream GET /events/stream/ (server-sent events). Open it from my backend, never with the key in the app.',
+      ],
+    },
+    laravel: {
+      name: 'PHP with Laravel',
+      lines: [
+        'There is no WibeChat SDK for this language yet. Call the REST API directly: base URL https://api.chat.zartek.in/api/gateway, header Authorization: Bearer <key> (the chat key for /chat/ endpoints, the call key for /calls/ endpoints). The exact request and response of every endpoint is in https://developer.wibechat.com/openapi.json.',
+        'Use Laravel\'s Http client (Http::withToken(...)->timeout(...)) in one service class.',
+        'Chat users: POST /chat/users/ with {"email", "full_name"} once at sign-up (409 means the user already exists: treat it as done). To act as a user, get their chat login with POST /chat/users/token/ as the docs describe; do not invent another way.',
+        'Call tokens: POST /calls/token/ with the call key and {"room", "identity", "name"} (identity = the logged-in user\'s own id), and return {"token": "...", "server_url": "wss://call.wibechat.com"}.',
+        'Live chat updates: the event stream GET /events/stream/ (server-sent events). Open it from my backend, never with the key in the app.',
+      ],
+    },
+    dotnet: {
+      name: '.NET (ASP.NET Core)',
+      lines: [
+        'There is no WibeChat SDK for this language yet. Call the REST API directly: base URL https://api.chat.zartek.in/api/gateway, header Authorization: Bearer <key> (the chat key for /chat/ endpoints, the call key for /calls/ endpoints). The exact request and response of every endpoint is in https://developer.wibechat.com/openapi.json.',
+        'Use one HttpClient registered with IHttpClientFactory, with a timeout, in one service class.',
+        'Chat users: POST /chat/users/ with {"email", "full_name"} once at sign-up (409 means the user already exists: treat it as done). To act as a user, get their chat login with POST /chat/users/token/ as the docs describe; do not invent another way.',
+        'Call tokens: POST /calls/token/ with the call key and {"room", "identity", "name"} (identity = the logged-in user\'s own id), and return {"token": "...", "server_url": "wss://call.wibechat.com"}.',
+        'Live chat updates: the event stream GET /events/stream/ (server-sent events). Open it from my backend, never with the key in the app.',
+      ],
+    },
   };
 
   const APP = {
@@ -1045,6 +1132,30 @@ window.addEventListener('scroll', () => {
       lines: [
         'Calls: add wibechat_flutter ^0.2.0. Use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.',
         'Chat: there is no Flutter chat SDK yet, so build the chat screens on my backend\'s chat endpoints (list channels, list messages, send a message, live updates).',
+      ],
+    },
+    'react-native': {
+      name: 'React Native app for Android and iOS',
+      lines: [
+        'There is no WibeChat SDK for this platform yet, so the app never talks to WibeChat directly: it only calls my own backend, with my login token.',
+        'Chat: build the chat screens on my backend\'s chat endpoints (list channels, list messages, send a message). For live updates, my backend relays the WibeChat event stream to the app (for example over a WebSocket or server-sent events).',
+        'Calls: there is no native WibeChat call SDK yet. Before writing call code, stop and ask me which approach I want; one option that uses only documented parts is a WebView that opens a small web call page built with @wibechat/react CallRoom, given a token from my POST /calls/token. Add the camera and microphone permissions the chosen approach needs.',
+      ],
+    },
+    swift: {
+      name: 'Swift app for iOS (SwiftUI)',
+      lines: [
+        'There is no WibeChat SDK for this platform yet, so the app never talks to WibeChat directly: it only calls my own backend, with my login token.',
+        'Chat: build the chat screens in SwiftUI on my backend\'s chat endpoints (list channels, list messages, send a message). For live updates, my backend relays the WibeChat event stream to the app (for example over a WebSocket or server-sent events).',
+        'Calls: there is no native WibeChat call SDK yet. Before writing call code, stop and ask me which approach I want; one option that uses only documented parts is a WebView that opens a small web call page built with @wibechat/react CallRoom, given a token from my POST /calls/token. Add the camera and microphone permissions the chosen approach needs.',
+      ],
+    },
+    kotlin: {
+      name: 'Kotlin app for Android (Jetpack Compose)',
+      lines: [
+        'There is no WibeChat SDK for this platform yet, so the app never talks to WibeChat directly: it only calls my own backend, with my login token.',
+        'Chat: build the chat screens in Jetpack Compose on my backend\'s chat endpoints (list channels, list messages, send a message). For live updates, my backend relays the WibeChat event stream to the app (for example over a WebSocket or server-sent events).',
+        'Calls: there is no native WibeChat call SDK yet. Before writing call code, stop and ask me which approach I want; one option that uses only documented parts is a WebView that opens a small web call page built with @wibechat/react CallRoom, given a token from my POST /calls/token. Add the camera and microphone permissions the chosen approach needs.',
       ],
     },
   };

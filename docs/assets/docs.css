@@ -482,6 +482,20 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .aib-primary{display:inline-flex;align-items:center;gap:7px;font:700 13.5px/1 Inter,sans-serif;padding:11px 18px;border:0;border-radius:999px;background:var(--primary);color:#fff;cursor:pointer}
 .aib-primary:hover{background:var(--primary-hover)}
 .aib pre{margin:0;max-height:260px;overflow:auto;padding:18px 24px;background:var(--code-bg);color:#E8E4FA;font:12.5px/1.6 ui-monospace,'SF Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;border-top:1px solid var(--code-line)}
+.aib-chip .aib-tag{font:700 9.5px/1 Inter,sans-serif;letter-spacing:.04em;margin-left:6px;padding:2px 5px;border-radius:4px;background:var(--bg-secondary,rgba(127,127,127,.12));color:var(--text-secondary);vertical-align:1px}
+.aib-chip[aria-pressed="true"] .aib-tag{background:rgba(255,255,255,.22);color:#fff}
+.aib-note{font-size:12.5px;color:var(--text-secondary);margin:2px 0 0;line-height:1.5}
+.aib-note button{font:inherit;color:var(--primary);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.aib-req{margin-top:12px;padding:14px 16px;border:1px dashed var(--border);border-radius:10px}
+.aib-req[hidden]{display:none}
+.aib-req h4{margin:0 0 4px;font:600 14px/1.3 Inter,sans-serif}
+.aib-req p{margin:0 0 10px;font-size:12.5px;color:var(--text-secondary)}
+.aib-req-row{display:flex;flex-wrap:wrap;gap:8px}
+.aib-req input,.aib-req select{font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-primary,inherit);min-width:0}
+.aib-req input[name="tech"]{flex:2 1 200px}.aib-req input[name="email"]{flex:2 1 200px}.aib-req select{flex:1 1 120px}
+.aib-req textarea{width:100%;box-sizing:border-box;margin-top:8px;font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-primary,inherit);min-height:60px;resize:vertical}
+.aib-req-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.aib-req-msg{font-size:12.5px;color:var(--text-secondary)}
 .aib-foot{padding:12px 24px;font-size:12.5px;color:var(--text-secondary);border-top:1px solid var(--border)}
 .aib-foot a{color:var(--primary)}
 @media (max-width:640px){.aib-top,.aib-actions,.aib pre,.aib-foot{padding-left:16px;padding-right:16px}.aib-label{min-width:100%}}

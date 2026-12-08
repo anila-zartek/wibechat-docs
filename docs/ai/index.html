@@ -8,7 +8,7 @@
 <meta name="description" content="Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.">
 <link rel="canonical" href="https://developer.wibechat.com/ai/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=ad5015d57f">
+<link rel="stylesheet" href="/assets/docs.css?v=8683f31219">
 </head>
 <body data-page="ai">
 
@@ -162,12 +162,39 @@
             <button type="button" class="aib-chip" data-aib="backend" data-value="django" aria-pressed="true">Django</button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="fastapi" aria-pressed="false">FastAPI</button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="node" aria-pressed="false">Node.js</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="go" aria-pressed="false">Go<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="java" aria-pressed="false">Java (Spring Boot)<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="rails" aria-pressed="false">Ruby on Rails<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="laravel" aria-pressed="false">PHP (Laravel)<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="dotnet" aria-pressed="false">.NET (ASP.NET Core)<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
           </div>
           <div class="aib-row" role="group" aria-label="App">
             <span class="aib-label">App</span>
             <button type="button" class="aib-chip" data-aib="app" data-value="react" aria-pressed="true">React / Next.js (web)</button>
             <button type="button" class="aib-chip" data-aib="app" data-value="flutter" aria-pressed="false">Flutter (Android &amp; iOS)</button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="react-native" aria-pressed="false">React Native<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="swift" aria-pressed="false">Swift (iOS)<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="kotlin" aria-pressed="false">Kotlin (Android)<span class="aib-tag" title="No WibeChat SDK yet: the prompt uses the REST API">API</span></button>
           </div>
+          <p class="aib-note"><b>API</b> = no WibeChat SDK for it yet, so the prompt has the AI use the <a href="/api-reference/">REST API</a>. Don&rsquo;t see your stack? <button type="button" id="aibReqOpen" aria-expanded="false" aria-controls="aibReq">Request it</button></p>
+          <form class="aib-req" id="aibReq" hidden novalidate>
+            <h4>Request a technology</h4>
+            <p>Tell us what you build with. Requests go to the WibeChat team at <a href="mailto:wibechat.hq@gmail.com">wibechat.hq@gmail.com</a>.</p>
+            <div class="aib-req-row">
+              <input name="tech" type="text" maxlength="80" placeholder="Technology, e.g. Vue, Angular, Elixir" aria-label="Technology" required>
+              <select name="kind" aria-label="Used for">
+                <option value="Backend">Backend</option>
+                <option value="App">App</option>
+                <option value="Both">Both</option>
+              </select>
+              <input name="email" type="email" maxlength="120" placeholder="Your email (optional, for a reply)" aria-label="Your email">
+            </div>
+            <textarea name="note" maxlength="600" placeholder="Anything else? (optional)" aria-label="Note"></textarea>
+            <div class="aib-req-actions">
+              <button type="submit" class="aib-primary"><span>Send request</span></button>
+              <span class="aib-req-msg" id="aibReqMsg" role="status"></span>
+            </div>
+          </form>
         </div>
         <div class="aib-actions">
           <button type="button" class="aib-primary" id="aibCopy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy prompt</span></button>
@@ -434,6 +461,6 @@ Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=ad5015d57f"></script>
+<script src="/assets/docs.js?v=8683f31219"></script>
 </body>
 </html>
