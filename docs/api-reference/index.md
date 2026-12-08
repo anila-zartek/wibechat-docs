@@ -480,7 +480,7 @@ curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
 }
 ```
 
-`state` is `joining`, `joined`, `active` or `disconnected`. `404` means no call is running in that room.
+`state` is `joining`, `joined`, `active` or `disconnected`. If no call is running in that room, `participants` is an empty list.
 
 ### DELETE `/api/gateway/calls/rooms/{room}/participants/{identity}/` — Remove from call
 
