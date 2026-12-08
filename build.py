@@ -220,8 +220,8 @@ def main() -> None:
             if section["id"] == "ai":  # the prompt builder is interactive: point to it instead
                 body = re.sub(
                     r'<div class="aib" id="integrate-with-ai">.*?<div class="aib-foot">.*?</div>\s*</div>',
-                    '<p>On this page in a browser, pick a backend (Django, FastAPI or Node.js) and an app '
-                    '(React / Next.js or Flutter) to get one prompt that builds a whole chat and calling app.</p>',
+                    '<p>On this page in a browser, pick a backend (Django, FastAPI, Flask, Node.js, NestJS, Laravel, Spring Boot, Go, Rails or ASP.NET Core) and an app '
+                    '(React / Next.js, Vue / Angular / other web, or Flutter) to get one prompt that builds a whole chat and calling app, or request a technology that is missing.</p>',
                     body, count=1, flags=re.S)
             md = section_markdown(body, absolute)
         pages_md[section["id"]] = md

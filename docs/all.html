@@ -951,11 +951,19 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
             <span class="aib-label">Backend</span>
             <button type="button" class="aib-chip" data-aib="backend" data-value="django" aria-pressed="true">Django</button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="fastapi" aria-pressed="false">FastAPI</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="flask" aria-pressed="false">Flask</button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="node" aria-pressed="false">Node.js</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="nestjs" aria-pressed="false">NestJS</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="laravel" aria-pressed="false">Laravel (PHP)</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="spring" aria-pressed="false">Spring Boot (Java)</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="go" aria-pressed="false">Go</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="rails" aria-pressed="false">Ruby on Rails</button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="dotnet" aria-pressed="false">ASP.NET Core (C#)</button>
           </div>
           <div class="aib-row" role="group" aria-label="App">
             <span class="aib-label">App</span>
             <button type="button" class="aib-chip" data-aib="app" data-value="react" aria-pressed="true">React / Next.js (web)</button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="web" aria-pressed="false">Vue / Angular / other web</button>
             <button type="button" class="aib-chip" data-aib="app" data-value="flutter" aria-pressed="false">Flutter (Android &amp; iOS)</button>
           </div>
         </div>
@@ -965,6 +973,23 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
           <a class="ai-btn" id="aibClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a>
         </div>
         <pre id="aibPrompt" aria-label="Prompt to copy"></pre>
+        <div class="aib-req">
+          <button type="button" class="aib-req-toggle" id="aibReqToggle" aria-expanded="false" aria-controls="aibReqForm">Don&rsquo;t see your technology? <b>Request it &rarr;</b></button>
+          <form id="aibReqForm" class="aib-req-form" hidden novalidate>
+            <p class="aib-req-intro">Tell us which backend, app framework or language you use. We read every request and add the most asked ones first.</p>
+            <div class="aib-req-grid">
+              <label>Technology<input name="technology" type="text" required minlength="2" maxlength="80" placeholder="e.g. React Native, Swift, Django Channels"></label>
+              <label>Type<select name="kind"><option value="backend">Backend</option><option value="app">App</option><option value="other" selected>Other</option></select></label>
+              <label>Your email <span>(optional, to hear when it&rsquo;s ready)</span><input name="email" type="email" maxlength="254" placeholder="you@company.com"></label>
+              <label class="aib-req-wide">Details <span>(optional)</span><textarea name="details" maxlength="1000" rows="3" placeholder="What are you building? Which versions?"></textarea></label>
+              <label class="aib-req-trap" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <div class="aib-req-actions">
+              <button type="submit" class="aib-primary">Send request</button>
+              <span class="aib-req-status" id="aibReqStatus" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
         <div class="aib-foot">Using Cursor, Claude Code or Copilot? Also add the rules file and the docs MCP server below, so the AI stays correct as you keep building.</div>
       </div>
 

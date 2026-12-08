@@ -1020,6 +1020,14 @@ window.addEventListener('scroll', () => {
         'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
       ],
     },
+    flask: {
+      name: 'Flask',
+      lines: [
+        'Install the Python SDK: pip install "wibechat>=0.12.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.',
+        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up. My chat endpoints act as the logged-in user with chat.as_user(email), so every message shows the right sender.',
+        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
+      ],
+    },
     node: {
       name: 'Node.js (Express, or Next.js route handlers if my app is Next.js)',
       lines: [
@@ -1029,7 +1037,34 @@ window.addEventListener('scroll', () => {
         'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
       ],
     },
+    nestjs: {
+      name: 'NestJS',
+      lines: [
+        'Install the JavaScript SDK: npm install @wibechat/core (1.2.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.',
+        'Chat users: client.chat.createUser({ email, full_name }) once at sign-up.',
+        'Chat requests from the app go through my controllers, which check the login (my existing guard) and use the chat client.',
+        'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
+      ],
+    },
+    laravel: rest('Laravel (PHP)', 'PHP', 'Laravel\'s Http client (Http::withToken(...)->timeout(10))', 'Read the keys through config/services.php (env() only inside config files).'),
+    spring: rest('Spring Boot (Java)', 'Java', 'Spring\'s RestClient (or WebClient) with timeouts', 'Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.'),
+    go: rest('Go', 'Go', 'net/http with an http.Client that has a Timeout', 'Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.'),
+    rails: rest('Ruby on Rails', 'Ruby', 'Faraday (or Net::HTTP) with timeouts', 'Read the keys with ENV.fetch, or from Rails credentials.'),
+    dotnet: rest('ASP.NET Core (C#)', 'C#', 'a typed HttpClient registered with IHttpClientFactory', 'Read the keys from configuration (environment variables), never from appsettings.json in git.'),
   };
+
+  function rest(name, language, client, keys) {
+    return {
+      name: name,
+      lines: [
+        'There is no WibeChat SDK for ' + language + ' yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.',
+        'Put all WibeChat calls in one small service class that uses ' + client + '. ' + keys,
+        'Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.',
+        'Chat, behind my own endpoints that check the login: GET chat/channels/, GET chat/messages/?channel=<name>, POST chat/messages/ with {"to": "<channel>", "topic": "...", "content": "..."}. For live updates the backend reads the event stream GET events/stream/ and passes new messages on to the app, so the key never leaves the server.',
+        'Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.',
+      ],
+    };
+  }
 
   const APP = {
     react: {
@@ -1038,6 +1073,14 @@ window.addEventListener('scroll', () => {
         'Install @wibechat/react and @wibechat/core and import "@wibechat/react/styles.css".',
         'Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} />. Do not use CallButton (it needs the key in the browser) and never put a key in a NEXT_PUBLIC_ variable.',
         'Chat: use ChatWindow inside WibeChatProvider with baseUrl set to my own backend, or build the chat screens on my backend\'s chat endpoints.',
+      ],
+    },
+    web: {
+      name: 'Web app built with Vue, Angular, Svelte or plain JavaScript',
+      lines: [
+        'Chat: build the chat screens in my framework on my backend\'s chat endpoints (list channels, list messages, send a message, live updates).',
+        'Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react, import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.',
+        'Never put a key in the front-end code or its build variables.',
       ],
     },
     flutter: {
@@ -1121,6 +1164,41 @@ window.addEventListener('scroll', () => {
       label.textContent = 'Press Ctrl+C / Cmd+C to copy';
     }
     setTimeout(() => { label.textContent = 'Copy prompt'; }, 2500);
+  });
+
+  const reqToggle = document.getElementById('aibReqToggle');
+  const reqForm = document.getElementById('aibReqForm');
+  const reqStatus = document.getElementById('aibReqStatus');
+  reqToggle.addEventListener('click', () => {
+    const open = reqForm.hidden;
+    reqForm.hidden = !open;
+    reqToggle.setAttribute('aria-expanded', String(open));
+    if (open) reqForm.querySelector('input[name="technology"]').focus();
+  });
+  reqForm.addEventListener('input', () => { if (reqStatus.classList.contains('err')) { reqStatus.textContent = ''; reqStatus.className = 'aib-req-status'; } });
+  reqForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tech = reqForm.technology.value.trim();
+    if (tech.length < 2) { reqStatus.className = 'aib-req-status err'; reqStatus.textContent = 'Please enter the technology you need.'; return; }
+    if (reqForm.email.value && !reqForm.email.checkValidity()) { reqStatus.className = 'aib-req-status err'; reqStatus.textContent = 'That email address does not look right.'; return; }
+    const send = reqForm.querySelector('button[type="submit"]');
+    send.disabled = true; reqStatus.className = 'aib-req-status'; reqStatus.textContent = 'Sending...';
+    try {
+      // A plain form post: the browser sends it straight away, with no CORS pre-check.
+      const res = await fetch('https://api.chat.zartek.in/api/public/tech-requests/', { method: 'POST', body: new URLSearchParams(new FormData(reqForm)) });
+      if (res.ok) {
+        reqForm.reset();
+        reqStatus.className = 'aib-req-status ok';
+        reqStatus.textContent = 'Thanks! Your request was sent to the WibeChat team.';
+      } else if (res.status === 429) {
+        reqStatus.className = 'aib-req-status err'; reqStatus.textContent = 'Too many requests from here. Please try again in an hour.';
+      } else {
+        reqStatus.className = 'aib-req-status err'; reqStatus.textContent = 'Please check the fields and try again.';
+      }
+    } catch (err) {
+      reqStatus.className = 'aib-req-status err'; reqStatus.textContent = 'Could not send right now. Please try again later.';
+    }
+    send.disabled = false;
   });
 
   render();

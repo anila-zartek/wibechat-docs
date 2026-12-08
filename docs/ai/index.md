@@ -3,7 +3,7 @@
 
 Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.
 
-On this page in a browser, pick a backend (Django, FastAPI or Node.js) and an app (React / Next.js or Flutter) to get one prompt that builds a whole chat and calling app.
+On this page in a browser, pick a backend (Django, FastAPI, Flask, Node.js, NestJS, Laravel, Spring Boot, Go, Rails or ASP.NET Core) and an app (React / Next.js, Vue / Angular / other web, or Flutter) to get one prompt that builds a whole chat and calling app, or request a technology that is missing.
 
 ## Give your AI the docs
 
