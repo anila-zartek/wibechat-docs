@@ -995,7 +995,7 @@
         ],
         "responses": {
           "200": {
-            "description": "People in the room now",
+            "description": "People in the room now; an empty list if no call is running there",
             "content": {
               "application/json": {
                 "schema": {
@@ -1026,19 +1026,6 @@
                       "state": "active"
                     }
                   ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No call is running in this room.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": "No call is running in this room."
                 }
               }
             }
