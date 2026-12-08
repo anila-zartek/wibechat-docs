@@ -367,7 +367,7 @@ Remove the two `http` settings once your backend is on `https`.
 ### What your app handles itself
 
 - **Ringing and incoming calls.** WibeChat does not ring the other phone. Your backend sends a push notification (for example with Firebase Cloud Messaging), and the app shows the incoming call screen and joins when the user accepts.
-- **Call start, duration and end.** WibeChat does not tell your backend when a user joins or leaves. If you need call length or billing, the app reports start, a regular heartbeat and end to your backend, and the backend treats a missing heartbeat as the end. Keep sending heartbeats while the status is `reconnecting`.
+- **Call start, duration and end.** Your backend learns when people join and leave from the `call.participant_joined`, `call.participant_left` and `call.ended` webhooks (see [Know when someone left the call](https://developer.wibechat.com/calling/#calling-know-when-someone-left-the-call)). `call.ended` includes the call length.
 - **The other person leaving.** The status goes back to `waiting`. In a one-to-one call, call `leave()` then.
 - **Refused permissions.** The first time the microphone or camera is turned on, the system asks the user. If they refuse, `join` or `setCameraEnabled` can throw: catch it, show a message and offer a way to open the app settings.
 - **Real devices.** Test on real phones. The iOS simulator has no camera.
@@ -384,6 +384,132 @@ curl -X POST \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
   https://api.chat.zartek.in/api/gateway/calls/token/
 ```
+
+## Leave a call
+
+Leaving happens in the app. When a user leaves, the call ends for that user only: the others stay in the room. The room closes by itself after the last person has left, and WibeChat then sends `call.ended`.
+
+### React
+
+`CallRoom` has its own Leave button. `onLeave` runs when the user leaves, and also when the connection is lost for good or the call server ends the connection, so close the call screen there. To leave from your own button, remove `CallRoom` from the page.
+
+`components/Call.tsx`:
+
+```tsx
+<CallRoom
+  token={call.token}
+  serverUrl={call.serverUrl}
+  onLeave={() => setCall(null)} // the user left: close the call screen
+/>
+
+// Your own Leave button: remove CallRoom from the page and the user leaves.
+<button onClick={() => setCall(null)}>Leave</button>
+```
+
+### Flutter
+
+Call `leave()`. The status becomes `ended` and `endReason` is `left`.
+
+`call_screen.dart`:
+
+```dart
+await call.leave();       // this user leaves; the others stay in the call
+// call.status is now ended and call.endReason is left.
+
+// Leaving the screen? dispose() leaves the call too.
+@override
+void dispose() {
+  call.dispose();
+  super.dispose();
+}
+```
+
+## Know when someone left the call
+
+### In the app
+
+The call screen updates by itself: when someone leaves, their video tile disappears. In Flutter, when the last other person leaves, the status goes from `connected` back to `waiting`, and `remoteParticipantCount` tells you how many others are still there. In a one-to-one call, end the call for this user too:
+
+`call_screen.dart`:
+
+```dart
+WibeChatCallStatus? previous;
+
+call.addListener(() {
+  final now = call.status;
+  if (previous == WibeChatCallStatus.connected && now == WibeChatCallStatus.waiting) {
+    // The last other person left.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('The other person left the call')),
+    );
+    call.leave(); // in a one-to-one call, end it for this user too
+  }
+  if (now == WibeChatCallStatus.ended) {
+    // call.endReason: left, failed, connectionLost or endedByServer
+    Navigator.of(context).pop();
+  }
+  previous = now;
+  setState(() {});
+});
+```
+
+### On your server: the `call.participant_left` webhook
+
+When anyone leaves a call, WibeChat sends `call.participant_left` to your webhook endpoint (add it in the dashboard under **Webhooks** and tick this event). `participant` is the identity you put in that user’s call token, so you know exactly who left. `call.participant_joined` has the same fields, and `call.ended` adds `duration_seconds`.
+
+`call.participant_left`:
+
+```json
+{
+  "id": "evt_8a2d4f1c9b3e4a7d8c6b5a4f",
+  "type": "call.participant_left",
+  "created": 1764840312,
+  "organization": { "id": 22, "name": "Acme Talk" },
+  "data": {
+    "room": "acmetalk_room1",
+    "room_id": "RM_xxxxxxxx",
+    "call_type": "video",
+    "participant": "42",
+    "timestamp": 1764840312
+  }
+}
+```
+
+`room` is the room name on the call server: your organization’s prefix (`acmetalk_` here) followed by the room name you used.
+
+*Python (Django)*:
+
+```
+import json
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+
+@csrf_exempt
+def wibechat_webhook(request):
+    # First verify X-WibeChat-Signature (see Real-time Events → Webhooks).
+    event = json.loads(request.body)
+    if event["type"] == "call.participant_left":
+        data = event["data"]
+        # participant = the identity you put in that user's call token
+        mark_left(user_id=data["participant"], room=data["room"], at=data["timestamp"])
+    return HttpResponse(status=200)
+```
+
+*Node.js (Express)*:
+
+```
+app.post('/webhooks/wibechat', express.raw({ type: 'application/json' }), (req, res) => {
+  // First verify X-WibeChat-Signature (see Real-time Events → Webhooks).
+  const event = JSON.parse(req.body.toString());
+  if (event.type === 'call.participant_left') {
+    const { participant, room, timestamp } = event.data;
+    markLeft({ userId: participant, room, at: timestamp }); // your own code
+  }
+  res.sendStatus(200);
+});
+```
+
+Always verify the signature first and ignore repeats with `X-WibeChat-Delivery`: see [Real-time Events → Webhooks](https://developer.wibechat.com/realtime/).
 
 ## useCallToken Hook
 
