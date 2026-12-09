@@ -13,7 +13,7 @@ Go to [dashboard.wibechat.com/signup](https://dashboard.wibechat.com/signup).
 
 ### Fill in the form
 
-Your first and last name, your organization name, a region, your email and a password of at least 8 characters.
+Your first and last name, your organization name, your email and a password of at least 8 characters. A phone number is optional.
 
 ### Choose what you need
 
