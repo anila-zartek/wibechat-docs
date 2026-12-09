@@ -291,21 +291,27 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .global-platform-pill .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 
 /* ---- FOOTER ---- */
-.site-footer{background:var(--bg-alt);border-top:1px solid var(--border);padding:48px 0 32px;margin-top:auto}
-.footer-inner{max-width:900px;margin:0 auto;padding:0 48px}
-.footer-grid{display:grid;grid-template-columns:1fr repeat(3,auto);gap:40px;align-items:start;margin-bottom:36px}
-.footer-brand .logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.footer-brand .flogo{width:30px;height:30px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
-.footer-brand strong{font-size:16px;font-weight:700;color:var(--primary)}
-.footer-brand p{font-size:13px;color:var(--text-muted);line-height:1.5;max-width:220px;margin:0}
-.footer-col h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:12px}
-.footer-col a{display:block;font-size:13.5px;color:var(--text-secondary);margin-bottom:8px;transition:var(--transition);text-decoration:none}
+.site-footer{background:var(--bg-alt);border-top:1px solid var(--border);padding:0;margin-top:auto}
+.footer-inner{max-width:1140px;margin:0 auto;padding:0 28px}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;gap:40px;padding:64px 0 48px}
+.footer-brand .logo-row{display:flex;align-items:center;gap:11px}
+.footer-brand .flogo{width:30px;height:30px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.footer-brand strong{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.footer-brand p{font-size:13.5px;color:var(--text-secondary);line-height:1.55;max-width:250px;margin:16px 0 0}
+.footer-contact{margin-top:22px;display:flex;flex-direction:column;gap:9px}
+.footer-contact a,.footer-contact span{font-size:13.5px;color:var(--text-secondary);text-decoration:none;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.footer-contact a:hover,.footer-contact i{color:var(--primary);text-decoration:none}
+.footer-contact i{font-style:normal;font-size:13px;margin-top:1px}
+.footer-col h4{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin:0 0 16px}
+.footer-col a{display:block;font-size:14px;color:var(--text-secondary);padding:5px 0;transition:var(--transition);text-decoration:none}
 .footer-col a:hover{color:var(--primary);text-decoration:none}
-.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid var(--border)}
-.footer-bottom p{font-size:13px;color:var(--text-muted)}
-.footer-social{display:flex;gap:10px}
-.footer-social a{width:32px;height:32px;border-radius:7px;background:var(--bg-subtle);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:var(--transition);text-decoration:none}
-.footer-social a:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);text-decoration:none}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 0;border-top:1px solid var(--border)}
+.footer-bottom p{font-size:12.5px;color:var(--text-muted);margin:0}
+.footer-bottom p a{color:var(--primary);font-weight:600;text-decoration:none}
+.footer-legal{display:flex;gap:22px}
+.footer-legal a{font-size:12.5px;color:var(--text-secondary);text-decoration:none}
+.footer-legal a:hover{color:var(--primary);text-decoration:none}
+@media(max-width:1200px){.footer-grid{grid-template-columns:1fr 1fr 1fr}.footer-brand{grid-column:1/-1}}
 
 /* ---- SEARCH MODAL ---- */
 .search-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:flex-start;justify-content:center;padding-top:80px}
@@ -442,7 +448,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
   .hero-title{font-size:28px}
   .hero-subtitle{font-size:16px}
   .global-platform-bar-inner{padding:0 20px}
-  .footer-grid{grid-template-columns:1fr;gap:28px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px;padding:48px 0 36px}
   .footer-inner{padding:0 20px}
   .page-nav{grid-template-columns:1fr}
   .navbar-links{display:none}
@@ -5108,38 +5114,50 @@ client = <span class="ty">WibechatClient</span>(
           <div class="flogo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5.5 L8 18.5 L12 9 L16 18.5 L20 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <strong>Wibe Chat</strong>
         </div>
-        <p>Add chat and calling to your app in minutes. Production-ready components and APIs. Built by Zartek.</p>
+        <p>Text, audio &amp; video for your app — one SDK, honest pricing, built in Kochi.</p>
+        <div class="footer-contact">
+          <span><i>❋</i> Kerala Startup Mission, Kochi, Kerala, India</span>
+          <a href="mailto:info@wibechat.com"><i>✉</i> info@wibechat.com</a>
+          <a href="tel:+917722047027"><i>☎</i> +91 77220 47027</a>
+        </div>
       </div>
       <div class="footer-col">
-        <h4>Product</h4>
-        <a href="#chat">Chat &amp; Messaging</a>
-        <a href="#calling">Voice &amp; Video</a>
-        <a href="https://dashboard.wibechat.com" target="_blank">Admin Portal</a>
+        <h4>Products</h4>
+        <a href="https://wibechat.com/products/chat">Text Chat</a>
+        <a href="https://wibechat.com/products/voice">Audio Calling</a>
+        <a href="https://wibechat.com/products/video">Video Calling</a>
+        <a href="https://wibechat.com/products/conference">Conference</a>
+      </div>
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <a href="https://wibechat.com/solutions/social-apps">Social Apps</a>
+        <a href="https://wibechat.com/solutions/dating-apps">Dating Apps</a>
+        <a href="https://wibechat.com/solutions/companion-apps">Companion Apps</a>
+        <a href="https://wibechat.com/solutions/marketplace">Marketplace</a>
+        <a href="https://wibechat.com/solutions/education">Education</a>
+        <a href="https://wibechat.com/solutions/healthcare">Healthcare</a>
       </div>
       <div class="footer-col">
         <h4>Developers</h4>
-        <a href="#quickstart">Quick Start</a>
-        <a href="#api-reference">API Reference</a>
-        <a href="#sdk-reference">SDK Reference</a>
-        <a href="#configuration">Configuration</a>
-        <a href="#playground">Playground</a>
+        <a href="https://developer.wibechat.com/">Documentation</a>
+        <a href="https://developer.wibechat.com/">SDKs &amp; UI Kits</a>
+        <a href="https://developer.wibechat.com/">MCP for AI Agents</a>
+        <a href="https://wibechat.com/blog/wibe-chat-vs-agora">Migrate from Agora</a>
       </div>
       <div class="footer-col">
         <h4>Company</h4>
-        <a href="https://wibechat.com" target="_blank">Website</a>
-        <a href="mailto:support@wibechat.com">Support</a>
-        <a href="https://wibechat.com/status" target="_blank">Status</a>
+        <a href="https://wibechat.com/about">About</a>
+        <a href="https://wibechat.com/customers">Customers</a>
+        <a href="https://wibechat.com/security">Security</a>
+        <a href="https://wibechat.com/blog">Blog</a>
+        <a href="https://wibechat.com/contact">Contact Us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 WibeChat. All rights reserved. Built with care by Zartek.</p>
-      <div class="footer-social">
-        <a href="#" title="GitHub" aria-label="GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-        </a>
-        <a href="#" title="Twitter" aria-label="Twitter">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </a>
+      <p>&copy; 2026 Wibe Chat &middot; Designed &amp; Developed by <a href="https://www.zartek.in/" target="_blank" rel="noopener">Zartek</a></p>
+      <div class="footer-legal">
+        <a href="https://wibechat.com/terms">Terms &amp; Conditions</a>
+        <a href="https://wibechat.com/privacy">Privacy Policy</a>
       </div>
     </div>
   </div>

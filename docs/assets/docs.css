@@ -284,21 +284,27 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .global-platform-pill .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 
 /* ---- FOOTER ---- */
-.site-footer{background:var(--bg-alt);border-top:1px solid var(--border);padding:48px 0 32px;margin-top:auto}
-.footer-inner{max-width:900px;margin:0 auto;padding:0 48px}
-.footer-grid{display:grid;grid-template-columns:1fr repeat(3,auto);gap:40px;align-items:start;margin-bottom:36px}
-.footer-brand .logo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.footer-brand .flogo{width:30px;height:30px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
-.footer-brand strong{font-size:16px;font-weight:700;color:var(--primary)}
-.footer-brand p{font-size:13px;color:var(--text-muted);line-height:1.5;max-width:220px;margin:0}
-.footer-col h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:12px}
-.footer-col a{display:block;font-size:13.5px;color:var(--text-secondary);margin-bottom:8px;transition:var(--transition);text-decoration:none}
+.site-footer{background:var(--bg-alt);border-top:1px solid var(--border);padding:0;margin-top:auto}
+.footer-inner{max-width:1140px;margin:0 auto;padding:0 28px}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;gap:40px;padding:64px 0 48px}
+.footer-brand .logo-row{display:flex;align-items:center;gap:11px}
+.footer-brand .flogo{width:30px;height:30px;background:var(--grad);border-radius:50%/46% 46% 54% 54%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.footer-brand strong{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.footer-brand p{font-size:13.5px;color:var(--text-secondary);line-height:1.55;max-width:250px;margin:16px 0 0}
+.footer-contact{margin-top:22px;display:flex;flex-direction:column;gap:9px}
+.footer-contact a,.footer-contact span{font-size:13.5px;color:var(--text-secondary);text-decoration:none;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.footer-contact a:hover,.footer-contact i{color:var(--primary);text-decoration:none}
+.footer-contact i{font-style:normal;font-size:13px;margin-top:1px}
+.footer-col h4{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin:0 0 16px}
+.footer-col a{display:block;font-size:14px;color:var(--text-secondary);padding:5px 0;transition:var(--transition);text-decoration:none}
 .footer-col a:hover{color:var(--primary);text-decoration:none}
-.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid var(--border)}
-.footer-bottom p{font-size:13px;color:var(--text-muted)}
-.footer-social{display:flex;gap:10px}
-.footer-social a{width:32px;height:32px;border-radius:7px;background:var(--bg-subtle);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:var(--transition);text-decoration:none}
-.footer-social a:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary);text-decoration:none}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 0;border-top:1px solid var(--border)}
+.footer-bottom p{font-size:12.5px;color:var(--text-muted);margin:0}
+.footer-bottom p a{color:var(--primary);font-weight:600;text-decoration:none}
+.footer-legal{display:flex;gap:22px}
+.footer-legal a{font-size:12.5px;color:var(--text-secondary);text-decoration:none}
+.footer-legal a:hover{color:var(--primary);text-decoration:none}
+@media(max-width:1200px){.footer-grid{grid-template-columns:1fr 1fr 1fr}.footer-brand{grid-column:1/-1}}
 
 /* ---- SEARCH MODAL ---- */
 .search-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:flex-start;justify-content:center;padding-top:80px}
@@ -435,7 +441,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
   .hero-title{font-size:28px}
   .hero-subtitle{font-size:16px}
   .global-platform-bar-inner{padding:0 20px}
-  .footer-grid{grid-template-columns:1fr;gap:28px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px;padding:48px 0 36px}
   .footer-inner{padding:0 20px}
   .page-nav{grid-template-columns:1fr}
   .navbar-links{display:none}
