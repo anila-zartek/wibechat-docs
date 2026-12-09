@@ -573,10 +573,6 @@ Your first and last name, your organization name, a region, your email and a pas
 
 Under **What do you need?** tick **Chat**, **Calls**, or both. Your dashboard and API keys follow this choice.
 
-### Confirm your email
-
-Press **Get Code** next to the verification code box and enter the 6-digit code we send to your email. The code is valid for 15 minutes; you can ask for a new one after a minute.
-
 ### Create the account
 
 Accept the Terms of Service and Privacy Policy, then press **Create account**.
@@ -601,7 +597,7 @@ Go to [dashboard.wibechat.com](https://dashboard.wibechat.com).
 
 ### Enter your email and password
 
-Use the email you signed up with. No code is asked for at login; the email code is only for sign-up.
+Use the email you signed up with.
 
 ### Use your dashboard
 
