@@ -263,6 +263,25 @@
               "type": "string"
             },
             "description": "Only messages in this topic (needs `channel`)."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Read as this chat user (one created with POST /chat/users/)."
+          },
+          {
+            "name": "with",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel`."
           }
         ],
         "responses": {
@@ -567,6 +586,69 @@
             "$ref": "#/components/responses/ChatError"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "setPresence",
+        "summary": "Set a user online",
+        "description": "Mark a chat user online (`active`) or `idle`. Call about once a minute while they use your app.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user"
+                ],
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user (one created with POST /chat/users/)."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "idle"
+                    ],
+                    "default": "active"
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com",
+                "status": "active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
       }
     },
     "/chat/files/": {
@@ -590,6 +672,11 @@
                   "file": {
                     "type": "string",
                     "format": "binary"
+                  },
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Upload as this chat user."
                   }
                 }
               }
@@ -842,11 +929,30 @@
           {
             "name": "api_key",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             },
-            "description": "Your chat key (wb_chat_...)."
+            "description": "Your chat key (wb_chat_...), for the organization's stream. Use this OR `email` + `user_key`."
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "A chat user's email, for that user's own stream (their 1-to-1 messages, typing, read updates)."
+          },
+          {
+            "name": "user_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "That user's `api_key` from POST /chat/users/token/."
           }
         ],
         "responses": {
@@ -1117,6 +1223,594 @@
           }
         }
       }
+    },
+    "/chat/conversations/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listConversations",
+        "summary": "List a user's conversations",
+        "description": "A chat user's 1-to-1 and group conversations, newest first, with the last message and unread count.",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conversations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Conversation"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "conversations": [
+                    {
+                      "with": [
+                        {
+                          "email": "bob@example.com",
+                          "full_name": "Bob"
+                        }
+                      ],
+                      "last_message": {
+                        "id": 12350,
+                        "content": "<p>See you at 5</p>",
+                        "sender_email": "bob@example.com",
+                        "sender_full_name": "Bob",
+                        "timestamp": 1765380000
+                      },
+                      "unread_count": 2
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/{id}/": {
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "editMessage",
+        "summary": "Edit a message",
+        "description": "Change a message's content or topic. Users can edit their own messages within the chat's time limit.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user (one created with POST /chat/users/)."
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com",
+                "content": "See you at 6"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Edited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 12350
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "deleteMessage",
+        "summary": "Delete a message",
+        "description": "Delete a message. The chat's own rules apply to users.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/)."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/{id}/reactions/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "addReaction",
+        "summary": "Add a reaction",
+        "description": "Add an emoji reaction to a message.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "emoji"
+                ],
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user (one created with POST /chat/users/)."
+                  },
+                  "emoji": {
+                    "type": "string",
+                    "description": "Emoji name, for example thumbs_up or heart."
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com",
+                "emoji": "thumbs_up"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "removeReaction",
+        "summary": "Remove a reaction",
+        "description": "Remove an emoji reaction from a message.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          },
+          {
+            "name": "emoji",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Emoji name."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/)."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/read/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "markMessagesRead",
+        "summary": "Mark messages read",
+        "description": "Mark messages read for a chat user. Give exactly one of `message_ids`, `with` or `channel`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user"
+                ],
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user (one created with POST /chat/users/)."
+                  },
+                  "message_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "with": {
+                    "type": "string",
+                    "description": "The other person's email: the whole 1-to-1 conversation."
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com",
+                "with": "bob@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/{id}/read-by/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getMessageReadBy",
+        "summary": "Who has read a message",
+        "description": "The people who have read a message, for read ticks. Ask as the sender.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Readers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "read_by": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "user_id": {
+                            "type": "integer"
+                          },
+                          "email": {
+                            "type": "string",
+                            "format": "email"
+                          },
+                          "full_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "read_by": [
+                    {
+                      "user_id": 9,
+                      "email": "bob@example.com",
+                      "full_name": "Bob"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/typing/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "setTyping",
+        "summary": "Show typing",
+        "description": "Show the others that a chat user is typing (`start`) or stopped (`stop`). Give `to` (1-to-1) or `channel`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user"
+                ],
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user (one created with POST /chat/users/)."
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "stop"
+                    ],
+                    "default": "start"
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "The other person's email (comma-separated for a group)."
+                  },
+                  "channel": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com",
+                "to": "bob@example.com",
+                "op": "start"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1353,6 +2047,11 @@
             "type": "string",
             "default": "",
             "description": "Topic, for channel messages."
+          },
+          "user": {
+            "type": "string",
+            "format": "email",
+            "description": "Send as this chat user. For 1-to-1 use `type: direct` and the other person's email in `to`."
           }
         }
       },
@@ -1522,6 +2221,51 @@
               "active",
               "disconnected"
             ]
+          }
+        }
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "with": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "full_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "last_message": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "content": {
+                "type": "string"
+              },
+              "sender_email": {
+                "type": "string",
+                "format": "email"
+              },
+              "sender_full_name": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "integer"
+              }
+            }
+          },
+          "unread_count": {
+            "type": "integer",
+            "description": "Unread messages from the others."
           }
         }
       }
