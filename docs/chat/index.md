@@ -248,6 +248,116 @@ Users who already had a chat account before you used these endpoints can still g
 
 On the [test chat](https://developer.wibechat.com/chat/#chat-sandbox) these user endpoints answer `503`; they work once your own chat workspace is connected.
 
+## Build a Chat App (1-to-1, Ticks, Typing)
+
+Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
+
+| Feature | How |
+|---|---|
+| 1-to-1 chat | `sendMessage({ type: 'direct', to, user })`, `getMessages({ user, with })` |
+| Conversation list with unread counts | `getConversations({ user })` |
+| Sent and read ticks | Sent: the message has an `id`. Read: `getReadBy(id, { user })` is not empty. Mark read with `markRead()` |
+| "Typing…" | `setTyping()` to send; the `typing` event to show |
+| Online / offline | `setPresence()` about once a minute; `getPresence()` and the `presence` event to show |
+| Photos, videos, files | `uploadFile(file, name, { user })`, then send `[name](uri)` as the message |
+| Voice messages | Record audio in your app, then the same as a file |
+| Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` / `delete_message` |
+| Emoji reactions | `addReaction()`, `removeReaction()`; the `reaction` event |
+| Messages arriving live | `createUserEvents(login)` in the user's app |
+
+**On your server** (JavaScript method names shown; Python and REST have the same actions):
+
+*JavaScript / Node.js (@wibechat/core 1.3.0 or later)*:
+
+```
+import { WibeChatClient } from '@wibechat/core';
+
+const chat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
+const me = 'alice@example.com';    // the signed-in user of YOUR app
+const other = 'bob@example.com';
+
+// 1. Conversation list (inbox): who, last message, unread count
+const conversations = await chat.getConversations({ user: me });
+
+// 2. Open a conversation and mark it read
+const messages = await chat.getMessages({ user: me, with: other, num_before: 50 });
+await chat.markRead({ user: me, with: other });
+
+// 3. Send a 1-to-1 message as the user
+const { id } = await chat.sendMessage({ type: 'direct', to: other, content: 'Hi Bob!', user: me });
+
+// 4. Read ticks: sent = it has an id; read = someone is in read_by
+const readBy = await chat.getReadBy(id, { user: me });
+
+// 5. Typing and online status
+await chat.setTyping({ user: me, to: other });              // again every few seconds while typing
+await chat.setTyping({ user: me, to: other, op: 'stop' });
+await chat.setPresence({ user: me });                       // about once a minute while the app is open
+
+// 6. Photo, file or voice note: upload it, then send the link
+const { uri } = await chat.uploadFile(file, 'voice-note.webm', { user: me });
+await chat.sendMessage({ type: 'direct', to: other, content: `[voice-note.webm](${uri})`, user: me });
+
+// 7. Edit, delete, react
+await chat.editMessage(id, { content: 'Hi Bob 👋', user: me });
+await chat.addReaction(id, 'thumbs_up', { user: other });
+await chat.deleteMessage(id, { user: me });
+```
+
+*Python (wibechat 0.13.0 or later)*:
+
+```
+from wibechat import WibechatChat
+
+chat = WibechatChat()  # reads WIBECHAT_CHAT_API_KEY
+me, other = "alice@example.com", "bob@example.com"
+
+conversations = chat.get_conversations(user=me)
+messages = chat.get_messages(user=me, with_users=other, num_before=50)
+chat.mark_read(user=me, with_users=other)
+
+sent = chat.send_direct_message(to=other, content="Hi Bob!", user=me)
+read_by = chat.get_read_by(sent["id"], user=me)
+
+chat.set_typing(user=me, to=other)
+chat.set_presence(user=me)
+
+upload = chat.upload_file("voice-note.webm", user=me)
+chat.send_direct_message(to=other, content=f"[voice-note.webm]({upload['uri']})", user=me)
+
+chat.edit_message(sent["id"], content="Hi Bob 👋", user=me)
+chat.add_reaction(sent["id"], "thumbs_up", user=other)
+chat.delete_message(sent["id"], user=me)
+```
+
+**In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.
+
+*JavaScript (the user's app)*:
+
+```
+import { createUserEvents } from '@wibechat/core';
+
+// `login` comes from YOUR server: chat.getUserLogin('alice@example.com')
+const events = createUserEvents(login);
+
+events.on('message', (e) => showMessage(e.payload.message));        // channels AND their 1-to-1 messages
+events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
+events.on('presence', (e) => showOnline(e.payload.user_email, e.payload.presence.status));
+events.on('update_message', (e) => replaceMessage(e.payload.message_id, e.payload.content));
+events.on('delete_message', (e) => removeMessage(e.payload.message_id));
+events.on('reaction', (e) => showReaction(e.payload));
+events.on('read', (e) => clearUnread(e.payload.message_ids));
+events.onStateChange((state) => showConnection(state));             // 'connected' | 'reconnecting' | ...
+
+events.connect();
+```
+
+Three things make the app feel right:
+
+- **Show a sent message at once.** Add it to the screen when the user presses Send, then replace it when `sendMessage` returns the `id`. Do not wait for the server first.
+- **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` when the conversation is open (for example every few seconds for the newest message).
+- **Calls ring in your app.** WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.
+
 ## Users & Presence
 
 Show online/idle/offline status for users in your organization.

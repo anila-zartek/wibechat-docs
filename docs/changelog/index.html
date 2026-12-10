@@ -8,7 +8,7 @@
 <meta name="description" content="What changed in each SDK release, newest first. Changes that need an edit in your code are marked Action needed.">
 <link rel="canonical" href="https://developer.wibechat.com/changelog/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=31c5f6ffef">
+<link rel="stylesheet" href="/assets/docs.css?v=b0220f85ec">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="changelog">
@@ -154,6 +154,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.13.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user=</code>): 1-to-1 conversations (<code>get_conversations()</code>, <code>get_messages(user=, with_users=)</code>, <code>send_direct_message(user=)</code>), <code>edit_message()</code>, <code>delete_message()</code>, <code>add_reaction()</code> / <code>remove_reaction()</code>, <code>mark_read()</code>, <code>get_read_by()</code>, <code>set_typing()</code>, <code>set_presence()</code> and <code>upload_file(user=)</code>. See <a href="/chat/#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="/api-reference/#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>The call key is read from <code>WIBECHAT_CALL_API_KEY</code>, matching <code>WIBECHAT_CHAT_API_KEY</code> for chat. <code>WIBECHAT_API_KEY</code> is still read if the new variable is not set.</td></tr>
@@ -180,6 +181,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user</code>): <code>chat.getConversations()</code>, <code>getMessages({ user, with })</code>, <code>sendMessage({ user })</code>, <code>editMessage()</code>, <code>deleteMessage()</code>, <code>addReaction()</code> / <code>removeReaction()</code>, <code>markRead()</code>, <code>getReadBy()</code>, <code>setTyping()</code>, <code>setPresence()</code>, <code>uploadFile(file, name, { user })</code>; <code>createUserEvents(login)</code> for a user's own live updates and the new <code>read</code> event. Live updates now reconnect at once when the app comes back on screen or online. See <a href="/chat/#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>1.2.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>chat.createUser()</code>, <code>chat.getUserLogin()</code> and <code>chat.deactivateUser()</code>: create your app's users in chat and get each user's login with only your <code>wb_chat_</code> key. See <a href="/api-reference/#ep-chat-users-post">Chat users</a>.</td></tr>
 <tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
 <tr><td><code>1.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Exports <code>DEFAULT_CALL_SERVER_URL</code>.</td></tr>
@@ -274,6 +276,6 @@
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=31c5f6ffef"></script>
+<script src="/assets/docs.js?v=b0220f85ec"></script>
 </body>
 </html>

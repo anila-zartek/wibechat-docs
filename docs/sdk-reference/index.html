@@ -8,7 +8,7 @@
 <meta name="description" content="Complete reference for all SDK components, hooks, types, and methods.">
 <link rel="canonical" href="https://developer.wibechat.com/sdk-reference/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=31c5f6ffef">
+<link rel="stylesheet" href="/assets/docs.css?v=b0220f85ec">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="sdk-reference">
@@ -234,13 +234,22 @@
   <tbody>
     <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
     <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
 </table>
@@ -499,14 +508,23 @@ client = <span class="ty">WibechatClient</span>(
   <tbody>
     <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
     <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
-    <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -655,6 +673,14 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/token/</code></td><td>Get a user's chat login</td></tr>
     <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/users/{email}/</code></td><td>Deactivate a chat user</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Get user presence</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Set a user online</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/conversations/</code></td><td>List a user's conversations</td></tr>
+    <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/messages/{id}/</code></td><td>Edit a message</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/messages/{id}/</code></td><td>Delete a message</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/{id}/reactions/</code></td><td>Add a reaction (DELETE to remove)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/read/</code></td><td>Mark messages read</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/read-by/</code></td><td>Who has read a message</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/typing/</code></td><td>Show typing</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/files/</code></td><td>Upload a file</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
@@ -741,6 +767,6 @@ client = <span class="ty">WibechatClient</span>(
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=31c5f6ffef"></script>
+<script src="/assets/docs.js?v=b0220f85ec"></script>
 </body>
 </html>

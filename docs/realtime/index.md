@@ -32,6 +32,7 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 | `message` | `{ message: Message }` | New message received |
 | `update_message` | `{ message_id, content?, subject? }` | Message edited |
 | `delete_message` | `{ message_id, message_type }` | Message deleted |
+| `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read. Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app) |
 | `typing` | `{ op: 'start'\|'stop', sender: { user_id, email } }` | Typing indicator |
 | `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline |
 | `channel_created` | `{ channel: { stream_id, name, description } }` | New channel created |

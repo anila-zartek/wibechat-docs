@@ -54,13 +54,22 @@ new WibeChatClient({
 |---|---|---|
 | `getChannels()` | — | `Promise<Channel[]>` |
 | `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
-| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
-| `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>` |
+| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>` |
 | `getUsers()` | — | `Promise<User[]>` |
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
 | `deactivateUser(email)` | `string` | `Promise<void>` |
-| `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
+| `getConversations(opts)` | `{ user }` | `Promise<Conversation[]>` |
+| `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
+| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
+| `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
+| `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
+| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
+| `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 
 ## client.calls — Calling Methods
@@ -278,14 +287,23 @@ new WibeChatClient({
 |---|---|---|
 | `getChannels()` | — | `Promise<Channel[]>` |
 | `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
-| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic? }` | `Promise<Message[]>` |
-| `sendMessage(opts)` | `{ type?, to, content, topic? }` | `Promise<{ id: number }>` |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>` |
+| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>` |
 | `getUsers()` | — | `Promise<User[]>` |
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
 | `deactivateUser(email)` | `string` | `Promise<void>` |
+| `getConversations(opts)` | `{ user }` | `Promise<Conversation[]>` |
+| `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
+| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
+| `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
+| `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
+| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
-| `uploadFile(file, filename?)` | `File \| Blob, string?` | `Promise<{ uri: string }>` |
+| `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 
 ## client.calls — Calling Methods
 
@@ -360,6 +378,14 @@ https://api.chat.zartek.in
 | POST | `/api/gateway/chat/users/token/` | Get a user's chat login |
 | DELETE | `/api/gateway/chat/users/{email}/` | Deactivate a chat user |
 | GET | `/api/gateway/chat/presence/` | Get user presence |
+| POST | `/api/gateway/chat/presence/` | Set a user online |
+| GET | `/api/gateway/chat/conversations/` | List a user's conversations |
+| PATCH | `/api/gateway/chat/messages/{id}/` | Edit a message |
+| DELETE | `/api/gateway/chat/messages/{id}/` | Delete a message |
+| POST | `/api/gateway/chat/messages/{id}/reactions/` | Add a reaction (DELETE to remove) |
+| POST | `/api/gateway/chat/messages/read/` | Mark messages read |
+| GET | `/api/gateway/chat/messages/{id}/read-by/` | Who has read a message |
+| POST | `/api/gateway/chat/typing/` | Show typing |
 | POST | `/api/gateway/chat/files/` | Upload a file |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |

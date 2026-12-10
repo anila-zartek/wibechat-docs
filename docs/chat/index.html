@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=31c5f6ffef">
+<link rel="stylesheet" href="/assets/docs.css?v=b0220f85ec">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="chat">
@@ -546,6 +546,111 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 <p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
 <p>On the <a href="#chat-sandbox">test chat</a> these user endpoints answer <code>503</code>; they work once your own chat workspace is connected.</p>
 
+<h3 class="section-subtitle" id="chat-app">Build a Chat App (1-to-1, Ticks, Typing)</h3>
+<p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="/api-reference/#ep-chat-users-post">Create a chat user</a>. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Feature</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>1-to-1 chat</td><td><code>sendMessage({ type: 'direct', to, user })</code>, <code>getMessages({ user, with })</code></td></tr>
+    <tr><td>Conversation list with unread counts</td><td><code>getConversations({ user })</code></td></tr>
+    <tr><td>Sent and read ticks</td><td>Sent: the message has an <code>id</code>. Read: <code>getReadBy(id, { user })</code> is not empty. Mark read with <code>markRead()</code></td></tr>
+    <tr><td>"Typing…"</td><td><code>setTyping()</code> to send; the <code>typing</code> event to show</td></tr>
+    <tr><td>Online / offline</td><td><code>setPresence()</code> about once a minute; <code>getPresence()</code> and the <code>presence</code> event to show</td></tr>
+    <tr><td>Photos, videos, files</td><td><code>uploadFile(file, name, { user })</code>, then send <code>[name](uri)</code> as the message</td></tr>
+    <tr><td>Voice messages</td><td>Record audio in your app, then the same as a file</td></tr>
+    <tr><td>Edit and delete</td><td><code>editMessage()</code>, <code>deleteMessage()</code>; the others get <code>update_message</code> / <code>delete_message</code></td></tr>
+    <tr><td>Emoji reactions</td><td><code>addReaction()</code>, <code>removeReaction()</code>; the <code>reaction</code> event</td></tr>
+    <tr><td>Messages arriving live</td><td><code>createUserEvents(login)</code> in the user's app</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>On your server</strong> (JavaScript method names shown; Python and REST have the same actions):</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.3.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> chat = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
+<span class="kw">const</span> me = <span class="str">'alice@example.com'</span>;    <span class="cm">// the signed-in user of YOUR app</span>
+<span class="kw">const</span> other = <span class="str">'bob@example.com'</span>;
+
+<span class="cm">// 1. Conversation list (inbox): who, last message, unread count</span>
+<span class="kw">const</span> conversations = <span class="kw">await</span> chat.getConversations({ user: me });
+
+<span class="cm">// 2. Open a conversation and mark it read</span>
+<span class="kw">const</span> messages = <span class="kw">await</span> chat.getMessages({ user: me, with: other, num_before: 50 });
+<span class="kw">await</span> chat.markRead({ user: me, with: other });
+
+<span class="cm">// 3. Send a 1-to-1 message as the user</span>
+<span class="kw">const</span> { id } = <span class="kw">await</span> chat.sendMessage({ type: <span class="str">'direct'</span>, to: other, content: <span class="str">'Hi Bob!'</span>, user: me });
+
+<span class="cm">// 4. Read ticks: sent = it has an id; read = someone is in read_by</span>
+<span class="kw">const</span> readBy = <span class="kw">await</span> chat.getReadBy(id, { user: me });
+
+<span class="cm">// 5. Typing and online status</span>
+<span class="kw">await</span> chat.setTyping({ user: me, to: other });              <span class="cm">// again every few seconds while typing</span>
+<span class="kw">await</span> chat.setTyping({ user: me, to: other, op: <span class="str">'stop'</span> });
+<span class="kw">await</span> chat.setPresence({ user: me });                       <span class="cm">// about once a minute while the app is open</span>
+
+<span class="cm">// 6. Photo, file or voice note: upload it, then send the link</span>
+<span class="kw">const</span> { uri } = <span class="kw">await</span> chat.uploadFile(file, <span class="str">'voice-note.webm'</span>, { user: me });
+<span class="kw">await</span> chat.sendMessage({ type: <span class="str">'direct'</span>, to: other, content: `[voice-note.webm](${uri})`, user: me });
+
+<span class="cm">// 7. Edit, delete, react</span>
+<span class="kw">await</span> chat.editMessage(id, { content: <span class="str">'Hi Bob 👋'</span>, user: me });
+<span class="kw">await</span> chat.addReaction(id, <span class="str">'thumbs_up'</span>, { user: other });
+<span class="kw">await</span> chat.deleteMessage(id, { user: me });</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python (wibechat 0.13.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat
+
+chat = WibechatChat()  <span class="cm"># reads WIBECHAT_CHAT_API_KEY</span>
+me, other = <span class="str">"alice@example.com"</span>, <span class="str">"bob@example.com"</span>
+
+conversations = chat.get_conversations(user=me)
+messages = chat.get_messages(user=me, with_users=other, num_before=50)
+chat.mark_read(user=me, with_users=other)
+
+sent = chat.send_direct_message(to=other, content=<span class="str">"Hi Bob!"</span>, user=me)
+read_by = chat.get_read_by(sent[<span class="str">"id"</span>], user=me)
+
+chat.set_typing(user=me, to=other)
+chat.set_presence(user=me)
+
+upload = chat.upload_file(<span class="str">"voice-note.webm"</span>, user=me)
+chat.send_direct_message(to=other, content=f<span class="str">"[voice-note.webm]({upload['uri']})"</span>, user=me)
+
+chat.edit_message(sent[<span class="str">"id"</span>], content=<span class="str">"Hi Bob 👋"</span>, user=me)
+chat.add_reaction(sent[<span class="str">"id"</span>], <span class="str">"thumbs_up"</span>, user=other)
+chat.delete_message(sent[<span class="str">"id"</span>], user=me)</code></pre>
+</div>
+<p><strong>In the user's app</strong>, open their own live updates with the login from <a href="/api-reference/#ep-chat-users-token-post">Get a user's chat login</a>. This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript (the user's app)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { createUserEvents } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="cm">// `login` comes from YOUR server: chat.getUserLogin('alice@example.com')</span>
+<span class="kw">const</span> events = createUserEvents(login);
+
+events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));        <span class="cm">// channels AND their 1-to-1 messages</span>
+events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender, e.payload.op));
+events.on(<span class="str">'presence'</span>, (e) =&gt; showOnline(e.payload.user_email, e.payload.presence.status));
+events.on(<span class="str">'update_message'</span>, (e) =&gt; replaceMessage(e.payload.message_id, e.payload.content));
+events.on(<span class="str">'delete_message'</span>, (e) =&gt; removeMessage(e.payload.message_id));
+events.on(<span class="str">'reaction'</span>, (e) =&gt; showReaction(e.payload));
+events.on(<span class="str">'read'</span>, (e) =&gt; clearUnread(e.payload.message_ids));
+events.onStateChange((state) =&gt; showConnection(state));             <span class="cm">// 'connected' | 'reconnecting' | ...</span>
+
+events.connect();</code></pre>
+</div>
+<p>Three things make the app feel right:</p>
+<ul>
+<li><strong>Show a sent message at once.</strong> Add it to the screen when the user presses Send, then replace it when <code>sendMessage</code> returns the <code>id</code>. Do not wait for the server first.</li>
+<li><strong>Read ticks are asked for, not pushed.</strong> The <code>read</code> event goes only to the reader. For the sender, call <code>getReadBy()</code> when the conversation is open (for example every few seconds for the newest message).</li>
+<li><strong>Calls ring in your app.</strong> WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.</li>
+</ul>
+
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
 
@@ -797,6 +902,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=31c5f6ffef"></script>
+<script src="/assets/docs.js?v=b0220f85ec"></script>
 </body>
 </html>

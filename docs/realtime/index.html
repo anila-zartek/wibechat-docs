@@ -8,7 +8,7 @@
 <meta name="description" content="Subscribe to live events via Server-Sent Events (SSE) for messages, typing indicators, presence changes, and more.">
 <link rel="canonical" href="https://developer.wibechat.com/realtime/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=31c5f6ffef">
+<link rel="stylesheet" href="/assets/docs.css?v=b0220f85ec">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="realtime">
@@ -179,6 +179,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received</td></tr>
     <tr><td><code>update_message</code></td><td><code>{ message_id, content?, subject? }</code></td><td>Message edited</td></tr>
     <tr><td><code>delete_message</code></td><td><code>{ message_id, message_type }</code></td><td>Message deleted</td></tr>
+    <tr><td><code>read</code></td><td><code>{ op: 'add'|'remove', message_ids }</code></td><td>This user's messages marked read. Only on a <a href="/chat/#chat-app">user's own stream</a></td></tr>
     <tr><td><code>typing</code></td><td><code>{ op: 'start'|'stop', sender: { user_id, email } }</code></td><td>Typing indicator</td></tr>
     <tr><td><code>presence</code></td><td><code>{ user_email, presence: { status, timestamp } }</code></td><td>User online/idle/offline</td></tr>
     <tr><td><code>channel_created</code></td><td><code>{ channel: { stream_id, name, description } }</code></td><td>New channel created</td></tr>
@@ -363,6 +364,6 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=31c5f6ffef"></script>
+<script src="/assets/docs.js?v=b0220f85ec"></script>
 </body>
 </html>

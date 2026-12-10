@@ -128,6 +128,8 @@ Retrieve paginated message history. Use `anchor` for pagination and filter by ch
 | `num_after` | `integer` | Optional | Messages after anchor (default: 0, max: 500) |
 | `channel` | `string` | Optional | Filter by channel name |
 | `topic` | `string` | Optional | Filter by topic (requires channel) |
+| `user` | `string` | Optional | Read as this chat user (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `with` | `string` | Optional | The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel` |
 
 *Example Request*:
 
@@ -167,6 +169,7 @@ Send a new message to a channel (stream) or as a direct message to one or more u
 | `to` | `string` | Required | Channel name or comma-separated emails for DM |
 | `content` | `string` | Required | Message content (Markdown supported) |
 | `topic` | `string` | Optional | Topic name (for stream messages) |
+| `user` | `string` | Optional | Send as this chat user. For a 1-to-1 message use `"type": "direct"` and the other person's email in `to` |
 
 *Request Body*:
 
@@ -193,6 +196,225 @@ curl -X POST \
 
 ```json
 { "id": 12346 }
+```
+
+### GET `/api/gateway/chat/conversations/` — List a user's conversations
+
+A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/conversations/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "conversations": [
+    {
+      "with": [{ "email": "bob@example.com", "full_name": "Bob" }],
+      "last_message": { "id": 12350, "content": "<p>See you at 5</p>", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000 },
+      "unread_count": 2
+    }
+  ]
+}
+```
+
+### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
+
+Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `content` | `string` | Optional | New content (Markdown) |
+| `topic` | `string` | Optional | New topic (channel messages) |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "content": "See you at 6"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","content":"See you at 6"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/12350/
+```
+
+*Response 200*:
+
+```json
+{ "id": 12350 }
+```
+
+### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
+
+Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/?user=alice@example.com"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/{id}/reactions/` — Add a reaction
+
+Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | Emoji name, for example `thumbs_up`, `heart` or `smile` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "emoji": "thumbs_up"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/12350/reactions/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/read/` — Mark messages read
+
+Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `message_ids` | `number[]` | Optional | These messages |
+| `with` | `string` | Optional | Every message in the 1-to-1 conversation with this email |
+| `channel` | `string` | Optional | Every message in this channel |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "with": "bob@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
+  https://api.chat.zartek.in/api/gateway/chat/messages/read/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### GET `/api/gateway/chat/messages/{id}/read-by/` — Who has read a message
+
+The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "read_by": [{ "user_id": 9, "email": "bob@example.com", "full_name": "Bob" }]
+}
+```
+
+### POST `/api/gateway/chat/typing/` — Show typing
+
+Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `op` | `string` | Optional | `"start"` or `"stop"`. Default: `"start"` |
+| `to` | `string` | Optional | The other person's email (comma-separated for a group) |
+| `channel` | `string` | Optional | Channel name |
+| `topic` | `string` | Optional | Topic in the channel |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "to": "bob@example.com",
+  "op": "start"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","to":"bob@example.com","op":"start"}' \
+  https://api.chat.zartek.in/api/gateway/chat/typing/
+```
+
+*Response 204*:
+
+```
+(empty)
 ```
 
 ### GET `/api/gateway/chat/users/` — List users
@@ -319,6 +541,40 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 }
 ```
 
+### POST `/api/gateway/chat/presence/` — Set a user online
+
+Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `status` | `string` | Optional | `"active"` or `"idle"`. Default: `"active"` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "status": "active"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","status":"active"}' \
+  https://api.chat.zartek.in/api/gateway/chat/presence/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
 ### POST `/api/gateway/chat/files/` — Upload a file
 
 Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`.
@@ -326,6 +582,7 @@ Upload a file via multipart form data. Returns a URI to include in messages. Max
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `file` | `File` | Required | The file to upload (multipart/form-data), up to 100 MB |
+| `user` | `string` | Optional | Upload as this chat user (photos, videos, voice notes) |
 
 *Example Request*:
 
@@ -536,5 +793,5 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
-| `503` | `{"error": "Chat users can be created once your chat workspace is connected. Until then your chat key works on a private test chat."}` | You called a chat-user endpoint while your organization is on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). | Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
+| `503` | `{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}` | You called a chat-user endpoint while your organization is on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). | Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
 | `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |

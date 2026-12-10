@@ -7,6 +7,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.13.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user=`): 1-to-1 conversations (`get_conversations()`, `get_messages(user=, with_users=)`, `send_direct_message(user=)`), `edit_message()`, `delete_message()`, `add_reaction()` / `remove_reaction()`, `mark_read()`, `get_read_by()`, `set_typing()`, `set_presence()` and `upload_file(user=)`. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `0.12.0` | 7 Dec 2026 | Added `create_user()`, `get_user_login()`, `as_user()` and `deactivate_user()` on chat: create your app's users in chat and use chat as each of them with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Existing chat accounts are never changed. |
 | `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
 | `0.10.0` | 23 Nov 2026 | The call key is read from `WIBECHAT_CALL_API_KEY`, matching `WIBECHAT_CHAT_API_KEY` for chat. `WIBECHAT_API_KEY` is still read if the new variable is not set. |
@@ -25,6 +26,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.3.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user`): `chat.getConversations()`, `getMessages({ user, with })`, `sendMessage({ user })`, `editMessage()`, `deleteMessage()`, `addReaction()` / `removeReaction()`, `markRead()`, `getReadBy()`, `setTyping()`, `setPresence()`, `uploadFile(file, name, { user })`; `createUserEvents(login)` for a user's own live updates and the new `read` event. Live updates now reconnect at once when the app comes back on screen or online. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `1.2.0` | 7 Dec 2026 | Added `chat.createUser()`, `chat.getUserLogin()` and `chat.deactivateUser()`: create your app's users in chat and get each user's login with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
 | `1.1.0` | 23 Nov 2026 | Exports `DEFAULT_CALL_SERVER_URL`. |

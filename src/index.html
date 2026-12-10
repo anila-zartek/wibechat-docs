@@ -247,6 +247,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .endpoint-method.get{background:#22C55E}
 .endpoint-method.post{background:#3B82F6}
 .endpoint-method.delete{background:#EF4444}
+.endpoint-method.patch{background:#F59E0B}
 .endpoint-path{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:500;color:var(--text)}
 .endpoint-desc{margin-left:auto;font-size:12.5px;color:var(--text-muted);padding-right:8px}
 .endpoint-chevron{flex-shrink:0;color:var(--text-muted);transition:transform 0.2s}
@@ -2469,6 +2470,111 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 <p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
 <p>On the <a href="#chat-sandbox">test chat</a> these user endpoints answer <code>503</code>; they work once your own chat workspace is connected.</p>
 
+<h3 class="section-subtitle" id="chat-app">Build a Chat App (1-to-1, Ticks, Typing)</h3>
+<p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="#ep-chat-users-post">Create a chat user</a>. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Feature</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>1-to-1 chat</td><td><code>sendMessage({ type: 'direct', to, user })</code>, <code>getMessages({ user, with })</code></td></tr>
+    <tr><td>Conversation list with unread counts</td><td><code>getConversations({ user })</code></td></tr>
+    <tr><td>Sent and read ticks</td><td>Sent: the message has an <code>id</code>. Read: <code>getReadBy(id, { user })</code> is not empty. Mark read with <code>markRead()</code></td></tr>
+    <tr><td>"Typing…"</td><td><code>setTyping()</code> to send; the <code>typing</code> event to show</td></tr>
+    <tr><td>Online / offline</td><td><code>setPresence()</code> about once a minute; <code>getPresence()</code> and the <code>presence</code> event to show</td></tr>
+    <tr><td>Photos, videos, files</td><td><code>uploadFile(file, name, { user })</code>, then send <code>[name](uri)</code> as the message</td></tr>
+    <tr><td>Voice messages</td><td>Record audio in your app, then the same as a file</td></tr>
+    <tr><td>Edit and delete</td><td><code>editMessage()</code>, <code>deleteMessage()</code>; the others get <code>update_message</code> / <code>delete_message</code></td></tr>
+    <tr><td>Emoji reactions</td><td><code>addReaction()</code>, <code>removeReaction()</code>; the <code>reaction</code> event</td></tr>
+    <tr><td>Messages arriving live</td><td><code>createUserEvents(login)</code> in the user's app</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>On your server</strong> (JavaScript method names shown; Python and REST have the same actions):</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.3.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> chat = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
+<span class="kw">const</span> me = <span class="str">'alice@example.com'</span>;    <span class="cm">// the signed-in user of YOUR app</span>
+<span class="kw">const</span> other = <span class="str">'bob@example.com'</span>;
+
+<span class="cm">// 1. Conversation list (inbox): who, last message, unread count</span>
+<span class="kw">const</span> conversations = <span class="kw">await</span> chat.getConversations({ user: me });
+
+<span class="cm">// 2. Open a conversation and mark it read</span>
+<span class="kw">const</span> messages = <span class="kw">await</span> chat.getMessages({ user: me, with: other, num_before: 50 });
+<span class="kw">await</span> chat.markRead({ user: me, with: other });
+
+<span class="cm">// 3. Send a 1-to-1 message as the user</span>
+<span class="kw">const</span> { id } = <span class="kw">await</span> chat.sendMessage({ type: <span class="str">'direct'</span>, to: other, content: <span class="str">'Hi Bob!'</span>, user: me });
+
+<span class="cm">// 4. Read ticks: sent = it has an id; read = someone is in read_by</span>
+<span class="kw">const</span> readBy = <span class="kw">await</span> chat.getReadBy(id, { user: me });
+
+<span class="cm">// 5. Typing and online status</span>
+<span class="kw">await</span> chat.setTyping({ user: me, to: other });              <span class="cm">// again every few seconds while typing</span>
+<span class="kw">await</span> chat.setTyping({ user: me, to: other, op: <span class="str">'stop'</span> });
+<span class="kw">await</span> chat.setPresence({ user: me });                       <span class="cm">// about once a minute while the app is open</span>
+
+<span class="cm">// 6. Photo, file or voice note: upload it, then send the link</span>
+<span class="kw">const</span> { uri } = <span class="kw">await</span> chat.uploadFile(file, <span class="str">'voice-note.webm'</span>, { user: me });
+<span class="kw">await</span> chat.sendMessage({ type: <span class="str">'direct'</span>, to: other, content: `[voice-note.webm](${uri})`, user: me });
+
+<span class="cm">// 7. Edit, delete, react</span>
+<span class="kw">await</span> chat.editMessage(id, { content: <span class="str">'Hi Bob 👋'</span>, user: me });
+<span class="kw">await</span> chat.addReaction(id, <span class="str">'thumbs_up'</span>, { user: other });
+<span class="kw">await</span> chat.deleteMessage(id, { user: me });</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python (wibechat 0.13.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat
+
+chat = WibechatChat()  <span class="cm"># reads WIBECHAT_CHAT_API_KEY</span>
+me, other = <span class="str">"alice@example.com"</span>, <span class="str">"bob@example.com"</span>
+
+conversations = chat.get_conversations(user=me)
+messages = chat.get_messages(user=me, with_users=other, num_before=50)
+chat.mark_read(user=me, with_users=other)
+
+sent = chat.send_direct_message(to=other, content=<span class="str">"Hi Bob!"</span>, user=me)
+read_by = chat.get_read_by(sent[<span class="str">"id"</span>], user=me)
+
+chat.set_typing(user=me, to=other)
+chat.set_presence(user=me)
+
+upload = chat.upload_file(<span class="str">"voice-note.webm"</span>, user=me)
+chat.send_direct_message(to=other, content=f<span class="str">"[voice-note.webm]({upload['uri']})"</span>, user=me)
+
+chat.edit_message(sent[<span class="str">"id"</span>], content=<span class="str">"Hi Bob 👋"</span>, user=me)
+chat.add_reaction(sent[<span class="str">"id"</span>], <span class="str">"thumbs_up"</span>, user=other)
+chat.delete_message(sent[<span class="str">"id"</span>], user=me)</code></pre>
+</div>
+<p><strong>In the user's app</strong>, open their own live updates with the login from <a href="#ep-chat-users-token-post">Get a user's chat login</a>. This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript (the user's app)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { createUserEvents } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="cm">// `login` comes from YOUR server: chat.getUserLogin('alice@example.com')</span>
+<span class="kw">const</span> events = createUserEvents(login);
+
+events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));        <span class="cm">// channels AND their 1-to-1 messages</span>
+events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender, e.payload.op));
+events.on(<span class="str">'presence'</span>, (e) =&gt; showOnline(e.payload.user_email, e.payload.presence.status));
+events.on(<span class="str">'update_message'</span>, (e) =&gt; replaceMessage(e.payload.message_id, e.payload.content));
+events.on(<span class="str">'delete_message'</span>, (e) =&gt; removeMessage(e.payload.message_id));
+events.on(<span class="str">'reaction'</span>, (e) =&gt; showReaction(e.payload));
+events.on(<span class="str">'read'</span>, (e) =&gt; clearUnread(e.payload.message_ids));
+events.onStateChange((state) =&gt; showConnection(state));             <span class="cm">// 'connected' | 'reconnecting' | ...</span>
+
+events.connect();</code></pre>
+</div>
+<p>Three things make the app feel right:</p>
+<ul>
+<li><strong>Show a sent message at once.</strong> Add it to the screen when the user presses Send, then replace it when <code>sendMessage</code> returns the <code>id</code>. Do not wait for the server first.</li>
+<li><strong>Read ticks are asked for, not pushed.</strong> The <code>read</code> event goes only to the reader. For the sender, call <code>getReadBy()</code> when the conversation is open (for example every few seconds for the newest message).</li>
+<li><strong>Calls ring in your app.</strong> WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.</li>
+</ul>
+
 <h3 class="section-subtitle">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
 
@@ -3501,6 +3607,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received</td></tr>
     <tr><td><code>update_message</code></td><td><code>{ message_id, content?, subject? }</code></td><td>Message edited</td></tr>
     <tr><td><code>delete_message</code></td><td><code>{ message_id, message_type }</code></td><td>Message deleted</td></tr>
+    <tr><td><code>read</code></td><td><code>{ op: 'add'|'remove', message_ids }</code></td><td>This user's messages marked read. Only on a <a href="#chat-app">user's own stream</a></td></tr>
     <tr><td><code>typing</code></td><td><code>{ op: 'start'|'stop', sender: { user_id, email } }</code></td><td>Typing indicator</td></tr>
     <tr><td><code>presence</code></td><td><code>{ user_email, presence: { status, timestamp } }</code></td><td>User online/idle/offline</td></tr>
     <tr><td><code>channel_created</code></td><td><code>{ channel: { stream_id, name, description } }</code></td><td>New channel created</td></tr>
@@ -3801,6 +3908,8 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
         <tr><td><code>num_after</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Messages after anchor (default: 0, max: 500)</td></tr>
         <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Filter by channel name</td></tr>
         <tr><td><code>topic</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Filter by topic (requires channel)</td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Read as this chat user (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+        <tr><td><code>with</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The 1-to-1 conversation between <code>user</code> and this email (comma-separated for a group). Needs <code>user</code>; not with <code>channel</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -3850,6 +3959,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
         <tr><td><code>to</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Channel name or comma-separated emails for DM</td></tr>
         <tr><td><code>content</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Message content (Markdown supported)</td></tr>
         <tr><td><code>topic</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Topic name (for stream messages)</td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Send as this chat user. For a 1-to-1 message use <code>"type": "direct"</code> and the other person's email in <code>to</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -3873,6 +3983,287 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{ <span class="prop">"id"</span>: <span class="num">12346</span> }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-conversations-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/conversations/</span>
+    <span class="endpoint-desc">List a user's conversations</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://api.chat.zartek.in/api/gateway/chat/conversations/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"conversations"</span>: [
+    {
+      <span class="prop">"with"</span>: [{ <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Bob"</span> }],
+      <span class="prop">"last_message"</span>: { <span class="prop">"id"</span>: <span class="num">12350</span>, <span class="prop">"content"</span>: <span class="str">"&lt;p&gt;See you at 5&lt;/p&gt;"</span>, <span class="prop">"sender_email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>, <span class="prop">"timestamp"</span>: <span class="num">1765380000</span> },
+      <span class="prop">"unread_count"</span>: <span class="num">2</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/</span>
+    <span class="endpoint-desc">Edit a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>content</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>New content (Markdown)</td></tr>
+        <tr><td><code>topic</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>New topic (channel messages)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"content"</span>: <span class="str">"See you at 6"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","content":"See you at 6"}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/messages/12350/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"id"</span>: <span class="num">12350</span> }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/</span>
+    <span class="endpoint-desc">Delete a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-reactions-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/reactions/</span>
+    <span class="endpoint-desc">Add a reaction</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Add an emoji reaction to a message. Remove it with <code>DELETE</code> on the same path, with <code>emoji</code> and <code>user</code> as query parameters.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>emoji</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Emoji name, for example <code>thumbs_up</code>, <code>heart</code> or <code>smile</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"emoji"</span>: <span class="str">"thumbs_up"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","emoji":"thumbs_up"}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/messages/12350/reactions/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-messages-read-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/read/</span>
+    <span class="endpoint-desc">Mark messages read</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Mark messages read for a chat user, for example when they open a conversation. Give exactly one of <code>message_ids</code>, <code>with</code> or <code>channel</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+        <tr><td><code>message_ids</code></td><td><code>number[]</code></td><td><span class="badge-optional">Optional</span></td><td>These messages</td></tr>
+        <tr><td><code>with</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Every message in the 1-to-1 conversation with this email</td></tr>
+        <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Every message in this channel</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"with"</span>: <span class="str">"bob@example.com"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","with":"bob@example.com"}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/messages/read/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-read-by-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/read-by/</span>
+    <span class="endpoint-desc">Who has read a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when <code>read_by</code> is not empty. Ask as the sender.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"read_by"</span>: [{ <span class="prop">"user_id"</span>: <span class="num">9</span>, <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Bob"</span> }]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-typing-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/typing/</span>
+    <span class="endpoint-desc">Show typing</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Show the others that a chat user is typing. Send <code>start</code> while they type (again every few seconds) and <code>stop</code> when they send or clear the box. The others get a <code>typing</code> event. Give <code>to</code> for a 1-to-1 conversation or <code>channel</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+        <tr><td><code>op</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"start"</code> or <code>"stop"</code>. Default: <code>"start"</code></td></tr>
+        <tr><td><code>to</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The other person's email (comma-separated for a group)</td></tr>
+        <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Channel name</td></tr>
+        <tr><td><code>topic</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Topic in the channel</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"to"</span>: <span class="str">"bob@example.com"</span>,
+  <span class="prop">"op"</span>: <span class="str">"start"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","to":"bob@example.com","op":"start"}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/typing/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
     </div>
     </div>
   </div>
@@ -4040,6 +4431,48 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-presence-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/presence/</span>
+    <span class="endpoint-desc">Set a user online</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Mark a chat user online (<code>active</code>) or <code>idle</code>. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in <a href="#ep-chat-presence-get">Get user presence</a> and the <code>presence</code> event.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"active"</code> or <code>"idle"</code>. Default: <code>"active"</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"status"</span>: <span class="str">"active"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","status":"active"}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/presence/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-files-post">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method post">POST</span>
@@ -4055,6 +4488,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>file</code></td><td><code>File</code></td><td><span class="badge-required">Required</span></td><td>The file to upload (multipart/form-data), up to 100 MB</td></tr>
+              <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Upload as this chat user (photos, videos, voice notes)</td></tr>
       </tbody>
     </table>
     </div>
@@ -4314,7 +4748,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>429</code></td><td><code>{"detail": "Request was throttled. Expected available in 120 seconds."}</code></td><td>The key passed the limit of 1,000 requests an hour.</td><td>Wait the number of seconds in the message, then retry. Use <a href="#realtime">real-time events</a> instead of polling.</td></tr>
     <tr><td><code>502</code></td><td><code>{"error": "Chat error: ..."}</code></td><td>The chat server refused the request. The reason follows the colon.</td><td>Read the reason: most often a channel or user that does not exist, or a name already in use.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Chat is not set up for this organization."}</code></td><td>Chat is switched on but its set-up is not finished.</td><td>Contact the WibeChat team.</td></tr>
-    <tr><td><code>503</code></td><td><code>{"error": "Chat users can be created once your chat workspace is connected. Until then your chat key works on a private test chat."}</code></td><td>You called a chat-user endpoint while your organization is on the <a href="#chat-sandbox">test chat</a>.</td><td>Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team.</td></tr>
+    <tr><td><code>503</code></td><td><code>{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}</code></td><td>You called a chat-user endpoint while your organization is on the <a href="#chat-sandbox">test chat</a>.</td><td>Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Calling is not set up on the server."}</code></td><td>A problem on the WibeChat side.</td><td>Retry in a minute. If it continues, contact the WibeChat team.</td></tr>
   </tbody>
 </table>
@@ -4427,13 +4861,22 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   <tbody>
     <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
     <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
 </table>
@@ -4692,14 +5135,23 @@ client = <span class="ty">WibechatClient</span>(
   <tbody>
     <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
     <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
-    <tr><td><code>uploadFile(file, filename?)</code></td><td><code>File | Blob, string?</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -4848,6 +5300,14 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/token/</code></td><td>Get a user's chat login</td></tr>
     <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/users/{email}/</code></td><td>Deactivate a chat user</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Get user presence</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Set a user online</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/conversations/</code></td><td>List a user's conversations</td></tr>
+    <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/messages/{id}/</code></td><td>Edit a message</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/messages/{id}/</code></td><td>Delete a message</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/{id}/reactions/</code></td><td>Add a reaction (DELETE to remove)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/read/</code></td><td>Mark messages read</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/read-by/</code></td><td>Who has read a message</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/typing/</code></td><td>Show typing</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/files/</code></td><td>Upload a file</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
@@ -5003,6 +5463,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.13.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user=</code>): 1-to-1 conversations (<code>get_conversations()</code>, <code>get_messages(user=, with_users=)</code>, <code>send_direct_message(user=)</code>), <code>edit_message()</code>, <code>delete_message()</code>, <code>add_reaction()</code> / <code>remove_reaction()</code>, <code>mark_read()</code>, <code>get_read_by()</code>, <code>set_typing()</code>, <code>set_presence()</code> and <code>upload_file(user=)</code>. See <a href="#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>The call key is read from <code>WIBECHAT_CALL_API_KEY</code>, matching <code>WIBECHAT_CHAT_API_KEY</code> for chat. <code>WIBECHAT_API_KEY</code> is still read if the new variable is not set.</td></tr>
@@ -5029,6 +5490,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user</code>): <code>chat.getConversations()</code>, <code>getMessages({ user, with })</code>, <code>sendMessage({ user })</code>, <code>editMessage()</code>, <code>deleteMessage()</code>, <code>addReaction()</code> / <code>removeReaction()</code>, <code>markRead()</code>, <code>getReadBy()</code>, <code>setTyping()</code>, <code>setPresence()</code>, <code>uploadFile(file, name, { user })</code>; <code>createUserEvents(login)</code> for a user's own live updates and the new <code>read</code> event. Live updates now reconnect at once when the app comes back on screen or online. See <a href="#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>1.2.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>chat.createUser()</code>, <code>chat.getUserLogin()</code> and <code>chat.deactivateUser()</code>: create your app's users in chat and get each user's login with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>.</td></tr>
 <tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
 <tr><td><code>1.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Exports <code>DEFAULT_CALL_SERVER_URL</code>.</td></tr>
