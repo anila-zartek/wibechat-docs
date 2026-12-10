@@ -1811,6 +1811,122 @@
           }
         }
       }
+    },
+    "/chat/files/url/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getFileUrl",
+        "summary": "Get a link to a file",
+        "description": "A short-lived address (about a minute) that opens an uploaded file without a chat login. Also accepts a user sign-in.",
+        "parameters": [
+          {
+            "name": "uri",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The file's link, starting with /user_uploads/."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Open it as this chat user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/me/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getSignedInUser",
+        "summary": "The signed-in user",
+        "description": "For a user sign-in only: who the login belongs to.",
+        "security": [
+          {
+            "userSignIn": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user_id": {
+                      "type": "integer"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "full_name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1825,6 +1941,11 @@
         "in": "query",
         "name": "api_key",
         "description": "Your chat key, for the event stream only."
+      },
+      "userSignIn": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Inside a user's app: `wbu_` + URL-safe base64 (no padding) of `email:api_key`, the user's own chat login from POST /chat/users/token/. Accepted by the chat message, conversation, read, reaction, typing, presence and file endpoints and by GET /chat/channels/ and GET /chat/users/. `user` is not needed."
       }
     },
     "schemas": {

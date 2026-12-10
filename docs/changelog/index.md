@@ -7,6 +7,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.14.0` | 10 Dec 2026 | Calls: `list_participants()` and `remove_participant()`. Chat: `get_file_url()` to show an uploaded photo or play a voice note. Fix: `upload_file(path, user=)` uploads as that user. |
 | `0.13.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user=`): 1-to-1 conversations (`get_conversations()`, `get_messages(user=, with_users=)`, `send_direct_message(user=)`), `edit_message()`, `delete_message()`, `add_reaction()` / `remove_reaction()`, `mark_read()`, `get_read_by()`, `set_typing()`, `set_presence()` and `upload_file(user=)`. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `0.12.0` | 7 Dec 2026 | Added `create_user()`, `get_user_login()`, `as_user()` and `deactivate_user()` on chat: create your app's users in chat and use chat as each of them with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Existing chat accounts are never changed. |
 | `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
@@ -20,12 +21,14 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
 | `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
 
 ## JavaScript: @wibechat/core
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.4.0` | 10 Dec 2026 | Sign in as one chat user inside an app: `createUserClient(login)` or `new WibeChatClient({ userLogin })`; `user` is then not needed. Added `chat.getFileUrl()`, `chat.getMe()`, `calls.listParticipants()` and `calls.removeParticipant()`. |
 | `1.3.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user`): `chat.getConversations()`, `getMessages({ user, with })`, `sendMessage({ user })`, `editMessage()`, `deleteMessage()`, `addReaction()` / `removeReaction()`, `markRead()`, `getReadBy()`, `setTyping()`, `setPresence()`, `uploadFile(file, name, { user })`; `createUserEvents(login)` for a user's own live updates and the new `read` event. Live updates now reconnect at once when the app comes back on screen or online. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `1.2.0` | 7 Dec 2026 | Added `chat.createUser()`, `chat.getUserLogin()` and `chat.deactivateUser()`: create your app's users in chat and get each user's login with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
@@ -35,6 +38,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |
 | `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
 | `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |
 | `0.1.0` | 23 Nov 2026 | First release: voice and video calling with `WibeChatCall` (join, mute, camera, leave), automatic reconnect on network changes, and `backendTokenProvider` to get the call token from your own backend. |

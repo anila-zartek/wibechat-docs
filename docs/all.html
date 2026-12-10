@@ -547,8 +547,8 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="tab-content" data-platform="flutter" data-group="quickstart">
 <div class="coming-soon">
   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Flutter: calling is ready, chat SDK coming soon</h4>
-  <p>For calls, follow the Flutter tab under <a href="#calling">Calling Integration</a>: your backend creates the token and the app joins with the <code>wibechat_flutter</code> package. Chat in Flutter is under development; until then, use chat through your backend with the <a href="#api-reference">REST API</a>.</p>
+  <h4>Flutter: calling and chat</h4>
+  <p>For calls, follow the Flutter tab under <a href="#calling">Calling Integration</a>: your backend creates the token and the app joins with the <code>wibechat_flutter</code> package. For chat, follow <a href="#chat-in-app">Chat Inside Your App</a>: the app signs in with the user's own chat login.</p>
 </div>
 </div>
 
@@ -841,8 +841,8 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 <div class="tab-content" data-platform="flutter" data-group="auth-token">
 <div class="coming-soon">
   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Flutter: calling is ready, chat SDK coming soon</h4>
-  <p>For calls, follow the Flutter tab under <a href="#calling">Calling Integration</a>: your backend creates the token and the app joins with the <code>wibechat_flutter</code> package. Chat in Flutter is under development; until then, use chat through your backend with the <a href="#api-reference">REST API</a>.</p>
+  <h4>Flutter: calling and chat</h4>
+  <p>For calls, follow the Flutter tab under <a href="#calling">Calling Integration</a>: your backend creates the token and the app joins with the <code>wibechat_flutter</code> package. For chat, follow <a href="#chat-in-app">Chat Inside Your App</a>: the app signs in with the user's own chat login.</p>
 </div>
 </div>
 
@@ -1337,8 +1337,8 @@ chat.<span class="fn">create_channel</span>(name=<span class="str">"engineering"
 <div class="tab-content" data-platform="flutter" data-group="chat-channels">
 <div class="coming-soon">
   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Flutter chat — Coming Soon</h4>
-  <p>The <code>wibechat_flutter</code> package covers calling today. Chat is under development; until then, use chat through your backend with the <a href="#api-reference">REST API</a>.</p>
+  <h4>Flutter chat: see "Chat Inside Your App"</h4>
+  <p>The <code>wibechat_flutter</code> package (0.3.0 or later) has chat: conversations, messages, ticks, typing, files and live updates. Follow <a href="#chat-in-app">Chat Inside Your App</a>.</p>
 </div>
 </div>
 
@@ -1514,8 +1514,8 @@ messages = chat.<span class="fn">get_messages</span>(
 <div class="tab-content" data-platform="flutter" data-group="chat-messages">
 <div class="coming-soon">
   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Flutter chat — Coming Soon</h4>
-  <p>The <code>wibechat_flutter</code> package covers calling today. Chat is under development; until then, use chat through your backend with the <a href="#api-reference">REST API</a>.</p>
+  <h4>Flutter chat: see "Chat Inside Your App"</h4>
+  <p>The <code>wibechat_flutter</code> package (0.3.0 or later) has chat: conversations, messages, ticks, typing, files and live updates. Follow <a href="#chat-in-app">Chat Inside Your App</a>.</p>
 </div>
 </div>
 
@@ -1717,6 +1717,104 @@ events.connect();</code></pre>
 <li><strong>Calls ring in your app.</strong> WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.</li>
 </ul>
 
+<h3 class="section-subtitle" id="chat-in-app">Chat Inside Your App (React, JavaScript, Flutter)</h3>
+<p>An app in a browser or on a phone must never hold your <code>wb_chat_</code> key. Instead it signs in as <strong>one chat user</strong>, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.</p>
+<div class="steps">
+<div class="step">
+<h4>Your backend hands out the login</h4>
+<p>Add one endpoint for logged-in users that returns their chat login from <a href="#ep-chat-users-token-post">Get a user's chat login</a>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (your backend)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// Your backend, for logged-in users only. Never take the email from the request.</span>
+app.get(<span class="str">'/chat/login'</span>, requireLogin, <span class="kw">async</span> (req, res) =&gt; {
+  <span class="kw">const</span> login = <span class="kw">await</span> chat.getUserLogin(req.user.email);   <span class="cm">// chat = new WibeChatClient({ apiKey: WIBECHAT_CHAT_API_KEY }).chat</span>
+  res.json({ email: login.email, api_key: login.api_key });
+});</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python (your backend)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># Django REST Framework (FastAPI and Flask are the same idea)</span>
+@api_view([<span class="str">"GET"</span>])
+@permission_classes([IsAuthenticated])
+def chat_login(request):
+    login = chat.get_user_login(request.user.email)   <span class="cm"># chat = WibechatChat()</span>
+    <span class="kw">return</span> Response({<span class="str">"email"</span>: login[<span class="str">"email"</span>], <span class="str">"api_key"</span>: login[<span class="str">"api_key"</span>]})</code></pre>
+</div>
+</div>
+<div class="step">
+<h4>The app signs in with it</h4>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.1.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks <code>useConversations</code>, <code>useMessages</code>, <code>useTyping</code>, <code>useReadBy</code>, <code>usePresence</code>, <code>useFileUrl</code> and <code>useConnectionState</code>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<span class="kw">import</span> <span class="str">'@wibechat/react/styles.css'</span>;
+
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> Chat({ login }) {      <span class="cm">// login = the reply of GET /chat/login</span>
+  <span class="kw">return</span> (
+    &lt;WibeChatProvider userLogin={login} colorScheme=<span class="str">"auto"</span>&gt;
+      &lt;ChatWindow /&gt;
+    &lt;/WibeChatProvider&gt;
+  );
+}</code></pre>
+</div>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> login = <span class="kw">await</span> fetch(<span class="str">'/chat/login'</span>, { credentials: <span class="str">'include'</span> }).then((r) =&gt; r.json());
+<span class="kw">const</span> client = createUserClient(login);
+client.connectRealTime();
+
+<span class="kw">const</span> conversations = <span class="kw">await</span> client.chat.getConversations();
+<span class="kw">const</span> messages = <span class="kw">await</span> client.chat.getMessages({ with: <span class="str">'bob@example.com'</span>, num_before: 50 });
+<span class="kw">await</span> client.chat.markRead({ with: <span class="str">'bob@example.com'</span> });
+
+<span class="kw">const</span> { id } = <span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'bob@example.com'</span>, content: <span class="str">'Hi Bob!'</span> });
+<span class="kw">const</span> readBy = <span class="kw">await</span> client.chat.getReadBy(id);           <span class="cm">// read ticks</span>
+<span class="kw">await</span> client.chat.setTyping({ to: <span class="str">'bob@example.com'</span> });
+<span class="kw">await</span> client.chat.setPresence();                          <span class="cm">// about once a minute</span>
+
+<span class="kw">const</span> { uri } = <span class="kw">await</span> client.chat.uploadFile(file, <span class="str">'photo.jpg'</span>);
+<span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'bob@example.com'</span>, content: `[photo.jpg](${uri})` });
+<span class="kw">const</span> viewable = <span class="kw">await</span> client.chat.getFileUrl(uri);       <span class="cm">// to show it: valid about a minute</span>
+
+client.events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));
+client.events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender, e.payload.op));
+client.events.onStateChange((state) =&gt; showConnection(state));</code></pre>
+</div>
+<p><strong>Flutter</strong> (<code>wibechat_flutter</code> 0.3.0 or later).</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
+
+<span class="cm">// login = the reply of GET /chat/login on your backend</span>
+<span class="kw">final</span> chat = WibeChatChat(email: login[<span class="str">'email'</span>], apiKey: login[<span class="str">'api_key'</span>]);
+
+<span class="kw">final</span> conversations = <span class="kw">await</span> chat.getConversations();
+<span class="kw">final</span> messages = <span class="kw">await</span> chat.getMessages(withUser: <span class="str">'bob@example.com'</span>, numBefore: 50);
+<span class="kw">await</span> chat.markRead(withUser: <span class="str">'bob@example.com'</span>);
+
+<span class="kw">final</span> id = <span class="kw">await</span> chat.sendDirectMessage(to: <span class="str">'bob@example.com'</span>, content: <span class="str">'Hi Bob!'</span>);
+<span class="kw">final</span> readBy = <span class="kw">await</span> chat.getReadBy(id);                    <span class="cm">// read ticks</span>
+<span class="kw">await</span> chat.setTyping(to: <span class="str">'bob@example.com'</span>);
+<span class="kw">await</span> chat.setPresence();                                   <span class="cm">// about once a minute</span>
+
+<span class="kw">final</span> link = <span class="kw">await</span> chat.uploadFile(bytes, <span class="str">'voice-note.m4a'</span>);
+<span class="kw">await</span> chat.sendDirectMessage(to: <span class="str">'bob@example.com'</span>, content: <span class="str">'[voice-note.m4a]($link)'</span>);
+<span class="kw">final</span> address = <span class="kw">await</span> chat.getFileUrl(link);                <span class="cm">// to play it: valid about a minute</span>
+
+chat.events.listen((event) {
+  <span class="kw">if</span> (event.type == <span class="str">'message'</span>) showMessage(event.message!);
+});
+chat.connectionState.addListener(showConnection);
+<span class="cm">// On logout: chat.dispose();</span></code></pre>
+</div>
+</div>
+</div>
+<p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="#api-reference">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour.</p>
+<p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
+
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
 
@@ -1809,8 +1907,8 @@ events.connect();</code></pre>
 <div class="tab-content" data-platform="flutter" data-group="chat-presence">
 <div class="coming-soon">
   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Flutter chat — Coming Soon</h4>
-  <p>The <code>wibechat_flutter</code> package covers calling today. Chat is under development; until then, use chat through your backend with the <a href="#api-reference">REST API</a>.</p>
+  <h4>Flutter chat: see "Chat Inside Your App"</h4>
+  <p>The <code>wibechat_flutter</code> package (0.3.0 or later) has chat: conversations, messages, ticks, typing, files and live updates. Follow <a href="#chat-in-app">Chat Inside Your App</a>.</p>
 </div>
 </div>
 
@@ -3643,6 +3741,63 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-files-url-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/files/url/</span>
+    <span class="endpoint-desc">Get a link to a file</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Uploaded files are private. This returns an address that opens one without a chat login, to show a photo or play a voice note. It works for about a minute, so ask just before you use it. Also accepts a <a href="#chat-in-app">user sign-in</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>uri</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The file's link: what upload returned, or the <code>/user_uploads/…</code> link inside a message</td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Open it as this chat user (needed for files in their 1-to-1 conversations)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&amp;user=alice@example.com"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"url"</span>: <span class="str">"https://your-workspace.example.com/user_uploads/temporary/…/report.pdf"</span> }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-me-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/me/</span>
+    <span class="endpoint-desc">The signed-in user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>For a <a href="#chat-in-app">user sign-in</a> only: who the login belongs to. Lets an app check its login when it starts. An organization key gets <code>400</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/me/"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"user_id"</span>: <span class="num">7</span>, <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Alice"</span> }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <h3 class="section-subtitle" id="api-reference-calling">Calling</h3>
 <p>Endpoints for generating call tokens and managing call rooms in your organization.</p>
 
@@ -4009,7 +4164,9 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
@@ -4024,6 +4181,8 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
     <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
+    <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
+    <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -4152,7 +4311,8 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>create_channel()</code></td><td>name, description?, is_private?</td><td>dict</td></tr>
     <tr><td><code>get_users()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
     <tr><td><code>get_presence()</code></td><td>—</td><td>dict keyed by email</td></tr>
-    <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?</td><td>dict with <code>uri</code></td></tr>
+    <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
+    <tr><td><code>get_file_url()</code></td><td>uri, user?</td><td>str (valid about a minute)</td></tr>
     <tr><td><code>get_org()</code></td><td>—</td><td>dict: organization and enabled services</td></tr>
     <tr><td><code>stream_events()</code></td><td>event_types?</td><td>iterator of event dicts</td></tr>
   </tbody>
@@ -4177,6 +4337,8 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>get_token()</code></td><td>room_name, user_identity, user_name?, ttl_seconds?</td><td><code>TokenResponse</code></td></tr>
     <tr><td><code>list_rooms()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
     <tr><td><code>create_room()</code></td><td>name, max_participants?, empty_timeout?</td><td>dict</td></tr>
+    <tr><td><code>list_participants()</code></td><td>room</td><td>list of dict</td></tr>
+    <tr><td><code>remove_participant()</code></td><td>room, identity</td><td>None</td></tr>
   </tbody>
 </table>
 </div>
@@ -4283,7 +4445,9 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>
@@ -4298,6 +4462,8 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
+    <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
+    <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -4327,7 +4493,30 @@ client = <span class="ty">WibechatClient</span>(
 
 <!-- Flutter SDK -->
 <div class="tab-content" data-platform="flutter" data-group="sdk-ref">
-<p>Package <a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a>, version 0.2.0. Calling only.</p>
+<p>Package <a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a>, version 0.3.0. Calling and chat.</p>
+<h3 class="section-subtitle" id="sdk-reference-wibechatchat">WibeChatChat</h3>
+<p>Chat as one user, with the login from your backend. See <a href="#chat-in-app">Chat Inside Your App</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Member</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibeChatChat({email, apiKey, baseUrl})</code></td><td>Signs in as the chat user this login belongs to</td></tr>
+    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getMessages({withUser, channel, topic, anchor, numBefore, numAfter})</code></td><td>Messages of a conversation or a channel</td></tr>
+    <tr><td><code>sendDirectMessage({to, content})</code>, <code>sendChannelMessage({channel, content, topic})</code></td><td>Sends a message; returns its id</td></tr>
+    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id)</code></td><td>Changes or removes the user's own message</td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Emoji reactions, for example <code>thumbs_up</code></td></tr>
+    <tr><td><code>markRead({messageIds | withUser | channel})</code></td><td>Marks messages read</td></tr>
+    <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
+    <tr><td><code>setTyping({to | channel, typing})</code></td><td>Shows or stops "typing…" for the others</td></tr>
+    <tr><td><code>setPresence({idle})</code>, <code>getPresence()</code></td><td>Marks the user online; reads everyone's online status</td></tr>
+    <tr><td><code>uploadFile(bytes, filename)</code>, <code>getFileUrl(link)</code></td><td>Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute)</td></tr>
+    <tr><td><code>getChannels()</code>, <code>getUsers()</code></td><td>Channels open to the user; people in the organization's chat</td></tr>
+    <tr><td><code>events</code></td><td>Stream of live updates: <code>message</code>, <code>typing</code>, <code>presence</code>, <code>reaction</code>, <code>update_message</code>, <code>delete_message</code>, <code>read</code>. Reconnects by itself</td></tr>
+    <tr><td><code>connectionState</code>, <code>dispose()</code></td><td>Connection state to show a banner; <code>dispose</code> closes the connection (call it on logout)</td></tr>
+  </tbody>
+</table>
+</div>
 <h3 class="section-subtitle" id="sdk-reference-wibechatcall">WibeChatCall</h3>
 <div class="table-wrap">
 <table>
@@ -4593,6 +4782,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.14.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Calls: <code>list_participants()</code> and <code>remove_participant()</code>. Chat: <code>get_file_url()</code> to show an uploaded photo or play a voice note. Fix: <code>upload_file(path, user=)</code> uploads as that user.</td></tr>
 <tr><td><code>0.13.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user=</code>): 1-to-1 conversations (<code>get_conversations()</code>, <code>get_messages(user=, with_users=)</code>, <code>send_direct_message(user=)</code>), <code>edit_message()</code>, <code>delete_message()</code>, <code>add_reaction()</code> / <code>remove_reaction()</code>, <code>mark_read()</code>, <code>get_read_by()</code>, <code>set_typing()</code>, <code>set_presence()</code> and <code>upload_file(user=)</code>. See <a href="#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
@@ -4610,6 +4800,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.1.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td><code>WibeChatProvider userLogin</code>: chat in the browser as one user, without a key. <code>ChatWindow</code> shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: <code>useConversations</code>, <code>useTyping</code>, <code>useReadBy</code>, <code>useFileUrl</code>, <code>useConnectionState</code>; <code>useMessages</code> takes <code>with</code>.</td></tr>
 <tr><td><code>2.0.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Added <code>&lt;CallRoom&gt;</code>, a complete call screen; its styles ship in <code>@wibechat/react/styles.css</code>. <strong>Action needed:</strong> the server URL prop of <code>CallButton</code> is now <code>serverUrl</code>, and it defaults to the WibeChat call server.</td></tr>
   </tbody>
 </table>
@@ -4620,6 +4811,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.4.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Sign in as one chat user inside an app: <code>createUserClient(login)</code> or <code>new WibeChatClient({ userLogin })</code>; <code>user</code> is then not needed. Added <code>chat.getFileUrl()</code>, <code>chat.getMe()</code>, <code>calls.listParticipants()</code> and <code>calls.removeParticipant()</code>.</td></tr>
 <tr><td><code>1.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user</code>): <code>chat.getConversations()</code>, <code>getMessages({ user, with })</code>, <code>sendMessage({ user })</code>, <code>editMessage()</code>, <code>deleteMessage()</code>, <code>addReaction()</code> / <code>removeReaction()</code>, <code>markRead()</code>, <code>getReadBy()</code>, <code>setTyping()</code>, <code>setPresence()</code>, <code>uploadFile(file, name, { user })</code>; <code>createUserEvents(login)</code> for a user's own live updates and the new <code>read</code> event. Live updates now reconnect at once when the app comes back on screen or online. See <a href="#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>1.2.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>chat.createUser()</code>, <code>chat.getUserLogin()</code> and <code>chat.deactivateUser()</code>: create your app's users in chat and get each user's login with only your <code>wb_chat_</code> key. See <a href="#ep-chat-users-post">Chat users</a>.</td></tr>
 <tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
@@ -4633,6 +4825,7 @@ client = <span class="ty">WibechatClient</span>(
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Chat: <code>WibeChatChat</code> with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user.</td></tr>
 <tr><td><code>0.2.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Documentation only: call keys start with <code>wb_call_</code>.</td></tr>
 <tr><td><code>0.2.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Video is given as ready widgets, <code>call.remoteVideo</code> and <code>call.localVideo</code>. Added <code>call.switchCamera()</code> and <code>call.setSpeakerphoneEnabled()</code>. <strong>Action needed:</strong> <code>remoteVideoTrack</code>, <code>localVideoTrack</code>, <code>room</code> and <code>VideoTrackRenderer</code> are removed; use the widgets and methods above.</td></tr>
 <tr><td><code>0.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>First release: voice and video calling with <code>WibeChatCall</code> (join, mute, camera, leave), automatic reconnect on network changes, and <code>backendTokenProvider</code> to get the call token from your own backend.</td></tr>

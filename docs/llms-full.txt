@@ -1297,6 +1297,115 @@ Three things make the app feel right:
 - **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` when the conversation is open (for example every few seconds for the newest message).
 - **Calls ring in your app.** WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.
 
+## Chat Inside Your App (React, JavaScript, Flutter)
+
+An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
+
+### Your backend hands out the login
+
+Add one endpoint for logged-in users that returns their chat login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post).
+
+*JavaScript / Node.js (your backend)*:
+
+```
+// Your backend, for logged-in users only. Never take the email from the request.
+app.get('/chat/login', requireLogin, async (req, res) => {
+  const login = await chat.getUserLogin(req.user.email);   // chat = new WibeChatClient({ apiKey: WIBECHAT_CHAT_API_KEY }).chat
+  res.json({ email: login.email, api_key: login.api_key });
+});
+```
+
+*Python (your backend)*:
+
+```
+# Django REST Framework (FastAPI and Flask are the same idea)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def chat_login(request):
+    login = chat.get_user_login(request.user.email)   # chat = WibechatChat()
+    return Response({"email": login["email"], "api_key": login["api_key"]})
+```
+
+### The app signs in with it
+
+**React** (`@wibechat/react` 2.1.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks `useConversations`, `useMessages`, `useTyping`, `useReadBy`, `usePresence`, `useFileUrl` and `useConnectionState`.
+
+`React`:
+
+```
+import { WibeChatProvider, ChatWindow } from '@wibechat/react';
+import '@wibechat/react/styles.css';
+
+export default function Chat({ login }) {      // login = the reply of GET /chat/login
+  return (
+    <WibeChatProvider userLogin={login} colorScheme="auto">
+      <ChatWindow />
+    </WibeChatProvider>
+  );
+}
+```
+
+**Any JavaScript app** (`@wibechat/core` 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.
+
+*JavaScript (the browser)*:
+
+```
+import { createUserClient } from '@wibechat/core';
+
+const login = await fetch('/chat/login', { credentials: 'include' }).then((r) => r.json());
+const client = createUserClient(login);
+client.connectRealTime();
+
+const conversations = await client.chat.getConversations();
+const messages = await client.chat.getMessages({ with: 'bob@example.com', num_before: 50 });
+await client.chat.markRead({ with: 'bob@example.com' });
+
+const { id } = await client.chat.sendMessage({ type: 'direct', to: 'bob@example.com', content: 'Hi Bob!' });
+const readBy = await client.chat.getReadBy(id);           // read ticks
+await client.chat.setTyping({ to: 'bob@example.com' });
+await client.chat.setPresence();                          // about once a minute
+
+const { uri } = await client.chat.uploadFile(file, 'photo.jpg');
+await client.chat.sendMessage({ type: 'direct', to: 'bob@example.com', content: `[photo.jpg](${uri})` });
+const viewable = await client.chat.getFileUrl(uri);       // to show it: valid about a minute
+
+client.events.on('message', (e) => showMessage(e.payload.message));
+client.events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
+client.events.onStateChange((state) => showConnection(state));
+```
+
+**Flutter** (`wibechat_flutter` 0.3.0 or later).
+
+```dart
+import 'package:wibechat_flutter/wibechat_flutter.dart';
+
+// login = the reply of GET /chat/login on your backend
+final chat = WibeChatChat(email: login['email'], apiKey: login['api_key']);
+
+final conversations = await chat.getConversations();
+final messages = await chat.getMessages(withUser: 'bob@example.com', numBefore: 50);
+await chat.markRead(withUser: 'bob@example.com');
+
+final id = await chat.sendDirectMessage(to: 'bob@example.com', content: 'Hi Bob!');
+final readBy = await chat.getReadBy(id);                    // read ticks
+await chat.setTyping(to: 'bob@example.com');
+await chat.setPresence();                                   // about once a minute
+
+final link = await chat.uploadFile(bytes, 'voice-note.m4a');
+await chat.sendDirectMessage(to: 'bob@example.com', content: '[voice-note.m4a]($link)');
+final address = await chat.getFileUrl(link);                // to play it: valid about a minute
+
+chat.events.listen((event) {
+  if (event.type == 'message') showMessage(event.message!);
+});
+chat.connectionState.addListener(showConnection);
+// On logout: chat.dispose();
+```
+
+**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour.
+
+**Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
 ## Users & Presence
 
 Show online/idle/offline status for users in your organization.
@@ -2888,6 +2997,47 @@ curl -X POST \
 { "uri": "/user_uploads/1/abc123/report.pdf" }
 ```
 
+### GET `/api/gateway/chat/files/url/` — Get a link to a file
+
+Uploaded files are private. This returns an address that opens one without a chat login, to show a photo or play a voice note. It works for about a minute, so ask just before you use it. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `uri` | `string` | Required | The file's link: what upload returned, or the `/user_uploads/…` link inside a message |
+| `user` | `string` | Optional | Open it as this chat user (needed for files in their 1-to-1 conversations) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{ "url": "https://your-workspace.example.com/user_uploads/temporary/…/report.pdf" }
+```
+
+### GET `/api/gateway/chat/me/` — The signed-in user
+
+For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who the login belongs to. Lets an app check its login when it starts. An organization key gets `400`.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/me/"
+```
+
+*Response 200*:
+
+```json
+{ "user_id": 7, "email": "alice@example.com", "full_name": "Alice" }
+```
+
 ## Calling
 
 Endpoints for generating call tokens and managing call rooms in your organization.
@@ -3158,7 +3308,9 @@ new WibeChatClient({
 | `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
 | `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 
@@ -3169,6 +3321,8 @@ new WibeChatClient({
 | `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+| `listParticipants(room)` | `string` | `Promise<Participant[]>` |
+| `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
 
 ## client.events — Real-time
 
@@ -3279,7 +3433,8 @@ chat = WibechatChat(
 | `create_channel()` | name, description?, is_private? | dict |
 | `get_users()` | — | `list[dict]` |
 | `get_presence()` | — | dict keyed by email |
-| `upload_file()` | file (path or binary file), filename? | dict with `uri` |
+| `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
+| `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
 | `stream_events()` | event_types? | iterator of event dicts |
 
@@ -3298,6 +3453,8 @@ client = WibechatClient(
 | `get_token()` | room_name, user_identity, user_name?, ttl_seconds? | `TokenResponse` |
 | `list_rooms()` | — | `list[dict]` |
 | `create_room()` | name, max_participants?, empty_timeout? | dict |
+| `list_participants()` | room | list of dict |
+| `remove_participant()` | room, identity | None |
 
 ## Data Classes
 
@@ -3391,7 +3548,9 @@ new WibeChatClient({
 | `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
 | `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 | `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 
@@ -3402,6 +3561,8 @@ new WibeChatClient({
 | `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+| `listParticipants(room)` | `string` | `Promise<Participant[]>` |
+| `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
 
 ## client.events — Real-time
 
@@ -3414,7 +3575,28 @@ new WibeChatClient({
 
 **Flutter**
 
-Package [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter), version 0.2.0. Calling only.
+Package [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter), version 0.3.0. Calling and chat.
+
+## WibeChatChat
+
+Chat as one user, with the login from your backend. See [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Member | Description |
+|---|---|
+| `WibeChatChat({email, apiKey, baseUrl})` | Signs in as the chat user this login belongs to |
+| `getConversations()` | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getMessages({withUser, channel, topic, anchor, numBefore, numAfter})` | Messages of a conversation or a channel |
+| `sendDirectMessage({to, content})`, `sendChannelMessage({channel, content, topic})` | Sends a message; returns its id |
+| `editMessage(id, {content, topic})`, `deleteMessage(id)` | Changes or removes the user's own message |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
+| `markRead({messageIds \| withUser \| channel})` | Marks messages read |
+| `getReadBy(id)` | Who has read a message (read ticks) |
+| `setTyping({to \| channel, typing})` | Shows or stops "typing…" for the others |
+| `setPresence({idle})`, `getPresence()` | Marks the user online; reads everyone's online status |
+| `uploadFile(bytes, filename)`, `getFileUrl(link)` | Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute) |
+| `getChannels()`, `getUsers()` | Channels open to the user; people in the organization's chat |
+| `events` | Stream of live updates: `message`, `typing`, `presence`, `reaction`, `update_message`, `delete_message`, `read`. Reconnects by itself |
+| `connectionState`, `dispose()` | Connection state to show a banner; `dispose` closes the connection (call it on logout) |
 
 ## WibeChatCall
 
@@ -3579,6 +3761,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.14.0` | 10 Dec 2026 | Calls: `list_participants()` and `remove_participant()`. Chat: `get_file_url()` to show an uploaded photo or play a voice note. Fix: `upload_file(path, user=)` uploads as that user. |
 | `0.13.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user=`): 1-to-1 conversations (`get_conversations()`, `get_messages(user=, with_users=)`, `send_direct_message(user=)`), `edit_message()`, `delete_message()`, `add_reaction()` / `remove_reaction()`, `mark_read()`, `get_read_by()`, `set_typing()`, `set_presence()` and `upload_file(user=)`. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `0.12.0` | 7 Dec 2026 | Added `create_user()`, `get_user_login()`, `as_user()` and `deactivate_user()` on chat: create your app's users in chat and use chat as each of them with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Existing chat accounts are never changed. |
 | `0.11.0` | 23 Nov 2026 | Call keys start with `wb_call_`. Keys issued with an earlier prefix keep working. |
@@ -3592,12 +3775,14 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
 | `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
 
 ## JavaScript: @wibechat/core
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.4.0` | 10 Dec 2026 | Sign in as one chat user inside an app: `createUserClient(login)` or `new WibeChatClient({ userLogin })`; `user` is then not needed. Added `chat.getFileUrl()`, `chat.getMe()`, `calls.listParticipants()` and `calls.removeParticipant()`. |
 | `1.3.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user`): `chat.getConversations()`, `getMessages({ user, with })`, `sendMessage({ user })`, `editMessage()`, `deleteMessage()`, `addReaction()` / `removeReaction()`, `markRead()`, `getReadBy()`, `setTyping()`, `setPresence()`, `uploadFile(file, name, { user })`; `createUserEvents(login)` for a user's own live updates and the new `read` event. Live updates now reconnect at once when the app comes back on screen or online. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `1.2.0` | 7 Dec 2026 | Added `chat.createUser()`, `chat.getUserLogin()` and `chat.deactivateUser()`: create your app's users in chat and get each user's login with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `1.1.1` | 23 Nov 2026 | Code comments use the `wb_call_` call key prefix. No behaviour change. |
@@ -3607,6 +3792,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |
 | `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
 | `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |
 | `0.1.0` | 23 Nov 2026 | First release: voice and video calling with `WibeChatCall` (join, mute, camera, leave), automatic reconnect on network changes, and `backendTokenProvider` to get the call token from your own backend. |

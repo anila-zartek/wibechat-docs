@@ -68,7 +68,9 @@ new WibeChatClient({
 | `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
 | `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 
@@ -79,6 +81,8 @@ new WibeChatClient({
 | `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+| `listParticipants(room)` | `string` | `Promise<Participant[]>` |
+| `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
 
 ## client.events — Real-time
 
@@ -189,7 +193,8 @@ chat = WibechatChat(
 | `create_channel()` | name, description?, is_private? | dict |
 | `get_users()` | — | `list[dict]` |
 | `get_presence()` | — | dict keyed by email |
-| `upload_file()` | file (path or binary file), filename? | dict with `uri` |
+| `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
+| `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
 | `stream_events()` | event_types? | iterator of event dicts |
 
@@ -208,6 +213,8 @@ client = WibechatClient(
 | `get_token()` | room_name, user_identity, user_name?, ttl_seconds? | `TokenResponse` |
 | `list_rooms()` | — | `list[dict]` |
 | `create_room()` | name, max_participants?, empty_timeout? | dict |
+| `list_participants()` | room | list of dict |
+| `remove_participant()` | room, identity | None |
 
 ## Data Classes
 
@@ -301,7 +308,9 @@ new WibeChatClient({
 | `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
 | `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts)` | `{ user, status? }` | `Promise<void>` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 | `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
 
@@ -312,6 +321,8 @@ new WibeChatClient({
 | `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
+| `listParticipants(room)` | `string` | `Promise<Participant[]>` |
+| `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
 
 ## client.events — Real-time
 
@@ -324,7 +335,28 @@ new WibeChatClient({
 
 **Flutter**
 
-Package [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter), version 0.2.0. Calling only.
+Package [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter), version 0.3.0. Calling and chat.
+
+## WibeChatChat
+
+Chat as one user, with the login from your backend. See [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Member | Description |
+|---|---|
+| `WibeChatChat({email, apiKey, baseUrl})` | Signs in as the chat user this login belongs to |
+| `getConversations()` | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getMessages({withUser, channel, topic, anchor, numBefore, numAfter})` | Messages of a conversation or a channel |
+| `sendDirectMessage({to, content})`, `sendChannelMessage({channel, content, topic})` | Sends a message; returns its id |
+| `editMessage(id, {content, topic})`, `deleteMessage(id)` | Changes or removes the user's own message |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
+| `markRead({messageIds \| withUser \| channel})` | Marks messages read |
+| `getReadBy(id)` | Who has read a message (read ticks) |
+| `setTyping({to \| channel, typing})` | Shows or stops "typing…" for the others |
+| `setPresence({idle})`, `getPresence()` | Marks the user online; reads everyone's online status |
+| `uploadFile(bytes, filename)`, `getFileUrl(link)` | Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute) |
+| `getChannels()`, `getUsers()` | Channels open to the user; people in the organization's chat |
+| `events` | Stream of live updates: `message`, `typing`, `presence`, `reaction`, `update_message`, `delete_message`, `read`. Reconnects by itself |
+| `connectionState`, `dispose()` | Connection state to show a banner; `dispose` closes the connection (call it on logout) |
 
 ## WibeChatCall
 

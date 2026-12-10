@@ -599,6 +599,47 @@ curl -X POST \
 { "uri": "/user_uploads/1/abc123/report.pdf" }
 ```
 
+### GET `/api/gateway/chat/files/url/` — Get a link to a file
+
+Uploaded files are private. This returns an address that opens one without a chat login, to show a photo or play a voice note. It works for about a minute, so ask just before you use it. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `uri` | `string` | Required | The file's link: what upload returned, or the `/user_uploads/…` link inside a message |
+| `user` | `string` | Optional | Open it as this chat user (needed for files in their 1-to-1 conversations) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{ "url": "https://your-workspace.example.com/user_uploads/temporary/…/report.pdf" }
+```
+
+### GET `/api/gateway/chat/me/` — The signed-in user
+
+For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who the login belongs to. Lets an app check its login when it starts. An organization key gets `400`.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/me/"
+```
+
+*Response 200*:
+
+```json
+{ "user_id": 7, "email": "alice@example.com", "full_name": "Alice" }
+```
+
 ## Calling
 
 Endpoints for generating call tokens and managing call rooms in your organization.

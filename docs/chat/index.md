@@ -358,6 +358,115 @@ Three things make the app feel right:
 - **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` when the conversation is open (for example every few seconds for the newest message).
 - **Calls ring in your app.** WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.
 
+## Chat Inside Your App (React, JavaScript, Flutter)
+
+An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
+
+### Your backend hands out the login
+
+Add one endpoint for logged-in users that returns their chat login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post).
+
+*JavaScript / Node.js (your backend)*:
+
+```
+// Your backend, for logged-in users only. Never take the email from the request.
+app.get('/chat/login', requireLogin, async (req, res) => {
+  const login = await chat.getUserLogin(req.user.email);   // chat = new WibeChatClient({ apiKey: WIBECHAT_CHAT_API_KEY }).chat
+  res.json({ email: login.email, api_key: login.api_key });
+});
+```
+
+*Python (your backend)*:
+
+```
+# Django REST Framework (FastAPI and Flask are the same idea)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def chat_login(request):
+    login = chat.get_user_login(request.user.email)   # chat = WibechatChat()
+    return Response({"email": login["email"], "api_key": login["api_key"]})
+```
+
+### The app signs in with it
+
+**React** (`@wibechat/react` 2.1.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks `useConversations`, `useMessages`, `useTyping`, `useReadBy`, `usePresence`, `useFileUrl` and `useConnectionState`.
+
+`React`:
+
+```
+import { WibeChatProvider, ChatWindow } from '@wibechat/react';
+import '@wibechat/react/styles.css';
+
+export default function Chat({ login }) {      // login = the reply of GET /chat/login
+  return (
+    <WibeChatProvider userLogin={login} colorScheme="auto">
+      <ChatWindow />
+    </WibeChatProvider>
+  );
+}
+```
+
+**Any JavaScript app** (`@wibechat/core` 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.
+
+*JavaScript (the browser)*:
+
+```
+import { createUserClient } from '@wibechat/core';
+
+const login = await fetch('/chat/login', { credentials: 'include' }).then((r) => r.json());
+const client = createUserClient(login);
+client.connectRealTime();
+
+const conversations = await client.chat.getConversations();
+const messages = await client.chat.getMessages({ with: 'bob@example.com', num_before: 50 });
+await client.chat.markRead({ with: 'bob@example.com' });
+
+const { id } = await client.chat.sendMessage({ type: 'direct', to: 'bob@example.com', content: 'Hi Bob!' });
+const readBy = await client.chat.getReadBy(id);           // read ticks
+await client.chat.setTyping({ to: 'bob@example.com' });
+await client.chat.setPresence();                          // about once a minute
+
+const { uri } = await client.chat.uploadFile(file, 'photo.jpg');
+await client.chat.sendMessage({ type: 'direct', to: 'bob@example.com', content: `[photo.jpg](${uri})` });
+const viewable = await client.chat.getFileUrl(uri);       // to show it: valid about a minute
+
+client.events.on('message', (e) => showMessage(e.payload.message));
+client.events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
+client.events.onStateChange((state) => showConnection(state));
+```
+
+**Flutter** (`wibechat_flutter` 0.3.0 or later).
+
+```dart
+import 'package:wibechat_flutter/wibechat_flutter.dart';
+
+// login = the reply of GET /chat/login on your backend
+final chat = WibeChatChat(email: login['email'], apiKey: login['api_key']);
+
+final conversations = await chat.getConversations();
+final messages = await chat.getMessages(withUser: 'bob@example.com', numBefore: 50);
+await chat.markRead(withUser: 'bob@example.com');
+
+final id = await chat.sendDirectMessage(to: 'bob@example.com', content: 'Hi Bob!');
+final readBy = await chat.getReadBy(id);                    // read ticks
+await chat.setTyping(to: 'bob@example.com');
+await chat.setPresence();                                   // about once a minute
+
+final link = await chat.uploadFile(bytes, 'voice-note.m4a');
+await chat.sendDirectMessage(to: 'bob@example.com', content: '[voice-note.m4a]($link)');
+final address = await chat.getFileUrl(link);                // to play it: valid about a minute
+
+chat.events.listen((event) {
+  if (event.type == 'message') showMessage(event.message!);
+});
+chat.connectionState.addListener(showConnection);
+// On logout: chat.dispose();
+```
+
+**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour.
+
+**Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
 ## Users & Presence
 
 Show online/idle/offline status for users in your organization.

@@ -248,7 +248,9 @@
     <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
   </tbody>
@@ -263,6 +265,8 @@
     <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
+    <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
+    <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -391,7 +395,8 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>create_channel()</code></td><td>name, description?, is_private?</td><td>dict</td></tr>
     <tr><td><code>get_users()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
     <tr><td><code>get_presence()</code></td><td>—</td><td>dict keyed by email</td></tr>
-    <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?</td><td>dict with <code>uri</code></td></tr>
+    <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
+    <tr><td><code>get_file_url()</code></td><td>uri, user?</td><td>str (valid about a minute)</td></tr>
     <tr><td><code>get_org()</code></td><td>—</td><td>dict: organization and enabled services</td></tr>
     <tr><td><code>stream_events()</code></td><td>event_types?</td><td>iterator of event dicts</td></tr>
   </tbody>
@@ -416,6 +421,8 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>get_token()</code></td><td>room_name, user_identity, user_name?, ttl_seconds?</td><td><code>TokenResponse</code></td></tr>
     <tr><td><code>list_rooms()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
     <tr><td><code>create_room()</code></td><td>name, max_participants?, empty_timeout?</td><td>dict</td></tr>
+    <tr><td><code>list_participants()</code></td><td>room</td><td>list of dict</td></tr>
+    <tr><td><code>remove_participant()</code></td><td>room, identity</td><td>None</td></tr>
   </tbody>
 </table>
 </div>
@@ -522,7 +529,9 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts)</code></td><td><code>{ user, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
   </tbody>
@@ -537,6 +546,8 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
+    <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
+    <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -566,7 +577,30 @@ client = <span class="ty">WibechatClient</span>(
 
 <!-- Flutter SDK -->
 <div class="tab-content" data-platform="flutter" data-group="sdk-ref">
-<p>Package <a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a>, version 0.2.0. Calling only.</p>
+<p>Package <a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a>, version 0.3.0. Calling and chat.</p>
+<h3 class="section-subtitle" id="sdk-reference-wibechatchat">WibeChatChat</h3>
+<p>Chat as one user, with the login from your backend. See <a href="/chat/#chat-in-app">Chat Inside Your App</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Member</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibeChatChat({email, apiKey, baseUrl})</code></td><td>Signs in as the chat user this login belongs to</td></tr>
+    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getMessages({withUser, channel, topic, anchor, numBefore, numAfter})</code></td><td>Messages of a conversation or a channel</td></tr>
+    <tr><td><code>sendDirectMessage({to, content})</code>, <code>sendChannelMessage({channel, content, topic})</code></td><td>Sends a message; returns its id</td></tr>
+    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id)</code></td><td>Changes or removes the user's own message</td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Emoji reactions, for example <code>thumbs_up</code></td></tr>
+    <tr><td><code>markRead({messageIds | withUser | channel})</code></td><td>Marks messages read</td></tr>
+    <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
+    <tr><td><code>setTyping({to | channel, typing})</code></td><td>Shows or stops "typing…" for the others</td></tr>
+    <tr><td><code>setPresence({idle})</code>, <code>getPresence()</code></td><td>Marks the user online; reads everyone's online status</td></tr>
+    <tr><td><code>uploadFile(bytes, filename)</code>, <code>getFileUrl(link)</code></td><td>Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute)</td></tr>
+    <tr><td><code>getChannels()</code>, <code>getUsers()</code></td><td>Channels open to the user; people in the organization's chat</td></tr>
+    <tr><td><code>events</code></td><td>Stream of live updates: <code>message</code>, <code>typing</code>, <code>presence</code>, <code>reaction</code>, <code>update_message</code>, <code>delete_message</code>, <code>read</code>. Reconnects by itself</td></tr>
+    <tr><td><code>connectionState</code>, <code>dispose()</code></td><td>Connection state to show a banner; <code>dispose</code> closes the connection (call it on logout)</td></tr>
+  </tbody>
+</table>
+</div>
 <h3 class="section-subtitle" id="sdk-reference-wibechatcall">WibeChatCall</h3>
 <div class="table-wrap">
 <table>

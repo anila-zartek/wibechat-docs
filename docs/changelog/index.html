@@ -154,6 +154,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.14.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Calls: <code>list_participants()</code> and <code>remove_participant()</code>. Chat: <code>get_file_url()</code> to show an uploaded photo or play a voice note. Fix: <code>upload_file(path, user=)</code> uploads as that user.</td></tr>
 <tr><td><code>0.13.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user=</code>): 1-to-1 conversations (<code>get_conversations()</code>, <code>get_messages(user=, with_users=)</code>, <code>send_direct_message(user=)</code>), <code>edit_message()</code>, <code>delete_message()</code>, <code>add_reaction()</code> / <code>remove_reaction()</code>, <code>mark_read()</code>, <code>get_read_by()</code>, <code>set_typing()</code>, <code>set_presence()</code> and <code>upload_file(user=)</code>. See <a href="/chat/#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>create_user()</code>, <code>get_user_login()</code>, <code>as_user()</code> and <code>deactivate_user()</code> on chat: create your app's users in chat and use chat as each of them with only your <code>wb_chat_</code> key. See <a href="/api-reference/#ep-chat-users-post">Chat users</a>. Existing chat accounts are never changed.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Call keys start with <code>wb_call_</code>. Keys issued with an earlier prefix keep working.</td></tr>
@@ -171,6 +172,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.1.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td><code>WibeChatProvider userLogin</code>: chat in the browser as one user, without a key. <code>ChatWindow</code> shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: <code>useConversations</code>, <code>useTyping</code>, <code>useReadBy</code>, <code>useFileUrl</code>, <code>useConnectionState</code>; <code>useMessages</code> takes <code>with</code>.</td></tr>
 <tr><td><code>2.0.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Added <code>&lt;CallRoom&gt;</code>, a complete call screen; its styles ship in <code>@wibechat/react/styles.css</code>. <strong>Action needed:</strong> the server URL prop of <code>CallButton</code> is now <code>serverUrl</code>, and it defaults to the WibeChat call server.</td></tr>
   </tbody>
 </table>
@@ -181,6 +183,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.4.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Sign in as one chat user inside an app: <code>createUserClient(login)</code> or <code>new WibeChatClient({ userLogin })</code>; <code>user</code> is then not needed. Added <code>chat.getFileUrl()</code>, <code>chat.getMe()</code>, <code>calls.listParticipants()</code> and <code>calls.removeParticipant()</code>.</td></tr>
 <tr><td><code>1.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Everything for a full chat app, as one of your users (<code>user</code>): <code>chat.getConversations()</code>, <code>getMessages({ user, with })</code>, <code>sendMessage({ user })</code>, <code>editMessage()</code>, <code>deleteMessage()</code>, <code>addReaction()</code> / <code>removeReaction()</code>, <code>markRead()</code>, <code>getReadBy()</code>, <code>setTyping()</code>, <code>setPresence()</code>, <code>uploadFile(file, name, { user })</code>; <code>createUserEvents(login)</code> for a user's own live updates and the new <code>read</code> event. Live updates now reconnect at once when the app comes back on screen or online. See <a href="/chat/#chat-app">Build a chat app</a>.</td></tr>
 <tr><td><code>1.2.0</code></td><td style="white-space:nowrap">7 Dec 2026</td><td>Added <code>chat.createUser()</code>, <code>chat.getUserLogin()</code> and <code>chat.deactivateUser()</code>: create your app's users in chat and get each user's login with only your <code>wb_chat_</code> key. See <a href="/api-reference/#ep-chat-users-post">Chat users</a>.</td></tr>
 <tr><td><code>1.1.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Code comments use the <code>wb_call_</code> call key prefix. No behaviour change.</td></tr>
@@ -194,6 +197,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Chat: <code>WibeChatChat</code> with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user.</td></tr>
 <tr><td><code>0.2.1</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Documentation only: call keys start with <code>wb_call_</code>.</td></tr>
 <tr><td><code>0.2.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>Video is given as ready widgets, <code>call.remoteVideo</code> and <code>call.localVideo</code>. Added <code>call.switchCamera()</code> and <code>call.setSpeakerphoneEnabled()</code>. <strong>Action needed:</strong> <code>remoteVideoTrack</code>, <code>localVideoTrack</code>, <code>room</code> and <code>VideoTrackRenderer</code> are removed; use the widgets and methods above.</td></tr>
 <tr><td><code>0.1.0</code></td><td style="white-space:nowrap">23 Nov 2026</td><td>First release: voice and video calling with <code>WibeChatCall</code> (join, mute, camera, leave), automatic reconnect on network changes, and <code>backendTokenProvider</code> to get the call token from your own backend.</td></tr>
