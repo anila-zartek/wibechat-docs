@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=9b30207be3">
+<link rel="stylesheet" href="/assets/docs.css?v=31c5f6ffef">
 </head>
 <body data-page="chat">
 
@@ -177,17 +177,21 @@
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-channels">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-channels">
@@ -325,17 +329,21 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-messages">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-messages">
@@ -542,17 +550,21 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-presence">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-presence">
@@ -784,6 +796,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=9b30207be3"></script>
+<script src="/assets/docs.js?v=31c5f6ffef"></script>
 </body>
 </html>

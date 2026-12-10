@@ -3,17 +3,17 @@
 // PLATFORMS
 // ============================================================
 const PLATFORMS = [
-  { id: 'react',        name: 'React',        color: '#61DAFB', pkg: '@wibechat/react' },
-  { id: 'javascript',   name: 'JavaScript',   color: '#F7DF1E', pkg: '@wibechat/core' },
-  { id: 'react-native', name: 'React Native', color: '#61DAFB', pkg: '@wibechat/react-native', comingSoon: true },
-  { id: 'python',       name: 'Python',       color: '#3776AB', pkg: 'pip install wibechat' },
-  { id: 'swift',        name: 'Swift',        color: '#F05138', pkg: 'WibeChatSwift', comingSoon: true },
-  { id: 'kotlin',       name: 'Kotlin',       color: '#7F52FF', pkg: 'wibechat-android', comingSoon: true },
-  { id: 'flutter',      name: 'Flutter',      color: '#02569B', pkg: 'wibechat_flutter' },
-  { id: 'go',           name: 'Go',           color: '#00ADD8', pkg: 'wibechat-go', comingSoon: true },
-  { id: 'java',         name: 'Java',         color: '#E76F00', pkg: 'wibechat-java', comingSoon: true },
-  { id: 'ruby',         name: 'Ruby',         color: '#CC342D', pkg: 'wibechat-ruby', comingSoon: true },
-  { id: 'rest',         name: 'REST API',     color: '#22C55E', pkg: 'cURL / HTTP' },
+  { id: 'react',        name: 'React',        color: '#61DAFB', pkg: '@wibechat/react', side: 'frontend' },
+  { id: 'javascript',   name: 'JavaScript',   color: '#F7DF1E', pkg: '@wibechat/core', side: 'frontend' },
+  { id: 'react-native', name: 'React Native', color: '#61DAFB', pkg: '@wibechat/react-native', comingSoon: true, side: 'frontend' },
+  { id: 'flutter',      name: 'Flutter',      color: '#02569B', pkg: 'wibechat_flutter', side: 'frontend' },
+  { id: 'swift',        name: 'Swift',        color: '#F05138', pkg: 'WibeChatSwift', comingSoon: true, side: 'frontend' },
+  { id: 'kotlin',       name: 'Kotlin',       color: '#7F52FF', pkg: 'wibechat-android', comingSoon: true, side: 'frontend' },
+  { id: 'python',       name: 'Python',       color: '#3776AB', pkg: 'pip install wibechat', side: 'backend' },
+  { id: 'go',           name: 'Go',           color: '#00ADD8', pkg: 'wibechat-go', comingSoon: true, side: 'backend' },
+  { id: 'java',         name: 'Java',         color: '#E76F00', pkg: 'wibechat-java', comingSoon: true, side: 'backend' },
+  { id: 'ruby',         name: 'Ruby',         color: '#CC342D', pkg: 'wibechat-ruby', comingSoon: true, side: 'backend' },
+  { id: 'rest',         name: 'REST API',     color: '#22C55E', pkg: 'cURL / HTTP', side: 'backend' },
 ];
 let activePlatform = localStorage.getItem('wb-docs-platform') || 'react';
 
@@ -298,9 +298,11 @@ document.querySelectorAll('.nav-group-links').forEach(el => {
 function buildGlobalPills() {
   const container = document.getElementById('globalPills');
   if (!container) return;
-  container.innerHTML = PLATFORMS.map(p =>
+  const pill = p =>
     `<button class="global-platform-pill${p.id === activePlatform ? ' active' : ''}" data-platform="${p.id}" onclick="setGlobalPlatform('${p.id}')">` +
-    `<span class="dot" style="background:${p.color}"></span>${p.name}</button>`
+    `<span class="dot" style="background:${p.color}"></span>${p.name}</button>`;
+  container.innerHTML = [['frontend', 'Frontend'], ['backend', 'Backend']].map(([side, label]) =>
+    `<span class="global-platform-group">${label}</span>` + PLATFORMS.filter(p => p.side === side).map(pill).join('')
   ).join('');
 }
 

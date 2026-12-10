@@ -144,6 +144,8 @@ code{background:var(--bg-subtle);color:var(--text);padding:2px 6px;border-radius
 
 /* ---- PLATFORM GRID (hero) ---- */
 .platform-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.platform-group-title{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin:0 0 2px;text-align:left}
+.platform-group-desc{font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;text-align:left}
 .platform-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:var(--transition);background:var(--bg)}
 .platform-card:hover{border-color:var(--primary);box-shadow:var(--shadow-sm)}
 .platform-card.selected{border-color:var(--primary);background:var(--primary-light)}
@@ -160,6 +162,12 @@ code{background:var(--bg-subtle);color:var(--text);padding:2px 6px;border-radius
 .platform-tabs-wrapper{background:var(--bg-alt);border:1px solid var(--border);border-bottom:none;border-radius:var(--radius-lg) var(--radius-lg) 0 0;overflow:hidden}
 .platform-tabs{display:flex;flex-wrap:wrap;gap:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;background:var(--bg-alt);border-bottom:1px solid var(--border)}
 .platform-tabs::-webkit-scrollbar{display:none}
+.platform-tabs{flex-direction:column;flex-wrap:nowrap}
+.platform-tabs-row{display:flex;flex-wrap:wrap;align-items:center}
+.platform-tabs-row + .platform-tabs-row{border-top:1px solid var(--border)}
+.platform-tabs-row .platform-tab{padding:10px 13px}
+.platform-tabs-group{flex:0 0 88px;padding:0 4px 0 16px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+@media(max-width:600px){.platform-tabs-group{flex-basis:100%;padding:8px 16px 0}}
 .platform-tab{flex:0 0 auto;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-muted);transition:var(--transition);border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px;white-space:nowrap;font-family:inherit}
 .platform-tab:hover{color:var(--text-secondary);background:var(--bg)}
 .platform-tab.active{color:var(--primary);background:var(--bg);border-bottom-color:var(--primary)}
@@ -289,6 +297,8 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .global-platform-pill:hover{border-color:var(--primary);color:var(--primary)}
 .global-platform-pill.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
 .global-platform-pill .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.global-platform-group{flex-shrink:0;align-self:center;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);padding:0 2px 0 4px}
+.global-platform-group:not(:first-child){margin-left:8px;padding-left:12px;border-left:1px solid var(--border)}
 
 /* ---- FOOTER ---- */
 .site-footer{background:var(--bg-alt);border-top:1px solid var(--border);padding:0;margin-top:auto}
@@ -652,7 +662,10 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
     <div class="hero-section-block">
       <p class="hero-cards-label">Get Started</p>
       <p class="home-section-desc" style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">Choose your platform to see tailored integration guides.</p>
-      <div class="platform-grid" style="max-width:960px;margin:0 auto">
+      <div class="platform-groups" style="max-width:960px;margin:0 auto">
+<p class="platform-group-title">Frontend SDKs</p>
+<p class="platform-group-desc">Run in your app (web, mobile): show chat and join calls.</p>
+      <div class="platform-grid" style="max-width:960px;margin:0 auto 24px">
         <div class="platform-card" data-platform="react" onclick="openPlatform('react')">
           <div class="platform-dot" style="background:#61DAFB"></div>
           <div class="platform-info">
@@ -677,11 +690,11 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
-        <div class="platform-card" data-platform="python" onclick="openPlatform('python')">
-          <div class="platform-dot" style="background:#3776AB"></div>
+        <div class="platform-card" data-platform="flutter" onclick="openPlatform('flutter')">
+          <div class="platform-dot" style="background:#02569B"></div>
           <div class="platform-info">
-            <span class="platform-name">Python</span>
-            <span class="platform-pkg">pip install wibechat</span>
+            <span class="platform-name">Flutter</span>
+            <span class="platform-pkg">wibechat_flutter</span>
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
@@ -701,11 +714,15 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
-        <div class="platform-card" data-platform="flutter" onclick="openPlatform('flutter')">
-          <div class="platform-dot" style="background:#02569B"></div>
+      </div>
+<p class="platform-group-title">Backend SDKs</p>
+<p class="platform-group-desc">Run on your server: hold your API key, create users and hand out chat logins and call tokens.</p>
+      <div class="platform-grid" style="max-width:960px;margin:0 auto 24px">
+        <div class="platform-card" data-platform="python" onclick="openPlatform('python')">
+          <div class="platform-dot" style="background:#3776AB"></div>
           <div class="platform-info">
-            <span class="platform-name">Flutter</span>
-            <span class="platform-pkg">wibechat_flutter</span>
+            <span class="platform-name">Python</span>
+            <span class="platform-pkg">pip install wibechat</span>
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
@@ -741,6 +758,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
+      </div>
       </div>
     </div>
 
@@ -846,17 +864,21 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 
 <div class="platform-tabs-wrapper" data-tab-group="quickstart">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 
@@ -1572,17 +1594,21 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 
 <div class="platform-tabs-wrapper" data-tab-group="auth-token">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 
@@ -2075,17 +2101,21 @@ Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-channels">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-channels">
@@ -2223,17 +2253,21 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-messages">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-messages">
@@ -2440,17 +2474,21 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-presence">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="chat-presence">
@@ -2634,17 +2672,21 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 
 <div class="platform-tabs-wrapper" data-tab-group="call-join">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="call-join">
@@ -4302,17 +4344,21 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 
 <div class="platform-tabs-wrapper" data-tab-group="sdk-ref">
 <div class="platform-tabs">
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your app: web, mobile">Frontend</span>
   <button class="platform-tab active" data-tab="react" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React</button>
   <button class="platform-tab" data-tab="javascript" onclick="switchTab(this)"><span class="dot" style="background:#F7DF1E"></span>JavaScript</button>
   <button class="platform-tab" data-tab="react-native" onclick="switchTab(this)"><span class="dot" style="background:#61DAFB"></span>React Native</button>
-  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
+  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
   <button class="platform-tab" data-tab="swift" onclick="switchTab(this)"><span class="dot" style="background:#F05138"></span>Swift</button>
   <button class="platform-tab" data-tab="kotlin" onclick="switchTab(this)"><span class="dot" style="background:#7F52FF"></span>Kotlin</button>
-  <button class="platform-tab" data-tab="flutter" onclick="switchTab(this)"><span class="dot" style="background:#02569B"></span>Flutter</button>
+</div>
+<div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
+  <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
   <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
   <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
   <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
+</div>
 </div>
 </div>
 
@@ -5171,17 +5217,17 @@ client = <span class="ty">WibechatClient</span>(
 // PLATFORMS
 // ============================================================
 const PLATFORMS = [
-  { id: 'react',        name: 'React',        color: '#61DAFB', pkg: '@wibechat/react' },
-  { id: 'javascript',   name: 'JavaScript',   color: '#F7DF1E', pkg: '@wibechat/core' },
-  { id: 'react-native', name: 'React Native', color: '#61DAFB', pkg: '@wibechat/react-native', comingSoon: true },
-  { id: 'python',       name: 'Python',       color: '#3776AB', pkg: 'pip install wibechat' },
-  { id: 'swift',        name: 'Swift',        color: '#F05138', pkg: 'WibeChatSwift', comingSoon: true },
-  { id: 'kotlin',       name: 'Kotlin',       color: '#7F52FF', pkg: 'wibechat-android', comingSoon: true },
-  { id: 'flutter',      name: 'Flutter',      color: '#02569B', pkg: 'wibechat_flutter' },
-  { id: 'go',           name: 'Go',           color: '#00ADD8', pkg: 'wibechat-go', comingSoon: true },
-  { id: 'java',         name: 'Java',         color: '#E76F00', pkg: 'wibechat-java', comingSoon: true },
-  { id: 'ruby',         name: 'Ruby',         color: '#CC342D', pkg: 'wibechat-ruby', comingSoon: true },
-  { id: 'rest',         name: 'REST API',     color: '#22C55E', pkg: 'cURL / HTTP' },
+  { id: 'react',        name: 'React',        color: '#61DAFB', pkg: '@wibechat/react', side: 'frontend' },
+  { id: 'javascript',   name: 'JavaScript',   color: '#F7DF1E', pkg: '@wibechat/core', side: 'frontend' },
+  { id: 'react-native', name: 'React Native', color: '#61DAFB', pkg: '@wibechat/react-native', comingSoon: true, side: 'frontend' },
+  { id: 'flutter',      name: 'Flutter',      color: '#02569B', pkg: 'wibechat_flutter', side: 'frontend' },
+  { id: 'swift',        name: 'Swift',        color: '#F05138', pkg: 'WibeChatSwift', comingSoon: true, side: 'frontend' },
+  { id: 'kotlin',       name: 'Kotlin',       color: '#7F52FF', pkg: 'wibechat-android', comingSoon: true, side: 'frontend' },
+  { id: 'python',       name: 'Python',       color: '#3776AB', pkg: 'pip install wibechat', side: 'backend' },
+  { id: 'go',           name: 'Go',           color: '#00ADD8', pkg: 'wibechat-go', comingSoon: true, side: 'backend' },
+  { id: 'java',         name: 'Java',         color: '#E76F00', pkg: 'wibechat-java', comingSoon: true, side: 'backend' },
+  { id: 'ruby',         name: 'Ruby',         color: '#CC342D', pkg: 'wibechat-ruby', comingSoon: true, side: 'backend' },
+  { id: 'rest',         name: 'REST API',     color: '#22C55E', pkg: 'cURL / HTTP', side: 'backend' },
 ];
 let activePlatform = localStorage.getItem('wb-docs-platform') || 'react';
 
@@ -5466,9 +5512,11 @@ document.querySelectorAll('.nav-group-links').forEach(el => {
 function buildGlobalPills() {
   const container = document.getElementById('globalPills');
   if (!container) return;
-  container.innerHTML = PLATFORMS.map(p =>
+  const pill = p =>
     `<button class="global-platform-pill${p.id === activePlatform ? ' active' : ''}" data-platform="${p.id}" onclick="setGlobalPlatform('${p.id}')">` +
-    `<span class="dot" style="background:${p.color}"></span>${p.name}</button>`
+    `<span class="dot" style="background:${p.color}"></span>${p.name}</button>`;
+  container.innerHTML = [['frontend', 'Frontend'], ['backend', 'Backend']].map(([side, label]) =>
+    `<span class="global-platform-group">${label}</span>` + PLATFORMS.filter(p => p.side === side).map(pill).join('')
   ).join('');
 }
 
