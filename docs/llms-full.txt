@@ -3759,6 +3759,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.1.1` | 11 Dec 2026 | Fix: a photo, file or voice note you send now shows properly as soon as it is delivered, instead of as its link text until the conversation is reloaded. |
 | `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
 | `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
 
