@@ -157,22 +157,6 @@
   </div>
 </div>
 
-<h3 class="section-subtitle" id="chat-sandbox">Test Chat (Sandbox)</h3>
-<p>If you signed up on the website and chose chat, your own chat workspace is created automatically, usually within a minute. Until it is ready, your chat key works on a <strong>private test chat</strong>. If the workspace cannot be created automatically, the WibeChat team finishes it and you stay on the test chat meanwhile. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.</p>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>On the test chat</th><th>Details</th></tr></thead>
-  <tbody>
-    <tr><td>Works</td><td>Channels (starts with <code>general</code>), sending and reading messages, users, presence, file uploads and <a href="/realtime/">real-time events</a>.</td></tr>
-    <tr><td>Private</td><td>Only your organization's key can see it. Nothing is shared with other organizations.</td></tr>
-    <tr><td>One user</td><td>Every message is sent as your organization's owner account. <a href="/api-reference/#ep-chat-users-post">Creating chat users</a> and <a href="/api-reference/#ep-chat-users-token-post">user logins</a> answer <code>503</code> until your workspace is connected.</td></tr>
-    <tr><td>Limits</td><td>Keeps your last 500 messages and up to 50 channels. Uploaded files are accepted (you get a <code>uri</code>) but not stored.</td></tr>
-    <tr><td>Moving to your workspace</td><td>Automatic; you keep the same key and get a "Chat is ready" email. Messages from the test chat are not copied over.</td></tr>
-  </tbody>
-</table>
-</div>
-<p>To check which one your key is using, call <a href="/api-reference/#ep-org-get"><code>GET /api/gateway/org/</code></a>: <code>"chat_sandbox": true</code> means the test chat, <code>false</code> means your own workspace.</p>
-
 <h3 class="section-subtitle" id="chat-channels">Channels</h3>
 <p>Channels are group conversations. List, create, and select channels using the <code>useChannels</code> hook or pre-built components.</p>
 
@@ -544,7 +528,6 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 <span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
 </div>
 <p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
-<p>On the <a href="#chat-sandbox">test chat</a> these user endpoints answer <code>503</code>; they work once your own chat workspace is connected.</p>
 
 <h3 class="section-subtitle" id="chat-app">Build a Chat App (1-to-1, Ticks, Typing)</h3>
 <p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="/api-reference/#ep-chat-users-post">Create a chat user</a>. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>

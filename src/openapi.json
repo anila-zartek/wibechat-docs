@@ -75,7 +75,7 @@
                     "audio": true,
                     "video": true
                   },
-                  "chat_sandbox": false
+                  "chat_ready": true
                 }
               }
             }
@@ -2025,9 +2025,9 @@
               }
             }
           },
-          "chat_sandbox": {
+          "chat_ready": {
             "type": "boolean",
-            "description": "True while chat runs on the organization's private test chat (no chat workspace connected yet)."
+            "description": "False while the organization's chat workspace is still being created (chat requests answer 503 until then)."
           }
         }
       },

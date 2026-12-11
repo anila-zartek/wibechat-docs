@@ -5,20 +5,6 @@ Embed full-featured messaging in your application: channels, messages, users, pr
 
 > **Pre-built components vs hooks:** Use pre-built components (`<ChatWindow>`, `<ChannelList>`, `<MessageList>`) for the fastest integration. Use hooks (`useChannels`, `useMessages`) when you need full control over the UI or want to build custom interfaces.
 
-## Test Chat (Sandbox)
-
-If you signed up on the website and chose chat, your own chat workspace is created automatically, usually within a minute. Until it is ready, your chat key works on a **private test chat**. If the workspace cannot be created automatically, the WibeChat team finishes it and you stay on the test chat meanwhile. It answers in the same format as the real chat, so the code you write now keeps working unchanged after the move.
-
-| On the test chat | Details |
-|---|---|
-| Works | Channels (starts with `general`), sending and reading messages, users, presence, file uploads and [real-time events](https://developer.wibechat.com/realtime/). |
-| Private | Only your organization's key can see it. Nothing is shared with other organizations. |
-| One user | Every message is sent as your organization's owner account. [Creating chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post) and [user logins](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post) answer `503` until your workspace is connected. |
-| Limits | Keeps your last 500 messages and up to 50 channels. Uploaded files are accepted (you get a `uri`) but not stored. |
-| Moving to your workspace | Automatic; you keep the same key and get a "Chat is ready" email. Messages from the test chat are not copied over. |
-
-To check which one your key is using, call [`GET /api/gateway/org/`](https://developer.wibechat.com/api-reference/#ep-org-get): `"chat_sandbox": true` means the test chat, `false` means your own workspace.
-
 ## Channels
 
 Channels are group conversations. List, create, and select channels using the `useChannels` hook or pre-built components.
@@ -245,8 +231,6 @@ await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 ```
 
 Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
-
-On the [test chat](https://developer.wibechat.com/chat/#chat-sandbox) these user endpoints answer `503`; they work once your own chat workspace is connected.
 
 ## Build a Chat App (1-to-1, Ticks, Typing)
 

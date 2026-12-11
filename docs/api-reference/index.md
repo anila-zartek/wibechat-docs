@@ -7,7 +7,7 @@ REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in
 
 > **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
 
-> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization, or a chat-user endpoint called while on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
+> **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization, or chat called before your chat workspace is ready. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
 
 ## Organization
 
@@ -15,7 +15,7 @@ Retrieve your organization profile and check which services are enabled for your
 
 ### GET `/api/gateway/org/` — Get organization info
 
-Returns the organization profile, credential info, and enabled services. `chat_sandbox` is `true` while chat runs on your [test chat](https://developer.wibechat.com/chat/#chat-sandbox) and `false` once your own chat workspace is connected.
+Returns the organization profile, credential info, and enabled services. `chat_ready` is `false` for the few seconds after sign-up while your chat workspace is being created (chat requests answer `503` until then) and `true` once it is connected.
 
 *Example Request*:
 
@@ -42,7 +42,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
     "audio": true,
     "video": true
   },
-  "chat_sandbox": false
+  "chat_ready": true
 }
 ```
 
@@ -834,5 +834,5 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
-| `503` | `{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}` | You called a chat-user endpoint while your organization is on the [test chat](https://developer.wibechat.com/chat/#chat-sandbox). | Retry in a minute: these work as soon as your chat workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
+| `503` | `{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}` | You called a chat endpoint, or opened live updates, before your chat workspace was ready. | Retry in a minute: chat works as soon as your workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
 | `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |
