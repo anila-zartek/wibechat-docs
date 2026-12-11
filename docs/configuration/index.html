@@ -164,8 +164,8 @@
 <div class="callout note">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
   <div class="callout-body">
-    <span class="callout-title">Client-side API keys</span>
-    <p>The <code>wb_chat_</code> API key is a publishable key and is safe to expose in the browser (prefixed with <code>NEXT_PUBLIC_</code>). The gateway enforces rate limits and permissions per organization. For additional security, you can proxy API calls through your backend.</p>
+    <span class="callout-title">Keys stay on your backend</span>
+    <p>Neither key is safe in the browser: anyone who reads it can act as your whole organization. For chat in the app, your backend hands each logged-in user their own <a href="/chat/#chat-in-app">chat login</a>, and the app signs in with that. For calls, your backend creates a call token.</p>
   </div>
 </div>
 

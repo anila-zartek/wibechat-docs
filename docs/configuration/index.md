@@ -12,7 +12,7 @@ Setup guides and configuration reference.
 
 Never give these a `NEXT_PUBLIC_` prefix or put them in browser or mobile app code. Older guides used `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY`: move the key to the server as shown in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
-> **Client-side API keys:** The `wb_chat_` API key is a publishable key and is safe to expose in the browser (prefixed with `NEXT_PUBLIC_`). The gateway enforces rate limits and permissions per organization. For additional security, you can proxy API calls through your backend.
+> **Keys stay on your backend:** Neither key is safe in the browser: anyone who reads it can act as your whole organization. For chat in the app, your backend hands each logged-in user their own [chat login](https://developer.wibechat.com/chat/#chat-in-app), and the app signs in with that. For calls, your backend creates a call token.
 
 ## WibeChatProvider Options
 

@@ -722,7 +722,7 @@ const token = await client.calls.createToken({
 // Pass this token to the CallRoom component
 ```
 
-> **Token security:** The `wb_chat_` API key is a publishable key — it's safe to use in client-side code (similar to Stripe's publishable key). Call tokens are short-lived JWTs generated through the WibeChat gateway. For additional security, you can proxy API calls through your backend.
+> **Token security:** Your `wb_chat_` and `wb_call_` keys are secrets: keep them on your backend and never put them in browser or mobile app code. The app gets only short-lived or per-user credentials from your backend: a call token for calls, and the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app) for chat.
 
 ---
 
@@ -2275,7 +2275,7 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 
 | Event | Payload | Description |
 |---|---|---|
-| `message` | `{ message: Message }` | New message received |
+| `message` | `{ message: Message }` | New message received. `content` is formatted HTML, the same as in the message list, so show both the same way |
 | `update_message` | `{ message_id, content?, subject? }` | Message edited |
 | `delete_message` | `{ message_id, message_type }` | Message deleted |
 | `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read. Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app) |
@@ -3667,7 +3667,7 @@ Setup guides and configuration reference.
 
 Never give these a `NEXT_PUBLIC_` prefix or put them in browser or mobile app code. Older guides used `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY`: move the key to the server as shown in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
-> **Client-side API keys:** The `wb_chat_` API key is a publishable key and is safe to expose in the browser (prefixed with `NEXT_PUBLIC_`). The gateway enforces rate limits and permissions per organization. For additional security, you can proxy API calls through your backend.
+> **Keys stay on your backend:** Neither key is safe in the browser: anyone who reads it can act as your whole organization. For chat in the app, your backend hands each logged-in user their own [chat login](https://developer.wibechat.com/chat/#chat-in-app), and the app signs in with that. For calls, your backend creates a call token.
 
 ## WibeChatProvider Options
 

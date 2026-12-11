@@ -176,7 +176,7 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 <table>
   <thead><tr><th>Event</th><th>Payload</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received</td></tr>
+    <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received. <code>content</code> is formatted HTML, the same as in the message list, so show both the same way</td></tr>
     <tr><td><code>update_message</code></td><td><code>{ message_id, content?, subject? }</code></td><td>Message edited</td></tr>
     <tr><td><code>delete_message</code></td><td><code>{ message_id, message_type }</code></td><td>Message deleted</td></tr>
     <tr><td><code>read</code></td><td><code>{ op: 'add'|'remove', message_ids }</code></td><td>This user's messages marked read. Only on a <a href="/chat/#chat-app">user's own stream</a></td></tr>

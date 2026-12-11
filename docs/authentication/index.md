@@ -168,4 +168,4 @@ const token = await client.calls.createToken({
 // Pass this token to the CallRoom component
 ```
 
-> **Token security:** The `wb_chat_` API key is a publishable key — it's safe to use in client-side code (similar to Stripe's publishable key). Call tokens are short-lived JWTs generated through the WibeChat gateway. For additional security, you can proxy API calls through your backend.
+> **Token security:** Your `wb_chat_` and `wb_call_` keys are secrets: keep them on your backend and never put them in browser or mobile app code. The app gets only short-lived or per-user credentials from your backend: a call token for calls, and the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app) for chat.

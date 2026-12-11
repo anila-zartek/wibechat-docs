@@ -411,7 +411,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
   <div class="callout-body">
     <span class="callout-title">Token security</span>
-    <p>The <code>wb_chat_</code> API key is a publishable key — it's safe to use in client-side code (similar to Stripe's publishable key). Call tokens are short-lived JWTs generated through the WibeChat gateway. For additional security, you can proxy API calls through your backend.</p>
+    <p>Your <code>wb_chat_</code> and <code>wb_call_</code> keys are secrets: keep them on your backend and never put them in browser or mobile app code. The app gets only short-lived or per-user credentials from your backend: a call token for calls, and the logged-in user's own <a href="/chat/#chat-in-app">chat login</a> for chat.</p>
   </div>
 </div>
 

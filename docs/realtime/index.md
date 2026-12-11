@@ -29,7 +29,7 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 
 | Event | Payload | Description |
 |---|---|---|
-| `message` | `{ message: Message }` | New message received |
+| `message` | `{ message: Message }` | New message received. `content` is formatted HTML, the same as in the message list, so show both the same way |
 | `update_message` | `{ message_id, content?, subject? }` | Message edited |
 | `delete_message` | `{ message_id, message_type }` | Message deleted |
 | `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read. Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app) |
