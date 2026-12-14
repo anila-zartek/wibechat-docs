@@ -5,7 +5,7 @@ REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in
 
 > **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
 
-> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
+> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key. Both keys are for your server. An app sends the logged-in user's own [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) instead (`Authorization: Bearer wbu_...`); the endpoints that accept it say so.
 
 > **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization, or chat called before your chat workspace is ready. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
 
@@ -52,7 +52,7 @@ Endpoints for managing channels, sending and retrieving messages, listing users,
 
 ### GET `/api/gateway/chat/channels/` — List channels
 
-Returns all channels the organization has access to.
+Returns the organization's channels. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): each channel then has `is_member`, which is `true` when that user is a member of the channel. Only a member receives a channel's messages live.
 
 *Example Request*:
 
@@ -69,21 +69,25 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
     {
       "stream_id": 1,
       "name": "general",
-      "description": "General discussion"
+      "description": "General discussion",
+      "is_member": true
     }
   ]
 }
 ```
 
+`is_member` is sent only with a user sign-in, not with the organization's key.
+
 ### POST `/api/gateway/chat/channels/` — Create a channel
 
-Create a new channel (stream) in the organization. All members will be able to subscribe to public channels.
+Create a new channel in the organization. Give `members` to add chat users to it at once: only a member receives the channel's messages live. Add or remove people later with [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post). Needs the organization's chat key.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | Required | Channel name (lowercase, no spaces) |
+| `name` | `string` | Required | Channel name, up to 60 characters |
 | `description` | `string` | Optional | Channel description |
-| `is_private` | `boolean` | Optional | Whether the channel is private (default: false) |
+| `is_private` | `boolean` | Optional | Whether the channel is private (default: false). A user can join a public channel by themselves; a private channel needs your key |
+| `members` | `string[]` | Optional | Emails of the chat users to add to the new channel (up to 200) |
 
 *Request Body*:
 
@@ -91,7 +95,8 @@ Create a new channel (stream) in the organization. All members will be able to s
 {
   "name": "engineering",
   "description": "Engineering team discussions",
-  "is_private": false
+  "is_private": false,
+  "members": ["alice@example.com", "bob@example.com"]
 }
 ```
 
@@ -101,7 +106,7 @@ Create a new channel (stream) in the organization. All members will be able to s
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
-  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false}' \
+  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
   https://api.chat.zartek.in/api/gateway/chat/channels/
 ```
 
@@ -117,9 +122,108 @@ curl -X POST \
 }
 ```
 
+### GET `/api/gateway/chat/channels/members/` — List channel members
+
+Who is in a channel. Only a member receives the channel's messages live. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name, as a query parameter |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"
+```
+
+*Response 200*:
+
+```json
+{
+  "members": [
+    { "user_id": 9, "email": "alice@example.com", "full_name": "Alice" }
+  ]
+}
+```
+
+A channel that does not exist answers `404` with `{"error": "No channel named engineering."}`.
+
+### POST `/api/gateway/chat/channels/members/` — Add channel members, or join
+
+With the organization's chat key: adds the chat users in `emails` to the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user joins the channel (public channels only; a private channel needs your key). From then on they receive the channel's messages live.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to add (up to 200). Required with the organization's key. Leave it out with a user sign-in: sending it there answers `403` |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["alice@example.com", "bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
+Errors: `404` when the channel or one of the emails does not exist; `400` with the organization's key and no `emails`; `403` when the chat server does not allow it (for example a user joining a private channel).
+
+### DELETE `/api/gateway/chat/channels/members/` — Remove channel members, or leave
+
+With the organization's chat key: removes the chat users in `emails` from the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user leaves the channel. The fields go in the JSON body, as for adding.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to remove. Required with the organization's key; leave it out with a user sign-in |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
 ### GET `/api/gateway/chat/messages/` — Get messages
 
-Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic.
+Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+A channel message has `type: "stream"` and `display_recipient` is the channel name. A 1-to-1 or group message has `type: "private"` and `display_recipient` is a list of the people in the conversation. `content` is formatted HTML, and emoji in it are real characters.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -148,12 +252,26 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
       "type": "stream",
       "display_recipient": "general",
       "subject": "greetings",
-      "content": "Hello everyone!",
+      "content": "<p>Hello everyone! 👍</p>",
       "sender_id": 42,
       "sender_email": "alice@example.com",
       "sender_full_name": "Alice",
       "timestamp": 1718456400,
       "avatar_url": "https://example.com/avatars/alice.png"
+    },
+    {
+      "id": 12350,
+      "type": "private",
+      "display_recipient": [
+        { "id": 42, "email": "alice@example.com", "full_name": "Alice" },
+        { "id": 9, "email": "bob@example.com", "full_name": "Bob" }
+      ],
+      "subject": "",
+      "content": "<p>See you at 5</p>",
+      "sender_id": 9,
+      "sender_email": "bob@example.com",
+      "sender_full_name": "Bob",
+      "timestamp": 1765380000
     }
   ]
 }
@@ -161,12 +279,12 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ### POST `/api/gateway/chat/messages/` — Send a message
 
-Send a new message to a channel (stream) or as a direct message to one or more users.
+Send a new message to a channel, or as a direct message to one person or to several (a group). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed. Everyone in a direct conversation gets the message live; a channel message reaches live only the channel's members.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (DM). Default: `"stream"` |
-| `to` | `string` | Required | Channel name or comma-separated emails for DM |
+| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (1-to-1 or group). Default: `"stream"`. You send `"direct"`; the message you read back has `type: "private"` |
+| `to` | `string` | Required | Channel name, or the other person's email; several emails, comma-separated, for a group |
 | `content` | `string` | Required | Message content (Markdown supported) |
 | `topic` | `string` | Optional | Topic name (for stream messages) |
 | `user` | `string` | Optional | Send as this chat user. For a 1-to-1 message use `"type": "direct"` and the other person's email in `to` |
@@ -200,7 +318,7 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/conversations/` — List a user's conversations
 
-A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app.
+A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -230,7 +348,7 @@ curl -X GET \
 
 ### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
 
-Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings.
+Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -265,7 +383,7 @@ curl -X PATCH \
 
 ### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
 
-Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why.
+Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -287,7 +405,7 @@ curl -X DELETE \
 
 ### POST `/api/gateway/chat/messages/{id}/reactions/` — Add a reaction
 
-Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters.
+Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -321,7 +439,7 @@ curl -X POST \
 
 ### POST `/api/gateway/chat/messages/read/` — Mark messages read
 
-Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`.
+Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -357,7 +475,9 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/messages/{id}/read-by/` — Who has read a message
 
-The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender.
+The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+This endpoint has its own allowance: 1,000 requests an hour per user (or per key), separate from the 1,000 an hour for everything else. So read checks cannot use up a user's other requests. Still ask only for the newest own message of the open conversation, and slow down: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -381,7 +501,7 @@ curl -X GET \
 
 ### POST `/api/gateway/chat/typing/` — Show typing
 
-Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`.
+Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -419,7 +539,7 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/users/` — List users
 
-Returns all users in the organization.
+Returns all users in the organization. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
 
 *Example Request*:
 
@@ -517,7 +637,7 @@ Returns `204 No Content`.
 
 ### GET `/api/gateway/chat/presence/` — Get user presence
 
-Returns presence status for all users (active, idle, or offline).
+Returns presence status for all users (active, idle, or offline). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
 
 *Example Request*:
 
@@ -543,7 +663,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ### POST `/api/gateway/chat/presence/` — Set a user online
 
-Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event.
+Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -577,7 +697,7 @@ curl -X POST \
 
 ### POST `/api/gateway/chat/files/` — Upload a file
 
-Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`.
+Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -804,19 +924,48 @@ Server-Sent Events endpoint for receiving real-time updates without polling.
 
 ### GET `/api/gateway/events/stream/` — Real-time event stream (SSE)
 
-Server-Sent Events stream. Pass your API key as a query parameter: `?api_key=wb_chat_xxxxxxxxxxxx`. The SDK handles this automatically via `client.connectRealTime()`.
+Server-Sent Events stream of live updates. A browser's `EventSource` cannot send headers, so the sign-in goes in the address. There are two forms:
 
-Events are sent as JSON with `type` and `payload` fields. See the [Real-time Events](https://developer.wibechat.com/realtime/) section for all event types.
+| Form | Address | Use |
+|---|---|---|
+| A user's own stream | `?email=<email>&user_key=<api_key>` | In the user's app. `email` and `api_key` are that user's chat login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). Carries their 1-to-1 and group messages, the channels they are a member of, typing, presence, reactions, edits, deletes and their own `read` updates |
+| The organization's stream | `?api_key=wb_chat_xxxxxxxxxxxx` | On your server only: the key must never be in an app. It does not carry users' 1-to-1 messages |
+
+The SDKs build the address for you: `createUserClient(login)` or `<WibeChatProvider userLogin>` for a user, `client.connectRealTime()` with your key on a server.
+
+Each event is one `data:` line of JSON with `type` and `payload`. The first event is `connected`; a `heartbeat` follows about every 30 seconds while nothing else happens. The other types are `message`, `update_message`, `delete_message`, `read`, `typing`, `presence`, `reaction`, `channel_created` and `channel_deleted`: see [Real-time Events](https://developer.wibechat.com/realtime/) for each payload.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `api_key` | `string` | Required | Your organization API key, passed as a query parameter |
+| `email` | `string` | Optional | A user's own stream: the chat user's email. Give it together with `user_key` |
+| `user_key` | `string` | Optional | A user's own stream: that user's `api_key` from their chat login |
+| `api_key` | `string` | Optional | The organization's stream: your chat key. Server only. Give either this, or `email` and `user_key` |
 
 *Example Request*:
 
-```bash
+```
+# A user's own stream (in the user's app)
+curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
+
+# The organization's stream (on your server)
 curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
 ```
+
+*Response 200*:
+
+```
+data: {"type": "connected", "payload": {"org": "acme-corp"}}
+
+data: {"type": "message", "payload": {"message": {"id": 12350, "type": "private", "display_recipient": [{"id": 42, "email": "alice@example.com", "full_name": "Alice"}, {"id": 9, "email": "bob@example.com", "full_name": "Bob"}], "content": "<p>See you at 5 👍</p>", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000}}}
+
+data: {"type": "update_message", "payload": {"message_id": 12350, "content": "See you at 6", "rendered_content": "<p>See you at 6</p>", "subject": null, "edited": true, "edit_timestamp": 1765380300}}
+
+data: {"type": "read", "payload": {"op": "add", "message_ids": [12350]}}
+
+data: {"type": "heartbeat", "payload": {}}
+```
+
+Errors answer as JSON before the stream opens: `401` for a missing or wrong key or user login, `503` while your chat workspace is still being set up.
 
 ## Errors
 
@@ -829,10 +978,28 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on. |
 | `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
+| `400` | `{"error": "Give the emails of the users to add or remove."}` | Channel members was called with the organization's key and no `emails`. | Send `emails`. Only a user sign-in may leave it out (that user then joins or leaves). |
+| `403` | `{"detail": "Adding or removing other users needs your organization's key, from your server."}` | A user sign-in sent `emails` to channel members. | From an app, leave out `emails` (the user joins or leaves). Add other people from your server with the chat key. |
+| `403` | `{"error": "Could not add to the channel engineering: ..."}` | The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel. | Add the user from your server with the chat key. |
+| `404` | `{"error": "No channel named engineering."}` | The channel does not exist. | Check the name, or create the channel first. |
+| `404` | `{"error": "No chat user with the email bob@example.com."}` | That email is not a chat user of your organization. | Create the user first with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
 | `413` | `413 Request Entity Too Large` | The uploaded file is larger than 100 MB. | Send a smaller file, or compress or split it. |
-| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
+| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key, or the signed-in user, passed the limit of 1,000 requests an hour. | Wait, then retry. The number of seconds in the message is only when the *next* request will be allowed: full use can take up to an hour to come back. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits). Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
 | `503` | `{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}` | You called a chat endpoint, or opened live updates, before your chat workspace was ready. | Retry in a minute: chat works as soon as your workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
 | `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |
+
+## Rate limits
+
+| What is counted | Limit | Counted for |
+|---|---|---|
+| Every request except read checks | 1,000 an hour | Each key, and each signed-in user, on their own. One user's app cannot use up your organization's allowance or another user's |
+| Read checks: `GET /chat/messages/{id}/read-by/` | 1,000 an hour, separate from the line above | The same: each key, and each signed-in user |
+
+Past a limit the answer is `429` until old requests drop out of the count.
+
+**How long a 429 lasts.** The hour is a sliding window: it always covers the last 60 minutes, and each request stops counting 60 minutes after it was made. The message says when the next single request will be allowed, for example `Expected available in 120 seconds`. After that wait only the oldest requests have dropped out, so an app that carries on as before is refused again after a few requests. If the 1,000 requests were made quickly, a user can be short of requests for up to an hour.
+
+To stay well inside the limits: use [live updates](https://developer.wibechat.com/realtime/) instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.

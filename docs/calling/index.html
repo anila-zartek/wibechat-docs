@@ -8,7 +8,7 @@
 <meta name="description" content="Add voice and video calls. WibeChat issues call tokens, runs the call server and manages rooms; the SDKs give you the call screen.">
 <link rel="canonical" href="https://developer.wibechat.com/calling/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="calling">
@@ -172,7 +172,7 @@
 </div>
 </div>
 <div class="tab-content active" data-platform="react" data-group="call-join">
-<p>Create the call token on your server with the call key, and give the page only the token. The page shows the call with <code>CallRoom</code>.</p>
+<p>Create the call token on your server with the call key, and give the page only the token. The page shows the call with <code>CallRoom</code>: a complete call screen with the other people's video, and microphone, camera, screen share, speaker and leave buttons.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/api/calls/token/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
@@ -227,6 +227,7 @@
         serverUrl={call.serverUrl}
         style={{ height: <span class="str">&#x27;100vh&#x27;</span> }}
         onLeave={() =&gt; setCall(<span class="kw">null</span>)}
+        onError={(error) =&gt; setError(error.message)}
       /&gt;
     );
   }
@@ -238,7 +239,35 @@
   );
 }</code></pre>
 </div>
-<p><code>CallButton</code> creates the token in the browser, so it needs the call key there. Use it only for a quick test on your own computer, never in an app other people use.</p>
+<p><code>CallRoom</code> options:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>token</code></td><td>required</td><td>The call token for this participant, from your server</td></tr>
+    <tr><td><code>serverUrl</code></td><td>the WibeChat call server</td><td>Call server address</td></tr>
+    <tr><td><code>video</code></td><td><code>true</code></td><td>Start with the camera on; <code>false</code> for a voice call</td></tr>
+    <tr><td><code>audio</code></td><td><code>true</code></td><td>Start with the microphone on</td></tr>
+    <tr><td><code>showScreenShare</code></td><td><code>true</code></td><td>Show the "Share screen" button</td></tr>
+    <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
+    <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
+    <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>The "Speaker" button turns the other people's sound off and on for this user only; the call stays connected. It is always shown.</p>
+<p>Instead of your own button and <code>fetch</code>, you can use <code>CallButton</code>. Give it <code>tokenEndpoint</code>, the address of your own token route: it POSTs <code>{ room, identity, name, ttl }</code> as JSON and expects <code>{ token }</code>. Your route still takes the identity from the login, not from this request.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>&lt;<span class="ty">CallButton</span>
+  room={room}
+  identity={user.email}
+  tokenEndpoint=<span class="str">"/api/calls/token"</span>
+  onTokenGenerated={(token, serverUrl) =&gt; setCall({ token, serverUrl })}
+/&gt;</code></pre>
+</div>
+<p>Use <code>CallButton</code> and <code>useCallToken</code> <strong>only with <code>tokenEndpoint</code></strong> in a user's app. Without it they make the token with the provider's own key, which would mean your call key is in the browser.</p>
 </div>
 
 <div class="tab-content" data-platform="python" data-group="call-join">
@@ -270,6 +299,7 @@ client.<span class="fn">create_room</span>(name=<span class="str">"standup-room"
 </div>
 
 <h4>A call token endpoint for your app</h4>
+<p>From <code>wibechat</code> 0.15.0, <code>except WibechatAPIError</code> also covers network failures: when WibeChat cannot be reached or does not answer in time, the SDK raises <code>WibechatConnectionError</code>, which is a <code>WibechatAPIError</code> with <code>status_code</code> 503. Older versions raised a plain <code>requests.ConnectionError</code> or <code>requests.Timeout</code> there. In tests, raise <code>WibechatAPIError(status_code, message)</code> from your mock. See <a href="/sdk-reference/">SDK Reference</a> (Python, Errors).</p>
 <p>Your web or mobile app asks your backend for a call token; the backend checks who is logged in and asks WibeChat. The endpoint returns <code>{"token": "...", "server_url": "..."}</code>, which is what <code>&lt;CallRoom&gt;</code> in React and <code>WibeChatCall</code> in Flutter need. Take the identity from the logged-in user, never from the request, and check here that this user may join this room. The clients come from <code>wibechat_clients.py</code> in the <a href="/quickstart/">Quick Start</a>.</p>
 <div class="fw-switch" role="group" aria-label="Python framework">
   <span class="fw-switch-label">Framework</span>
@@ -300,7 +330,7 @@ client.<span class="fn">create_room</span>(name=<span class="str">"standup-room"
                 user_identity=str(request.user.pk),  <span class="cm"># from the login, never from the request</span>
                 user_name=request.user.get_username(),
             )
-        <span class="kw">except</span> WibechatAPIError:
+        <span class="kw">except</span> WibechatAPIError:  <span class="cm"># an error answer, or WibeChat could not be reached (wibechat 0.15.0+)</span>
             <span class="kw">return</span> Response({<span class="str">"detail"</span>: <span class="str">"Calls are unavailable right now."</span>}, status=503)
         <span class="kw">return</span> Response({<span class="str">"token"</span>: token.access_token, <span class="str">"server_url"</span>: token.server_url})</code></pre>
 </div>
@@ -341,7 +371,7 @@ router = APIRouter()
             user_identity=str(user.id),  <span class="cm"># from the login, never from the request</span>
             user_name=user.name,
         )
-    <span class="kw">except</span> WibechatAPIError:
+    <span class="kw">except</span> WibechatAPIError:  <span class="cm"># an error answer, or WibeChat could not be reached (wibechat 0.15.0+)</span>
         <span class="kw">raise</span> HTTPException(503, <span class="str">"Calls are unavailable right now."</span>)
     <span class="kw">return</span> {<span class="str">"token"</span>: token.access_token, <span class="str">"server_url"</span>: token.server_url}</code></pre>
 </div>
@@ -874,32 +904,38 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 </div>
 
 <h3 class="section-subtitle" id="calling-usecalltoken-hook">useCallToken Hook</h3>
-<p><code>useCallToken</code> creates the token in the browser, so, like <code>CallButton</code>, it needs a <code>WibeChatProvider</code> holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in <a href="/calling/">Join a call</a>.</p>
+<p><code>useCallToken</code> gets a call token from your own backend. Give it <code>tokenEndpoint</code>: the hook POSTs <code>{ room, identity, name, ttl }</code> as JSON there and expects <code>{ token }</code>. Other options: <code>headers</code> (extra headers, for example your app's own sign-in) and <code>credentials</code> (default <code>'same-origin'</code>). In a user's app always give <code>tokenEndpoint</code>; without it the token is made with the provider's key, which must not be in a browser.</p>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">hooks/useCall.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="fn">useCallToken</span>, <span class="ty">CallRoom</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="kw">import</span> { useCallToken, <span class="ty">CallRoom</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
-<span class="kw">function</span> <span class="fn">CustomCallUI</span>() {
-  <span class="kw">const</span> { token, loading, error, <span class="fn">generateToken</span> } = <span class="fn">useCallToken</span>();
+<span class="kw">function</span> <span class="ty">CustomCallUI</span>() {
+  <span class="cm">// Your own route, as in "Join a call". The call key stays on your server.</span>
+  <span class="kw">const</span> { token, loading, error, generateToken } = useCallToken({ tokenEndpoint: <span class="str">'/api/calls/token'</span> });
 
-  <span class="kw">const</span> <span class="fn">joinCall</span> = <span class="kw">async</span> () =&gt; {
-    <span class="kw">const</span> t = <span class="kw">await</span> <span class="fn">generateToken</span>({
+  <span class="kw">const</span> joinCall = <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> t = <span class="kw">await</span> generateToken({
       room: <span class="str">'standup-room'</span>,
-      identity: <span class="str">'alice@example.com'</span>,
+      identity: <span class="str">'alice@example.com'</span>,  <span class="cm">// your route uses the logged-in user instead</span>
       name: <span class="str">'Alice'</span>,
-      ttl: <span class="num">3600</span>,
+      ttl: 3600,
     });
     <span class="cm">// t is the call token string: pass it to CallRoom</span>
   };
 
   <span class="kw">if</span> (token) {
     <span class="kw">return</span> (
-      &lt;<span class="ty">CallRoom</span> <span class="prop">token</span>={token} <span class="prop">style</span>={{ height: <span class="str">'100vh'</span> }} /&gt;
+      &lt;<span class="ty">CallRoom</span> token={token} style={{ height: <span class="str">'100vh'</span> }} /&gt;
     );
   }
 
-  <span class="kw">return</span> &lt;button onClick={<span class="fn">joinCall</span>} disabled={loading}&gt;Join Call&lt;/button&gt;;
+  <span class="kw">return</span> (
+    &lt;div&gt;
+      &lt;button onClick={joinCall} disabled={loading}&gt;<span class="ty">Join</span> <span class="ty">Call</span>&lt;/button&gt;
+      {error &amp;&amp; &lt;p&gt;{error.message}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
 }</code></pre>
 </div>
 
@@ -907,27 +943,26 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 <p>Create and list call rooms with the core client, in your server code with your call key.</p>
 
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">components/RoomManager.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="fn">useChat</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<div class="code-header"><span class="code-lang">lib/rooms.ts (server)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
 
-<span class="kw">function</span> <span class="fn">RoomManager</span>() {
-  <span class="kw">const</span> client = <span class="fn">useChat</span>();  <span class="cm">// the provider's client: must hold a call key</span>
+<span class="cm">// Server only, with your call key.</span>
+<span class="kw">const</span> calls = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CALL_API_KEY! }).calls;
 
-  <span class="kw">const</span> <span class="fn">createRoom</span> = <span class="kw">async</span> () =&gt; {
-    <span class="kw">const</span> room = <span class="kw">await</span> client.calls.<span class="fn">createRoom</span>({
-      name: <span class="str">'standup-room'</span>,
-      max_participants: <span class="num">10</span>,
-      empty_timeout: <span class="num">300</span>,  <span class="cm">// auto-close after 5 min empty</span>
-    });
-    console.log(<span class="str">`Created: ${room.name} (${room.sid})`</span>);
-  };
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> createRoom() {
+  <span class="kw">const</span> room = <span class="kw">await</span> calls.createRoom({
+    name: <span class="str">'standup-room'</span>,
+    max_participants: 10,
+    empty_timeout: 300,  <span class="cm">// auto-close after 5 min empty</span>
+  });
+  console.log(<span class="str">`Created: ${room.name} (${room.sid})`</span>);
+}
 
-  <span class="kw">const</span> <span class="fn">listRooms</span> = <span class="kw">async</span> () =&gt; {
-    <span class="kw">const</span> rooms = <span class="kw">await</span> client.calls.<span class="fn">listRooms</span>();
-    rooms.forEach(r =&gt;
-      console.log(<span class="str">`${r.name}: ${r.num_participants} participants`</span>)
-    );
-  };
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> listRooms() {
+  <span class="kw">const</span> rooms = <span class="kw">await</span> calls.listRooms();
+  rooms.forEach(r =&gt;
+    console.log(<span class="str">`${r.name}: ${r.num_participants} participants`</span>)
+  );
 }</code></pre>
 </div>
 
@@ -1006,6 +1041,6 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

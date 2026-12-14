@@ -8,7 +8,7 @@
 <meta name="description" content="REST API endpoints for direct integration. Base URL: https://api.chat.zartek.in">
 <link rel="canonical" href="https://developer.wibechat.com/api-reference/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="api-reference">
@@ -161,7 +161,7 @@
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
   <div class="callout-body">
     <span class="callout-title">Authentication</span>
-    <p>All API requests require an <code>Authorization</code> header: <code>Authorization: Bearer wb_chat_xxxxxxxxxxxx</code>. Chat and event endpoints take your <code>wb_chat_</code> key; calling endpoints take your <code>wb_call_</code> call key.</p>
+    <p>All API requests require an <code>Authorization</code> header: <code>Authorization: Bearer wb_chat_xxxxxxxxxxxx</code>. Chat and event endpoints take your <code>wb_chat_</code> key; calling endpoints take your <code>wb_call_</code> call key. Both keys are for your server. An app sends the logged-in user's own <a href="/chat/#chat-in-app">user sign-in</a> instead (<code>Authorization: Bearer wbu_...</code>); the endpoints that accept it say so.</p>
   </div>
 </div>
 
@@ -227,7 +227,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Returns all channels the organization has access to.</p>
+    <p>Returns the organization's channels. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>: each channel then has <code>is_member</code>, which is <code>true</code> when that user is a member of the channel. Only a member receives a channel's messages live.</p>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
@@ -238,13 +238,15 @@
 <pre><code>{
   <span class="prop">"channels"</span>: [
     {
-      <span class="prop">"stream_id"</span>: <span class="num">1</span>,
+      <span class="prop">"stream_id"</span>: 1,
       <span class="prop">"name"</span>: <span class="str">"general"</span>,
-      <span class="prop">"description"</span>: <span class="str">"General discussion"</span>
+      <span class="prop">"description"</span>: <span class="str">"General discussion"</span>,
+      <span class="prop">"is_member"</span>: <span class="kw">true</span>
     }
   ]
 }</code></pre>
     </div>
+    <p><code>is_member</code> is sent only with a user sign-in, not with the organization's key.</p>
     </div>
   </div>
 </div>
@@ -258,14 +260,15 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Create a new channel (stream) in the organization. All members will be able to subscribe to public channels.</p>
+    <p>Create a new channel in the organization. Give <code>members</code> to add chat users to it at once: only a member receives the channel's messages live. Add or remove people later with <a href="#ep-chat-channels-members-post">Channel members</a>. Needs the organization's chat key.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>name</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Channel name (lowercase, no spaces)</td></tr>
+        <tr><td><code>name</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Channel name, up to 60 characters</td></tr>
         <tr><td><code>description</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Channel description</td></tr>
-        <tr><td><code>is_private</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td>Whether the channel is private (default: false)</td></tr>
+        <tr><td><code>is_private</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td>Whether the channel is private (default: false). A user can join a public channel by themselves; a private channel needs your key</td></tr>
+        <tr><td><code>members</code></td><td><code>string[]</code></td><td><span class="badge-optional">Optional</span></td><td>Emails of the chat users to add to the new channel (up to 200)</td></tr>
       </tbody>
     </table>
     </div>
@@ -274,7 +277,8 @@
 <pre><code>{
   <span class="prop">"name"</span>: <span class="str">"engineering"</span>,
   <span class="prop">"description"</span>: <span class="str">"Engineering team discussions"</span>,
-  <span class="prop">"is_private"</span>: <span class="kw">false</span>
+  <span class="prop">"is_private"</span>: <span class="kw">false</span>,
+  <span class="prop">"members"</span>: [<span class="str">"alice@example.com"</span>, <span class="str">"bob@example.com"</span>]
 }</code></pre>
     </div>
     <div class="code-block standalone">
@@ -282,7 +286,7 @@
 <pre><code>curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"name":"engineering","description":"Engineering team discussions","is_private":false}'</span> \
+  -d <span class="str">'{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}'</span> \
   https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
     </div>
     <div class="code-block standalone">
@@ -299,6 +303,127 @@
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-channels-members-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/channels/members/</span>
+    <span class="endpoint-desc">List channel members</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Who is in a channel. Only a member receives the channel's messages live. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The channel's name, as a query parameter</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"members"</span>: [
+    { <span class="prop">"user_id"</span>: 9, <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Alice"</span> }
+  ]
+}</code></pre>
+    </div>
+    <p>A channel that does not exist answers <code>404</code> with <code>{"error": "No channel named engineering."}</code>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-channels-members-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/channels/members/</span>
+    <span class="endpoint-desc">Add channel members, or join</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>With the organization's chat key: adds the chat users in <code>emails</code> to the channel. With a <a href="/chat/#chat-in-app">user sign-in</a> and no <code>emails</code>: that user joins the channel (public channels only; a private channel needs your key). From then on they receive the channel's messages live.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The channel's name</td></tr>
+        <tr><td><code>emails</code></td><td><code>string[]</code></td><td><span class="badge-optional">Optional</span></td><td>Emails of the chat users to add (up to 200). Required with the organization's key. Leave it out with a user sign-in: sending it there answers <code>403</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"channel"</span>: <span class="str">"engineering"</span>,
+  <span class="prop">"emails"</span>: [<span class="str">"alice@example.com"</span>, <span class="str">"bob@example.com"</span>]
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(no content)</code></pre>
+    </div>
+    <p>Errors: <code>404</code> when the channel or one of the emails does not exist; <code>400</code> with the organization's key and no <code>emails</code>; <code>403</code> when the chat server does not allow it (for example a user joining a private channel).</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-channels-members-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/channels/members/</span>
+    <span class="endpoint-desc">Remove channel members, or leave</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>With the organization's chat key: removes the chat users in <code>emails</code> from the channel. With a <a href="/chat/#chat-in-app">user sign-in</a> and no <code>emails</code>: that user leaves the channel. The fields go in the JSON body, as for adding.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>channel</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The channel's name</td></tr>
+        <tr><td><code>emails</code></td><td><code>string[]</code></td><td><span class="badge-optional">Optional</span></td><td>Emails of the chat users to remove. Required with the organization's key; leave it out with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"channel"</span>: <span class="str">"engineering"</span>,
+  <span class="prop">"emails"</span>: [<span class="str">"bob@example.com"</span>]
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"channel":"engineering","emails":["bob@example.com"]}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(no content)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-messages-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -308,7 +433,8 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Retrieve paginated message history. Use <code>anchor</code> for pagination and filter by channel or topic.</p>
+    <p>Retrieve paginated message history. Use <code>anchor</code> for pagination and filter by channel or topic. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <p>A channel message has <code>type: "stream"</code> and <code>display_recipient</code> is the channel name. A 1-to-1 or group message has <code>type: "private"</code> and <code>display_recipient</code> is a list of the people in the conversation. <code>content</code> is formatted HTML, and emoji in it are real characters.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -337,12 +463,26 @@
       <span class="prop">"type"</span>: <span class="str">"stream"</span>,
       <span class="prop">"display_recipient"</span>: <span class="str">"general"</span>,
       <span class="prop">"subject"</span>: <span class="str">"greetings"</span>,
-      <span class="prop">"content"</span>: <span class="str">"Hello everyone!"</span>,
+      <span class="prop">"content"</span>: <span class="str">"&lt;p&gt;Hello everyone! 👍&lt;/p&gt;"</span>,
       <span class="prop">"sender_id"</span>: <span class="num">42</span>,
       <span class="prop">"sender_email"</span>: <span class="str">"alice@example.com"</span>,
       <span class="prop">"sender_full_name"</span>: <span class="str">"Alice"</span>,
       <span class="prop">"timestamp"</span>: <span class="num">1718456400</span>,
       <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>
+    },
+    {
+      <span class="prop">"id"</span>: <span class="num">12350</span>,
+      <span class="prop">"type"</span>: <span class="str">"private"</span>,
+      <span class="prop">"display_recipient"</span>: [
+        { <span class="prop">"id"</span>: <span class="num">42</span>, <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Alice"</span> },
+        { <span class="prop">"id"</span>: <span class="num">9</span>, <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"full_name"</span>: <span class="str">"Bob"</span> }
+      ],
+      <span class="prop">"subject"</span>: <span class="str">""</span>,
+      <span class="prop">"content"</span>: <span class="str">"&lt;p&gt;See you at 5&lt;/p&gt;"</span>,
+      <span class="prop">"sender_id"</span>: <span class="num">9</span>,
+      <span class="prop">"sender_email"</span>: <span class="str">"bob@example.com"</span>,
+      <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"timestamp"</span>: <span class="num">1765380000</span>
     }
   ]
 }</code></pre>
@@ -360,13 +500,13 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Send a new message to a channel (stream) or as a direct message to one or more users.</p>
+    <p>Send a new message to a channel, or as a direct message to one person or to several (a group). Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed. Everyone in a direct conversation gets the message live; a channel message reaches live only the channel's members.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>type</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"stream"</code> (channel) or <code>"direct"</code> (DM). Default: <code>"stream"</code></td></tr>
-        <tr><td><code>to</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Channel name or comma-separated emails for DM</td></tr>
+        <tr><td><code>type</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"stream"</code> (channel) or <code>"direct"</code> (1-to-1 or group). Default: <code>"stream"</code>. You send <code>"direct"</code>; the message you read back has <code>type: "private"</code></td></tr>
+        <tr><td><code>to</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Channel name, or the other person's email; several emails, comma-separated, for a group</td></tr>
         <tr><td><code>content</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Message content (Markdown supported)</td></tr>
         <tr><td><code>topic</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Topic name (for stream messages)</td></tr>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Send as this chat user. For a 1-to-1 message use <code>"type": "direct"</code> and the other person's email in <code>to</code></td></tr>
@@ -407,7 +547,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app.</p>
+    <p>A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -447,7 +587,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings.</p>
+    <p>Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -490,7 +630,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why.</p>
+    <p>Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -522,7 +662,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Add an emoji reaction to a message. Remove it with <code>DELETE</code> on the same path, with <code>emoji</code> and <code>user</code> as query parameters.</p>
+    <p>Add an emoji reaction to a message. Remove it with <code>DELETE</code> on the same path, with <code>emoji</code> and <code>user</code> as query parameters. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -564,7 +704,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Mark messages read for a chat user, for example when they open a conversation. Give exactly one of <code>message_ids</code>, <code>with</code> or <code>channel</code>.</p>
+    <p>Mark messages read for a chat user, for example when they open a conversation. Give exactly one of <code>message_ids</code>, <code>with</code> or <code>channel</code>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -608,7 +748,8 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when <code>read_by</code> is not empty. Ask as the sender.</p>
+    <p>The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when <code>read_by</code> is not empty. Ask as the sender. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <p>This endpoint has its own allowance: 1,000 requests an hour per user (or per key), separate from the 1,000 an hour for everything else. So read checks cannot use up a user's other requests. Still ask only for the newest own message of the open conversation, and slow down: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. See <a href="#rate-limits">Rate limits</a>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -642,7 +783,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Show the others that a chat user is typing. Send <code>start</code> while they type (again every few seconds) and <code>stop</code> when they send or clear the box. The others get a <code>typing</code> event. Give <code>to</code> for a 1-to-1 conversation or <code>channel</code>.</p>
+    <p>Show the others that a chat user is typing. Send <code>start</code> while they type (again every few seconds) and <code>stop</code> when they send or clear the box. The others get a <code>typing</code> event. Give <code>to</code> for a 1-to-1 conversation or <code>channel</code>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -688,7 +829,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Returns all users in the organization.</p>
+    <p>Returns all users in the organization. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>.</p>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
@@ -818,7 +959,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Returns presence status for all users (active, idle, or offline).</p>
+    <p>Returns presence status for all users (active, idle, or offline). Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>.</p>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
@@ -850,7 +991,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Mark a chat user online (<code>active</code>) or <code>idle</code>. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in <a href="#ep-chat-presence-get">Get user presence</a> and the <code>presence</code> event.</p>
+    <p>Mark a chat user online (<code>active</code>) or <code>idle</code>. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in <a href="#ep-chat-presence-get">Get user presence</a> and the <code>presence</code> event. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -892,7 +1033,7 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: <strong>100 MB</strong>. A larger file returns <code>413</code>.</p>
+    <p>Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: <strong>100 MB</strong>. A larger file returns <code>413</code>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
@@ -1180,20 +1321,49 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Server-Sent Events stream. Pass your API key as a query parameter: <code>?api_key=wb_chat_xxxxxxxxxxxx</code>. The SDK handles this automatically via <code>client.connectRealTime()</code>.</p>
-    <p>Events are sent as JSON with <code>type</code> and <code>payload</code> fields. See the <a href="/realtime/">Real-time Events</a> section for all event types.</p>
+    <p>Server-Sent Events stream of live updates. A browser's <code>EventSource</code> cannot send headers, so the sign-in goes in the address. There are two forms:</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Form</th><th>Address</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>A user's own stream</td><td><code>?email=&lt;email&gt;&amp;user_key=&lt;api_key&gt;</code></td><td>In the user's app. <code>email</code> and <code>api_key</code> are that user's chat login from <a href="#ep-chat-users-token-post">Get a user's chat login</a>. Carries their 1-to-1 and group messages, the channels they are a member of, typing, presence, reactions, edits, deletes and their own <code>read</code> updates</td></tr>
+        <tr><td>The organization's stream</td><td><code>?api_key=wb_chat_xxxxxxxxxxxx</code></td><td>On your server only: the key must never be in an app. It does not carry users' 1-to-1 messages</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The SDKs build the address for you: <code>createUserClient(login)</code> or <code>&lt;WibeChatProvider userLogin&gt;</code> for a user, <code>client.connectRealTime()</code> with your key on a server.</p>
+    <p>Each event is one <code>data:</code> line of JSON with <code>type</code> and <code>payload</code>. The first event is <code>connected</code>; a <code>heartbeat</code> follows about every 30 seconds while nothing else happens. The other types are <code>message</code>, <code>update_message</code>, <code>delete_message</code>, <code>read</code>, <code>typing</code>, <code>presence</code>, <code>reaction</code>, <code>channel_created</code> and <code>channel_deleted</code>: see <a href="/realtime/">Real-time Events</a> for each payload.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>api_key</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Your organization API key, passed as a query parameter</td></tr>
+        <tr><td><code>email</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>A user's own stream: the chat user's email. Give it together with <code>user_key</code></td></tr>
+        <tr><td><code>user_key</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>A user's own stream: that user's <code>api_key</code> from their chat login</td></tr>
+        <tr><td><code>api_key</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The organization's stream: your chat key. Server only. Give either this, or <code>email</code> and <code>user_key</code></td></tr>
       </tbody>
     </table>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -N <span class="str">"https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"</span></code></pre>
+<pre><code><span class="cm"># A user's own stream (in the user's app)</span>
+curl -N <span class="str">"https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&amp;user_key=USER_API_KEY"</span>
+
+<span class="cm"># The organization's stream (on your server)</span>
+curl -N <span class="str">"https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"</span></code></pre>
     </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>data: {"type": "connected", "payload": {"org": "acme-corp"}}
+
+data: {"type": "message", "payload": {"message": {"id": 12350, "type": "private", "display_recipient": [{"id": 42, "email": "alice@example.com", "full_name": "Alice"}, {"id": 9, "email": "bob@example.com", "full_name": "Bob"}], "content": "&lt;p&gt;See you at 5 👍&lt;/p&gt;", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000}}}
+
+data: {"type": "update_message", "payload": {"message_id": 12350, "content": "See you at 6", "rendered_content": "&lt;p&gt;See you at 6&lt;/p&gt;", "subject": null, "edited": true, "edit_timestamp": 1765380300}}
+
+data: {"type": "read", "payload": {"op": "add", "message_ids": [12350]}}
+
+data: {"type": "heartbeat", "payload": {}}</code></pre>
+    </div>
+    <p>Errors answer as JSON before the stream opens: <code>401</code> for a missing or wrong key or user login, <code>503</code> while your chat workspace is still being set up.</p>
     </div>
   </div>
 </div>
@@ -1210,9 +1380,14 @@
     <tr><td><code>403</code></td><td><code>{"detail": "You do not have permission to perform this action."}</code></td><td>The key is for the other service (a chat key on <code>/calls/</code>, or a call key on <code>/chat/</code>), or that service is not switched on for your organization.</td><td>Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Calling is not available for this organization."}</code></td><td>Calls are not switched on for your organization.</td><td>Contact the WibeChat team to enable calls.</td></tr>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
+    <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>
+    <tr><td><code>404</code></td><td><code>{"error": "No channel named engineering."}</code></td><td>The channel does not exist.</td><td>Check the name, or create the channel first.</td></tr>
+    <tr><td><code>404</code></td><td><code>{"error": "No chat user with the email bob@example.com."}</code></td><td>That email is not a chat user of your organization.</td><td>Create the user first with <a href="#ep-chat-users-post">Create a chat user</a>.</td></tr>
     <tr><td><code>404</code></td><td><code>{"detail": "Not found."}</code></td><td>The path or the item does not exist.</td><td>Check the URL and the ID.</td></tr>
     <tr><td><code>413</code></td><td><code>413 Request Entity Too Large</code></td><td>The uploaded file is larger than 100 MB.</td><td>Send a smaller file, or compress or split it.</td></tr>
-    <tr><td><code>429</code></td><td><code>{"detail": "Request was throttled. Expected available in 120 seconds."}</code></td><td>The key passed the limit of 1,000 requests an hour.</td><td>Wait the number of seconds in the message, then retry. Use <a href="/realtime/">real-time events</a> instead of polling.</td></tr>
+    <tr><td><code>429</code></td><td><code>{"detail": "Request was throttled. Expected available in 120 seconds."}</code></td><td>The key, or the signed-in user, passed the limit of 1,000 requests an hour.</td><td>Wait, then retry. The number of seconds in the message is only when the <em>next</em> request will be allowed: full use can take up to an hour to come back. See <a href="#rate-limits">Rate limits</a>. Use <a href="/realtime/">real-time events</a> instead of polling.</td></tr>
     <tr><td><code>502</code></td><td><code>{"error": "Chat error: ..."}</code></td><td>The chat server refused the request. The reason follows the colon.</td><td>Read the reason: most often a channel or user that does not exist, or a name already in use.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Chat is not set up for this organization."}</code></td><td>Chat is switched on but its set-up is not finished.</td><td>Contact the WibeChat team.</td></tr>
     <tr><td><code>503</code></td><td><code>{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}</code></td><td>You called a chat endpoint, or opened live updates, before your chat workspace was ready.</td><td>Retry in a minute: chat works as soon as your workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team.</td></tr>
@@ -1220,6 +1395,20 @@
   </tbody>
 </table>
 </div>
+
+<h3 class="section-subtitle" id="rate-limits">Rate limits</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>What is counted</th><th>Limit</th><th>Counted for</th></tr></thead>
+  <tbody>
+    <tr><td>Every request except read checks</td><td>1,000 an hour</td><td>Each key, and each signed-in user, on their own. One user's app cannot use up your organization's allowance or another user's</td></tr>
+    <tr><td>Read checks: <code>GET /chat/messages/{id}/read-by/</code></td><td>1,000 an hour, separate from the line above</td><td>The same: each key, and each signed-in user</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Past a limit the answer is <code>429</code> until old requests drop out of the count.</p>
+<p><strong>How long a 429 lasts.</strong> The hour is a sliding window: it always covers the last 60 minutes, and each request stops counting 60 minutes after it was made. The message says when the next single request will be allowed, for example <code>Expected available in 120 seconds</code>. After that wait only the oldest requests have dropped out, so an app that carries on as before is refused again after a few requests. If the 1,000 requests were made quickly, a user can be short of requests for up to an hour.</p>
+<p>To stay well inside the limits: use <a href="/realtime/">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
   <a href="/realtime/" class="page-nav-btn prev">
@@ -1296,6 +1485,6 @@
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

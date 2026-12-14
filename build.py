@@ -15,6 +15,7 @@ Writes docs/           (what the site serves: never edit these by hand)
     docs/llms-full.txt           every page as Markdown in one file, for AI tools
     docs/ai/AGENTS.md            rules file for AI coding tools (from src/ai/AGENTS.md)
     docs/ai/wibechat.mdc         the same rules as a Cursor rule
+    docs/ai/full-app-prompt.md   the "build a chat and calling app" prompt, for every stack (also inside ai/index.md)
     docs/api/_docs.json          the pages, cut at their sub-headings, for the docs MCP server (docs/api/mcp.js)
     docs/openapi.json            the REST API as OpenAPI 3.1 (copied from src/openapi.json)
     docs/sitemap.xml
@@ -79,6 +80,46 @@ def add_heading_ids(section_id: str, body: str, taken: set[str]) -> str:
         return f'<h3{attrs} id="{new_id}">{inner}</h3>'
 
     return re.sub(r'<h3( class="section-subtitle"[^>]*)>(.*?)</h3>', give_id, body, flags=re.S)
+
+
+def full_app_prompt(data: dict, backend: str, app: str) -> str:
+    """The "build a chat and calling app" prompt for one stack, as the page script builds it."""
+    b, a = data["backends"][backend], data["apps"][app]
+    out: list[str] = []
+    for line in data["prompt"]:
+        if line == "{{backend.lines}}":
+            out += ["- " + item for item in b["lines"]]
+        elif line == "{{app.lines}}":
+            out += ["- " + item for item in a["lines"]]
+        else:
+            out.append(line.replace("{{backend.name}}", b["name"]).replace("{{app.name}}", a["name"]))
+    return "\n".join(out)
+
+
+def full_app_prompt_markdown(source: str, top: str = "#") -> str:
+    """The full-app prompt as Markdown: one complete prompt, then the lines for every other stack.
+
+    The text lives in the JSON block #aibData of the ai section; the page script reads the same block."""
+    match = re.search(r'<script type="application/json" id="aibData">(.*?)</script>', source, flags=re.S)
+    assert match, "the #aibData block is missing from src/index.html"
+    data = json.loads(match.group(1))
+    backend, app = next(iter(data["backends"])), next(iter(data["apps"]))
+    parts = [
+        f"{top} Build your chat and calling app with one prompt\n",
+        "Give this prompt to an AI coding tool (ChatGPT, Claude, Cursor, GitHub Copilot). It builds a whole chat and "
+        f"calling app with WibeChat. In a browser, {SITE}/ai/ lets you pick the stack and copy the finished prompt.\n",
+        f"Below is the complete prompt for **{data['backends'][backend]['name']}** with a **{data['apps'][app]['name']}**. "
+        "For another stack, change the two lines under \"My stack\" and replace the lines under \"Backend details\" and "
+        "\"App details\" with the ones listed after the prompt. Everything else stays the same.\n",
+        "````text\n" + full_app_prompt(data, backend, app) + "\n````\n",
+        f"{top}# Backend details, for each backend\n",
+    ]
+    for item in data["backends"].values():
+        parts.append(f"{top}## Backend: {item['name']}\n\n```text\n" + "\n".join("- " + line for line in item["lines"]) + "\n```\n")
+    parts.append(f"{top}# App details, for each app\n")
+    for item in data["apps"].values():
+        parts.append(f"{top}## App: {item['name']}\n\n```text\n" + "\n".join("- " + line for line in item["lines"]) + "\n```\n")
+    return "\n".join(parts)
 
 
 def main() -> None:
@@ -219,6 +260,7 @@ def main() -> None:
         "(`wb_call_`), and use an SDK or the REST API. Keep keys on your server.\n\n"
         f"Source: {SITE}. Each page is also at {SITE}/<page>/index.md. Rules for AI coding tools: {SITE}/ai/AGENTS.md\n"
     ]
+    prompt_md = full_app_prompt_markdown(source)
     pages_md: dict[str, str] = {}
     for section in sections:
         if section["id"] == "playground":  # an interactive page: nothing an AI can read
@@ -226,13 +268,14 @@ def main() -> None:
                   f"Open it in a browser: {SITE}/playground/. For the endpoints themselves, see {SITE}/api-reference/index.md\n")
         else:
             body = section["html"]
-            if section["id"] == "ai":  # the prompt builder is interactive: point to it instead
+            if section["id"] == "ai":  # the prompt builder is interactive: write its text out instead
                 body = re.sub(
                     r'<div class="aib" id="integrate-with-ai">.*?<div class="aib-foot">.*?</div>\s*</div>',
-                    '<p>On this page in a browser, pick a backend (Django, FastAPI, Flask, Node.js, NestJS, Laravel, Spring Boot, Go, Rails or ASP.NET Core) and an app '
-                    '(React / Next.js, Vue / Angular / other web, or Flutter) to get one prompt that builds a whole chat and calling app, or request a technology that is missing.</p>',
-                    body, count=1, flags=re.S)
+                    '<p>WBPROMPTPLACEHOLDER</p>', body, count=1, flags=re.S)
             md = section_markdown(body, absolute)
+            if section["id"] == "ai":
+                assert "WBPROMPTPLACEHOLDER" in md, "the prompt builder box was not found in the ai section"
+                md = md.replace("WBPROMPTPLACEHOLDER", full_app_prompt_markdown(source, top="##").strip(), 1)
         pages_md[section["id"]] = md
         md = f"<!-- {SITE}/{section['id']}/ -->\n" + md
         (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
@@ -243,6 +286,7 @@ def main() -> None:
 
     rules = (ROOT / "src" / "ai" / "AGENTS.md").read_text(encoding="utf-8")
     (OUT / "ai").mkdir(exist_ok=True)
+    (OUT / "ai" / "full-app-prompt.md").write_text(f"<!-- {SITE}/ai/ -->\n" + prompt_md, encoding="utf-8")
     (OUT / "ai" / "AGENTS.md").write_text(rules, encoding="utf-8")
     (OUT / "ai" / "wibechat.mdc").write_text(
         "---\ndescription: How to use WibeChat (chat and audio/video calls) in this project\nalwaysApply: true\n---\n\n" + rules,

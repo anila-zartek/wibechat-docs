@@ -8,7 +8,7 @@
 <meta name="description" content="Setup guides and configuration reference.">
 <link rel="canonical" href="https://developer.wibechat.com/configuration/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="configuration">
@@ -159,7 +159,7 @@
   </tbody>
 </table>
 </div>
-<p>Never give these a <code>NEXT_PUBLIC_</code> prefix or put them in browser or mobile app code. Older guides used <code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code>: move the key to the server as shown in the <a href="/quickstart/">Quick Start</a>.</p>
+<p>Never give these a <code>NEXT_PUBLIC_</code> prefix or put them in browser or mobile app code. Older guides used <code>NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY</code>: move the key to the server and sign users in with their own chat login, as shown in the <a href="/quickstart/">Quick Start</a>.</p>
 
 <div class="callout note">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
@@ -170,14 +170,18 @@
 </div>
 
 <h3 class="section-subtitle" id="configuration-wibechatprovider-options">WibeChatProvider Options</h3>
+<p>In a user's app give <code>userLogin</code>: the logged-in user's own <a href="/chat/#chat-in-app">chat login</a>, fetched from your backend. No key is needed in the browser.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>—</td><td>In a browser app, any text (for example <code>"wb_proxy"</code>) together with <code>baseUrl</code> pointing at your own server route that adds the real key. Never pass a real key here in code that runs in the browser.</td></tr>
-    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>'https://api.chat.zartek.in'</code></td><td>API base URL. In a browser app, set it to your own site (<code>window.location.origin</code>) so requests go through your server route, which adds the key.</td></tr>
+    <tr><td><code>userLogin</code></td><td><code>{ email, api_key }</code></td><td><span class="badge-required">Required</span></td><td>—</td><td>The signed-in chat user's login, from your backend. Every hook and component then acts as this user. Required in a user's app</td></tr>
+    <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>—</td><td>A WibeChat key instead of <code>userLogin</code>. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both <code>apiKey</code> and <code>userLogin</code> throws</td></tr>
+    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>'https://api.chat.zartek.in'</code></td><td>API base URL</td></tr>
     <tr><td><code>timeout</code></td><td><code>number</code></td><td><span class="badge-optional">Optional</span></td><td><code>30000</code></td><td>Request timeout in milliseconds</td></tr>
-    <tr><td><code>connectRealTime</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>false</code></td><td>Auto-connect to SSE on mount</td></tr>
+    <tr><td><code>connectRealTime</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> with <code>userLogin</code>, <code>false</code> with <code>apiKey</code></td><td>Connect live updates on mount</td></tr>
+    <tr><td><code>keepOnline</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code></td><td>With <code>userLogin</code>: mark the user online every minute while the page is open and visible</td></tr>
+    <tr><td><code>resolveFileUrl</code></td><td><code>(uri) =&gt; string | Promise&lt;string&gt;</code></td><td><span class="badge-optional">Optional</span></td><td><code>chat.getFileUrl(uri)</code></td><td>Turn an uploaded file's <code>uri</code> into an address the browser can open</td></tr>
     <tr><td><code>colorScheme</code></td><td><code>'light' | 'dark' | 'auto'</code></td><td><span class="badge-optional">Optional</span></td><td><code>'light'</code></td><td>Color scheme for built-in components</td></tr>
     <tr><td><code>theme</code></td><td><code>WibeChatTheme</code></td><td><span class="badge-optional">Optional</span></td><td>—</td><td>Custom theme overrides</td></tr>
   </tbody>
@@ -190,8 +194,7 @@
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/layout.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>&lt;<span class="ty">WibeChatProvider</span>
-  <span class="prop">apiKey</span>=<span class="str">"wb_proxy"</span>
-  <span class="prop">baseUrl</span>={baseUrl} <span class="cm">// your own site, as in the Quick Start</span>
+  <span class="prop">userLogin</span>={login} <span class="cm">// the user's chat login, as in the Quick Start</span>
   <span class="prop">theme</span>={{
     colorPrimary: <span class="str">'#0E7C86'</span>,
     colorPrimaryHover: <span class="str">'#096169'</span>,
@@ -235,6 +238,7 @@
 
 <h3 class="section-subtitle" id="configuration-call-screen">Call Screen</h3>
 <p>The call screen is part of the SDKs: <code>&lt;CallRoom&gt;</code> in <code>@wibechat/react</code> and <code>WibeChatCall</code> in <code>wibechat_flutter</code>. There is nothing else to install. Calls connect to the WibeChat call server at <code>wss://call.wibechat.com</code>, which is the default <code>serverUrl</code>.</p>
+<p><code>&lt;CallRoom&gt;</code> has microphone, camera, screen share, speaker and leave buttons. <code>showScreenShare</code> (default <code>true</code>) and <code>showChat</code> (default <code>false</code>) switch two of its buttons; <code>onError</code> tells you when the call could not connect or a device could not be used. All its props are in the <a href="/sdk-reference/">SDK Reference</a>.</p>
 
 <div class="callout tip">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26A7 7 0 0 1 12 2z"/></svg></div>
@@ -319,6 +323,6 @@
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

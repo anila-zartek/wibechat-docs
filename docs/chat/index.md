@@ -7,7 +7,11 @@ Embed full-featured messaging in your application: channels, messages, users, pr
 
 ## Channels
 
-Channels are group conversations. List, create, and select channels using the `useChannels` hook or pre-built components.
+Channels are group conversations with a name. List, create, join and select channels using the `useChannels` hook or pre-built components.
+
+> **Only members get a channel's messages live:** A chat user sees your organization's public channels, and can read and post to them. But a channel's messages arrive **live** only for its **members**. Add your users to the channels they should follow: from your server with the organization's chat key (`add_channel_members`, `addChannelMembers`, or `members` when you create the channel), or let the signed-in user join a public channel from the app (`joinChannel`). See [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post).
+
+For a group chat between a few people you do not need a channel: send a direct message to several emails. Everyone in it gets the messages live, with unread counts. See [Build a Chat App](https://developer.wibechat.com/chat/#chat-app).
 
 **React**
 
@@ -16,7 +20,8 @@ Channels are group conversations. List, create, and select channels using the `u
 ```tsx
 import { ChannelList, useChannels } from '@wibechat/react';
 
-// Option 1: Pre-built component
+// Option 1: Pre-built component. It shows a "Join" button next to
+// channels the signed-in user is not a member of.
 export default function Sidebar() {
   return (
     <ChannelList
@@ -27,7 +32,7 @@ export default function Sidebar() {
 
 // Option 2: Hook for custom UI
 function CustomChannelList() {
-  const { channels, loading, error, refetch } = useChannels();
+  const { channels, loading, error, joinChannel, leaveChannel } = useChannels();
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error.message}</p>;
@@ -35,7 +40,12 @@ function CustomChannelList() {
   return (
     <ul>
       {channels.map(ch => (
-        <li key={ch.stream_id}>#{ch.name}</li>
+        <li key={ch.stream_id}>
+          #{ch.name}
+          {/* isMember: only members get the channel's messages live */}
+          {ch.isMember === false && <button onClick={() => joinChannel(ch.name)}>Join</button>}
+          {ch.isMember === true && <button onClick={() => leaveChannel(ch.name)}>Leave</button>}
+        </li>
       ))}
     </ul>
   );
@@ -63,15 +73,36 @@ chat = WibechatChat()  # uses WIBECHAT_CHAT_API_KEY
 for s in chat.get_streams():
     print(f"#{s.name} (id={s.id}) — {s.description}")
 
-# Create a channel
-chat.create_channel(name="engineering", description="Engineering team")
+# Create a channel with its members. Only a member gets its messages live.
+chat.create_channel(
+    name="engineering",
+    description="Engineering team",
+    members=["alice@example.com"],
+)
+
+# Add, remove and list members later
+chat.add_channel_members("engineering", ["bob@example.com"])
+chat.remove_channel_members("engineering", "bob@example.com")
+members = chat.get_channel_members("engineering")
+# [{"user_id": 9, "email": "alice@example.com", "full_name": "Alice"}]
 ```
 
 **JavaScript**
 
 ```javascript
+// On your server, with your chat key
 const channels = await client.chat.getChannels();
 channels.forEach(ch => console.log(`#${ch.name}`));
+
+await client.chat.createChannel({ name: 'engineering', description: 'Engineering team' });
+await client.chat.addChannelMembers('engineering', ['alice@example.com']);
+await client.chat.removeChannelMembers('engineering', ['alice@example.com']);
+const members = await client.chat.getChannelMembers('engineering'); // [{ email, full_name }]
+
+// In a user's app, signed in with createUserClient(login)
+const mine = await userClient.chat.getChannels();   // each has is_member: true | false
+await userClient.chat.joinChannel('engineering');   // public channels
+await userClient.chat.leaveChannel('engineering');
 ```
 
 **REST API**
@@ -80,11 +111,36 @@ channels.forEach(ch => console.log(`#${ch.name}`));
 # List channels
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   https://api.chat.zartek.in/api/gateway/chat/channels/
+
+# Create a channel with its members
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"engineering","members":["alice@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+
+# Add members to a channel (DELETE with the same body removes them)
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
 ```
 
 ## Messages
 
 Fetch message history with infinite scroll and send new messages using the `useMessages` hook.
+
+What a message looks like:
+
+| Field | Channel message | 1-to-1 or group message |
+|---|---|---|
+| `type` | `"stream"` | `"private"` |
+| `display_recipient` | The channel name (a string) | The people in the conversation: a list of `{ id, email, full_name }` |
+| `subject` | The topic | Empty |
+| `content` | Formatted HTML. Emoji are real characters (`👍`), so you can show the HTML as it is | The same |
+
+You **send** a 1-to-1 or group message with `type: "direct"`; the message you **receive** has `type: "private"`.
 
 **React**
 
@@ -93,12 +149,20 @@ Fetch message history with infinite scroll and send new messages using the `useM
 ```tsx
 import { useMessages, MessageList, MessageInput } from '@wibechat/react';
 
-// Option 1: Pre-built components
+// Option 1: Pre-built components. Give both the same useMessages() result,
+// so what the input sends shows in the list at once.
 function ChatView({ channel }) {
+  const chat = useMessages({ channel });
   return (
     <div>
-      <MessageList channel={channel} />
-      <MessageInput channel={channel} placeholder="Type a message..." />
+      <MessageList channel={channel} controller={chat} ownOnRight />
+      <MessageInput
+        channel={channel}
+        onSend={chat.sendMessage}
+        onSendFile={chat.sendFile}
+        voiceMessages
+        placeholder="Type a message..."
+      />
     </div>
   );
 }
@@ -107,15 +171,18 @@ function ChatView({ channel }) {
 function CustomMessages({ channel }) {
   const {
     messages, loading, hasMore,
-    loadMore, sendMessage,
+    loadMore, sendMessage, retry,
   } = useMessages({ channel, pageSize: 50 });
 
   return (
     <div>
       {hasMore && <button onClick={loadMore}>Load older</button>}
       {messages.map(msg => (
-        <div key={msg.id}>
-          <strong>{msg.sender_full_name}</strong>: {msg.content}
+        <div key={msg.localId ?? msg.id} style={{ opacity: msg.pending ? 0.6 : 1 }}>
+          <strong>{msg.sender_full_name}</strong>:{' '}
+          {/* content is HTML */}
+          <span dangerouslySetInnerHTML={{ __html: msg.content }} />
+          {msg.failed && <button onClick={() => retry(msg.localId)}>Not sent. Try again</button>}
         </div>
       ))}
       <button onClick={() => sendMessage('Hello!')}>Send</button>
@@ -123,6 +190,8 @@ function CustomMessages({ channel }) {
   );
 }
 ```
+
+For a 1-to-1 conversation give `with` (the other person's email) instead of `channel`; for a group give several emails: `useMessages({ with: ['bob@example.com', 'carol@example.com'] })`.
 
 **Python**
 
@@ -197,7 +266,7 @@ Your backend creates each of your app's users in chat and gets the login their a
 
 1. When someone signs up in your app, create them: `POST /api/gateway/chat/users/`.
 2. When they sign in, get their chat login: `POST /api/gateway/chat/users/token/` returns `email`, `api_key` and `server_url`.
-3. Pass these to the user's app. It uses chat as that user at `server_url`.
+3. Pass `email` and `api_key` to the user's app. It signs in with them and uses chat as that user. `server_url` is the address of the chat server; the React, JavaScript and Flutter packages do not need it.
 
 *Python (wibechat 0.12.0 or later)*:
 
@@ -208,7 +277,7 @@ chat = WibechatChat()  # reads WIBECHAT_CHAT_API_KEY
 
 chat.create_user(email="asha@example.com", full_name="Asha")   # once, at sign-up
 login = chat.get_user_login("asha@example.com")
-# {"email": ..., "api_key": ..., "server_url": ...}  -> return this to the user's app
+# {"email": ..., "api_key": ..., "server_url": ...}  -> return email and api_key to the user's app
 
 asha = chat.as_user("asha@example.com")  # or act as the user from your backend
 asha.send_message(to="general", topic="hello", content="Hi!")
@@ -225,7 +294,7 @@ const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY })
 
 await client.chat.createUser({ email: 'asha@example.com', full_name: 'Asha' });  // once
 const login = await client.chat.getUserLogin('asha@example.com');
-// { email, api_key, server_url }  -> return this to the user's app
+// { email, api_key, server_url }  -> return email and api_key to the user's app
 
 await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 ```
@@ -239,19 +308,21 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Feature | How |
 |---|---|
 | 1-to-1 chat | `sendMessage({ type: 'direct', to, user })`, `getMessages({ user, with })` |
+| Group chat without a channel | The same, with several emails: `to: 'bob@example.com,carol@example.com'`, `with: ['bob@example.com', 'carol@example.com']`. Everyone in it gets the messages live |
+| Channels | Only members get a channel's messages live. On your server: `addChannelMembers(name, emails)`. In the app: `joinChannel(name)` (public channels); `getChannels()` gives `is_member` |
 | Conversation list with unread counts | `getConversations({ user })` |
-| Sent and read ticks | Sent: the message has an `id`. Read: `getReadBy(id, { user })` is not empty. Mark read with `markRead()` |
+| Sent and read ticks | Sent: the message has an `id`. Read: `getReadBy(id, { user })` is not empty. Mark read with `markRead()`. Read checks have their own allowance, see below |
 | "Typing…" | `setTyping()` to send; the `typing` event to show |
 | Online / offline | `setPresence()` about once a minute; `getPresence()` and the `presence` event to show |
 | Photos, videos, files | `uploadFile(file, name, { user })`, then send `[name](uri)` as the message |
 | Voice messages | Record audio in your app, then the same as a file |
-| Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` / `delete_message` |
+| Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` (with `edited: true` and `edit_timestamp`, to show "edited") / `delete_message` |
 | Emoji reactions | `addReaction()`, `removeReaction()`; the `reaction` event |
 | Messages arriving live | `createUserEvents(login)` in the user's app |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
-*JavaScript / Node.js (@wibechat/core 1.3.0 or later)*:
+*JavaScript / Node.js (@wibechat/core 1.5.0 or later)*:
 
 ```
 import { WibeChatClient } from '@wibechat/core';
@@ -286,9 +357,12 @@ await chat.sendMessage({ type: 'direct', to: other, content: `[voice-note.webm](
 await chat.editMessage(id, { content: 'Hi Bob 👋', user: me });
 await chat.addReaction(id, 'thumbs_up', { user: other });
 await chat.deleteMessage(id, { user: me });
+
+// 8. Channels: add the people who should get its messages live
+await chat.addChannelMembers('general', [me, other]);
 ```
 
-*Python (wibechat 0.13.0 or later)*:
+*Python (wibechat 0.15.0 or later)*:
 
 ```
 from wibechat import WibechatChat
@@ -312,9 +386,11 @@ chat.send_direct_message(to=other, content=f"[voice-note.webm]({upload['uri']})"
 chat.edit_message(sent["id"], content="Hi Bob 👋", user=me)
 chat.add_reaction(sent["id"], "thumbs_up", user=other)
 chat.delete_message(sent["id"], user=me)
+
+chat.add_channel_members("general", [me, other])  # only members get a channel's messages live
 ```
 
-**In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.
+**In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 and group messages, which the organization stream does not, and the messages of the channels the user is a member of. The login is that user's own; your chat key is never in the app.
 
 *JavaScript (the user's app)*:
 
@@ -324,10 +400,10 @@ import { createUserEvents } from '@wibechat/core';
 // `login` comes from YOUR server: chat.getUserLogin('alice@example.com')
 const events = createUserEvents(login);
 
-events.on('message', (e) => showMessage(e.payload.message));        // channels AND their 1-to-1 messages
+events.on('message', (e) => showMessage(e.payload.message));        // 1-to-1, group, and channels they are a member of
 events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
 events.on('presence', (e) => showOnline(e.payload.user_email, e.payload.presence.status));
-events.on('update_message', (e) => replaceMessage(e.payload.message_id, e.payload.content));
+events.on('update_message', (e) => replaceMessage(e.payload.message_id, e.payload.rendered_content)); // e.payload.edited is true: show "edited"
 events.on('delete_message', (e) => removeMessage(e.payload.message_id));
 events.on('reaction', (e) => showReaction(e.payload));
 events.on('read', (e) => clearUnread(e.payload.message_ids));
@@ -339,12 +415,14 @@ events.connect();
 Three things make the app feel right:
 
 - **Show a sent message at once.** Add it to the screen when the user presses Send, then replace it when `sendMessage` returns the `id`. Do not wait for the server first.
-- **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` when the conversation is open (for example every few seconds for the newest message).
+- **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` for the newest own message of the open conversation, and slow down by yourself: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. Read checks have their own allowance of 1,000 requests an hour per user, separate from all other requests, so they cannot lock a user out of chat. The React hook `useReadBy` does all of this for you.
+- **Typing.** Send `start` at most every few seconds while the user types, and `stop` after 5 seconds without a keystroke or when the message is sent. Hide the other person's "typing…" when they stop, when their message arrives, or 10 seconds after their last update.
+- **Emoji are real characters.** Message `content` is HTML with emoji as characters, in lists and in live updates, so show it as it is.
 - **Calls ring in your app.** WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.
 
 ## Chat Inside Your App (React, JavaScript, Flutter)
 
-An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
+An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, joining public channels, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
 
 ### Your backend hands out the login
 
@@ -373,7 +451,7 @@ def chat_login(request):
 
 ### The app signs in with it
 
-**React** (`@wibechat/react` 2.1.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks `useConversations`, `useMessages`, `useTyping`, `useReadBy`, `usePresence`, `useFileUrl` and `useConnectionState`.
+**React** (`@wibechat/react` 2.2.0 or later, with `@wibechat/core` 1.5.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 `React`:
 
@@ -384,13 +462,43 @@ import '@wibechat/react/styles.css';
 export default function Chat({ login }) {      // login = the reply of GET /chat/login
   return (
     <WibeChatProvider userLogin={login} colorScheme="auto">
-      <ChatWindow />
+      <ChatWindow height="100vh" />
     </WibeChatProvider>
   );
 }
 ```
 
-**Any JavaScript app** (`@wibechat/core` 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.
+For your own design use the hooks. Each one is described in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
+*React (your own screens)*:
+
+```
+const { conversations, totalUnread } = useConversations();
+const { channels, joinChannel } = useChannels();           // channels[i].isMember
+const chat = useMessages({ with: 'bob@example.com' });      // or { channel: 'general' }
+const { typingUsers, notifyTyping, stopTyping } = useTyping({ with: 'bob@example.com' });
+const { isRead } = useReadBy(lastOwnMessageId);             // read tick for a message you sent
+const { presences } = usePresence();
+const state = useConnectionState();                         // 'connected' | 'reconnecting' | ...
+const { url } = useFileUrl('/user_uploads/…/voice-note.webm');
+const { currentUser, currentUserId } = useWibeChat();       // who is signed in
+
+await chat.sendMessage('Hi Bob!');     // shows at once
+await chat.sendFile(file);             // photo, document or recorded voice message: shows at once
+await chat.addReaction(id, 'thumbs_up');
+await chat.editMessage(id, 'Hi Bob 👋');
+await chat.deleteMessage(id);
+```
+
+- **Sent messages show at once.** `sendMessage` adds the message as `pending`; if it fails it becomes `failed` and `retry(localId)` sends it again. A message sent while the conversation is still loading is kept.
+- **Files show at once too.** `sendFile(file)` adds a `pending` message with `localFile` (`name`, `size`, `type`, `previewUrl` for images, `uploading`) while it uploads. If the upload or the send fails the message becomes `failed`, and `retry` works for it.
+- **Emoji are characters.** `content` is HTML with emoji as real characters. `renderEmoji(html)` is there for HTML from other places.
+- **Typing.** Call `notifyTyping()` on every keystroke: it tells the others at most every 4 seconds and stops by itself after 5 seconds. `typingUsers` forgets someone when they stop, when their message arrives, or 10 seconds after their last update.
+- **Read ticks.** `useReadBy(id)` asks at once, then every 10 seconds for the first minute, every 30 seconds after that and every 60 seconds once five minutes have passed, and stops when the message is read. `isRead` is `false` at once when you give it another message. Watch only the newest own message of the open conversation.
+- **Channels.** `useChannels()` gives `isMember` for each channel and `joinChannel(name)` / `leaveChannel(name)`. The user gets a channel's messages live only after joining.
+- **After reconnecting**, call `chat.refetch()`: it loads the newest page again and keeps messages that are still being sent.
+
+**Any JavaScript app** (`@wibechat/core` 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 *JavaScript (the browser)*:
 
@@ -417,6 +525,10 @@ const viewable = await client.chat.getFileUrl(uri);       // to show it: valid a
 client.events.on('message', (e) => showMessage(e.payload.message));
 client.events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
 client.events.onStateChange((state) => showConnection(state));
+
+// Channels: the user gets a channel's messages live only as a member
+const channels = await client.chat.getChannels();        // each has is_member
+await client.chat.joinChannel('general');                 // public channels
 ```
 
 **Flutter** (`wibechat_flutter` 0.3.0 or later).
@@ -447,7 +559,7 @@ chat.connectionState.addListener(showConnection);
 // On logout: chat.dispose();
 ```
 
-**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour.
+**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
 
@@ -530,26 +642,23 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 Upload files and include them in messages. Each file can be up to **100 MB**; a larger file is refused with `413`.
 
+In React, `sendFile` of `useMessages()` uploads a file and sends it. The file shows in the list at once, marked as uploading; if it fails, the message is marked failed and `retry` sends it again.
+
 `components/FileUpload.tsx`:
 
 ```tsx
-import { useChat } from '@wibechat/react';
+import { useMessages } from '@wibechat/react';
 
 function FileUploader() {
-  const client = useChat();  // returns the WibeChatClient instance
+  const chat = useMessages({ with: 'bob@example.com' });  // or { channel: 'general' }
 
-  const handleUpload = async (file) => {
-    // Upload a file
-    const { uri } = await client.chat.uploadFile(file);
-
-    // Send a message with the file link
-    await client.chat.sendMessage({
-      to: 'general',
-      content: `Shared a file: [${file.name}](${uri})`,
-      topic: 'files',
-    });
-  };
+  // A photo, a document or a recorded voice message (a File or a Blob)
+  const handleUpload = (file) => chat.sendFile(file).catch(() => {
+    // the message is now `failed`: offer chat.retry(message.localId)
+  });
 
   return <input type="file" onChange={e => handleUpload(e.target.files[0])} />;
 }
 ```
+
+The ready-made `<MessageInput>` has an attach button, and with `voiceMessages` a record button. Without React, upload first and then send the link as the message: `uploadFile(file, name)` returns `{ uri }`; send `[name](uri)`.

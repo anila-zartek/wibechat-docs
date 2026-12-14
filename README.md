@@ -17,6 +17,10 @@ script in `docs/assets/`. Commit `src/` and `docs/` together.
 **Never edit the generated files in `docs/` by hand**: the next build overwrites them.
 `docs/llms.txt` is the one exception; it is written by hand.
 
+The "build a chat and calling app" prompt on the Integrate with AI page is the JSON block
+`#aibData` in `src/index.html`. The page script and `build.py` both read it; the build writes
+it into `docs/ai/index.md`, `docs/ai/full-app-prompt.md` and `docs/llms-full.txt`.
+
 ## Preview
 
 ```

@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="chat">
@@ -158,7 +158,15 @@
 </div>
 
 <h3 class="section-subtitle" id="chat-channels">Channels</h3>
-<p>Channels are group conversations. List, create, and select channels using the <code>useChannels</code> hook or pre-built components.</p>
+<p>Channels are group conversations with a name. List, create, join and select channels using the <code>useChannels</code> hook or pre-built components.</p>
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Only members get a channel's messages live</span>
+    <p>A chat user sees your organization's public channels, and can read and post to them. But a channel's messages arrive <strong>live</strong> only for its <strong>members</strong>. Add your users to the channels they should follow: from your server with the organization's chat key (<code>add_channel_members</code>, <code>addChannelMembers</code>, or <code>members</code> when you create the channel), or let the signed-in user join a public channel from the app (<code>joinChannel</code>). See <a href="/api-reference/#ep-chat-channels-members-post">Channel members</a>.</p>
+  </div>
+</div>
+<p>For a group chat between a few people you do not need a channel: send a direct message to several emails. Everyone in it gets the messages live, with unread counts. See <a href="#chat-app">Build a Chat App</a>.</p>
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-channels">
 <div class="platform-tabs">
@@ -182,28 +190,34 @@
 <div class="tab-content active" data-platform="react" data-group="chat-channels">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">components/ChannelSidebar.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="ty">ChannelList</span>, <span class="fn">useChannels</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="kw">import</span> { <span class="ty">ChannelList</span>, useChannels } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
-<span class="cm">// Option 1: Pre-built component</span>
-<span class="kw">export default function</span> <span class="fn">Sidebar</span>() {
+<span class="cm">// Option 1: Pre-built component. It shows a "Join" button next to</span>
+<span class="cm">// channels the signed-in user is not a member of.</span>
+<span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> <span class="ty">Sidebar</span>() {
   <span class="kw">return</span> (
     &lt;<span class="ty">ChannelList</span>
-      <span class="prop">onChannelSelect</span>={(name) =&gt; console.log(<span class="str">`Selected: ${name}`</span>)}
+      onChannelSelect={(name) =&gt; console.log(<span class="str">`Selected: ${name}`</span>)}
     /&gt;
   );
 }
 
 <span class="cm">// Option 2: Hook for custom UI</span>
-<span class="kw">function</span> <span class="fn">CustomChannelList</span>() {
-  <span class="kw">const</span> { channels, loading, error, refetch } = <span class="fn">useChannels</span>();
+<span class="kw">function</span> <span class="ty">CustomChannelList</span>() {
+  <span class="kw">const</span> { channels, loading, error, joinChannel, leaveChannel } = useChannels();
 
-  <span class="kw">if</span> (loading) <span class="kw">return</span> &lt;p&gt;Loading...&lt;/p&gt;;
-  <span class="kw">if</span> (error) <span class="kw">return</span> &lt;p&gt;Error: {error.message}&lt;/p&gt;;
+  <span class="kw">if</span> (loading) <span class="kw">return</span> &lt;p&gt;<span class="ty">Loading</span>...&lt;/p&gt;;
+  <span class="kw">if</span> (error) <span class="kw">return</span> &lt;p&gt;<span class="ty">Error</span>: {error.message}&lt;/p&gt;;
 
   <span class="kw">return</span> (
     &lt;ul&gt;
       {channels.map(ch =&gt; (
-        &lt;li key={ch.stream_id}&gt;#{ch.name}&lt;/li&gt;
+        &lt;li key={ch.stream_id}&gt;
+          #{ch.name}
+          <span class="cm">{/* isMember: only members get the channel's messages live */}</span>
+          {ch.isMember === <span class="kw">false</span> &amp;&amp; &lt;button onClick={() =&gt; joinChannel(ch.name)}&gt;<span class="ty">Join</span>&lt;/button&gt;}
+          {ch.isMember === <span class="kw">true</span> &amp;&amp; &lt;button onClick={() =&gt; leaveChannel(ch.name)}&gt;<span class="ty">Leave</span>&lt;/button&gt;}
+        &lt;/li&gt;
       ))}
     &lt;/ul&gt;
   );
@@ -229,18 +243,39 @@
 chat = <span class="ty">WibechatChat</span>()  <span class="cm"># uses WIBECHAT_CHAT_API_KEY</span>
 
 <span class="cm"># List all channels</span>
-<span class="kw">for</span> s <span class="kw">in</span> chat.<span class="fn">get_streams</span>():
-    <span class="fn">print</span>(<span class="kw">f</span><span class="str">"#{s.name} (id={s.id}) — {s.description}"</span>)
+<span class="kw">for</span> s <span class="kw">in</span> chat.get_streams():
+    print(f<span class="str">"#{s.name} (id={s.id}) — {s.description}"</span>)
 
-<span class="cm"># Create a channel</span>
-chat.<span class="fn">create_channel</span>(name=<span class="str">"engineering"</span>, description=<span class="str">"Engineering team"</span>)</code></pre>
+<span class="cm"># Create a channel with its members. Only a member gets its messages live.</span>
+chat.create_channel(
+    name=<span class="str">"engineering"</span>,
+    description=<span class="str">"Engineering team"</span>,
+    members=[<span class="str">"alice@example.com"</span>],
+)
+
+<span class="cm"># Add, remove and list members later</span>
+chat.add_channel_members(<span class="str">"engineering"</span>, [<span class="str">"bob@example.com"</span>])
+chat.remove_channel_members(<span class="str">"engineering"</span>, <span class="str">"bob@example.com"</span>)
+members = chat.get_channel_members(<span class="str">"engineering"</span>)
+<span class="cm"># [{"user_id": 9, "email": "alice@example.com", "full_name": "Alice"}]</span></code></pre>
 </div>
 </div>
 <div class="tab-content" data-platform="javascript" data-group="chat-channels">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> <span class="var">channels</span> = <span class="kw">await</span> <span class="var">client</span>.chat.<span class="fn">getChannels</span>();
-<span class="var">channels</span>.<span class="fn">forEach</span>(ch =&gt; console.<span class="fn">log</span>(<span class="str">`#${ch.name}`</span>));</code></pre>
+<pre><code><span class="cm">// On your server, with your chat key</span>
+<span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();
+channels.forEach(ch =&gt; console.log(<span class="str">`#${ch.name}`</span>));
+
+<span class="kw">await</span> client.chat.createChannel({ name: <span class="str">'engineering'</span>, description: <span class="str">'Engineering team'</span> });
+<span class="kw">await</span> client.chat.addChannelMembers(<span class="str">'engineering'</span>, [<span class="str">'alice@example.com'</span>]);
+<span class="kw">await</span> client.chat.removeChannelMembers(<span class="str">'engineering'</span>, [<span class="str">'alice@example.com'</span>]);
+<span class="kw">const</span> members = <span class="kw">await</span> client.chat.getChannelMembers(<span class="str">'engineering'</span>); <span class="cm">// [{ email, full_name }]</span>
+
+<span class="cm">// In a user's app, signed in with createUserClient(login)</span>
+<span class="kw">const</span> mine = <span class="kw">await</span> userClient.chat.getChannels();   <span class="cm">// each has is_member: true | false</span>
+<span class="kw">await</span> userClient.chat.joinChannel(<span class="str">'engineering'</span>);   <span class="cm">// public channels</span>
+<span class="kw">await</span> userClient.chat.leaveChannel(<span class="str">'engineering'</span>);</code></pre>
 </div>
 </div>
 
@@ -305,12 +340,39 @@ chat.<span class="fn">create_channel</span>(name=<span class="str">"engineering"
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># List channels</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+
+<span class="cm"># Create a channel with its members</span>
+curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"name":"engineering","members":["alice@example.com"]}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+
+<span class="cm"># Add members to a channel (DELETE with the same body removes them)</span>
+curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"channel":"engineering","emails":["bob@example.com"]}'</span> \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
 </div>
 </div>
 
 <h3 class="section-subtitle" id="chat-messages">Messages</h3>
 <p>Fetch message history with infinite scroll and send new messages using the <code>useMessages</code> hook.</p>
+<p>What a message looks like:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Field</th><th>Channel message</th><th>1-to-1 or group message</th></tr></thead>
+  <tbody>
+    <tr><td><code>type</code></td><td><code>"stream"</code></td><td><code>"private"</code></td></tr>
+    <tr><td><code>display_recipient</code></td><td>The channel name (a string)</td><td>The people in the conversation: a list of <code>{ id, email, full_name }</code></td></tr>
+    <tr><td><code>subject</code></td><td>The topic</td><td>Empty</td></tr>
+    <tr><td><code>content</code></td><td>Formatted HTML. Emoji are real characters (<code>👍</code>), so you can show the HTML as it is</td><td>The same</td></tr>
+  </tbody>
+</table>
+</div>
+<p>You <strong>send</strong> a 1-to-1 or group message with <code>type: "direct"</code>; the message you <strong>receive</strong> has <code>type: "private"</code>.</p>
 
 <div class="platform-tabs-wrapper" data-tab-group="chat-messages">
 <div class="platform-tabs">
@@ -334,38 +396,50 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <div class="tab-content active" data-platform="react" data-group="chat-messages">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">components/Messages.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="fn">useMessages</span>, <span class="ty">MessageList</span>, <span class="ty">MessageInput</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="kw">import</span> { useMessages, <span class="ty">MessageList</span>, <span class="ty">MessageInput</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
-<span class="cm">// Option 1: Pre-built components</span>
-<span class="kw">function</span> <span class="fn">ChatView</span>({ channel }) {
+<span class="cm">// Option 1: Pre-built components. Give both the same useMessages() result,</span>
+<span class="cm">// so what the input sends shows in the list at once.</span>
+<span class="kw">function</span> <span class="ty">ChatView</span>({ channel }) {
+  <span class="kw">const</span> chat = useMessages({ channel });
   <span class="kw">return</span> (
     &lt;div&gt;
-      &lt;<span class="ty">MessageList</span> <span class="prop">channel</span>={channel} /&gt;
-      &lt;<span class="ty">MessageInput</span> <span class="prop">channel</span>={channel} <span class="prop">placeholder</span>=<span class="str">"Type a message..."</span> /&gt;
+      &lt;<span class="ty">MessageList</span> channel={channel} controller={chat} ownOnRight /&gt;
+      &lt;<span class="ty">MessageInput</span>
+        channel={channel}
+        onSend={chat.sendMessage}
+        onSendFile={chat.sendFile}
+        voiceMessages
+        placeholder=<span class="str">"Type a message..."</span>
+      /&gt;
     &lt;/div&gt;
   );
 }
 
 <span class="cm">// Option 2: Hook for custom UI</span>
-<span class="kw">function</span> <span class="fn">CustomMessages</span>({ channel }) {
+<span class="kw">function</span> <span class="ty">CustomMessages</span>({ channel }) {
   <span class="kw">const</span> {
     messages, loading, hasMore,
-    <span class="fn">loadMore</span>, <span class="fn">sendMessage</span>,
-  } = <span class="fn">useMessages</span>({ channel, pageSize: <span class="num">50</span> });
+    loadMore, sendMessage, retry,
+  } = useMessages({ channel, pageSize: 50 });
 
   <span class="kw">return</span> (
     &lt;div&gt;
-      {hasMore &amp;&amp; &lt;button onClick={<span class="fn">loadMore</span>}&gt;Load older&lt;/button&gt;}
+      {hasMore &amp;&amp; &lt;button onClick={loadMore}&gt;<span class="ty">Load</span> older&lt;/button&gt;}
       {messages.map(msg =&gt; (
-        &lt;div key={msg.id}&gt;
-          &lt;strong&gt;{msg.sender_full_name}&lt;/strong&gt;: {msg.content}
+        &lt;div key={msg.localId ?? msg.id} style={{ opacity: msg.pending ? 0.6 : 1 }}&gt;
+          &lt;strong&gt;{msg.sender_full_name}&lt;/strong&gt;:{<span class="str">' '</span>}
+          <span class="cm">{/* content is HTML */}</span>
+          &lt;span dangerouslySetInnerHTML={{ __html: msg.content }} /&gt;
+          {msg.failed &amp;&amp; &lt;button onClick={() =&gt; retry(msg.localId)}&gt;<span class="ty">Not</span> sent. <span class="ty">Try</span> again&lt;/button&gt;}
         &lt;/div&gt;
       ))}
-      &lt;button onClick={() =&gt; <span class="fn">sendMessage</span>(<span class="str">'Hello!'</span>)}&gt;Send&lt;/button&gt;
+      &lt;button onClick={() =&gt; sendMessage(<span class="str">'Hello!'</span>)}&gt;<span class="ty">Send</span>&lt;/button&gt;
     &lt;/div&gt;
   );
 }</code></pre>
 </div>
+<p>For a 1-to-1 conversation give <code>with</code> (the other person's email) instead of <code>channel</code>; for a group give several emails: <code>useMessages({ with: ['bob@example.com', 'carol@example.com'] })</code>.</p>
 </div>
 <div class="tab-content" data-platform="python" data-group="chat-messages">
 <div class="fw-switch" role="group" aria-label="Python framework">
@@ -498,7 +572,7 @@ curl -X POST \
 <ol>
 <li>When someone signs up in your app, create them: <code>POST /api/gateway/chat/users/</code>.</li>
 <li>When they sign in, get their chat login: <code>POST /api/gateway/chat/users/token/</code> returns <code>email</code>, <code>api_key</code> and <code>server_url</code>.</li>
-<li>Pass these to the user's app. It uses chat as that user at <code>server_url</code>.</li>
+<li>Pass <code>email</code> and <code>api_key</code> to the user's app. It signs in with them and uses chat as that user. <code>server_url</code> is the address of the chat server; the React, JavaScript and Flutter packages do not need it.</li>
 </ol>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Python (wibechat 0.12.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -508,7 +582,7 @@ chat = <span class="fn">WibechatChat</span>()  <span class="cm"># reads WIBECHAT
 
 chat.<span class="fn">create_user</span>(email=<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha"</span>)   <span class="cm"># once, at sign-up</span>
 login = chat.<span class="fn">get_user_login</span>(<span class="str">"asha@example.com"</span>)
-<span class="cm"># {"email": ..., "api_key": ..., "server_url": ...}  -> return this to the user's app</span>
+<span class="cm"># {"email": ..., "api_key": ..., "server_url": ...}  -> return email and api_key to the user's app</span>
 
 asha = chat.<span class="fn">as_user</span>(<span class="str">"asha@example.com"</span>)  <span class="cm"># or act as the user from your backend</span>
 asha.<span class="fn">send_message</span>(to=<span class="str">"general"</span>, topic=<span class="str">"hello"</span>, content=<span class="str">"Hi!"</span>)
@@ -523,7 +597,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 
 <span class="kw">await</span> client.chat.<span class="fn">createUser</span>({ email: <span class="str">'asha@example.com'</span>, full_name: <span class="str">'Asha'</span> });  <span class="cm">// once</span>
 <span class="kw">const</span> login = <span class="kw">await</span> client.chat.<span class="fn">getUserLogin</span>(<span class="str">'asha@example.com'</span>);
-<span class="cm">// { email, api_key, server_url }  -> return this to the user's app</span>
+<span class="cm">// { email, api_key, server_url }  -> return email and api_key to the user's app</span>
 
 <span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
 </div>
@@ -536,13 +610,15 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
   <thead><tr><th>Feature</th><th>How</th></tr></thead>
   <tbody>
     <tr><td>1-to-1 chat</td><td><code>sendMessage({ type: 'direct', to, user })</code>, <code>getMessages({ user, with })</code></td></tr>
+    <tr><td>Group chat without a channel</td><td>The same, with several emails: <code>to: 'bob@example.com,carol@example.com'</code>, <code>with: ['bob@example.com', 'carol@example.com']</code>. Everyone in it gets the messages live</td></tr>
+    <tr><td>Channels</td><td>Only members get a channel's messages live. On your server: <code>addChannelMembers(name, emails)</code>. In the app: <code>joinChannel(name)</code> (public channels); <code>getChannels()</code> gives <code>is_member</code></td></tr>
     <tr><td>Conversation list with unread counts</td><td><code>getConversations({ user })</code></td></tr>
-    <tr><td>Sent and read ticks</td><td>Sent: the message has an <code>id</code>. Read: <code>getReadBy(id, { user })</code> is not empty. Mark read with <code>markRead()</code></td></tr>
+    <tr><td>Sent and read ticks</td><td>Sent: the message has an <code>id</code>. Read: <code>getReadBy(id, { user })</code> is not empty. Mark read with <code>markRead()</code>. Read checks have their own allowance, see below</td></tr>
     <tr><td>"Typing…"</td><td><code>setTyping()</code> to send; the <code>typing</code> event to show</td></tr>
     <tr><td>Online / offline</td><td><code>setPresence()</code> about once a minute; <code>getPresence()</code> and the <code>presence</code> event to show</td></tr>
     <tr><td>Photos, videos, files</td><td><code>uploadFile(file, name, { user })</code>, then send <code>[name](uri)</code> as the message</td></tr>
     <tr><td>Voice messages</td><td>Record audio in your app, then the same as a file</td></tr>
-    <tr><td>Edit and delete</td><td><code>editMessage()</code>, <code>deleteMessage()</code>; the others get <code>update_message</code> / <code>delete_message</code></td></tr>
+    <tr><td>Edit and delete</td><td><code>editMessage()</code>, <code>deleteMessage()</code>; the others get <code>update_message</code> (with <code>edited: true</code> and <code>edit_timestamp</code>, to show "edited") / <code>delete_message</code></td></tr>
     <tr><td>Emoji reactions</td><td><code>addReaction()</code>, <code>removeReaction()</code>; the <code>reaction</code> event</td></tr>
     <tr><td>Messages arriving live</td><td><code>createUserEvents(login)</code> in the user's app</td></tr>
   </tbody>
@@ -550,7 +626,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 </div>
 <p><strong>On your server</strong> (JavaScript method names shown; Python and REST have the same actions):</p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.3.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript / Node.js (@wibechat/core 1.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
 
 <span class="kw">const</span> chat = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
@@ -582,10 +658,13 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 <span class="cm">// 7. Edit, delete, react</span>
 <span class="kw">await</span> chat.editMessage(id, { content: <span class="str">'Hi Bob 👋'</span>, user: me });
 <span class="kw">await</span> chat.addReaction(id, <span class="str">'thumbs_up'</span>, { user: other });
-<span class="kw">await</span> chat.deleteMessage(id, { user: me });</code></pre>
+<span class="kw">await</span> chat.deleteMessage(id, { user: me });
+
+<span class="cm">// 8. Channels: add the people who should get its messages live</span>
+<span class="kw">await</span> chat.addChannelMembers(<span class="str">'general'</span>, [me, other]);</code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">Python (wibechat 0.13.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">Python (wibechat 0.15.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat
 
 chat = WibechatChat()  <span class="cm"># reads WIBECHAT_CHAT_API_KEY</span>
@@ -606,9 +685,11 @@ chat.send_direct_message(to=other, content=f<span class="str">"[voice-note.webm]
 
 chat.edit_message(sent[<span class="str">"id"</span>], content=<span class="str">"Hi Bob 👋"</span>, user=me)
 chat.add_reaction(sent[<span class="str">"id"</span>], <span class="str">"thumbs_up"</span>, user=other)
-chat.delete_message(sent[<span class="str">"id"</span>], user=me)</code></pre>
+chat.delete_message(sent[<span class="str">"id"</span>], user=me)
+
+chat.add_channel_members(<span class="str">"general"</span>, [me, other])  <span class="cm"># only members get a channel's messages live</span></code></pre>
 </div>
-<p><strong>In the user's app</strong>, open their own live updates with the login from <a href="/api-reference/#ep-chat-users-token-post">Get a user's chat login</a>. This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.</p>
+<p><strong>In the user's app</strong>, open their own live updates with the login from <a href="/api-reference/#ep-chat-users-token-post">Get a user's chat login</a>. This stream carries the user's 1-to-1 and group messages, which the organization stream does not, and the messages of the channels the user is a member of. The login is that user's own; your chat key is never in the app.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the user's app)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserEvents } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -616,10 +697,10 @@ chat.delete_message(sent[<span class="str">"id"</span>], user=me)</code></pre>
 <span class="cm">// `login` comes from YOUR server: chat.getUserLogin('alice@example.com')</span>
 <span class="kw">const</span> events = createUserEvents(login);
 
-events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));        <span class="cm">// channels AND their 1-to-1 messages</span>
+events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));        <span class="cm">// 1-to-1, group, and channels they are a member of</span>
 events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender, e.payload.op));
 events.on(<span class="str">'presence'</span>, (e) =&gt; showOnline(e.payload.user_email, e.payload.presence.status));
-events.on(<span class="str">'update_message'</span>, (e) =&gt; replaceMessage(e.payload.message_id, e.payload.content));
+events.on(<span class="str">'update_message'</span>, (e) =&gt; replaceMessage(e.payload.message_id, e.payload.rendered_content)); <span class="cm">// e.payload.edited is true: show "edited"</span>
 events.on(<span class="str">'delete_message'</span>, (e) =&gt; removeMessage(e.payload.message_id));
 events.on(<span class="str">'reaction'</span>, (e) =&gt; showReaction(e.payload));
 events.on(<span class="str">'read'</span>, (e) =&gt; clearUnread(e.payload.message_ids));
@@ -630,12 +711,14 @@ events.connect();</code></pre>
 <p>Three things make the app feel right:</p>
 <ul>
 <li><strong>Show a sent message at once.</strong> Add it to the screen when the user presses Send, then replace it when <code>sendMessage</code> returns the <code>id</code>. Do not wait for the server first.</li>
-<li><strong>Read ticks are asked for, not pushed.</strong> The <code>read</code> event goes only to the reader. For the sender, call <code>getReadBy()</code> when the conversation is open (for example every few seconds for the newest message).</li>
+<li><strong>Read ticks are asked for, not pushed.</strong> The <code>read</code> event goes only to the reader. For the sender, call <code>getReadBy()</code> for the newest own message of the open conversation, and slow down by yourself: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. Read checks have their own allowance of 1,000 requests an hour per user, separate from all other requests, so they cannot lock a user out of chat. The React hook <code>useReadBy</code> does all of this for you.</li>
+<li><strong>Typing.</strong> Send <code>start</code> at most every few seconds while the user types, and <code>stop</code> after 5 seconds without a keystroke or when the message is sent. Hide the other person's "typing…" when they stop, when their message arrives, or 10 seconds after their last update.</li>
+<li><strong>Emoji are real characters.</strong> Message <code>content</code> is HTML with emoji as characters, in lists and in live updates, so show it as it is.</li>
 <li><strong>Calls ring in your app.</strong> WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.</li>
 </ul>
 
 <h3 class="section-subtitle" id="chat-in-app">Chat Inside Your App (React, JavaScript, Flutter)</h3>
-<p>An app in a browser or on a phone must never hold your <code>wb_chat_</code> key. Instead it signs in as <strong>one chat user</strong>, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.</p>
+<p>An app in a browser or on a phone must never hold your <code>wb_chat_</code> key. Instead it signs in as <strong>one chat user</strong>, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, joining public channels, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.</p>
 <div class="steps">
 <div class="step">
 <h4>Your backend hands out the login</h4>
@@ -660,7 +743,7 @@ def chat_login(request):
 </div>
 <div class="step">
 <h4>The app signs in with it</h4>
-<p><strong>React</strong> (<code>@wibechat/react</code> 2.1.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks <code>useConversations</code>, <code>useMessages</code>, <code>useTyping</code>, <code>useReadBy</code>, <code>usePresence</code>, <code>useFileUrl</code> and <code>useConnectionState</code>.</p>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.2.0 or later, with <code>@wibechat/core</code> 1.5.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
@@ -669,12 +752,40 @@ def chat_login(request):
 <span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> Chat({ login }) {      <span class="cm">// login = the reply of GET /chat/login</span>
   <span class="kw">return</span> (
     &lt;WibeChatProvider userLogin={login} colorScheme=<span class="str">"auto"</span>&gt;
-      &lt;ChatWindow /&gt;
+      &lt;ChatWindow height=<span class="str">"100vh"</span> /&gt;
     &lt;/WibeChatProvider&gt;
   );
 }</code></pre>
 </div>
-<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<p>For your own design use the hooks. Each one is described in the <a href="/sdk-reference/">SDK Reference</a>.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (your own screens)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> { conversations, totalUnread } = useConversations();
+<span class="kw">const</span> { channels, joinChannel } = useChannels();           <span class="cm">// channels[i].isMember</span>
+<span class="kw">const</span> chat = useMessages({ with: <span class="str">'bob@example.com'</span> });      <span class="cm">// or { channel: 'general' }</span>
+<span class="kw">const</span> { typingUsers, notifyTyping, stopTyping } = useTyping({ with: <span class="str">'bob@example.com'</span> });
+<span class="kw">const</span> { isRead } = useReadBy(lastOwnMessageId);             <span class="cm">// read tick for a message you sent</span>
+<span class="kw">const</span> { presences } = usePresence();
+<span class="kw">const</span> state = useConnectionState();                         <span class="cm">// 'connected' | 'reconnecting' | ...</span>
+<span class="kw">const</span> { url } = useFileUrl(<span class="str">'/user_uploads/…/voice-note.webm'</span>);
+<span class="kw">const</span> { currentUser, currentUserId } = useWibeChat();       <span class="cm">// who is signed in</span>
+
+<span class="kw">await</span> chat.sendMessage(<span class="str">'Hi Bob!'</span>);     <span class="cm">// shows at once</span>
+<span class="kw">await</span> chat.sendFile(file);             <span class="cm">// photo, document or recorded voice message: shows at once</span>
+<span class="kw">await</span> chat.addReaction(id, <span class="str">'thumbs_up'</span>);
+<span class="kw">await</span> chat.editMessage(id, <span class="str">'Hi Bob 👋'</span>);
+<span class="kw">await</span> chat.deleteMessage(id);</code></pre>
+</div>
+<ul>
+<li><strong>Sent messages show at once.</strong> <code>sendMessage</code> adds the message as <code>pending</code>; if it fails it becomes <code>failed</code> and <code>retry(localId)</code> sends it again. A message sent while the conversation is still loading is kept.</li>
+<li><strong>Files show at once too.</strong> <code>sendFile(file)</code> adds a <code>pending</code> message with <code>localFile</code> (<code>name</code>, <code>size</code>, <code>type</code>, <code>previewUrl</code> for images, <code>uploading</code>) while it uploads. If the upload or the send fails the message becomes <code>failed</code>, and <code>retry</code> works for it.</li>
+<li><strong>Emoji are characters.</strong> <code>content</code> is HTML with emoji as real characters. <code>renderEmoji(html)</code> is there for HTML from other places.</li>
+<li><strong>Typing.</strong> Call <code>notifyTyping()</code> on every keystroke: it tells the others at most every 4 seconds and stops by itself after 5 seconds. <code>typingUsers</code> forgets someone when they stop, when their message arrives, or 10 seconds after their last update.</li>
+<li><strong>Read ticks.</strong> <code>useReadBy(id)</code> asks at once, then every 10 seconds for the first minute, every 30 seconds after that and every 60 seconds once five minutes have passed, and stops when the message is read. <code>isRead</code> is <code>false</code> at once when you give it another message. Watch only the newest own message of the open conversation.</li>
+<li><strong>Channels.</strong> <code>useChannels()</code> gives <code>isMember</code> for each channel and <code>joinChannel(name)</code> / <code>leaveChannel(name)</code>. The user gets a channel's messages live only after joining.</li>
+<li><strong>After reconnecting</strong>, call <code>chat.refetch()</code>: it loads the newest page again and keeps messages that are still being sent.</li>
+</ul>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -698,7 +809,11 @@ client.connectRealTime();
 
 client.events.on(<span class="str">'message'</span>, (e) =&gt; showMessage(e.payload.message));
 client.events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender, e.payload.op));
-client.events.onStateChange((state) =&gt; showConnection(state));</code></pre>
+client.events.onStateChange((state) =&gt; showConnection(state));
+
+<span class="cm">// Channels: the user gets a channel's messages live only as a member</span>
+<span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
+<span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
 <p><strong>Flutter</strong> (<code>wibechat_flutter</code> 0.3.0 or later).</p>
 <div class="code-block standalone">
@@ -729,7 +844,7 @@ chat.connectionState.addListener(showConnection);
 </div>
 </div>
 </div>
-<p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="/api-reference/">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour.</p>
+<p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="/api-reference/">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (<code>read-by</code>). See <a href="/api-reference/#rate-limits">Rate limits</a>.</p>
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="/api-reference/#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
@@ -885,28 +1000,24 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <h3 class="section-subtitle" id="chat-file-uploads">File Uploads</h3>
 <p>Upload files and include them in messages. Each file can be up to <strong>100 MB</strong>; a larger file is refused with <code>413</code>.</p>
 
+<p>In React, <code>sendFile</code> of <code>useMessages()</code> uploads a file and sends it. The file shows in the list at once, marked as uploading; if it fails, the message is marked failed and <code>retry</code> sends it again.</p>
+
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/FileUpload.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { <span class="fn">useChat</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+<pre><code><span class="kw">import</span> { useMessages } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
-<span class="kw">function</span> <span class="fn">FileUploader</span>() {
-  <span class="kw">const</span> client = <span class="fn">useChat</span>();  <span class="cm">// returns the WibeChatClient instance</span>
+<span class="kw">function</span> <span class="ty">FileUploader</span>() {
+  <span class="kw">const</span> chat = useMessages({ with: <span class="str">'bob@example.com'</span> });  <span class="cm">// or { channel: 'general' }</span>
 
-  <span class="kw">const</span> <span class="fn">handleUpload</span> = <span class="kw">async</span> (file) =&gt; {
-    <span class="cm">// Upload a file</span>
-    <span class="kw">const</span> { uri } = <span class="kw">await</span> client.chat.<span class="fn">uploadFile</span>(file);
+  <span class="cm">// A photo, a document or a recorded voice message (a File or a Blob)</span>
+  <span class="kw">const</span> handleUpload = (file) =&gt; chat.sendFile(file).<span class="kw">catch</span>(() =&gt; {
+    <span class="cm">// the message is now `failed`: offer chat.retry(message.localId)</span>
+  });
 
-    <span class="cm">// Send a message with the file link</span>
-    <span class="kw">await</span> client.chat.<span class="fn">sendMessage</span>({
-      to: <span class="str">'general'</span>,
-      content: <span class="str">`Shared a file: [${file.name}](${uri})`</span>,
-      topic: <span class="str">'files'</span>,
-    });
-  };
-
-  <span class="kw">return</span> &lt;input type=<span class="str">"file"</span> onChange={e =&gt; <span class="fn">handleUpload</span>(e.target.files[<span class="num">0</span>])} /&gt;;
+  <span class="kw">return</span> &lt;input <span class="kw">type</span>=<span class="str">"file"</span> onChange={e =&gt; handleUpload(e.target.files[0])} /&gt;;
 }</code></pre>
 </div>
+<p>The ready-made <code>&lt;MessageInput&gt;</code> has an attach button, and with <code>voiceMessages</code> a record button. Without React, upload first and then send the link as the message: <code>uploadFile(file, name)</code> returns <code>{ uri }</code>; send <code>[name](uri)</code>.</p>
 
 <div class="page-nav">
   <a href="/ai/" class="page-nav-btn prev">
@@ -983,6 +1094,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

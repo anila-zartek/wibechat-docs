@@ -8,7 +8,7 @@
 <meta name="description" content="Subscribe to live events via Server-Sent Events (SSE) for messages, typing indicators, presence changes, and more.">
 <link rel="canonical" href="https://developer.wibechat.com/realtime/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="realtime">
@@ -150,24 +150,35 @@
 <p class="section-desc">Subscribe to live events via Server-Sent Events (SSE) for messages, typing indicators, presence changes, and more.</p>
 
 <h3 class="section-subtitle" id="realtime-connecting">Connecting</h3>
-<p>Enable real-time events either via the provider prop or manually via the client.</p>
+<p>There are two kinds of live stream. Use the user's own stream in an app, and the organization's stream only on your server.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Stream</th><th>Opened with</th><th>Where</th><th>What it carries</th></tr></thead>
+  <tbody>
+    <tr><td>A user's own stream</td><td>That user's <a href="/chat/#chat-in-app">chat login</a>: <code>userLogin</code>, <code>createUserClient(login)</code> or <code>?email=&amp;user_key=</code></td><td>In the user's app</td><td>The user's 1-to-1 and group messages, the messages of the channels they are a <strong>member</strong> of, typing, presence, reactions, edits, deletes and their own <code>read</code> updates</td></tr>
+    <tr><td>The organization's stream</td><td>Your chat key: <code>new WibeChatClient({ apiKey })</code> or <code>?api_key=</code></td><td>On your server only</td><td>Channel messages and events of your organization. It does not carry users' 1-to-1 messages</td></tr>
+  </tbody>
+</table>
+</div>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// Option 1, in the browser: via the provider (connects on mount). Requests go</span>
-<span class="cm">// through your own /api/gateway route, which adds the key (see the Quick Start).</span>
-&lt;<span class="ty">WibeChatProvider</span>
-  <span class="prop">apiKey</span>=<span class="str">"wb_proxy"</span>
-  <span class="prop">baseUrl</span>={window.location.origin}
-  <span class="prop">connectRealTime</span>={<span class="kw">true</span>}
-&gt;
+<pre><code><span class="cm">// Option 1, in a React app: the provider connects on mount when it has userLogin.</span>
+<span class="cm">// `login` is the signed-in user's chat login, from your own backend.</span>
+&lt;<span class="ty">WibeChatProvider</span> userLogin={login}&gt;
   {children}
 &lt;/<span class="ty">WibeChatProvider</span>&gt;
 
-<span class="cm">// Option 2, on your server (Node.js): the core client with your chat key</span>
+<span class="cm">// Option 2, in any JavaScript app: a client for one user</span>
+<span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+<span class="kw">const</span> client = createUserClient(login);
+client.connectRealTime();
+
+<span class="cm">// Option 3, on your server (Node.js): the core client with your chat key</span>
 <span class="kw">const</span> client = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
-client.<span class="fn">connectRealTime</span>();</code></pre>
+client.connectRealTime();</code></pre>
 </div>
+<p>The first event of every stream is <code>connected</code>. After that, events arrive as they happen, and a <code>heartbeat</code> about every 30 seconds keeps the stream open. Without an SDK, see <a href="/api-reference/#ep-events-stream-get">the event stream endpoint</a>.</p>
 
 <h3 class="section-subtitle" id="realtime-event-types">Event Types</h3>
 <p>Subscribe to specific event types using <code>client.events.on()</code>. Each subscription returns an unsubscribe function.</p>
@@ -176,16 +187,17 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 <table>
   <thead><tr><th>Event</th><th>Payload</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received. <code>content</code> is formatted HTML, the same as in the message list, so show both the same way</td></tr>
-    <tr><td><code>update_message</code></td><td><code>{ message_id, content?, subject? }</code></td><td>Message edited</td></tr>
+    <tr><td><code>connected</code></td><td><code>{ org }</code></td><td>The first event of a stream, once it is open. <code>org</code> is your organization's short name</td></tr>
+    <tr><td><code>message</code></td><td><code>{ message: Message }</code></td><td>New message received. <code>content</code> is formatted HTML with emoji as real characters, the same as in the message list, so show both the same way. A 1-to-1 or group message has <code>type: "private"</code> and <code>display_recipient</code> as a list of people; a channel message has <code>type: "stream"</code> and the channel name</td></tr>
+    <tr><td><code>update_message</code></td><td><code>{ message_id, content?, rendered_content?, subject?, edited, edit_timestamp }</code></td><td>Message edited. <code>content</code> is the new text as typed, <code>rendered_content</code> the new HTML to show. <code>edited</code> is <code>true</code> and <code>edit_timestamp</code> is when (Unix seconds), so you can show "edited"</td></tr>
     <tr><td><code>delete_message</code></td><td><code>{ message_id, message_type }</code></td><td>Message deleted</td></tr>
-    <tr><td><code>read</code></td><td><code>{ op: 'add'|'remove', message_ids }</code></td><td>This user's messages marked read. Only on a <a href="/chat/#chat-app">user's own stream</a></td></tr>
-    <tr><td><code>typing</code></td><td><code>{ op: 'start'|'stop', sender: { user_id, email } }</code></td><td>Typing indicator</td></tr>
-    <tr><td><code>presence</code></td><td><code>{ user_email, presence: { status, timestamp } }</code></td><td>User online/idle/offline</td></tr>
+    <tr><td><code>read</code></td><td><code>{ op: 'add'|'remove', message_ids }</code></td><td>This user's messages marked read (or unread). Only on a <a href="/chat/#chat-app">user's own stream</a>, and it goes to the reader, not to the sender</td></tr>
+    <tr><td><code>typing</code></td><td><code>{ op: 'start'|'stop', sender: { user_id, email }, message_type: 'direct'|'channel', recipients?, channel_id?, topic? }</code></td><td>Typing indicator. For <code>direct</code>, <code>recipients</code> is the emails in the conversation; for <code>channel</code>, <code>channel_id</code> and <code>topic</code> say where</td></tr>
+    <tr><td><code>presence</code></td><td><code>{ user_email, presence: { status, timestamp } }</code></td><td>User online/idle/offline (<code>active</code>, <code>idle</code>, <code>offline</code>)</td></tr>
     <tr><td><code>channel_created</code></td><td><code>{ channel: { stream_id, name, description } }</code></td><td>New channel created</td></tr>
     <tr><td><code>channel_deleted</code></td><td><code>{ channel: { stream_id, name, description } }</code></td><td>Channel deleted</td></tr>
-    <tr><td><code>reaction</code></td><td><code>{ op: 'add'|'remove', message_id, emoji_name, user_id }</code></td><td>Reaction added/removed</td></tr>
-    <tr><td><code>heartbeat</code></td><td><code>{}</code></td><td>Keep-alive signal</td></tr>
+    <tr><td><code>reaction</code></td><td><code>{ op: 'add'|'remove', message_id, emoji_name, emoji_code, user_id }</code></td><td>Reaction added/removed. It carries the <code>user_id</code> of who reacted, not their email</td></tr>
+    <tr><td><code>heartbeat</code></td><td><code>{}</code></td><td>Keep-alive signal, about every 30 seconds</td></tr>
   </tbody>
 </table>
 </div>
@@ -364,6 +376,6 @@ client.<span class="fn">connectRealTime</span>();</code></pre>
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

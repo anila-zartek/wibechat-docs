@@ -62,11 +62,11 @@ The [WibeChat Admin Portal](https://dashboard.wibechat.com) shows a key for each
 
 Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. New integrations should use the `wb_call_` call key.
 
-> **One client per key:** A `WibeChatClient` or `WibeChatProvider` holds one key. To use chat and calling in the same app, create one for each: for example, a provider with your chat key around chat components and another with your call key around `CallButton`.
+> **One client per key:** A `WibeChatClient` holds one key. To use chat and calling, create one client for each key, on your server. In the browser, `WibeChatProvider` does not take a key: it takes the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app) (`userLogin`).
 
 ## Python SDK
 
-The Python SDK (`pip install "wibechat>=0.11.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+The Python SDK (`pip install "wibechat>=0.15.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
 
 ## Using the API Key
 
@@ -74,7 +74,7 @@ All requests to the WibeChat gateway require the API key in the `Authorization` 
 
 **React**
 
-Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the [Quick Start](https://developer.wibechat.com/quickstart/) for a chat route and a call token route.
+Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the [Quick Start](https://developer.wibechat.com/quickstart/) for a chat login route and a call token route.
 
 `app/api/channels/route.ts`:
 

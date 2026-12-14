@@ -4,7 +4,7 @@
     "title": "WibeChat REST API",
     "version": "1.0.0",
     "summary": "Chat and audio/video calls for your app.",
-    "description": "The WibeChat gateway API. Every request sends one of your organization's API keys as `Authorization: Bearer <key>`:\n\n- the **chat key** (`wb_chat_...`) for `/org/`, `/chat/...` and the event stream;\n- the **call key** (`wb_call_...`) for `/org/` and `/calls/...`. One call key covers audio and video.\n\nKeep keys on your server: never put them in a browser or mobile app. Get them from the dashboard (https://dashboard.wibechat.com → Profile → API Credentials).\n\nLimit: 1,000 requests an hour per key. Errors are JSON; see https://developer.wibechat.com/api-reference/#errors.",
+    "description": "The WibeChat gateway API. Every request sends one of your organization's API keys as `Authorization: Bearer <key>`:\n\n- the **chat key** (`wb_chat_...`) for `/org/`, `/chat/...` and the event stream;\n- the **call key** (`wb_call_...`) for `/org/` and `/calls/...`. One call key covers audio and video.\n\nKeep keys on your server: never put them in a browser or mobile app. Get them from the dashboard (https://dashboard.wibechat.com → Profile → API Credentials).\n\nLimit: 1,000 requests an hour per key and per signed-in user; `GET /chat/messages/{id}/read-by/` has its own, separate 1,000 an hour. The hour is a sliding window (the last 60 minutes), so a 429 can last up to an hour. Errors are JSON; see https://developer.wibechat.com/api-reference/#errors.",
     "contact": {
       "name": "WibeChat",
       "url": "https://developer.wibechat.com"
@@ -124,7 +124,8 @@
                       "stream_id": 1,
                       "name": "general",
                       "description": "General discussion",
-                      "invite_only": false
+                      "invite_only": false,
+                      "is_member": true
                     }
                   ]
                 }
@@ -143,7 +144,8 @@
           "502": {
             "$ref": "#/components/responses/ChatError"
           }
-        }
+        },
+        "description": "The organization's channels. With a user sign-in each channel has `is_member`. Only a member receives a channel's messages live."
       },
       "post": {
         "tags": [
@@ -161,7 +163,11 @@
               "example": {
                 "name": "engineering",
                 "description": "Engineering team discussions",
-                "is_private": false
+                "is_private": false,
+                "members": [
+                  "alice@example.com",
+                  "bob@example.com"
+                ]
               }
             }
           }
@@ -200,6 +206,199 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        },
+        "description": "Create a channel. Give `members` to add chat users to it at once: only a member receives its messages live."
+      }
+    },
+    "/chat/channels/members/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listChannelMembers",
+        "summary": "List a channel's members",
+        "description": "Who is in a channel. Only a member receives the channel's messages live. Also accepts a user sign-in.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "userSignIn": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "description": "The channel's name."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "members"
+                  ],
+                  "properties": {
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelMember"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "members": [
+                    {
+                      "user_id": 9,
+                      "email": "alice@example.com",
+                      "full_name": "Alice"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "A user sign-in sent `emails`, or the chat server refused the change (for example a user joining a private channel)"
+          },
+          "404": {
+            "description": "No such channel or chat user"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "addChannelMembers",
+        "summary": "Add members to a channel, or join it",
+        "description": "With the organization's chat key: adds the chat users in `emails`. With a user sign-in and no `emails`: that user joins the channel (public channels only).",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "userSignIn": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelMembers"
+              },
+              "example": {
+                "channel": "engineering",
+                "emails": [
+                  "alice@example.com",
+                  "bob@example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "A user sign-in sent `emails`, or the chat server refused the change (for example a user joining a private channel)"
+          },
+          "404": {
+            "description": "No such channel or chat user"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "removeChannelMembers",
+        "summary": "Remove members from a channel, or leave it",
+        "description": "With the organization's chat key: removes the chat users in `emails`. With a user sign-in and no `emails`: that user leaves the channel. The fields go in the JSON body.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "userSignIn": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelMembers"
+              },
+              "example": {
+                "channel": "engineering",
+                "emails": [
+                  "alice@example.com",
+                  "bob@example.com"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "A user sign-in sent `emails`, or the chat server refused the change (for example a user joining a private channel)"
+          },
+          "404": {
+            "description": "No such channel or chat user"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -919,7 +1118,7 @@
         ],
         "operationId": "streamEvents",
         "summary": "Real-time events (Server-Sent Events)",
-        "description": "A Server-Sent Events stream of new messages, typing, presence and more. Browsers' EventSource cannot send headers, so this endpoint takes the chat key in the `api_key` query parameter: open it from your server, or through a route on your server that adds the key. Each event is JSON with `type` and `payload`; see https://developer.wibechat.com/realtime/.",
+        "description": "A Server-Sent Events stream of live updates. Browsers' EventSource cannot send headers, so the sign-in goes in the address. Two forms: `?email=&user_key=` is one chat user's own stream, for that user's app (their 1-to-1 and group messages, the channels they are a member of, typing, presence, reactions, edits, deletes and read updates); `?api_key=` is the organization's stream, for your server only. Each event is JSON with `type` and `payload`. The first is `connected`; `heartbeat` follows about every 30 seconds. Other types: message, update_message (with `edited` and `edit_timestamp`), delete_message, read, typing, presence, reaction, channel_created, channel_deleted. See https://developer.wibechat.com/realtime/.",
         "security": [
           {
             "apiKeyQuery": []
@@ -963,15 +1162,15 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "data: {\"type\": \"message\", \"payload\": {\"id\": 12346, \"content\": \"Hello\"}}\n\n"
+                "example": "data: {\"type\": \"connected\", \"payload\": {\"org\": \"acme-corp\"}}\n\ndata: {\"type\": \"message\", \"payload\": {\"message\": {\"id\": 12346, \"type\": \"private\", \"display_recipient\": [{\"id\": 42, \"email\": \"alice@example.com\", \"full_name\": \"Alice\"}, {\"id\": 9, \"email\": \"bob@example.com\", \"full_name\": \"Bob\"}], \"content\": \"<p>Hello 👍</p>\", \"sender_email\": \"bob@example.com\", \"timestamp\": 1765380000}}}\n\ndata: {\"type\": \"update_message\", \"payload\": {\"message_id\": 12346, \"content\": \"Hello!\", \"rendered_content\": \"<p>Hello!</p>\", \"subject\": null, \"edited\": true, \"edit_timestamp\": 1765380300}}\n\n"
               }
             }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
+          "503": {
+            "description": "The chat workspace is still being set up"
           }
         }
       }
@@ -1653,7 +1852,7 @@
         ],
         "operationId": "getMessageReadBy",
         "summary": "Who has read a message",
-        "description": "The people who have read a message, for read ticks. Ask as the sender.",
+        "description": "The people who have read a message, for read ticks. Ask as the sender. This endpoint has its own allowance of 1,000 requests an hour per user (or key), separate from the limit for all other requests.",
         "parameters": [
           {
             "name": "id",
@@ -2046,6 +2245,10 @@
           "invite_only": {
             "type": "boolean",
             "description": "True for a private channel."
+          },
+          "is_member": {
+            "type": "boolean",
+            "description": "With a user sign-in only: whether that user is a member of the channel. Only a member receives a channel's messages live."
           }
         },
         "additionalProperties": true
@@ -2067,6 +2270,15 @@
           "is_private": {
             "type": "boolean",
             "default": false
+          },
+          "members": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Chat users to add to the new channel. Only members get its messages live."
           }
         }
       },
@@ -2095,10 +2307,11 @@
             "enum": [
               "stream",
               "private"
-            ]
+            ],
+            "description": "`stream` for a channel message; `private` for a 1-to-1 or group message (sent with `type: direct`)."
           },
           "display_recipient": {
-            "description": "Channel name, or the list of people in a direct message.",
+            "description": "The channel name for a channel message; the people in the conversation for a 1-to-1 or group message.",
             "oneOf": [
               {
                 "type": "string"
@@ -2106,7 +2319,7 @@
               {
                 "type": "array",
                 "items": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MessageRecipient"
                 }
               }
             ]
@@ -2117,7 +2330,7 @@
           },
           "content": {
             "type": "string",
-            "description": "The message as HTML."
+            "description": "The message as HTML. Emoji are real characters."
           },
           "sender_id": {
             "type": "integer"
@@ -2154,11 +2367,12 @@
               "stream",
               "direct"
             ],
-            "default": "stream"
+            "default": "stream",
+            "description": "`stream` (channel) or `direct` (1-to-1 or group). The message you read back has `type: private`."
           },
           "to": {
             "type": "string",
-            "description": "Channel name (stream) or comma-separated emails (direct)."
+            "description": "Channel name (stream), or the other person's email; several comma-separated emails for a group (direct)."
           },
           "content": {
             "type": "string",
@@ -2389,6 +2603,59 @@
             "description": "Unread messages from the others."
           }
         }
+      },
+      "ChannelMembers": {
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "The channel's name."
+          },
+          "emails": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Users to add or remove. Required with the organization's key. Leave out with a user sign-in: that user joins or leaves."
+          }
+        }
+      },
+      "ChannelMember": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "full_name": {
+            "type": "string"
+          }
+        }
+      },
+      "MessageRecipient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "full_name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
       }
     },
     "responses": {

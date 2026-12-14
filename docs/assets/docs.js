@@ -1004,165 +1004,19 @@ window.addEventListener('scroll', () => {
   if (!box) return;
   const pick = { backend: 'django', app: 'react' };
 
-  const BACKEND = {
-    django: {
-      name: 'Django with Django REST Framework',
-      lines: [
-        'Install the Python SDK: pip install "wibechat>=0.14.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.',
-        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up.',
-        'Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user\'s email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).',
-        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
-      ],
-    },
-    fastapi: {
-      name: 'FastAPI',
-      lines: [
-        'Install the Python SDK: pip install "wibechat>=0.14.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.',
-        'The SDK is synchronous: call it through run_in_threadpool in async routes.',
-        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up.',
-        'Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user\'s email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).',
-        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
-      ],
-    },
-    flask: {
-      name: 'Flask',
-      lines: [
-        'Install the Python SDK: pip install "wibechat>=0.14.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.',
-        'Chat users: chat.create_user(email=..., full_name=...) once at sign-up.',
-        'Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user\'s email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).',
-        'Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.',
-      ],
-    },
-    node: {
-      name: 'Node.js (Express, or Next.js route handlers if my app is Next.js)',
-      lines: [
-        'Install the JavaScript SDK: npm install @wibechat/core (1.4.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.',
-        'Chat users: client.chat.createUser({ email, full_name }) once at sign-up.',
-        'Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user\'s email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).',
-        'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
-      ],
-    },
-    nestjs: {
-      name: 'NestJS',
-      lines: [
-        'Install the JavaScript SDK: npm install @wibechat/core (1.4.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.',
-        'Chat users: client.chat.createUser({ email, full_name }) once at sign-up.',
-        'Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user\'s email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).',
-        'Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.',
-      ],
-    },
-    laravel: rest('Laravel (PHP)', 'PHP', 'Laravel\'s Http client (Http::withToken(...)->timeout(10))', 'Read the keys through config/services.php (env() only inside config files).'),
-    spring: rest('Spring Boot (Java)', 'Java', 'Spring\'s RestClient (or WebClient) with timeouts', 'Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.'),
-    go: rest('Go', 'Go', 'net/http with an http.Client that has a Timeout', 'Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.'),
-    rails: rest('Ruby on Rails', 'Ruby', 'Faraday (or Net::HTTP) with timeouts', 'Read the keys with ENV.fetch, or from Rails credentials.'),
-    dotnet: rest('ASP.NET Core (C#)', 'C#', 'a typed HttpClient registered with IHttpClientFactory', 'Read the keys from configuration (environment variables), never from appsettings.json in git.'),
-  };
-
-  function rest(name, language, client, keys) {
-    return {
-      name: name,
-      lines: [
-        'There is no WibeChat SDK for ' + language + ' yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.',
-        'Put all WibeChat calls in one small service class that uses ' + client + '. ' + keys,
-        'Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.',
-        'Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user\'s email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.',
-        'Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.',
-        'Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.',
-      ],
-    };
-  }
-
-  const APP = {
-    react: {
-      name: 'React / Next.js web app',
-      lines: [
-        'Install @wibechat/react (2.1.0 or later) and @wibechat/core (1.4.0 or later) and import "@wibechat/react/styles.css".',
-        'Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Use ChatWindow for a ready-made screen, or the hooks for my own design: useConversations, useMessages({ with }) or useMessages({ channel }), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState.',
-        'Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} />. Do not use CallButton (it needs the key in the browser) and never put a key in a NEXT_PUBLIC_ or VITE_ variable.',
-      ],
-    },
-    web: {
-      name: 'Web app built with Vue, Angular, Svelte or plain JavaScript',
-      lines: [
-        'Chat: install @wibechat/core (1.4.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.',
-        'Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react, import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.',
-        'Never put a key in the front-end code or its build variables.',
-      ],
-    },
-    flutter: {
-      name: 'Flutter app for Android and iOS',
-      lines: [
-        'Add wibechat_flutter ^0.3.0.',
-        'Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.',
-        'Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.',
-      ],
-    },
-  };
+  // The prompt's text is the JSON block #aibData in the page (build.py reads the same
+  // block to write it into the Markdown pages), so edit it there.
+  const DATA = JSON.parse(document.getElementById('aibData').textContent);
 
   function build() {
-    const b = BACKEND[pick.backend], a = APP[pick.app];
-    return [
-      'Build a chat and calling app for me with WibeChat.',
-      '',
-      'My stack',
-      '- Backend: ' + b.name,
-      '- App: ' + a.name,
-      '',
-      'Read these first, and do not guess method names or endpoints:',
-      '- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)',
-      '- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)',
-      'Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.',
-      '',
-      'Keys',
-      '- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).',
-      '- Read them on the backend only, from the environment variables WIBECHAT_CHAT_API_KEY and WIBECHAT_CALL_API_KEY. Add both names, without values, to .env.example.',
-      '- Never hard-code a key, never commit one, and never put one in the app.',
-      '',
-      'What to build',
-      '1. Sign-up and login for my users. Use what my project already has; if it has none, add simple email and password login.',
-      '2. When someone signs up, create them once as a WibeChat chat user.',
-      '3. Chat login: the app asks my backend for the logged-in user\'s own chat login (GET /chat/login) and signs in to WibeChat with it. Every chat action below is then done as that user, straight from the app. My chat key stays on the backend.',
-      '4. Chat screens:',
-      '   - A conversation list (inbox): 1-to-1 conversations with the last message, time and unread count, newest first, plus channels (group chat). A way to start a conversation by picking a user.',
-      '   - A conversation screen: messages oldest to newest, loading older ones on scroll up, my messages on the right.',
-      '   - Send text and emoji. Attach photos, videos and files. Record and send voice messages (record audio in the app, upload it, send the link).',
-      '   - Sent and read ticks on my messages, "typing..." from the other person, online / offline status of each user.',
-      '   - Edit and delete my own messages. Emoji reactions.',
-      '5. Calls: "Voice call" and "Video call" buttons in a 1-to-1 conversation. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {"token": "...", "server_url": "..."}.',
-      '6. Ringing: WibeChat connects the call; telling the other person "you have a call" is my app\'s job. Keep each call on my backend (caller, callee, room, voice or video, status: ringing, accepted, declined, cancelled, missed, ended) with endpoints to start, accept, decline, cancel and end it, and deliver changes to both apps at once (server-sent events or a WebSocket from my backend).',
-      '7. A call screen with mute, camera on/off, speaker, leave and the other person\'s video; an incoming-call screen with Accept and Decline.',
-      '8. Clear error messages when a request fails (errors are listed at https://developer.wibechat.com/api-reference/#errors).',
-      '',
-      'Rules that make it feel right (each one is a bug testers report when it is missing)',
-      '- Show a sent message on the screen at once, marked as sending, then confirm it when the request returns. Never wait for the server before showing it. If it fails, mark it failed with a retry.',
-      '- When the same message also arrives through live updates, do not show it twice (match by message id).',
-      '- Wrap long messages onto several lines inside the bubble (word-break / soft wrap); a long word or link must not stretch the screen.',
-      '- Ticks: one tick when the send returns an id, two (or coloured) when the other person has read it. Mark a conversation read when the user opens it and when a message arrives while it is open. Read status is not pushed to the sender: while a conversation is open, ask who has read my newest message (read-by) every 10 seconds, and stop asking once it is read.',
-      '- Typing: send "typing" when the user types (at most every few seconds) and "stopped" after 5 seconds without typing or when the message is sent. Hide the other person\'s "typing..." if no update arrives for 10 seconds.',
-      '- Online status: tell WibeChat the user is online when the app opens and about once a minute while it is open. Show a dot from presence; treat no update for a few minutes as offline.',
-      '- Files and voice notes: uploaded files are private links. Ask WibeChat for a viewable link just before showing an image or playing audio (it lasts about a minute), and show audio with a player.',
-      '- Live updates connection: show "Reconnecting..." only while it is really down. Reconnect by itself when the app comes back to the screen or the network returns, and reload the open conversation after reconnecting. Never disable the Send or Call buttons because of the banner.',
-      '- Ringtone: play a ringing sound for the caller (ringback) and the callee (ringtone) while the call is ringing, and stop it on accept, decline, cancel or timeout. Ring for 30 seconds, then mark the call missed.',
-      '- Call notices ("Call cancelled", "Call ended", "Call declined", "Missed call"): show each as a short notice for 3 seconds, then remove it. Show each person the notice from their own side ("You cancelled the call" for the caller, "Missed call from Alice" for the other). Do not send call status as chat messages.',
-      '- Do not poll WibeChat for new messages; use live updates (the limit is 1,000 requests an hour per user).',
-      '',
-      'Backend details',
-      ...b.lines.map(l => '- ' + l),
-      '',
-      'App details',
-      ...a.lines.map(l => '- ' + l),
-      '',
-      'When you are done',
-      '- List every file you created or changed.',
-      '- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, and a call that rings, is accepted and is ended.',
-      '- Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.',
-      '- Check that no wb_chat_ or wb_call_ key is in the app code or in git.',
-    ].join('\n');
+    const b = DATA.backends[pick.backend], a = DATA.apps[pick.app];
+    const out = [];
+    DATA.prompt.forEach(line => {
+      if (line === '{{backend.lines}}') b.lines.forEach(l => out.push('- ' + l));
+      else if (line === '{{app.lines}}') a.lines.forEach(l => out.push('- ' + l));
+      else out.push(line.replace('{{backend.name}}', b.name).replace('{{app.name}}', a.name));
+    });
+    return out.join('\n');
   }
 
   const chatgpt = document.getElementById('aibChatGPT');

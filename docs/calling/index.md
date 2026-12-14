@@ -9,7 +9,7 @@ Your server creates a call token with the call key (`wb_call_`) for the logged-i
 
 **React**
 
-Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`.
+Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`: a complete call screen with the other people's video, and microphone, camera, screen share, speaker and leave buttons.
 
 `app/api/calls/token/route.ts`:
 
@@ -68,6 +68,7 @@ export default function Call({ room }: { room: string }) {
         serverUrl={call.serverUrl}
         style={{ height: '100vh' }}
         onLeave={() => setCall(null)}
+        onError={(error) => setError(error.message)}
       />
     );
   }
@@ -80,7 +81,36 @@ export default function Call({ room }: { room: string }) {
 }
 ```
 
-`CallButton` creates the token in the browser, so it needs the call key there. Use it only for a quick test on your own computer, never in an app other people use.
+`CallRoom` options:
+
+| Prop | Default | Description |
+|---|---|---|
+| `token` | required | The call token for this participant, from your server |
+| `serverUrl` | the WibeChat call server | Call server address |
+| `video` | `true` | Start with the camera on; `false` for a voice call |
+| `audio` | `true` | Start with the microphone on |
+| `showScreenShare` | `true` | Show the "Share screen" button |
+| `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
+| `onLeave` |  | Called when the user leaves or the call ends |
+| `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
+
+The "Speaker" button turns the other people's sound off and on for this user only; the call stays connected. It is always shown.
+
+Instead of your own button and `fetch`, you can use `CallButton`. Give it `tokenEndpoint`, the address of your own token route: it POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`. Your route still takes the identity from the login, not from this request.
+
+`components/Call.tsx`:
+
+```tsx
+<CallButton
+  room={room}
+  identity={user.email}
+  tokenEndpoint="/api/calls/token"
+  onTokenGenerated={(token, serverUrl) => setCall({ token, serverUrl })}
+/>
+```
+
+Use `CallButton` and `useCallToken` **only with `tokenEndpoint`** in a user's app. Without it they make the token with the provider's own key, which would mean your call key is in the browser.
 
 **Python**
 
@@ -114,6 +144,8 @@ for room in client.list_rooms():
 
 ### A call token endpoint for your app
 
+From `wibechat` 0.15.0, `except WibechatAPIError` also covers network failures: when WibeChat cannot be reached or does not answer in time, the SDK raises `WibechatConnectionError`, which is a `WibechatAPIError` with `status_code` 503. Older versions raised a plain `requests.ConnectionError` or `requests.Timeout` there. In tests, raise `WibechatAPIError(status_code, message)` from your mock. See [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Python, Errors).
+
 Your web or mobile app asks your backend for a call token; the backend checks who is logged in and asks WibeChat. The endpoint returns `{"token": "...", "server_url": "..."}`, which is what `<CallRoom>` in React and `WibeChatCall` in Flutter need. Take the identity from the logged-in user, never from the request, and check here that this user may join this room. The clients come from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
 **Framework: Django**
@@ -141,7 +173,7 @@ class CallTokenView(APIView):
                 user_identity=str(request.user.pk),  # from the login, never from the request
                 user_name=request.user.get_username(),
             )
-        except WibechatAPIError:
+        except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
             return Response({"detail": "Calls are unavailable right now."}, status=503)
         return Response({"token": token.access_token, "server_url": token.server_url})
 ```
@@ -184,7 +216,7 @@ async def call_token(body: CallTokenRequest, user=Depends(current_user)):
             user_identity=str(user.id),  # from the login, never from the request
             user_name=user.name,
         )
-    except WibechatAPIError:
+    except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
         raise HTTPException(503, "Calls are unavailable right now.")
     return {"token": token.access_token, "server_url": token.server_url}
 ```
@@ -683,7 +715,7 @@ What happens next: the removed person’s app is disconnected at once. In Flutte
 
 ## useCallToken Hook
 
-`useCallToken` creates the token in the browser, so, like `CallButton`, it needs a `WibeChatProvider` holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in [Join a call](https://developer.wibechat.com/calling/).
+`useCallToken` gets a call token from your own backend. Give it `tokenEndpoint`: the hook POSTs `{ room, identity, name, ttl }` as JSON there and expects `{ token }`. Other options: `headers` (extra headers, for example your app's own sign-in) and `credentials` (default `'same-origin'`). In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key, which must not be in a browser.
 
 `hooks/useCall.ts`:
 
@@ -691,12 +723,13 @@ What happens next: the removed person’s app is disconnected at once. In Flutte
 import { useCallToken, CallRoom } from '@wibechat/react';
 
 function CustomCallUI() {
-  const { token, loading, error, generateToken } = useCallToken();
+  // Your own route, as in "Join a call". The call key stays on your server.
+  const { token, loading, error, generateToken } = useCallToken({ tokenEndpoint: '/api/calls/token' });
 
   const joinCall = async () => {
     const t = await generateToken({
       room: 'standup-room',
-      identity: 'alice@example.com',
+      identity: 'alice@example.com',  // your route uses the logged-in user instead
       name: 'Alice',
       ttl: 3600,
     });
@@ -709,7 +742,12 @@ function CustomCallUI() {
     );
   }
 
-  return <button onClick={joinCall} disabled={loading}>Join Call</button>;
+  return (
+    <div>
+      <button onClick={joinCall} disabled={loading}>Join Call</button>
+      {error && <p>{error.message}</p>}
+    </div>
+  );
 }
 ```
 
@@ -717,28 +755,27 @@ function CustomCallUI() {
 
 Create and list call rooms with the core client, in your server code with your call key.
 
-`components/RoomManager.tsx`:
+*lib/rooms.ts (server)*:
 
-```tsx
-import { useChat } from '@wibechat/react';
+```
+import { WibeChatClient } from '@wibechat/core';
 
-function RoomManager() {
-  const client = useChat();  // the provider's client: must hold a call key
+// Server only, with your call key.
+const calls = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY! }).calls;
 
-  const createRoom = async () => {
-    const room = await client.calls.createRoom({
-      name: 'standup-room',
-      max_participants: 10,
-      empty_timeout: 300,  // auto-close after 5 min empty
-    });
-    console.log(`Created: ${room.name} (${room.sid})`);
-  };
+export async function createRoom() {
+  const room = await calls.createRoom({
+    name: 'standup-room',
+    max_participants: 10,
+    empty_timeout: 300,  // auto-close after 5 min empty
+  });
+  console.log(`Created: ${room.name} (${room.sid})`);
+}
 
-  const listRooms = async () => {
-    const rooms = await client.calls.listRooms();
-    rooms.forEach(r =>
-      console.log(`${r.name}: ${r.num_participants} participants`)
-    );
-  };
+export async function listRooms() {
+  const rooms = await calls.listRooms();
+  rooms.forEach(r =>
+    console.log(`${r.name}: ${r.num_participants} participants`)
+  );
 }
 ```

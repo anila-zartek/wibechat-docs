@@ -8,7 +8,7 @@
 <meta name="description" content="Complete reference for all SDK components, hooks, types, and methods.">
 <link rel="canonical" href="https://developer.wibechat.com/sdk-reference/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=1dc13e127f">
+<link rel="stylesheet" href="/assets/docs.css?v=c836db0dd5">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="sdk-reference">
@@ -171,21 +171,174 @@
 
 <!-- React SDK -->
 <div class="tab-content active" data-platform="react" data-group="sdk-ref">
+<p><code>@wibechat/react</code> 2.2.0. It needs <code>@wibechat/core</code> 1.5.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
 
 <h3 class="section-subtitle" id="sdk-reference-components">Components</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Component</th><th>Description</th><th>Key Props</th></tr></thead>
   <tbody>
-    <tr><td><code>&lt;WibeChatProvider&gt;</code></td><td>Root provider — wraps your app</td><td><code>apiKey</code>, <code>baseUrl?</code>, <code>connectRealTime?</code>, <code>colorScheme?</code>, <code>theme?</code></td></tr>
-    <tr><td><code>&lt;ChatWindow&gt;</code></td><td>Full chat UI (sidebar + messages + input)</td><td><code>defaultChannel?</code>, <code>height?</code>, <code>width?</code>, <code>showChannelList?</code></td></tr>
-    <tr><td><code>&lt;ChannelList&gt;</code></td><td>Channel sidebar list</td><td><code>selectedChannel?</code>, <code>onChannelSelect?</code></td></tr>
-    <tr><td><code>&lt;MessageList&gt;</code></td><td>Scrollable message area with infinite scroll</td><td><code>channel?</code>, <code>topic?</code></td></tr>
-    <tr><td><code>&lt;MessageBubble&gt;</code></td><td>Single message display</td><td><code>message</code></td></tr>
-    <tr><td><code>&lt;MessageInput&gt;</code></td><td>Text input with file upload</td><td><code>channel?</code>, <code>topic?</code>, <code>placeholder?</code>, <code>onMessageSent?</code></td></tr>
-    <tr><td><code>&lt;UserList&gt;</code></td><td>User list with presence indicators</td><td><code>className?</code></td></tr>
-    <tr><td><code>&lt;CallButton&gt;</code></td><td>Generates a call token on click</td><td><code>room</code>, <code>identity</code>, <code>name?</code>, <code>serverUrl?</code>, <code>ttl?</code>, <code>onTokenGenerated?</code>, <code>label?</code></td></tr>
-    <tr><td><code>&lt;CallRoom&gt;</code></td><td>Complete call screen: video, microphone, camera, screen share, leave</td><td><code>token</code>, <code>serverUrl?</code>, <code>video?</code>, <code>audio?</code>, <code>onLeave?</code>, <code>style?</code>, <code>className?</code></td></tr>
+    <tr><td><code>&lt;WibeChatProvider&gt;</code></td><td>Root provider: signs the user in and gives the client to all hooks and components</td><td><code>userLogin</code>, <code>baseUrl?</code>, <code>connectRealTime?</code>, <code>keepOnline?</code>, <code>resolveFileUrl?</code>, <code>colorScheme?</code>, <code>theme?</code></td></tr>
+    <tr><td><code>&lt;ChatWindow&gt;</code></td><td>Full chat UI (sidebar + messages + input)</td><td><code>defaultChannel?</code>, <code>defaultConversation?</code>, <code>height?</code>, <code>width?</code>, <code>showChannelList?</code>, <code>showConversations?</code></td></tr>
+    <tr><td><code>&lt;ConversationList&gt;</code></td><td>The signed-in user's conversations: name, last message, unread count</td><td><code>selected?</code>, <code>onConversationSelect?</code>, <code>presences?</code>, <code>title?</code>, <code>action?</code></td></tr>
+    <tr><td><code>&lt;ChannelList&gt;</code></td><td>Channel sidebar list with a "Join" button</td><td><code>selectedChannel?</code>, <code>onChannelSelect?</code>, <code>showJoin?</code></td></tr>
+    <tr><td><code>&lt;MessageList&gt;</code></td><td>Scrollable message area with infinite scroll</td><td><code>channel?</code>, <code>topic?</code>, <code>with?</code>, <code>controller?</code>, <code>readTicks?</code>, <code>ownOnRight?</code></td></tr>
+    <tr><td><code>&lt;MessageBubble&gt;</code></td><td>Single message display</td><td><code>message</code>, <code>isOwn?</code>, <code>status?</code>, <code>currentUserId?</code>, <code>onRetry?</code>, <code>onEdit?</code>, <code>onDelete?</code>, <code>onReact?</code>, <code>onUnreact?</code></td></tr>
+    <tr><td><code>&lt;MessageInput&gt;</code></td><td>Text input with file upload and voice messages</td><td><code>channel?</code>, <code>topic?</code>, <code>with?</code>, <code>onSend?</code>, <code>onSendFile?</code>, <code>voiceMessages?</code>, <code>typing?</code>, <code>placeholder?</code>, <code>onMessageSent?</code></td></tr>
+    <tr><td><code>&lt;TypingIndicator&gt;</code></td><td>"Bob is typing…"</td><td><code>with?</code>, <code>channel?</code>, <code>users?</code>, <code>names?</code></td></tr>
+    <tr><td><code>&lt;ConnectionBanner&gt;</code></td><td>A bar shown while live updates reconnect or the device is offline</td><td><code>delayMs?</code></td></tr>
+    <tr><td><code>&lt;UserList&gt;</code></td><td>User list with presence indicators</td><td><code>onUserSelect?</code>, <code>hideCurrentUser?</code>, <code>title?</code></td></tr>
+    <tr><td><code>&lt;CallButton&gt;</code></td><td>Gets a call token from your backend on click</td><td><code>room</code>, <code>identity</code>, <code>tokenEndpoint</code>, <code>name?</code>, <code>tokenHeaders?</code>, <code>ttl?</code>, <code>serverUrl?</code>, <code>onTokenGenerated?</code>, <code>label?</code></td></tr>
+    <tr><td><code>&lt;CallRoom&gt;</code></td><td>Complete call screen: video, microphone, camera, screen share, speaker, leave</td><td><code>token</code>, <code>serverUrl?</code>, <code>video?</code>, <code>audio?</code>, <code>showScreenShare?</code>, <code>showChat?</code>, <code>onLeave?</code>, <code>onError?</code>, <code>style?</code></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Every component also takes <code>className</code>.</p>
+<h4><code>&lt;WibeChatProvider&gt;</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>userLogin</code></td><td></td><td><code>{ email, api_key }</code> of the signed-in chat user, from your backend (<a href="/api-reference/#ep-chat-users-token-post">Get a user's chat login</a>). Every hook and component then acts as this user. Use this in a user's app</td></tr>
+    <tr><td><code>apiKey</code></td><td></td><td>A WibeChat key instead of <code>userLogin</code>. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both <code>apiKey</code> and <code>userLogin</code> throws</td></tr>
+    <tr><td><code>baseUrl</code></td><td><code>https://api.chat.zartek.in</code></td><td>API address</td></tr>
+    <tr><td><code>timeout</code></td><td><code>30000</code></td><td>Request timeout in ms</td></tr>
+    <tr><td><code>connectRealTime</code></td><td><code>true</code> with <code>userLogin</code>, <code>false</code> with <code>apiKey</code></td><td>Connect live updates on mount</td></tr>
+    <tr><td><code>keepOnline</code></td><td><code>true</code></td><td>With <code>userLogin</code>: mark the user online every minute while the page is open and visible</td></tr>
+    <tr><td><code>resolveFileUrl</code></td><td><code>chat.getFileUrl(uri)</code></td><td><code>(uri) =&gt; string | Promise&lt;string&gt;</code>: turn an uploaded file's <code>uri</code> into an address the browser can open</td></tr>
+    <tr><td><code>colorScheme</code></td><td><code>'light'</code></td><td><code>'light'</code>, <code>'dark'</code> or <code>'auto'</code> (follows the system)</td></tr>
+    <tr><td><code>theme</code></td><td></td><td>Theme overrides, see <a href="/configuration/">Theming</a></td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;ChatWindow&gt;</code></h4>
+<p>Drop-in chat. With <code>userLogin</code> it has 1-to-1 conversations as well as channels, a "Join" button on channels, own messages on the right, emoji as characters, a record-voice-message button, and files shown at once while they upload. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>defaultChannel</code></td><td></td><td>Channel selected on mount</td></tr>
+    <tr><td><code>defaultConversation</code></td><td></td><td>1-to-1 conversation opened on mount: the other person's email (or several)</td></tr>
+    <tr><td><code>height</code></td><td><code>'600px'</code></td><td>CSS height</td></tr>
+    <tr><td><code>width</code></td><td><code>'100%'</code></td><td>CSS width</td></tr>
+    <tr><td><code>showChannelList</code></td><td><code>true</code></td><td>Show the channel list</td></tr>
+    <tr><td><code>showConversations</code></td><td><code>true</code> with <code>userLogin</code>, else <code>false</code></td><td>Show 1-to-1 conversations and "New chat"</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;ConversationList&gt;</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>selected</code></td><td></td><td>The open conversation: the other person's email (or several)</td></tr>
+    <tr><td><code>onConversationSelect</code></td><td></td><td><code>(emails: string[], conversation) =&gt; void</code></td></tr>
+    <tr><td><code>presences</code></td><td></td><td>From <code>usePresence()</code>: an online dot for 1-to-1 conversations</td></tr>
+    <tr><td><code>title</code></td><td><code>'Chats'</code></td><td></td></tr>
+    <tr><td><code>action</code></td><td></td><td>Shown in the header, for example a "New chat" button</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;ChannelList&gt;</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>selectedChannel</code></td><td></td><td>Name of the open channel</td></tr>
+    <tr><td><code>onChannelSelect</code></td><td></td><td><code>(channelName) =&gt; void</code></td></tr>
+    <tr><td><code>showJoin</code></td><td><code>true</code></td><td>For a signed-in user: a "Join" button next to channels where <code>isMember</code> is <code>false</code></td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;MessageList&gt;</code></h4>
+<p>Opens at the newest message and follows new ones unless the user scrolled up; keeps its place when older messages are added.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>channel</code> / <code>topic</code></td><td></td><td>The channel (and topic) to show</td></tr>
+    <tr><td><code>with</code></td><td></td><td>Or a 1-to-1 conversation: the other person's email (or several)</td></tr>
+    <tr><td><code>controller</code></td><td>own <code>useMessages()</code></td><td>The result of your <code>useMessages()</code> call, shared with <code>&lt;MessageInput&gt;</code>, so what the input sends shows in the list at once</td></tr>
+    <tr><td><code>readTicks</code></td><td><code>true</code></td><td>Sent / read ticks on own messages in 1-to-1 conversations</td></tr>
+    <tr><td><code>ownOnRight</code></td><td><code>false</code></td><td>Put the signed-in user's messages on the right (<code>&lt;ChatWindow&gt;</code> turns it on)</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;MessageInput&gt;</code></h4>
+<p>Text box with attach and send. Enter sends, Shift+Enter makes a new line.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>channel</code> / <code>topic</code></td><td></td><td>Where to send</td></tr>
+    <tr><td><code>with</code></td><td></td><td>Or a 1-to-1 conversation</td></tr>
+    <tr><td><code>onSend</code></td><td>sends by itself</td><td><code>(content) =&gt; void | Promise&lt;void&gt;</code>; pass <code>sendMessage</code> of your <code>useMessages()</code> so the message shows at once</td></tr>
+    <tr><td><code>onSendFile</code></td><td>uploads and sends by itself</td><td><code>(file: File) =&gt; void | Promise&lt;void&gt;</code>; pass <code>sendFile</code> of your <code>useMessages()</code></td></tr>
+    <tr><td><code>voiceMessages</code></td><td><code>false</code></td><td>Show a record button: click to record, click again to stop and send the recording as a file (<code>voice-message-&lt;date&gt;-&lt;time&gt;.webm</code>, or <code>.m4a</code> / <code>.ogg</code> by what the browser records); "Cancel" throws it away. The button is left out where the browser cannot record</td></tr>
+    <tr><td><code>typing</code></td><td><code>true</code></td><td>Tell the others while the user types (signed-in user)</td></tr>
+    <tr><td><code>placeholder</code></td><td><code>'Type a message...'</code></td><td></td></tr>
+    <tr><td><code>onMessageSent</code></td><td></td><td>Called after a message or file was sent</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;MessageBubble&gt;</code></h4>
+<p>One message. Shows emoji as characters, uploaded photos / audio / video / files, reactions, "edited" when <code>message.edited</code> is set, and for a file being sent its name, size, a preview (images) and "Uploading…" / "Sending…".</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>message</code></td><td>required</td><td>The message</td></tr>
+    <tr><td><code>isOwn</code></td><td><code>false</code></td><td>Sent by the signed-in user: shows ticks and Edit / Delete</td></tr>
+    <tr><td><code>status</code></td><td>from the message</td><td><code>'pending' | 'failed' | 'sent' | 'read'</code></td></tr>
+    <tr><td><code>currentUserId</code></td><td></td><td>Marks which reactions are the user's own</td></tr>
+    <tr><td><code>onRetry</code>, <code>onEdit(content)</code>, <code>onDelete</code>, <code>onReact(emoji)</code>, <code>onUnreact(emoji)</code></td><td></td><td>Given: the matching action is offered</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;TypingIndicator&gt;</code>, <code>&lt;ConnectionBanner&gt;</code>, <code>&lt;UserList&gt;</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Component</th><th>Props</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;TypingIndicator&gt;</code></td><td><code>with</code> or <code>channel</code> (what to watch), or <code>users</code> (emails from your own <code>useTyping()</code> call); <code>names</code> (<code>Record&lt;email, name&gt;</code>)</td></tr>
+    <tr><td><code>&lt;ConnectionBanner&gt;</code></td><td><code>delayMs</code> (default <code>2000</code>): how long to wait before showing "Reconnecting…"</td></tr>
+    <tr><td><code>&lt;UserList&gt;</code></td><td><code>onUserSelect</code> (<code>(user) =&gt; void</code>, for example to start a conversation); <code>hideCurrentUser</code> (default <code>true</code>); <code>title</code> (default <code>'Users'</code>)</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;CallButton&gt;</code></h4>
+<p>A button that gets a call token and gives it to <code>onTokenGenerated</code>. In a user's app always give <code>tokenEndpoint</code>, your own backend: see <a href="/calling/">Join a call</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>room</code></td><td>required</td><td>Room name</td></tr>
+    <tr><td><code>identity</code></td><td>required</td><td>Who is joining (their email)</td></tr>
+    <tr><td><code>name</code></td><td></td><td>Display name</td></tr>
+    <tr><td><code>tokenEndpoint</code></td><td></td><td>Your own backend's address. The button POSTs <code>{ room, identity, name, ttl }</code> as JSON and expects <code>{ token }</code>. <strong>Without it the token is made with the provider's key, so use that only where the key is not in a browser</strong></td></tr>
+    <tr><td><code>tokenHeaders</code></td><td></td><td>Extra headers for <code>tokenEndpoint</code></td></tr>
+    <tr><td><code>ttl</code></td><td></td><td>Token lifetime in seconds</td></tr>
+    <tr><td><code>serverUrl</code></td><td>the WibeChat call server</td><td>Passed on to <code>onTokenGenerated</code></td></tr>
+    <tr><td><code>onTokenGenerated</code></td><td></td><td><code>(token, serverUrl, room) =&gt; void</code></td></tr>
+    <tr><td><code>label</code></td><td><code>'Join Call'</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>&lt;CallRoom&gt;</code></h4>
+<p>A complete call screen: participant video, microphone, camera, screen share, speaker on/off and leave. The "Speaker" button turns the other people's sound off and on for this user only; it is always shown. It does not need the provider.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>token</code></td><td>required</td><td>Call token for this participant</td></tr>
+    <tr><td><code>serverUrl</code></td><td>the WibeChat call server</td><td>Call server URL</td></tr>
+    <tr><td><code>video</code></td><td><code>true</code></td><td>Start with the camera on; <code>false</code> for an audio call</td></tr>
+    <tr><td><code>audio</code></td><td><code>true</code></td><td>Start with the microphone on</td></tr>
+    <tr><td><code>showScreenShare</code></td><td><code>true</code></td><td>Show the "Share screen" button</td></tr>
+    <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
+    <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
+    <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -195,74 +348,191 @@
 <table>
   <thead><tr><th>Hook</th><th>Returns</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>useChat()</code></td><td><code>WibeChatClient</code></td><td>Returns the core client instance from the provider</td></tr>
-    <tr><td><code>useChannels()</code></td><td><code>{ channels, loading, error, refetch }</code></td><td>Fetches channels with real-time updates</td></tr>
-    <tr><td><code>useMessages(opts?)</code></td><td><code>{ messages, loading, error, hasMore, loadMore, sendMessage, refetch }</code></td><td>Messages with infinite scroll and real-time</td></tr>
-    <tr><td><code>useUsers()</code></td><td><code>{ users, loading, error, refetch }</code></td><td>Fetches organization users</td></tr>
+    <tr><td><code>useChat()</code></td><td><code>WibeChatClient</code></td><td>The core client from the provider (<code>client.chat</code>, <code>client.calls</code>, <code>client.events</code>)</td></tr>
+    <tr><td><code>useWibeChat()</code></td><td><code>{ client, currentUser, currentUserId, currentUserName, resolveFileUrl }</code></td><td>Who is signed in</td></tr>
+    <tr><td><code>useChannels()</code></td><td><code>{ channels, loading, error, refetch, joinChannel, leaveChannel }</code></td><td>Channels with membership, kept up to date</td></tr>
+    <tr><td><code>useMessages(opts)</code></td><td><code>{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }</code></td><td>Messages of one channel or conversation, with live updates</td></tr>
+    <tr><td><code>useConversations(opts?)</code></td><td><code>{ conversations, totalUnread, loading, error, refetch }</code></td><td>The signed-in user's inbox</td></tr>
+    <tr><td><code>useTyping(opts)</code></td><td><code>{ typingUsers, notifyTyping, stopTyping }</code></td><td>Typing indicator, both ways</td></tr>
+    <tr><td><code>useReadBy(messageId, opts?)</code></td><td><code>{ readBy, isRead, refetch }</code></td><td>Read ticks for a message the user sent</td></tr>
     <tr><td><code>usePresence()</code></td><td><code>{ presences, loading, error, refetch }</code></td><td>User presence (online/idle/offline)</td></tr>
-    <tr><td><code>useCallToken()</code></td><td><code>{ token, loading, error, generateToken }</code></td><td>On-demand call token generation</td></tr>
+    <tr><td><code>useUsers()</code></td><td><code>{ users, loading, error, refetch }</code></td><td>Organization users</td></tr>
+    <tr><td><code>useFileUrl(uri, opts?)</code></td><td><code>{ url, loading, error, refresh }</code></td><td>An address the browser can open for an uploaded file</td></tr>
+    <tr><td><code>useConnectionState()</code></td><td><code>'disconnected' | 'connecting' | 'connected' | 'reconnecting'</code></td><td>State of live updates</td></tr>
+    <tr><td><code>useCallToken(opts?)</code></td><td><code>{ token, loading, error, generateToken }</code></td><td>Call token from your backend</td></tr>
+    <tr><td><code>useCallParticipants(room, opts?)</code></td><td><code>{ participants, loading, error, refetch, removeParticipant }</code></td><td>Who is in a call room. Needs a call key client: server-rendered or internal tools only</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>useChat()</code> and <code>useWibeChat()</code></h4>
+<p><code>useChat()</code> returns the <code>WibeChatClient</code>. <code>useWibeChat()</code> returns <code>{ client, currentUser, currentUserId, currentUserName, resolveFileUrl }</code>: the signed-in user's email, chat user id and name. The id and name are <code>undefined</code> until loaded; all three are <code>undefined</code> with <code>apiKey</code>. A <code>reaction</code> event carries <code>user_id</code>, so <code>currentUserId</code> tells which reactions are the user's own.</p>
+<h4><code>useChannels()</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Returns</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>channels</code></td><td>The organization's channels (<code>stream_id</code>, <code>name</code>, <code>description</code>, …). Each has <code>isMember</code>: <code>true</code> / <code>false</code> for a signed-in user, <code>undefined</code> when the server did not say (an organization key, or a channel that was just created). Kept up to date when channels are created or deleted</td></tr>
+    <tr><td><code>joinChannel(name)</code></td><td>Join as the signed-in user (public channels), then sets that channel's <code>isMember</code> to <code>true</code>. Rejects, and leaves the list as it was, if the server refuses</td></tr>
+    <tr><td><code>leaveChannel(name)</code></td><td>Leave, then sets <code>isMember</code> to <code>false</code></td></tr>
+    <tr><td><code>loading</code>, <code>error</code>, <code>refetch()</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+<p>A signed-in user can read and post to a public channel without joining, but gets its messages live only as a member.</p>
+<h4><code>useMessages(options)</code></h4>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>channel</code></td><td></td><td>Channel name</td></tr>
+    <tr><td><code>topic</code></td><td></td><td>Only this topic of the channel</td></tr>
+    <tr><td><code>with</code></td><td></td><td>Or a 1-to-1 conversation: the other person's email; several emails for a group</td></tr>
+    <tr><td><code>pageSize</code></td><td><code>50</code></td><td>Messages per page</td></tr>
+    <tr><td><code>autoMarkRead</code></td><td><code>true</code></td><td>Mark the conversation read when it loads and when messages arrive while the page is visible</td></tr>
+    <tr><td><code>user</code></td><td></td><td>Act as this chat user. Only with an organization key; not needed with <code>userLogin</code></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Returns</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>messages</code></td><td>Oldest first. Each is the server's message plus <code>reactions</code>, and for messages added locally <code>pending</code>, <code>failed</code>, <code>localId</code>, <code>rawContent</code>, <code>localFile</code>; <code>edited</code> / <code>edit_timestamp</code> after an edit. Emoji in <code>content</code> are characters. The list is empty in the same render in which another conversation is opened</td></tr>
+    <tr><td><code>loading</code></td><td>True during the first load of a conversation and during <code>refetch()</code></td></tr>
+    <tr><td><code>error</code></td><td>The last load error, or <code>null</code></td></tr>
+    <tr><td><code>hasMore</code>, <code>loadMore()</code></td><td>Load the page before the oldest message. Calls made while one is running do nothing, and a message is never added twice</td></tr>
+    <tr><td><code>sendMessage(content, topic?)</code></td><td>Sends. For a signed-in user the message shows at once as <code>pending</code>; on failure it becomes <code>failed</code> and the promise rejects. A message sent during a load or <code>refetch()</code> is kept</td></tr>
+    <tr><td><code>sendFile(file, filename?)</code></td><td>Uploads a <code>File</code> or <code>Blob</code> and sends it. For a signed-in user it shows at once as a <code>pending</code> message with <code>localFile: { name, size, type, previewUrl?, uploading }</code> (<code>previewUrl</code> is a local <code>blob:</code> address, for images only; <code>uploading</code> is <code>true</code> until the upload is done). If the upload or the send fails the message becomes <code>failed</code> and the promise rejects</td></tr>
+    <tr><td><code>retry(localId)</code></td><td>Sends a <code>failed</code> message again, text or file. A file whose upload had succeeded is not uploaded again</td></tr>
+    <tr><td><code>editMessage(id, content)</code>, <code>deleteMessage(id)</code></td><td></td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td><code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
+    <tr><td><code>markRead()</code></td><td>Mark the open conversation or channel read</td></tr>
+    <tr><td><code>refetch()</code></td><td>Load the newest page again. Messages still <code>pending</code> or <code>failed</code>, and messages newer than the loaded page, are kept; older pages loaded with <code>loadMore()</code> are dropped</td></tr>
+  </tbody>
+</table>
+</div>
+<p>With an organization key and no <code>user</code>, sent messages and files are not shown at once: they appear when a live update or a load brings them.</p>
+<h4><code>useConversations(options?)</code></h4>
+<p>The signed-in user's inbox, kept up to date from live updates. Returns <code>{ conversations, totalUnread, loading, error, refetch }</code>. Each conversation is <code>{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }</code>, newest first. Option <code>user</code>: whose conversations, only with an organization key.</p>
+<h4><code>useTyping(options)</code></h4>
+<p>Options: <code>with</code> (the other person's email, or several) or <code>channel</code> (+ <code>topic</code>); <code>user</code> only with an organization key.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Returns</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>typingUsers</code></td><td>Emails of the others typing here now. Someone is forgotten when they stop, when their message arrives, or 10 seconds after their last typing update</td></tr>
+    <tr><td><code>notifyTyping()</code></td><td>Call on every keystroke. Tells the others at most every 4 seconds and stops by itself after 5 seconds without a keystroke</td></tr>
+    <tr><td><code>stopTyping()</code></td><td>Call when the message is sent</td></tr>
+  </tbody>
+</table>
+</div>
+<h4><code>useReadBy(messageId, options?)</code></h4>
+<p>Read ticks for a message the user sent. The hook asks the server while the page is visible. Each check is one request, with its own <a href="/api-reference/#rate-limits">allowance</a>, so watch only the newest own message of the open conversation.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>interval</code></td><td><code>10000</code></td><td>Starting interval in ms. The hook asks at once, then every <code>interval</code> for the first minute, then every 30 seconds, and every 60 seconds once five minutes have passed (never more often than <code>interval</code>). The clock starts again when the readers change or the user comes back to the page. <code>0</code> = ask once</td></tr>
+    <tr><td><code>stopWhenRead</code></td><td><code>true</code></td><td>Stop asking once someone else has read it. Set <code>false</code> for groups</td></tr>
+    <tr><td><code>enabled</code></td><td><code>true</code></td><td><code>false</code> pauses</td></tr>
+    <tr><td><code>user</code></td><td></td><td>Only with an organization key</td></tr>
+    <tr><td><code>pollMs</code></td><td></td><td>Old name of <code>interval</code>; still works when <code>interval</code> is not given</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Returns <code>{ readBy, isRead, refetch }</code>: <code>readBy</code> is the other people who have read the message (<code>{ user_id, email, full_name }</code>), <code>isRead</code> is <code>readBy.length &gt; 0</code>. When <code>messageId</code> changes, <code>readBy</code> is empty and <code>isRead</code> is <code>false</code> in that same render.</p>
+<h4><code>usePresence()</code> and <code>useUsers()</code></h4>
+<p><code>usePresence()</code> returns <code>{ presences, loading, error, refetch }</code>; <code>presences[email]</code> <code>.aggregated.status</code> is <code>'active'</code>, <code>'idle'</code> or <code>'offline'</code>. <code>useUsers()</code> returns <code>{ users, loading, error, refetch }</code>; each user is <code>{ user_id, email, full_name, is_active, avatar_url? }</code>.</p>
+<h4><code>useFileUrl(uri, options?)</code></h4>
+<p>An address the browser can open for an uploaded file (<code>/user_uploads/...</code>). Option <code>enabled</code> (default <code>true</code>; <code>false</code> fetches only on <code>refresh()</code>). Returns <code>{ url, loading, error, refresh }</code>; <code>url</code> is <code>null</code> until fetched, <code>refresh()</code> returns a fresh address. A fetched address is reused for 45 seconds.</p>
+<h4><code>useCallToken(options?)</code></h4>
+<p>Options: <code>tokenEndpoint</code> (your own backend; the hook POSTs <code>{ room, identity, name, ttl }</code> as JSON and expects <code>{ token }</code>), <code>headers</code>, <code>credentials</code> (default <code>'same-origin'</code>). Returns <code>{ token, loading, error, generateToken }</code>; <code>generateToken({ room, identity, name?, ttl? })</code> returns the token. In a user's app always give <code>tokenEndpoint</code>; without it the token is made with the provider's key.</p>
+<h4><code>useCallParticipants(room, options?)</code></h4>
+<p>Who is in a call room. It needs a client made with your call key, so it is for server-rendered or internal tools; in a user's app ask your own backend. Option <code>pollMs</code> (default <code>5000</code>, <code>0</code> = once). Returns <code>{ participants, loading, error, refetch, removeParticipant(identity) }</code>.</p>
+
+<h3 class="section-subtitle" id="sdk-reference-message-helpers">Message helpers</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Export</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>messageUploads(html)</code></td><td>The uploaded files linked in a message: <code>{ uri, name, kind: 'image' | 'audio' | 'video' | 'file' }[]</code></td></tr>
+    <tr><td><code>QUICK_REACTIONS</code></td><td>The six reactions of the picker: <code>[name, character][]</code></td></tr>
+    <tr><td><code>conversationKey(emails)</code></td><td>Emails as one lowercase, sorted, comma-separated key</td></tr>
+    <tr><td><code>renderEmoji(html)</code>, <code>emojiChar(name, code?)</code></td><td>The same as in <code>@wibechat/core</code>, below. The hooks and components already show emoji as characters</td></tr>
   </tbody>
 </table>
 </div>
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core">Core Client (<code>@wibechat/core</code>)</h3>
+<p><code>@wibechat/core</code> 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  apiKey: <span class="ty">string</span>,              <span class="cm">// Required — your API key</span>
-  baseUrl?: <span class="ty">string</span>,            <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
-  timeout?: <span class="ty">number</span>,            <span class="cm">// Default: 30000 (ms)</span>
-})</code></pre>
-</div>
+<pre><code><span class="cm">// On your server</span>
+<span class="kw">new</span> <span class="ty">WibeChatClient</span>({
+  apiKey: string,              <span class="cm">// wb_chat_ for chat, wb_call_ for calls. Server only</span>
+  baseUrl?: string,            <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
+  timeout?: number,            <span class="cm">// Default: 30000 (ms)</span>
+})
 
+<span class="cm">// In a user's app: no key</span>
+createUserClient(login, { baseUrl?, timeout? })   <span class="cm">// login = { email, api_key } from your backend</span>
+<span class="kw">new</span> <span class="ty">WibeChatClient</span>({ userLogin: login })          <span class="cm">// the same</span>
+createUserEvents(login, { baseUrl? })             <span class="cm">// only the live stream, as an EventClient</span></code></pre>
+</div>
+<p>Give either <code>apiKey</code> or <code>userLogin</code>; giving both, or neither, throws.</p>
 <h3 class="section-subtitle" id="sdk-reference-client-methods">Client Methods</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
     <tr><td><code>getOrgInfo()</code></td><td>—</td><td><code>Promise&lt;OrgInfo&gt;</code> — organization, credentials, enabled services</td></tr>
-    <tr><td><code>connectRealTime()</code></td><td>—</td><td><code>void</code> — connect to the SSE event stream</td></tr>
-    <tr><td><code>disconnectRealTime()</code></td><td>—</td><td><code>void</code> — disconnect from the SSE event stream</td></tr>
+    <tr><td><code>connectRealTime()</code></td><td>—</td><td><code>void</code> — connect to the live event stream</td></tr>
+    <tr><td><code>disconnectRealTime()</code></td><td>—</td><td><code>void</code> — disconnect from the live event stream</td></tr>
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-chat-chat-methods">client.chat — Chat Methods</h3>
+<p><code>user</code> (an email) means "act as this chat user" and is for a client made with your key. A client made with <code>userLogin</code> leaves it out.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
-    <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
-    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
-    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
-    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code>. With a user sign-in each channel has <code>is_member</code></td></tr>
+    <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code>. Key only. Add members with <code>addChannelMembers()</code></td></tr>
+    <tr><td><code>joinChannel(name)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. User sign-in only: the signed-in user joins (public channels)</td></tr>
+    <tr><td><code>leaveChannel(name)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. User sign-in only</td></tr>
+    <tr><td><code>getChannelMembers(name)</code></td><td><code>string</code></td><td><code>Promise&lt;ChannelMember[]&gt;</code> (<code>{ email, full_name }</code>)</td></tr>
+    <tr><td><code>addChannelMembers(name, emails)</code></td><td><code>string, string[]</code></td><td><code>Promise&lt;void&gt;</code>. Key only, from your server</td></tr>
+    <tr><td><code>removeChannelMembers(name, emails)</code></td><td><code>string, string[]</code></td><td><code>Promise&lt;void&gt;</code>. Key only, from your server</td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
+    <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
-    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
-    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
-    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="/api-reference/#rate-limits">allowance</a></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>status</code>: <code>'active'</code> (default) or <code>'idle'</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
+    <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-calls-calling-methods">client.calls — Calling Methods</h3>
+<p>These need a client made with your call key, so they are for your server.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
+    <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT). <code>ttl</code> in seconds, 60–86400, default 3600</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
@@ -270,78 +540,123 @@
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-events-real-time">client.events — Real-time</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>connect()</code></td><td>—</td><td>Connect to SSE stream</td></tr>
-    <tr><td><code>disconnect()</code></td><td>—</td><td>Disconnect from SSE stream</td></tr>
-    <tr><td><code>on(type, listener)</code></td><td><code>EventType, (event) =&gt; void</code></td><td>Subscribe to event; returns unsubscribe fn</td></tr>
-    <tr><td><code>onStateChange(listener)</code></td><td><code>(state) =&gt; void</code></td><td>Subscribe to connection state changes</td></tr>
+    <tr><td><code>connect()</code></td><td>—</td><td>Connect to the live event stream</td></tr>
+    <tr><td><code>disconnect()</code></td><td>—</td><td>Disconnect from it</td></tr>
+    <tr><td><code>on(type, listener)</code></td><td><code>EventType, (event) =&gt; void</code></td><td>Subscribe to event; returns unsubscribe fn. Each event is <code>{ type, payload }</code>: see <a href="/realtime/">Event Types</a></td></tr>
+    <tr><td><code>onStateChange(listener)</code></td><td><code>(state) =&gt; void</code></td><td>Subscribe to connection state changes: <code>'disconnected' | 'connecting' | 'connected' | 'reconnecting'</code></td></tr>
   </tbody>
 </table>
 </div>
-
+<h3 class="section-subtitle" id="sdk-reference-helpers">Helpers</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Export</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>renderEmoji(html)</code></td><td>Message HTML with emoji as characters. The server already sends emoji as characters; this is for HTML from older servers (<code>&lt;span class="emoji emoji-1f44d"&gt;:+1:&lt;/span&gt;</code>). Other HTML is left unchanged</td></tr>
+    <tr><td><code>emojiChar(name, code?)</code></td><td>The character for a reaction: <code>emojiChar('thumbs_up', '1f44d')</code> gives 👍. An unknown name comes back as <code>:name:</code></td></tr>
+    <tr><td><code>userToken(login)</code></td><td>The <code>wbu_...</code> sign-in text for a chat login, for your own REST requests</td></tr>
+    <tr><td><code>DEFAULT_CALL_SERVER_URL</code></td><td><code>wss://call.wibechat.com</code></td></tr>
+  </tbody>
+</table>
+</div>
 <h3 class="section-subtitle" id="sdk-reference-typescript-types">TypeScript Types</h3>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">interface</span> <span class="ty">OrgInfo</span> {
-  organization: { id: <span class="ty">number</span>; name: <span class="ty">string</span>; slug: <span class="ty">string</span> };
-  credential: { service: <span class="str">'CHAT'</span> | <span class="str">'AUDIO'</span> | <span class="str">'VIDEO'</span>; key_prefix: <span class="ty">string</span> };
-  services: { chat: <span class="ty">boolean</span>; audio: <span class="ty">boolean</span>; video: <span class="ty">boolean</span> };
+  organization: { id: number; name: string; slug: string };
+  credential: { service: <span class="str">'CHAT'</span> | <span class="str">'AUDIO'</span> | <span class="str">'VIDEO'</span>; key_prefix: string };
+  services: { chat: boolean; audio: boolean; video: boolean };
 }
 
 <span class="kw">interface</span> <span class="ty">Channel</span> {
-  stream_id: <span class="ty">number</span>;
-  name: <span class="ty">string</span>;
-  description: <span class="ty">string</span>;
+  stream_id: number;
+  name: string;
+  description: string;
+  is_member?: boolean;        <span class="cm">// with a user sign-in only</span>
 }
+
+<span class="kw">interface</span> <span class="ty">ChannelMember</span> { email: string; full_name: string }
 
 <span class="kw">interface</span> <span class="ty">Message</span> {
-  id: <span class="ty">number</span>;
-  type: <span class="str">'stream'</span> | <span class="str">'direct'</span>;
-  display_recipient: <span class="ty">string</span>;
-  subject: <span class="ty">string</span>;
-  content: <span class="ty">string</span>;
-  sender_id: <span class="ty">number</span>;
-  sender_email?: <span class="ty">string</span>;
-  sender_full_name?: <span class="ty">string</span>;
-  timestamp: <span class="ty">number</span>;          <span class="cm">// Unix seconds</span>
-  avatar_url?: <span class="ty">string</span>;
+  id: number;
+  <span class="kw">type</span>: <span class="str">'stream'</span> | <span class="str">'private'</span>; <span class="cm">// 'stream' = channel; 'private' = 1-to-1 or group</span>
+  display_recipient: string | <span class="ty">MessageRecipient</span>[];
+  <span class="cm">//                 channel name, or the people for 'private'</span>
+  subject: string;            <span class="cm">// the topic of a channel message</span>
+  content: string;            <span class="cm">// HTML; emoji are real characters</span>
+  sender_id: number;
+  sender_email?: string;
+  sender_full_name?: string;
+  timestamp: number;          <span class="cm">// Unix seconds</span>
+  avatar_url?: string;
 }
 
+<span class="kw">interface</span> <span class="ty">MessageRecipient</span> { email: string; full_name: string; id: number }
+
+<span class="kw">interface</span> <span class="ty">SendMessageOptions</span> {
+  <span class="kw">type</span>?: <span class="str">'stream'</span> | <span class="str">'direct'</span>; <span class="cm">// you SEND 'direct'; what you receive says 'private'</span>
+  to: string;                 <span class="cm">// channel name, or comma-separated emails</span>
+  content: string;
+  topic?: string;
+  user?: string;
+}
+
+<span class="kw">interface</span> <span class="ty">Conversation</span> {
+  with: { email: string; full_name: string }[];
+  last_message: { id: number; content: string; sender_email: string; sender_full_name: string; timestamp: number };
+  unread_count: number;
+}
+
+<span class="kw">interface</span> <span class="ty">Reader</span> { user_id: number; email: string; full_name: string }
+
+<span class="kw">interface</span> <span class="ty">ChatUserLogin</span> { email: string; api_key: string; server_url: string }
+
 <span class="kw">interface</span> <span class="ty">User</span> {
-  user_id: <span class="ty">number</span>;
-  email: <span class="ty">string</span>;
-  full_name: <span class="ty">string</span>;
-  is_active: <span class="ty">boolean</span>;
-  avatar_url?: <span class="ty">string</span>;
+  user_id: number;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  avatar_url?: string;
 }
 
 <span class="kw">interface</span> <span class="ty">Room</span> {
-  name: <span class="ty">string</span>;
-  sid: <span class="ty">string</span>;
-  num_participants: <span class="ty">number</span>;
-  creation_time: <span class="ty">number</span>;
-  metadata?: <span class="ty">string</span>;
+  name: string;
+  sid: string;
+  num_participants: number;
+  creation_time: number;
+  metadata?: string;
 }
 
-<span class="kw">type</span> <span class="ty">PresenceData</span> = Record&lt;<span class="ty">string</span>, {
-  aggregated: { status: <span class="str">'active'</span> | <span class="str">'idle'</span> | <span class="str">'offline'</span>; timestamp: <span class="ty">number</span> };
+<span class="kw">interface</span> <span class="ty">Participant</span> { identity: string; name?: string; joined_at?: number }
+
+<span class="kw">type</span> <span class="ty">PresenceData</span> = <span class="ty">Record</span>&lt;string, {
+  aggregated: { status: <span class="str">'active'</span> | <span class="str">'idle'</span> | <span class="str">'offline'</span>; timestamp: number };
 }&gt;;
 
 <span class="kw">type</span> <span class="ty">EventType</span> =
-  | <span class="str">'message'</span> | <span class="str">'update_message'</span> | <span class="str">'delete_message'</span>
-  | <span class="str">'typing'</span> | <span class="str">'presence'</span>
-  | <span class="str">'channel_created'</span> | <span class="str">'channel_deleted'</span>
-  | <span class="str">'reaction'</span> | <span class="str">'heartbeat'</span>;
+  | <span class="str">'connected'</span> | <span class="str">'heartbeat'</span>
+  | <span class="str">'message'</span> | <span class="str">'update_message'</span> | <span class="str">'delete_message'</span> | <span class="str">'read'</span>
+  | <span class="str">'typing'</span> | <span class="str">'presence'</span> | <span class="str">'reaction'</span>
+  | <span class="str">'channel_created'</span> | <span class="str">'channel_deleted'</span>;
+
+<span class="cm">// update_message payload</span>
+<span class="kw">interface</span> <span class="ty">UpdateMessageEventPayload</span> {
+  message_id: number;
+  content?: string;           <span class="cm">// the new text as typed</span>
+  rendered_content?: string;  <span class="cm">// the new text as HTML</span>
+  subject?: string;
+  edited?: boolean;           <span class="cm">// true when the text was edited</span>
+  edit_timestamp?: number;    <span class="cm">// Unix seconds</span>
+}
 
 <span class="kw">type</span> <span class="ty">ConnectionState</span> =
   <span class="str">'disconnected'</span> | <span class="str">'connecting'</span> | <span class="str">'connected'</span> | <span class="str">'reconnecting'</span>;</code></pre>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-error-classes">Error Classes</h3>
 <div class="table-wrap">
 <table>
@@ -351,7 +666,7 @@
     <tr><td><code>AuthenticationError</code></td><td>401</td><td>Invalid or inactive API key</td></tr>
     <tr><td><code>ForbiddenError</code></td><td>403</td><td>No permission for the requested service</td></tr>
     <tr><td><code>NotFoundError</code></td><td>404</td><td>Resource not found</td></tr>
-    <tr><td><code>RateLimitError</code></td><td>429</td><td>Rate limit exceeded (<code>retryAfter?</code> seconds)</td></tr>
+    <tr><td><code>RateLimitError</code></td><td>429</td><td>Rate limit exceeded (<code>retryAfter?</code> seconds). See <a href="/api-reference/#rate-limits">Rate limits</a></td></tr>
     <tr><td><code>ServerError</code></td><td>5xx</td><td>Server or gateway error</td></tr>
     <tr><td><code>NetworkError</code></td><td>—</td><td>Could not reach the server</td></tr>
     <tr><td><code>TimeoutError</code></td><td>—</td><td>Request timed out</td></tr>
@@ -373,6 +688,7 @@
 <div class="fw-content" data-framework="fastapi">
 <p>The SDK is synchronous. Inside an <code>async def</code> endpoint, run each call through <code>run_in_threadpool</code>, for example <code>await run_in_threadpool(chat.get_streams)</code>.</p>
 </div>
+<p><code>wibechat</code> 0.15.0. Both clients are for your server.</p>
 <h3 class="section-subtitle" id="sdk-reference-wibechatchat-chat-client">WibechatChat — Chat Client</h3>
 
 <div class="code-block standalone">
@@ -380,21 +696,37 @@
 <pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> <span class="ty">WibechatChat</span>
 
 chat = <span class="ty">WibechatChat</span>(
-    api_key: <span class="ty">str</span>,  <span class="cm"># your wb_chat_ key, or WIBECHAT_CHAT_API_KEY env var</span>
+    api_key: str,  <span class="cm"># your wb_chat_ key, or WIBECHAT_CHAT_API_KEY env var</span>
 )</code></pre>
 </div>
-
+<p><code>user</code> is the email of one of your chat users (made with <code>create_user()</code>): the action is then done as that user. Where it is optional, leaving it out acts as your organization.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>send_message()</code></td><td>to, content, topic?, message_type?</td><td>dict with <code>id</code></td></tr>
-    <tr><td><code>send_direct_message()</code></td><td>to, content</td><td>dict with <code>id</code></td></tr>
-    <tr><td><code>get_messages()</code></td><td>anchor?, num_before?, num_after?, stream?, topic?</td><td><code>list[Message]</code></td></tr>
-    <tr><td><code>get_streams()</code></td><td>—</td><td><code>list[Stream]</code></td></tr>
-    <tr><td><code>create_channel()</code></td><td>name, description?, is_private?</td><td>dict</td></tr>
-    <tr><td><code>get_users()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
+    <tr><td><code>send_message()</code></td><td>to, content, topic?, message_type?, user?</td><td>dict with <code>id</code>. <code>message_type</code>: <code>"stream"</code> (default) or <code>"direct"</code></td></tr>
+    <tr><td><code>send_direct_message()</code></td><td>to, content, user?</td><td>dict with <code>id</code>. <code>to</code>: an email, or several comma-separated for a group</td></tr>
+    <tr><td><code>get_messages()</code></td><td>anchor?, num_before?, num_after?, stream?, topic?, user?, with_users?</td><td><code>list[Message]</code>. <code>with_users</code>: the conversation between <code>user</code> and this email (or a list, for a group)</td></tr>
+    <tr><td><code>get_conversations()</code></td><td>user?</td><td>list of dict: <code>with</code>, <code>last_message</code>, <code>unread_count</code>, newest first</td></tr>
+    <tr><td><code>edit_message()</code></td><td>message_id, content?, topic?, user?</td><td>dict with <code>id</code></td></tr>
+    <tr><td><code>delete_message()</code></td><td>message_id, user?</td><td>None</td></tr>
+    <tr><td><code>add_reaction()</code></td><td>message_id, emoji, user?</td><td>None. <code>emoji</code> is a name such as <code>"thumbs_up"</code></td></tr>
+    <tr><td><code>remove_reaction()</code></td><td>message_id, emoji, user?</td><td>None</td></tr>
+    <tr><td><code>mark_read()</code></td><td>user, message_ids? or with_users? or channel?</td><td>None</td></tr>
+    <tr><td><code>get_read_by()</code></td><td>message_id, user</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code></td></tr>
+    <tr><td><code>set_typing()</code></td><td>user, to? or channel?, topic?, op?</td><td>None. <code>op</code>: <code>"start"</code> (default) or <code>"stop"</code></td></tr>
+    <tr><td><code>set_presence()</code></td><td>user, status?</td><td>None. <code>status</code>: <code>"active"</code> (default) or <code>"idle"</code></td></tr>
     <tr><td><code>get_presence()</code></td><td>—</td><td>dict keyed by email</td></tr>
+    <tr><td><code>get_streams()</code></td><td>—</td><td><code>list[Stream]</code> (the channels)</td></tr>
+    <tr><td><code>create_channel()</code></td><td>name, description?, is_private?, members?</td><td>dict. <code>members</code>: emails to add to the new channel</td></tr>
+    <tr><td><code>add_channel_members()</code></td><td>channel, emails</td><td>None. <code>emails</code>: one email or a list</td></tr>
+    <tr><td><code>remove_channel_members()</code></td><td>channel, emails</td><td>None</td></tr>
+    <tr><td><code>get_channel_members()</code></td><td>channel</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code></td></tr>
+    <tr><td><code>get_users()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
+    <tr><td><code>create_user()</code></td><td>email, full_name, password?</td><td>dict: <code>user_id</code>, <code>email</code>, <code>full_name</code>. Once per user, at sign-up</td></tr>
+    <tr><td><code>get_user_login()</code></td><td>email, password?</td><td>dict: <code>email</code>, <code>api_key</code>, <code>server_url</code>. Give <code>email</code> and <code>api_key</code> to the user's app. <code>password</code> only for users not made with <code>create_user()</code></td></tr>
+    <tr><td><code>as_user()</code></td><td>email, password?</td><td>A <code>WibechatChat</code> that acts as this user</td></tr>
+    <tr><td><code>deactivate_user()</code></td><td>email</td><td>None</td></tr>
     <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
     <tr><td><code>get_file_url()</code></td><td>uri, user?</td><td>str (valid about a minute)</td></tr>
     <tr><td><code>get_org()</code></td><td>—</td><td>dict: organization and enabled services</td></tr>
@@ -402,6 +734,7 @@ chat = <span class="ty">WibechatChat</span>(
   </tbody>
 </table>
 </div>
+<p>Only a member of a channel receives its messages live, so add your users to the channels they should follow (<code>members=</code> or <code>add_channel_members()</code>).</p>
 
 <h3 class="section-subtitle" id="sdk-reference-wibechatclient-calling-client">WibechatClient — Calling Client</h3>
 
@@ -410,7 +743,7 @@ chat = <span class="ty">WibechatChat</span>(
 <pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> <span class="ty">WibechatClient</span>
 
 client = <span class="ty">WibechatClient</span>(
-    api_key: <span class="ty">str</span>,  <span class="cm"># your wb_call_ call key, or WIBECHAT_CALL_API_KEY env var</span>
+    api_key: str,  <span class="cm"># your wb_call_ call key, or WIBECHAT_CALL_API_KEY env var</span>
 )</code></pre>
 </div>
 
@@ -433,28 +766,28 @@ client = <span class="ty">WibechatClient</span>(
 <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>@dataclass
 <span class="kw">class</span> <span class="ty">Message</span>:
-    id: <span class="ty">int</span>
-    sender_email: <span class="ty">str</span>
-    sender_name: <span class="ty">str</span>
-    content: <span class="ty">str</span>           <span class="cm"># rendered HTML</span>
-    timestamp: <span class="ty">int</span>
-    stream: <span class="ty">str</span> | <span class="kw">None</span>
-    topic: <span class="ty">str</span> | <span class="kw">None</span>
-    type: <span class="ty">str</span>              <span class="cm"># "stream" or "direct"</span>
+    id: int
+    sender_email: str
+    sender_name: str
+    content: str           <span class="cm"># rendered HTML; emoji are real characters</span>
+    timestamp: int
+    stream: str | <span class="kw">None</span>
+    topic: str | <span class="kw">None</span>
+    type: str              <span class="cm"># "stream" (channel) or "private" (1-to-1 or group)</span>
 
 @dataclass
 <span class="kw">class</span> <span class="ty">Stream</span>:
-    id: <span class="ty">int</span>
-    name: <span class="ty">str</span>
-    description: <span class="ty">str</span>
+    id: int
+    name: str
+    description: str
 
 @dataclass
 <span class="kw">class</span> <span class="ty">TokenResponse</span>:
-    access_token: <span class="ty">str</span>
-    server_url: <span class="ty">str</span>        <span class="cm"># call server, wss://call.wibechat.com</span>
-    room_name: <span class="ty">str</span>
-    expires_in_seconds: <span class="ty">int</span>
-    issued_at: <span class="ty">str</span></code></pre>
+    access_token: str
+    server_url: str        <span class="cm"># call server, wss://call.wibechat.com</span>
+    room_name: str
+    expires_in_seconds: int
+    issued_at: str</code></pre>
 </div>
 
 <h3 class="section-subtitle" id="sdk-reference-real-time-events">Real-time Events</h3>
@@ -463,23 +796,40 @@ client = <span class="ty">WibechatClient</span>(
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">for</span> event <span class="kw">in</span> chat.<span class="fn">stream_events</span>(event_types=[<span class="str">"message"</span>, <span class="str">"typing"</span>, <span class="str">"presence"</span>]):
+<pre><code><span class="kw">for</span> event <span class="kw">in</span> chat.stream_events(event_types=[<span class="str">"message"</span>, <span class="str">"typing"</span>, <span class="str">"presence"</span>]):
     <span class="kw">if</span> event[<span class="str">"type"</span>] == <span class="str">"message"</span>:
-        <span class="fn">print</span>(<span class="str">"New message:"</span>, event[<span class="str">"payload"</span>][<span class="str">"message"</span>][<span class="str">"content"</span>])</code></pre>
+        print(<span class="str">"New message:"</span>, event[<span class="str">"payload"</span>][<span class="str">"message"</span>][<span class="str">"content"</span>])</code></pre>
 </div>
 
 <h3 class="section-subtitle" id="sdk-reference-errors">Errors</h3>
 
-<p>API errors raise <code>WibechatAPIError</code>, a <code>requests.HTTPError</code> with the status code and the server's message.</p>
+<p>Every failure raises <code>WibechatAPIError</code>, with the status code and the message.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Class</th><th>When</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibechatAPIError(status_code, message, response=None)</code></td><td>WibeChat answered with an error</td><td><code>e.status_code</code>, <code>e.message</code> (the server's own message). It is a <code>requests.HTTPError</code>. The constructor is also what to raise from a mock in your tests</td></tr>
+    <tr><td><code>WibechatConnectionError</code></td><td>WibeChat could not be reached, or did not answer in time</td><td>New in 0.15.0. It is a <code>WibechatAPIError</code> with <code>status_code</code> 503, so <code>except WibechatAPIError</code> covers it too. It is also a <code>requests.ConnectionError</code> and a <code>requests.Timeout</code>, so older handlers keep working</td></tr>
+  </tbody>
+</table>
+</div>
 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> <span class="ty">WibechatAPIError</span>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> <span class="ty">WibechatAPIError</span>, <span class="ty">WibechatConnectionError</span>
 
 <span class="kw">try</span>:
-    chat.<span class="fn">send_message</span>(to=<span class="str">"general"</span>, content=<span class="str">""</span>)
+    chat.send_message(to=<span class="str">"general"</span>, content=<span class="str">""</span>)
+<span class="kw">except</span> <span class="ty">WibechatConnectionError</span>:
+    print(<span class="str">"WibeChat could not be reached"</span>)        <span class="cm"># network failure or timeout</span>
 <span class="kw">except</span> <span class="ty">WibechatAPIError</span> <span class="kw">as</span> e:
-    <span class="fn">print</span>(e.status_code, e.message)  <span class="cm"># 400 content: This field may not be blank.</span></code></pre>
+    print(e.status_code, e.message)  <span class="cm"># 400 content: This field may not be blank.</span>
+
+<span class="cm"># One handler is enough: from 0.15.0, WibechatAPIError also covers network failures.</span>
+<span class="cm"># Before 0.15.0 a network failure was a plain requests.ConnectionError or requests.Timeout.</span>
+
+<span class="cm"># In your tests, make a mocked client fail like the real one:</span>
+mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(429, <span class="str">"Request was throttled."</span>)</code></pre>
 </div>
 </div>
 
@@ -487,63 +837,75 @@ client = <span class="ty">WibechatClient</span>(
 <div class="tab-content" data-platform="javascript" data-group="sdk-ref">
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core-2">Core Client (<code>@wibechat/core</code>)</h3>
+<p><code>@wibechat/core</code> 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">new</span> <span class="ty">WibeChatClient</span>({
-  <span class="prop">apiKey</span>: <span class="ty">string</span>,       <span class="cm">// Required — your API key</span>
-  <span class="prop">baseUrl</span>?: <span class="ty">string</span>,     <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
-  <span class="prop">timeout</span>?: <span class="ty">number</span>,     <span class="cm">// Default: 30000 (ms)</span>
-})</code></pre>
-</div>
+<pre><code><span class="cm">// On your server</span>
+<span class="kw">new</span> <span class="ty">WibeChatClient</span>({
+  apiKey: string,              <span class="cm">// wb_chat_ for chat, wb_call_ for calls. Server only</span>
+  baseUrl?: string,            <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
+  timeout?: number,            <span class="cm">// Default: 30000 (ms)</span>
+})
 
+<span class="cm">// In a user's app: no key</span>
+createUserClient(login, { baseUrl?, timeout? })   <span class="cm">// login = { email, api_key } from your backend</span>
+<span class="kw">new</span> <span class="ty">WibeChatClient</span>({ userLogin: login })          <span class="cm">// the same</span>
+createUserEvents(login, { baseUrl? })             <span class="cm">// only the live stream, as an EventClient</span></code></pre>
+</div>
+<p>Give either <code>apiKey</code> or <code>userLogin</code>; giving both, or neither, throws.</p>
 <h3 class="section-subtitle" id="sdk-reference-client-methods-2">Client Methods</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>getOrgInfo()</code></td><td>—</td><td><code>Promise&lt;OrgInfo&gt;</code></td></tr>
-    <tr><td><code>connectRealTime()</code></td><td>—</td><td><code>void</code></td></tr>
-    <tr><td><code>disconnectRealTime()</code></td><td>—</td><td><code>void</code></td></tr>
+    <tr><td><code>getOrgInfo()</code></td><td>—</td><td><code>Promise&lt;OrgInfo&gt;</code> — organization, credentials, enabled services</td></tr>
+    <tr><td><code>connectRealTime()</code></td><td>—</td><td><code>void</code> — connect to the live event stream</td></tr>
+    <tr><td><code>disconnectRealTime()</code></td><td>—</td><td><code>void</code> — disconnect from the live event stream</td></tr>
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-chat-chat-methods-2">client.chat — Chat Methods</h3>
+<p><code>user</code> (an email) means "act as this chat user" and is for a client made with your key. A client made with <code>userLogin</code> leaves it out.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code></td></tr>
-    <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code></td></tr>
-    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code></td></tr>
-    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
-    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
-    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code></td></tr>
-    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getConversations(opts)</code></td><td><code>{ user }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getChannels()</code></td><td>—</td><td><code>Promise&lt;Channel[]&gt;</code>. With a user sign-in each channel has <code>is_member</code></td></tr>
+    <tr><td><code>createChannel(opts)</code></td><td><code>{ name, description?, is_private? }</code></td><td><code>Promise&lt;Channel&gt;</code>. Key only. Add members with <code>addChannelMembers()</code></td></tr>
+    <tr><td><code>joinChannel(name)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. User sign-in only: the signed-in user joins (public channels)</td></tr>
+    <tr><td><code>leaveChannel(name)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. User sign-in only</td></tr>
+    <tr><td><code>getChannelMembers(name)</code></td><td><code>string</code></td><td><code>Promise&lt;ChannelMember[]&gt;</code> (<code>{ email, full_name }</code>)</td></tr>
+    <tr><td><code>addChannelMembers(name, emails)</code></td><td><code>string, string[]</code></td><td><code>Promise&lt;void&gt;</code>. Key only, from your server</td></tr>
+    <tr><td><code>removeChannelMembers(name, emails)</code></td><td><code>string, string[]</code></td><td><code>Promise&lt;void&gt;</code>. Key only, from your server</td></tr>
+    <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
+    <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
+    <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
     <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>markRead(opts)</code></td><td><code>{ user, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getReadBy(id, opts)</code></td><td><code>number, { user }</code></td><td><code>Promise&lt;Reader[]&gt;</code></td></tr>
-    <tr><td><code>setTyping(opts)</code></td><td><code>{ user, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
-    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
-    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="/api-reference/#rate-limits">allowance</a></td></tr>
+    <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
+    <tr><td><code>setPresence(opts?)</code></td><td><code>{ user?, status? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>status</code>: <code>'active'</code> (default) or <code>'idle'</code></td></tr>
     <tr><td><code>getPresence()</code></td><td>—</td><td><code>Promise&lt;PresenceData&gt;</code></td></tr>
     <tr><td><code>uploadFile(file, filename?, opts?)</code></td><td><code>File | Blob, string?, { user? }</code></td><td><code>Promise&lt;{ uri: string }&gt;</code></td></tr>
+    <tr><td><code>getFileUrl(uri, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;string&gt;</code> (valid about a minute)</td></tr>
+    <tr><td><code>getUsers()</code></td><td>—</td><td><code>Promise&lt;User[]&gt;</code></td></tr>
+    <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
+    <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
+    <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-calls-calling-methods-2">client.calls — Calling Methods</h3>
+<p>These need a client made with your call key, so they are for your server.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Returns</th></tr></thead>
   <tbody>
-    <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT)</td></tr>
+    <tr><td><code>createToken(opts)</code></td><td><code>{ room, identity, name?, ttl? }</code></td><td><code>Promise&lt;string&gt;</code> (JWT). <code>ttl</code> in seconds, 60–86400, default 3600</td></tr>
     <tr><td><code>listRooms()</code></td><td>—</td><td><code>Promise&lt;Room[]&gt;</code></td></tr>
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
@@ -551,16 +913,136 @@ client = <span class="ty">WibechatClient</span>(
   </tbody>
 </table>
 </div>
-
 <h3 class="section-subtitle" id="sdk-reference-client-events-real-time-2">client.events — Real-time</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Method</th><th>Parameters</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>connect()</code></td><td>—</td><td>Connect to SSE stream</td></tr>
-    <tr><td><code>disconnect()</code></td><td>—</td><td>Disconnect from SSE stream</td></tr>
-    <tr><td><code>on(type, listener)</code></td><td><code>EventType, (event) =&gt; void</code></td><td>Subscribe; returns unsubscribe fn</td></tr>
-    <tr><td><code>onStateChange(listener)</code></td><td><code>(state) =&gt; void</code></td><td>Subscribe to connection state changes</td></tr>
+    <tr><td><code>connect()</code></td><td>—</td><td>Connect to the live event stream</td></tr>
+    <tr><td><code>disconnect()</code></td><td>—</td><td>Disconnect from it</td></tr>
+    <tr><td><code>on(type, listener)</code></td><td><code>EventType, (event) =&gt; void</code></td><td>Subscribe to event; returns unsubscribe fn. Each event is <code>{ type, payload }</code>: see <a href="/realtime/">Event Types</a></td></tr>
+    <tr><td><code>onStateChange(listener)</code></td><td><code>(state) =&gt; void</code></td><td>Subscribe to connection state changes: <code>'disconnected' | 'connecting' | 'connected' | 'reconnecting'</code></td></tr>
+  </tbody>
+</table>
+</div>
+<h3 class="section-subtitle" id="sdk-reference-helpers-2">Helpers</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Export</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>renderEmoji(html)</code></td><td>Message HTML with emoji as characters. The server already sends emoji as characters; this is for HTML from older servers (<code>&lt;span class="emoji emoji-1f44d"&gt;:+1:&lt;/span&gt;</code>). Other HTML is left unchanged</td></tr>
+    <tr><td><code>emojiChar(name, code?)</code></td><td>The character for a reaction: <code>emojiChar('thumbs_up', '1f44d')</code> gives 👍. An unknown name comes back as <code>:name:</code></td></tr>
+    <tr><td><code>userToken(login)</code></td><td>The <code>wbu_...</code> sign-in text for a chat login, for your own REST requests</td></tr>
+    <tr><td><code>DEFAULT_CALL_SERVER_URL</code></td><td><code>wss://call.wibechat.com</code></td></tr>
+  </tbody>
+</table>
+</div>
+<h3 class="section-subtitle" id="sdk-reference-typescript-types-2">TypeScript Types</h3>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">interface</span> <span class="ty">OrgInfo</span> {
+  organization: { id: number; name: string; slug: string };
+  credential: { service: <span class="str">'CHAT'</span> | <span class="str">'AUDIO'</span> | <span class="str">'VIDEO'</span>; key_prefix: string };
+  services: { chat: boolean; audio: boolean; video: boolean };
+}
+
+<span class="kw">interface</span> <span class="ty">Channel</span> {
+  stream_id: number;
+  name: string;
+  description: string;
+  is_member?: boolean;        <span class="cm">// with a user sign-in only</span>
+}
+
+<span class="kw">interface</span> <span class="ty">ChannelMember</span> { email: string; full_name: string }
+
+<span class="kw">interface</span> <span class="ty">Message</span> {
+  id: number;
+  <span class="kw">type</span>: <span class="str">'stream'</span> | <span class="str">'private'</span>; <span class="cm">// 'stream' = channel; 'private' = 1-to-1 or group</span>
+  display_recipient: string | <span class="ty">MessageRecipient</span>[];
+  <span class="cm">//                 channel name, or the people for 'private'</span>
+  subject: string;            <span class="cm">// the topic of a channel message</span>
+  content: string;            <span class="cm">// HTML; emoji are real characters</span>
+  sender_id: number;
+  sender_email?: string;
+  sender_full_name?: string;
+  timestamp: number;          <span class="cm">// Unix seconds</span>
+  avatar_url?: string;
+}
+
+<span class="kw">interface</span> <span class="ty">MessageRecipient</span> { email: string; full_name: string; id: number }
+
+<span class="kw">interface</span> <span class="ty">SendMessageOptions</span> {
+  <span class="kw">type</span>?: <span class="str">'stream'</span> | <span class="str">'direct'</span>; <span class="cm">// you SEND 'direct'; what you receive says 'private'</span>
+  to: string;                 <span class="cm">// channel name, or comma-separated emails</span>
+  content: string;
+  topic?: string;
+  user?: string;
+}
+
+<span class="kw">interface</span> <span class="ty">Conversation</span> {
+  with: { email: string; full_name: string }[];
+  last_message: { id: number; content: string; sender_email: string; sender_full_name: string; timestamp: number };
+  unread_count: number;
+}
+
+<span class="kw">interface</span> <span class="ty">Reader</span> { user_id: number; email: string; full_name: string }
+
+<span class="kw">interface</span> <span class="ty">ChatUserLogin</span> { email: string; api_key: string; server_url: string }
+
+<span class="kw">interface</span> <span class="ty">User</span> {
+  user_id: number;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  avatar_url?: string;
+}
+
+<span class="kw">interface</span> <span class="ty">Room</span> {
+  name: string;
+  sid: string;
+  num_participants: number;
+  creation_time: number;
+  metadata?: string;
+}
+
+<span class="kw">interface</span> <span class="ty">Participant</span> { identity: string; name?: string; joined_at?: number }
+
+<span class="kw">type</span> <span class="ty">PresenceData</span> = <span class="ty">Record</span>&lt;string, {
+  aggregated: { status: <span class="str">'active'</span> | <span class="str">'idle'</span> | <span class="str">'offline'</span>; timestamp: number };
+}&gt;;
+
+<span class="kw">type</span> <span class="ty">EventType</span> =
+  | <span class="str">'connected'</span> | <span class="str">'heartbeat'</span>
+  | <span class="str">'message'</span> | <span class="str">'update_message'</span> | <span class="str">'delete_message'</span> | <span class="str">'read'</span>
+  | <span class="str">'typing'</span> | <span class="str">'presence'</span> | <span class="str">'reaction'</span>
+  | <span class="str">'channel_created'</span> | <span class="str">'channel_deleted'</span>;
+
+<span class="cm">// update_message payload</span>
+<span class="kw">interface</span> <span class="ty">UpdateMessageEventPayload</span> {
+  message_id: number;
+  content?: string;           <span class="cm">// the new text as typed</span>
+  rendered_content?: string;  <span class="cm">// the new text as HTML</span>
+  subject?: string;
+  edited?: boolean;           <span class="cm">// true when the text was edited</span>
+  edit_timestamp?: number;    <span class="cm">// Unix seconds</span>
+}
+
+<span class="kw">type</span> <span class="ty">ConnectionState</span> =
+  <span class="str">'disconnected'</span> | <span class="str">'connecting'</span> | <span class="str">'connected'</span> | <span class="str">'reconnecting'</span>;</code></pre>
+</div>
+<h3 class="section-subtitle" id="sdk-reference-error-classes-2">Error Classes</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Class</th><th>Status</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibeChatError</code></td><td>—</td><td>Base error class (<code>message</code>, <code>status?</code>, <code>code?</code>)</td></tr>
+    <tr><td><code>AuthenticationError</code></td><td>401</td><td>Invalid or inactive API key</td></tr>
+    <tr><td><code>ForbiddenError</code></td><td>403</td><td>No permission for the requested service</td></tr>
+    <tr><td><code>NotFoundError</code></td><td>404</td><td>Resource not found</td></tr>
+    <tr><td><code>RateLimitError</code></td><td>429</td><td>Rate limit exceeded (<code>retryAfter?</code> seconds). See <a href="/api-reference/#rate-limits">Rate limits</a></td></tr>
+    <tr><td><code>ServerError</code></td><td>5xx</td><td>Server or gateway error</td></tr>
+    <tr><td><code>NetworkError</code></td><td>—</td><td>Could not reach the server</td></tr>
+    <tr><td><code>TimeoutError</code></td><td>—</td><td>Request timed out</td></tr>
   </tbody>
 </table>
 </div>
@@ -700,6 +1182,8 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/org/</code></td><td>Organization info &amp; services</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/channels/</code></td><td>List channels</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/channels/</code></td><td>Create a channel</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/channels/members/</code></td><td>List a channel's members</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/channels/members/</code></td><td>Add members to a channel, or join it (DELETE to remove or leave)</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/</code></td><td>Get messages</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/</code></td><td>Send a message</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/users/</code></td><td>List users</td></tr>
@@ -801,6 +1285,6 @@ client = <span class="ty">WibechatClient</span>(
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=1dc13e127f"></script>
+<script src="/assets/docs.js?v=c836db0dd5"></script>
 </body>
 </html>

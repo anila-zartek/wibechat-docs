@@ -5,23 +5,31 @@ Subscribe to live events via Server-Sent Events (SSE) for messages, typing indic
 
 ## Connecting
 
-Enable real-time events either via the provider prop or manually via the client.
+There are two kinds of live stream. Use the user's own stream in an app, and the organization's stream only on your server.
+
+| Stream | Opened with | Where | What it carries |
+|---|---|---|---|
+| A user's own stream | That user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): `userLogin`, `createUserClient(login)` or `?email=&user_key=` | In the user's app | The user's 1-to-1 and group messages, the messages of the channels they are a **member** of, typing, presence, reactions, edits, deletes and their own `read` updates |
+| The organization's stream | Your chat key: `new WibeChatClient({ apiKey })` or `?api_key=` | On your server only | Channel messages and events of your organization. It does not carry users' 1-to-1 messages |
 
 ```typescript
-// Option 1, in the browser: via the provider (connects on mount). Requests go
-// through your own /api/gateway route, which adds the key (see the Quick Start).
-<WibeChatProvider
-  apiKey="wb_proxy"
-  baseUrl={window.location.origin}
-  connectRealTime={true}
->
+// Option 1, in a React app: the provider connects on mount when it has userLogin.
+// `login` is the signed-in user's chat login, from your own backend.
+<WibeChatProvider userLogin={login}>
   {children}
 </WibeChatProvider>
 
-// Option 2, on your server (Node.js): the core client with your chat key
+// Option 2, in any JavaScript app: a client for one user
+import { createUserClient } from '@wibechat/core';
+const client = createUserClient(login);
+client.connectRealTime();
+
+// Option 3, on your server (Node.js): the core client with your chat key
 const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.connectRealTime();
 ```
+
+The first event of every stream is `connected`. After that, events arrive as they happen, and a `heartbeat` about every 30 seconds keeps the stream open. Without an SDK, see [the event stream endpoint](https://developer.wibechat.com/api-reference/#ep-events-stream-get).
 
 ## Event Types
 
@@ -29,16 +37,17 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 
 | Event | Payload | Description |
 |---|---|---|
-| `message` | `{ message: Message }` | New message received. `content` is formatted HTML, the same as in the message list, so show both the same way |
-| `update_message` | `{ message_id, content?, subject? }` | Message edited |
+| `connected` | `{ org }` | The first event of a stream, once it is open. `org` is your organization's short name |
+| `message` | `{ message: Message }` | New message received. `content` is formatted HTML with emoji as real characters, the same as in the message list, so show both the same way. A 1-to-1 or group message has `type: "private"` and `display_recipient` as a list of people; a channel message has `type: "stream"` and the channel name |
+| `update_message` | `{ message_id, content?, rendered_content?, subject?, edited, edit_timestamp }` | Message edited. `content` is the new text as typed, `rendered_content` the new HTML to show. `edited` is `true` and `edit_timestamp` is when (Unix seconds), so you can show "edited" |
 | `delete_message` | `{ message_id, message_type }` | Message deleted |
-| `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read. Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app) |
-| `typing` | `{ op: 'start'\|'stop', sender: { user_id, email } }` | Typing indicator |
-| `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline |
+| `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read (or unread). Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app), and it goes to the reader, not to the sender |
+| `typing` | `{ op: 'start'\|'stop', sender: { user_id, email }, message_type: 'direct'\|'channel', recipients?, channel_id?, topic? }` | Typing indicator. For `direct`, `recipients` is the emails in the conversation; for `channel`, `channel_id` and `topic` say where |
+| `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline (`active`, `idle`, `offline`) |
 | `channel_created` | `{ channel: { stream_id, name, description } }` | New channel created |
 | `channel_deleted` | `{ channel: { stream_id, name, description } }` | Channel deleted |
-| `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, user_id }` | Reaction added/removed |
-| `heartbeat` | `{}` | Keep-alive signal |
+| `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, emoji_code, user_id }` | Reaction added/removed. It carries the `user_id` of who reacted, not their email |
+| `heartbeat` | `{}` | Keep-alive signal, about every 30 seconds |
 
 ```typescript
 import { useChat } from '@wibechat/react';

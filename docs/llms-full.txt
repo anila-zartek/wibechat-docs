@@ -16,11 +16,11 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 **React**
 
-> **Keep your keys on the server:** Never put a `wb_chat_` or `wb_call_` key in browser code or in a `NEXT_PUBLIC_` variable: anyone could copy it from your site. In this guide the browser talks to your own Next.js routes, and only those routes use the keys.
+> **Keep your keys on the server:** Never put a `wb_chat_` or `wb_call_` key in browser code or in a `NEXT_PUBLIC_` variable: anyone could copy it from your site. In this guide the browser signs in as one chat user, with that user's own chat login from your server, and asks your server for call tokens. Only your server uses the keys.
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is used on your server.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.2.0 and `@wibechat/core` 1.5.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core
@@ -38,120 +38,101 @@ WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
 WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
 ```
 
-### Add a chat route on your server
+### Create your users in chat and hand out their chat login
 
-The chat components send their requests to this route. It checks that the user is logged in and adds your chat key. Replace `getCurrentUser` with your own login check.
+Each user of your app is one chat user. Create them once, when they sign up. Then add a route that gives the logged-in user **their own** chat login. Replace `getCurrentUser` with your own login check.
 
-`app/api/gateway/[...path]/route.ts`:
+`lib/wibechat.ts`:
 
 ```typescript
-import { NextRequest } from 'next/server';
+import { WibeChatClient } from '@wibechat/core';
+
+// Server only. Created once, with your chat key.
+export const chat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY! }).chat;
+
+// Call this once when someone signs up in your app.
+export async function createChatUser(user: { email: string; name: string }) {
+  await chat.createUser({ email: user.email, full_name: user.name });
+}
+```
+
+`app/api/chat/login/route.ts`:
+
+```typescript
+import { chat } from '@/lib/wibechat';
 import { getCurrentUser } from '@/lib/auth'; // your own login check
 
 export const dynamic = 'force-dynamic';
 
-const WIBECHAT_API = 'https://api.chat.zartek.in';
-const ALLOWED = ['chat', 'events', 'org']; // what the chat key may reach
-
-// The browser sends its chat requests here. This route checks the login and
-// adds your chat key on the server, so the key never reaches the browser.
-async function forward(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+// The browser asks this route for the logged-in user's own chat login.
+export async function GET(req: Request) {
   const user = await getCurrentUser(req);
   if (!user) return Response.json({ detail: 'Log in first.' }, { status: 401 });
 
-  const { path } = await params;
-  if (!ALLOWED.includes(path[0])) return Response.json({ detail: 'Not found.' }, { status: 404 });
-
-  const key = process.env.WIBECHAT_CHAT_API_KEY!;
-  const url = new URL(`/api/gateway/${path.join('/')}/`, WIBECHAT_API);
-  req.nextUrl.searchParams.forEach((value, name) => {
-    if (name !== 'api_key') url.searchParams.set(name, value);
-  });
-  if (path[0] === 'events') url.searchParams.set('api_key', key); // the event stream takes the key in the address
-
-  const upstream = await fetch(url, {
-    method: req.method,
-    headers: {
-      Authorization: `Bearer ${key}`,
-      Accept: req.headers.get('accept') ?? 'application/json',
-      ...(req.headers.get('content-type') ? { 'Content-Type': req.headers.get('content-type')! } : {}),
-    },
-    body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.arrayBuffer(),
-  });
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { 'Content-Type': upstream.headers.get('content-type') ?? 'application/json' },
-  });
+  // The email comes from the login, never from the request.
+  const login = await chat.getUserLogin(user.email);
+  return Response.json({ email: login.email, api_key: login.api_key });
 }
-
-export { forward as GET, forward as POST, forward as PATCH, forward as DELETE };
 ```
 
-### Wrap your app with WibeChatProvider
+The login lets the browser act as that one user and nothing else. It is not your chat key.
 
-Point the provider at your own site, so its requests go through the route above. Import the styles for the ready-made components.
+### Sign the user in with WibeChatProvider
+
+Fetch the chat login from your route and give it to the provider as `userLogin`. The provider connects live updates and shows the user as online while the page is open. Import the styles for the ready-made components.
 
 `components/WibeChat.tsx`:
 
 ```tsx
 'use client';
 
+import { useEffect, useState } from 'react';
 import { WibeChatProvider } from '@wibechat/react';
 import '@wibechat/react/styles.css';
 
-// Chat requests go to your own /api/gateway route (the proxy above), which adds
-// the real key on the server. The SDK still needs an apiKey value: any text works.
+type ChatLogin = { email: string; api_key: string };
+
+// Put this around the screens that use chat. It needs a logged-in user.
 export default function WibeChat({ children }: { children: React.ReactNode }) {
-  const baseUrl = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
-  return (
-    <WibeChatProvider apiKey="wb_proxy" baseUrl={baseUrl}>
-      {children}
-    </WibeChatProvider>
-  );
-}
-```
+  const [login, setLogin] = useState<ChatLogin | null>(null);
 
-`app/layout.tsx`:
+  useEffect(() => {
+    fetch('/api/chat/login')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(setLogin);
+  }, []);
 
-```tsx
-import WibeChat from '@/components/WibeChat';
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        <WibeChat>{children}</WibeChat>
-      </body>
-    </html>
-  );
+  if (!login) return null; // loading, or not logged in
+  return <WibeChatProvider userLogin={login}>{children}</WibeChatProvider>;
 }
 ```
 
 ### Add a chat window
 
-Drop in a full chat screen with channels, messages and input in one component.
+`ChatWindow` is a complete chat screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, the user's own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages.
 
-`components/Chat.tsx`:
+`app/chat/page.tsx`:
 
 ```tsx
 'use client';
 
 import { ChatWindow } from '@wibechat/react';
+import WibeChat from '@/components/WibeChat';
 
-export default function Chat() {
+export default function ChatPage() {
   return (
-    <ChatWindow
-      defaultChannel="general"
-      height="600px"
-      showChannelList
-    />
+    <WibeChat>
+      <ChatWindow height="100vh" />
+    </WibeChat>
   );
 }
 ```
 
+For your own design, use the hooks instead: see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app) and the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
 ### Add calls
 
-Your server creates the call token with the call key; the page only receives the token and shows the call with `CallRoom`.
+Your server creates the call token with the call key; the page only receives the token and shows the call with `CallRoom`: a complete call screen with microphone, camera, screen share, speaker and leave buttons. It does not need the chat provider.
 
 `app/api/calls/token/route.ts`:
 
@@ -210,6 +191,7 @@ export default function Call({ room }: { room: string }) {
         serverUrl={call.serverUrl}
         style={{ height: '100vh' }}
         onLeave={() => setCall(null)}
+        onError={(error) => setError(error.message)}
       />
     );
   }
@@ -233,7 +215,7 @@ Choose your framework. The WibeChat SDK is the same in both; only the way you lo
 Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
 
 ```bash
-pip install "wibechat>=0.11.0" python-decouple
+pip install "wibechat>=0.15.0" python-decouple
 ```
 
 ### Set your API keys
@@ -298,7 +280,7 @@ class CallTokenView(APIView):
                 user_identity=str(request.user.pk),  # from the login, never from the request
                 user_name=request.user.get_username(),
             )
-        except WibechatAPIError:
+        except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
             return Response({"detail": "Calls are unavailable right now."}, status=503)
         return Response({"token": token.access_token, "server_url": token.server_url})
 ```
@@ -337,7 +319,7 @@ class SendMessageView(APIView):
 Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
 
 ```bash
-pip install "wibechat>=0.11.0" pydantic-settings
+pip install "wibechat>=0.15.0" pydantic-settings
 ```
 
 ### Set your API keys
@@ -411,7 +393,7 @@ async def call_token(body: CallTokenRequest, user=Depends(current_user)):
             user_identity=str(user.id),  # from the login, never from the request
             user_name=user.name,
         )
-    except WibechatAPIError:
+    except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
         raise HTTPException(503, "Calls are unavailable right now.")
     return {"token": token.access_token, "server_url": token.server_url}
 ```
@@ -616,11 +598,11 @@ The [WibeChat Admin Portal](https://dashboard.wibechat.com) shows a key for each
 
 Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. New integrations should use the `wb_call_` call key.
 
-> **One client per key:** A `WibeChatClient` or `WibeChatProvider` holds one key. To use chat and calling in the same app, create one for each: for example, a provider with your chat key around chat components and another with your call key around `CallButton`.
+> **One client per key:** A `WibeChatClient` holds one key. To use chat and calling, create one client for each key, on your server. In the browser, `WibeChatProvider` does not take a key: it takes the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app) (`userLogin`).
 
 ## Python SDK
 
-The Python SDK (`pip install "wibechat>=0.11.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+The Python SDK (`pip install "wibechat>=0.15.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
 
 ## Using the API Key
 
@@ -628,7 +610,7 @@ All requests to the WibeChat gateway require the API key in the `Authorization` 
 
 **React**
 
-Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the [Quick Start](https://developer.wibechat.com/quickstart/) for a chat route and a call token route.
+Use the keys only in server code (Next.js route handlers, server actions, Node.js). The browser talks to your own routes; see the React tab of the [Quick Start](https://developer.wibechat.com/quickstart/) for a chat login route and a call token route.
 
 `app/api/channels/route.ts`:
 
@@ -732,7 +714,237 @@ Page: https://developer.wibechat.com/ai/
 
 Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.
 
-On this page in a browser, pick a backend (Django, FastAPI, Flask, Node.js, NestJS, Laravel, Spring Boot, Go, Rails or ASP.NET Core) and an app (React / Next.js, Vue / Angular / other web, or Flutter) to get one prompt that builds a whole chat and calling app, or request a technology that is missing.
+## Build your chat and calling app with one prompt
+
+Give this prompt to an AI coding tool (ChatGPT, Claude, Cursor, GitHub Copilot). It builds a whole chat and calling app with WibeChat. In a browser, https://developer.wibechat.com/ai/ lets you pick the stack and copy the finished prompt.
+
+Below is the complete prompt for **Django with Django REST Framework** with a **React / Next.js web app**. For another stack, change the two lines under "My stack" and replace the lines under "Backend details" and "App details" with the ones listed after the prompt. Everything else stays the same.
+
+````text
+Build a chat and calling app for me with WibeChat.
+
+My stack
+- Backend: Django with Django REST Framework
+- App: React / Next.js web app
+
+Read these first, and do not guess method names or endpoints:
+- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
+- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
+Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
+Minimum versions: @wibechat/react 2.2.0, @wibechat/core 1.5.0, wibechat (Python) 0.15.0, wibechat_flutter 0.3.0.
+
+Keys
+- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
+- Read them on the backend only, from the environment variables WIBECHAT_CHAT_API_KEY and WIBECHAT_CALL_API_KEY. Add both names, without values, to .env.example.
+- Never hard-code a key, never commit one, and never put one in the app.
+
+What to build
+1. Sign-up and login for my users. Use what my project already has; if it has none, add simple email and password login.
+2. When someone signs up, create them once as a WibeChat chat user.
+3. Chat login: the app asks my backend for the logged-in user's own chat login (GET /chat/login) and signs in to WibeChat with it. Every chat action below is then done as that user, straight from the app. My chat key stays on the backend.
+4. Chat screens:
+   - A conversation list (inbox): 1-to-1 conversations with the last message, time and unread count, newest first. A way to start a conversation by picking a user.
+   - Group chat: a group of a few people is a direct conversation with several emails (to / with = all the other emails). Everyone in it gets the messages live, with unread counts. Use this for "New group".
+   - Channels (named rooms): only a member of a channel gets its messages live. Show the channels with whether the user is a member, and a Join button for public channels (or add users from my backend). Do not expect live messages from a channel the user has not joined.
+   - A conversation screen: messages oldest to newest, loading older ones on scroll up, my messages on the right, opened at the newest message.
+   - Send text and emoji. Attach photos, videos and files. Record and send voice messages (record audio in the app, upload it, send the link).
+   - Sent and read ticks on my messages, "typing..." from the other person, online / offline status of each user.
+   - Edit and delete my own messages (show "edited" on an edited message). Emoji reactions.
+5. Calls: "Voice call" and "Video call" buttons in a 1-to-1 conversation. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {"token": "...", "server_url": "..."}.
+6. Ringing: WibeChat connects the call; telling the other person "you have a call" is my app's job. Keep each call on my backend (caller, callee, room, voice or video, status: ringing, accepted, declined, cancelled, missed, ended) with endpoints to start, accept, decline, cancel and end it, and deliver changes to both apps at once (server-sent events or a WebSocket from my backend).
+7. A call screen with mute, camera on/off, speaker, leave and the other person's video; an incoming-call screen with Accept and Decline.
+8. Clear error messages when a request fails (errors are listed at https://developer.wibechat.com/api-reference/#errors).
+
+Rules that make it feel right (each one is a bug testers report when it is missing)
+- Show a sent message on the screen at once, marked as sending, then confirm it when the request returns. Never wait for the server before showing it. If it fails, mark it failed with a retry. The same for a file: show it at once as uploading, with a retry if it fails.
+- When the same message also arrives through live updates, do not show it twice (match by message id).
+- Wrap long messages onto several lines inside the bubble (word-break / soft wrap); a long word or link must not stretch the screen.
+- Message fields: a 1-to-1 or group message has type "private" and display_recipient is a list of people; a channel message has type "stream" and display_recipient is the channel name. You send with type "direct". content is HTML and emoji in it are real characters: show it as HTML.
+- Ticks: one tick when the send returns an id, two (or coloured) when the other person has read it. Mark a conversation read when the user opens it and when a message arrives while it is open. Read status is not pushed to the sender: while a conversation is open, ask who has read my newest message (read-by), and slow down by yourself: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop asking once it is read. Only for the newest own message of the open conversation. Read checks have their own allowance of 1,000 an hour per user, separate from other requests.
+- Typing: send "typing" when the user types (at most every few seconds) and "stopped" after 5 seconds without typing or when the message is sent. Hide the other person's "typing..." when they stop, when their message arrives, or if no update arrives for 10 seconds.
+- Online status: tell WibeChat the user is online when the app opens and about once a minute while it is open. Show a dot from presence; treat no update for a few minutes as offline.
+- Files and voice notes: uploaded files are private links. Ask WibeChat for a viewable link just before showing an image or playing audio (it lasts about a minute), and show audio with a player.
+- Edits: the live update_message event has edited: true and edit_timestamp; show "edited" from it without reloading.
+- Live updates connection: show "Reconnecting..." only while it is really down. Reconnect by itself when the app comes back to the screen or the network returns, and reload the open conversation after reconnecting. Never disable the Send or Call buttons because of the banner.
+- Ringtone: play a ringing sound for the caller (ringback) and the callee (ringtone) while the call is ringing, and stop it on accept, decline, cancel or timeout. Ring for 30 seconds, then mark the call missed.
+- Call notices ("Call cancelled", "Call ended", "Call declined", "Missed call"): show each as a short notice for 3 seconds, then remove it. Show each person the notice from their own side ("You cancelled the call" for the caller, "Missed call from Alice" for the other). Do not send call status as chat messages.
+- Do not poll WibeChat for new messages; use live updates. The limit is 1,000 requests an hour per user, counted over the last 60 minutes, so a user who passes it can be short of requests for up to an hour.
+
+Backend details
+- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
+- Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
+
+App details
+- Install @wibechat/react (2.2.0 or later) and @wibechat/core (1.5.0 or later) and import "@wibechat/react/styles.css".
+- Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
+- Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
+- My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
+- The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
+- Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
+
+When you are done
+- List every file you created or changed.
+- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, and a call that rings, is accepted and is ended.
+- Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.
+- Check that no wb_chat_ or wb_call_ key is in the app code or in git.
+````
+
+### Backend details, for each backend
+
+#### Backend: Django with Django REST Framework
+
+```text
+- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
+- Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
+```
+
+#### Backend: FastAPI
+
+```text
+- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- The SDK is synchronous: call it through run_in_threadpool in async routes.
+- Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
+- Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
+```
+
+#### Backend: Flask
+
+```text
+- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.
+- Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
+- Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
+```
+
+#### Backend: Node.js (Express, or Next.js route handlers if my app is Next.js)
+
+```text
+- Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
+- Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
+- Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
+```
+
+#### Backend: NestJS
+
+```text
+- Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
+- Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
+- Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
+- Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
+- Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
+```
+
+#### Backend: Laravel (PHP)
+
+```text
+- There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses Laravel's Http client (Http::withToken(...)->timeout(10)). Read the keys through config/services.php (env() only inside config files).
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+#### Backend: Spring Boot (Java)
+
+```text
+- There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses Spring's RestClient (or WebClient) with timeouts. Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+#### Backend: Go
+
+```text
+- There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses net/http with an http.Client that has a Timeout. Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+#### Backend: Ruby on Rails
+
+```text
+- There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses Faraday (or Net::HTTP) with timeouts. Read the keys with ENV.fetch, or from Rails credentials.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+#### Backend: ASP.NET Core (C#)
+
+```text
+- There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses a typed HttpClient registered with IHttpClientFactory. Read the keys from configuration (environment variables), never from appsettings.json in git.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+### App details, for each app
+
+#### App: React / Next.js web app
+
+```text
+- Install @wibechat/react (2.2.0 or later) and @wibechat/core (1.5.0 or later) and import "@wibechat/react/styles.css".
+- Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
+- Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
+- My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
+- The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
+- Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
+```
+
+#### App: Web app built with Vue, Angular, Svelte or plain JavaScript
+
+```text
+- Chat: install @wibechat/core (1.5.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
+- Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
+- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Never put a key in the front-end code or its build variables.
+```
+
+#### App: Flutter app for Android and iOS
+
+```text
+- Add wibechat_flutter ^0.3.0.
+- Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
+- Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
+- Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.
+```
 
 ## Give your AI the docs
 
@@ -869,10 +1081,10 @@ Add WibeChat audio and video calls to my project. My backend is Django (Django R
 First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
 
 Backend:
-- Install `wibechat>=0.11.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Install `wibechat>=0.15.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
 - Create one WibechatClient(api_key=...) and reuse it.
-- Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}. Return 503 on WibechatAPIError.
-- Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK).
+- Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}. Return 503 on WibechatAPIError (from 0.15.0 it also covers network failures).
+- Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
 - Add wibechat_flutter ^0.2.0 and the Android and iOS camera/microphone permissions from the docs.
@@ -890,7 +1102,7 @@ Add WibeChat video calls to my React (Next.js) app. Read https://developer.wibec
 
 - Keep the call key (WIBECHAT_CALL_API_KEY, starts with wb_call_) on the server. Do not use a NEXT_PUBLIC_ variable for it.
 - Add a server route POST /api/calls/token that checks the logged-in user, creates a call token with @wibechat/core (new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY }).calls.createToken({ room, identity, name })) using the user's own id as identity, and returns { token, serverUrl: "wss://call.wibechat.com" }.
-- In the page, install @wibechat/react, import '@wibechat/react/styles.css', fetch a token from my route and show <CallRoom token={...} serverUrl={...} onLeave={...} />.
+- In the page, install @wibechat/react, import '@wibechat/react/styles.css', fetch a token from my route and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. If you use CallButton or useCallToken, give them tokenEndpoint="/api/calls/token"; never use them without it.
 - Add a "Join call" button and a simple error message if the token request fails.
 
 List the files you change and how to test it with two browser windows.
@@ -901,10 +1113,11 @@ List the files you change and how to test it with two browser windows.
 ```text
 Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
 
-- Install wibechat>=0.11.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Install wibechat>=0.15.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
 - Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
 - Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
-- Use real-time events for new messages instead of polling (the API allows 1,000 requests an hour per key).
+- Only a member of a channel gets its messages live: add each user to the channels they should follow with chat.add_channel_members(channel, [email]), or pass members=[...] to create_channel.
+- Use real-time events for new messages instead of polling (the API allows 1,000 requests an hour per key, and past it a 429 can last up to an hour).
 - Handle errors as documented at https://developer.wibechat.com/api-reference/#errors.
 
 Show the changed files and a curl command to test each endpoint.
@@ -946,7 +1159,11 @@ Embed full-featured messaging in your application: channels, messages, users, pr
 
 ## Channels
 
-Channels are group conversations. List, create, and select channels using the `useChannels` hook or pre-built components.
+Channels are group conversations with a name. List, create, join and select channels using the `useChannels` hook or pre-built components.
+
+> **Only members get a channel's messages live:** A chat user sees your organization's public channels, and can read and post to them. But a channel's messages arrive **live** only for its **members**. Add your users to the channels they should follow: from your server with the organization's chat key (`add_channel_members`, `addChannelMembers`, or `members` when you create the channel), or let the signed-in user join a public channel from the app (`joinChannel`). See [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post).
+
+For a group chat between a few people you do not need a channel: send a direct message to several emails. Everyone in it gets the messages live, with unread counts. See [Build a Chat App](https://developer.wibechat.com/chat/#chat-app).
 
 **React**
 
@@ -955,7 +1172,8 @@ Channels are group conversations. List, create, and select channels using the `u
 ```tsx
 import { ChannelList, useChannels } from '@wibechat/react';
 
-// Option 1: Pre-built component
+// Option 1: Pre-built component. It shows a "Join" button next to
+// channels the signed-in user is not a member of.
 export default function Sidebar() {
   return (
     <ChannelList
@@ -966,7 +1184,7 @@ export default function Sidebar() {
 
 // Option 2: Hook for custom UI
 function CustomChannelList() {
-  const { channels, loading, error, refetch } = useChannels();
+  const { channels, loading, error, joinChannel, leaveChannel } = useChannels();
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error.message}</p>;
@@ -974,7 +1192,12 @@ function CustomChannelList() {
   return (
     <ul>
       {channels.map(ch => (
-        <li key={ch.stream_id}>#{ch.name}</li>
+        <li key={ch.stream_id}>
+          #{ch.name}
+          {/* isMember: only members get the channel's messages live */}
+          {ch.isMember === false && <button onClick={() => joinChannel(ch.name)}>Join</button>}
+          {ch.isMember === true && <button onClick={() => leaveChannel(ch.name)}>Leave</button>}
+        </li>
       ))}
     </ul>
   );
@@ -1002,15 +1225,36 @@ chat = WibechatChat()  # uses WIBECHAT_CHAT_API_KEY
 for s in chat.get_streams():
     print(f"#{s.name} (id={s.id}) — {s.description}")
 
-# Create a channel
-chat.create_channel(name="engineering", description="Engineering team")
+# Create a channel with its members. Only a member gets its messages live.
+chat.create_channel(
+    name="engineering",
+    description="Engineering team",
+    members=["alice@example.com"],
+)
+
+# Add, remove and list members later
+chat.add_channel_members("engineering", ["bob@example.com"])
+chat.remove_channel_members("engineering", "bob@example.com")
+members = chat.get_channel_members("engineering")
+# [{"user_id": 9, "email": "alice@example.com", "full_name": "Alice"}]
 ```
 
 **JavaScript**
 
 ```javascript
+// On your server, with your chat key
 const channels = await client.chat.getChannels();
 channels.forEach(ch => console.log(`#${ch.name}`));
+
+await client.chat.createChannel({ name: 'engineering', description: 'Engineering team' });
+await client.chat.addChannelMembers('engineering', ['alice@example.com']);
+await client.chat.removeChannelMembers('engineering', ['alice@example.com']);
+const members = await client.chat.getChannelMembers('engineering'); // [{ email, full_name }]
+
+// In a user's app, signed in with createUserClient(login)
+const mine = await userClient.chat.getChannels();   // each has is_member: true | false
+await userClient.chat.joinChannel('engineering');   // public channels
+await userClient.chat.leaveChannel('engineering');
 ```
 
 **REST API**
@@ -1019,11 +1263,36 @@ channels.forEach(ch => console.log(`#${ch.name}`));
 # List channels
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   https://api.chat.zartek.in/api/gateway/chat/channels/
+
+# Create a channel with its members
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"engineering","members":["alice@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/
+
+# Add members to a channel (DELETE with the same body removes them)
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
 ```
 
 ## Messages
 
 Fetch message history with infinite scroll and send new messages using the `useMessages` hook.
+
+What a message looks like:
+
+| Field | Channel message | 1-to-1 or group message |
+|---|---|---|
+| `type` | `"stream"` | `"private"` |
+| `display_recipient` | The channel name (a string) | The people in the conversation: a list of `{ id, email, full_name }` |
+| `subject` | The topic | Empty |
+| `content` | Formatted HTML. Emoji are real characters (`👍`), so you can show the HTML as it is | The same |
+
+You **send** a 1-to-1 or group message with `type: "direct"`; the message you **receive** has `type: "private"`.
 
 **React**
 
@@ -1032,12 +1301,20 @@ Fetch message history with infinite scroll and send new messages using the `useM
 ```tsx
 import { useMessages, MessageList, MessageInput } from '@wibechat/react';
 
-// Option 1: Pre-built components
+// Option 1: Pre-built components. Give both the same useMessages() result,
+// so what the input sends shows in the list at once.
 function ChatView({ channel }) {
+  const chat = useMessages({ channel });
   return (
     <div>
-      <MessageList channel={channel} />
-      <MessageInput channel={channel} placeholder="Type a message..." />
+      <MessageList channel={channel} controller={chat} ownOnRight />
+      <MessageInput
+        channel={channel}
+        onSend={chat.sendMessage}
+        onSendFile={chat.sendFile}
+        voiceMessages
+        placeholder="Type a message..."
+      />
     </div>
   );
 }
@@ -1046,15 +1323,18 @@ function ChatView({ channel }) {
 function CustomMessages({ channel }) {
   const {
     messages, loading, hasMore,
-    loadMore, sendMessage,
+    loadMore, sendMessage, retry,
   } = useMessages({ channel, pageSize: 50 });
 
   return (
     <div>
       {hasMore && <button onClick={loadMore}>Load older</button>}
       {messages.map(msg => (
-        <div key={msg.id}>
-          <strong>{msg.sender_full_name}</strong>: {msg.content}
+        <div key={msg.localId ?? msg.id} style={{ opacity: msg.pending ? 0.6 : 1 }}>
+          <strong>{msg.sender_full_name}</strong>:{' '}
+          {/* content is HTML */}
+          <span dangerouslySetInnerHTML={{ __html: msg.content }} />
+          {msg.failed && <button onClick={() => retry(msg.localId)}>Not sent. Try again</button>}
         </div>
       ))}
       <button onClick={() => sendMessage('Hello!')}>Send</button>
@@ -1062,6 +1342,8 @@ function CustomMessages({ channel }) {
   );
 }
 ```
+
+For a 1-to-1 conversation give `with` (the other person's email) instead of `channel`; for a group give several emails: `useMessages({ with: ['bob@example.com', 'carol@example.com'] })`.
 
 **Python**
 
@@ -1136,7 +1418,7 @@ Your backend creates each of your app's users in chat and gets the login their a
 
 1. When someone signs up in your app, create them: `POST /api/gateway/chat/users/`.
 2. When they sign in, get their chat login: `POST /api/gateway/chat/users/token/` returns `email`, `api_key` and `server_url`.
-3. Pass these to the user's app. It uses chat as that user at `server_url`.
+3. Pass `email` and `api_key` to the user's app. It signs in with them and uses chat as that user. `server_url` is the address of the chat server; the React, JavaScript and Flutter packages do not need it.
 
 *Python (wibechat 0.12.0 or later)*:
 
@@ -1147,7 +1429,7 @@ chat = WibechatChat()  # reads WIBECHAT_CHAT_API_KEY
 
 chat.create_user(email="asha@example.com", full_name="Asha")   # once, at sign-up
 login = chat.get_user_login("asha@example.com")
-# {"email": ..., "api_key": ..., "server_url": ...}  -> return this to the user's app
+# {"email": ..., "api_key": ..., "server_url": ...}  -> return email and api_key to the user's app
 
 asha = chat.as_user("asha@example.com")  # or act as the user from your backend
 asha.send_message(to="general", topic="hello", content="Hi!")
@@ -1164,7 +1446,7 @@ const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY })
 
 await client.chat.createUser({ email: 'asha@example.com', full_name: 'Asha' });  // once
 const login = await client.chat.getUserLogin('asha@example.com');
-// { email, api_key, server_url }  -> return this to the user's app
+// { email, api_key, server_url }  -> return email and api_key to the user's app
 
 await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 ```
@@ -1178,19 +1460,21 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Feature | How |
 |---|---|
 | 1-to-1 chat | `sendMessage({ type: 'direct', to, user })`, `getMessages({ user, with })` |
+| Group chat without a channel | The same, with several emails: `to: 'bob@example.com,carol@example.com'`, `with: ['bob@example.com', 'carol@example.com']`. Everyone in it gets the messages live |
+| Channels | Only members get a channel's messages live. On your server: `addChannelMembers(name, emails)`. In the app: `joinChannel(name)` (public channels); `getChannels()` gives `is_member` |
 | Conversation list with unread counts | `getConversations({ user })` |
-| Sent and read ticks | Sent: the message has an `id`. Read: `getReadBy(id, { user })` is not empty. Mark read with `markRead()` |
+| Sent and read ticks | Sent: the message has an `id`. Read: `getReadBy(id, { user })` is not empty. Mark read with `markRead()`. Read checks have their own allowance, see below |
 | "Typing…" | `setTyping()` to send; the `typing` event to show |
 | Online / offline | `setPresence()` about once a minute; `getPresence()` and the `presence` event to show |
 | Photos, videos, files | `uploadFile(file, name, { user })`, then send `[name](uri)` as the message |
 | Voice messages | Record audio in your app, then the same as a file |
-| Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` / `delete_message` |
+| Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` (with `edited: true` and `edit_timestamp`, to show "edited") / `delete_message` |
 | Emoji reactions | `addReaction()`, `removeReaction()`; the `reaction` event |
 | Messages arriving live | `createUserEvents(login)` in the user's app |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
-*JavaScript / Node.js (@wibechat/core 1.3.0 or later)*:
+*JavaScript / Node.js (@wibechat/core 1.5.0 or later)*:
 
 ```
 import { WibeChatClient } from '@wibechat/core';
@@ -1225,9 +1509,12 @@ await chat.sendMessage({ type: 'direct', to: other, content: `[voice-note.webm](
 await chat.editMessage(id, { content: 'Hi Bob 👋', user: me });
 await chat.addReaction(id, 'thumbs_up', { user: other });
 await chat.deleteMessage(id, { user: me });
+
+// 8. Channels: add the people who should get its messages live
+await chat.addChannelMembers('general', [me, other]);
 ```
 
-*Python (wibechat 0.13.0 or later)*:
+*Python (wibechat 0.15.0 or later)*:
 
 ```
 from wibechat import WibechatChat
@@ -1251,9 +1538,11 @@ chat.send_direct_message(to=other, content=f"[voice-note.webm]({upload['uri']})"
 chat.edit_message(sent["id"], content="Hi Bob 👋", user=me)
 chat.add_reaction(sent["id"], "thumbs_up", user=other)
 chat.delete_message(sent["id"], user=me)
+
+chat.add_channel_members("general", [me, other])  # only members get a channel's messages live
 ```
 
-**In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 messages, which the organization stream does not. The login is that user's own; your chat key is never in the app.
+**In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 and group messages, which the organization stream does not, and the messages of the channels the user is a member of. The login is that user's own; your chat key is never in the app.
 
 *JavaScript (the user's app)*:
 
@@ -1263,10 +1552,10 @@ import { createUserEvents } from '@wibechat/core';
 // `login` comes from YOUR server: chat.getUserLogin('alice@example.com')
 const events = createUserEvents(login);
 
-events.on('message', (e) => showMessage(e.payload.message));        // channels AND their 1-to-1 messages
+events.on('message', (e) => showMessage(e.payload.message));        // 1-to-1, group, and channels they are a member of
 events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
 events.on('presence', (e) => showOnline(e.payload.user_email, e.payload.presence.status));
-events.on('update_message', (e) => replaceMessage(e.payload.message_id, e.payload.content));
+events.on('update_message', (e) => replaceMessage(e.payload.message_id, e.payload.rendered_content)); // e.payload.edited is true: show "edited"
 events.on('delete_message', (e) => removeMessage(e.payload.message_id));
 events.on('reaction', (e) => showReaction(e.payload));
 events.on('read', (e) => clearUnread(e.payload.message_ids));
@@ -1278,12 +1567,14 @@ events.connect();
 Three things make the app feel right:
 
 - **Show a sent message at once.** Add it to the screen when the user presses Send, then replace it when `sendMessage` returns the `id`. Do not wait for the server first.
-- **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` when the conversation is open (for example every few seconds for the newest message).
+- **Read ticks are asked for, not pushed.** The `read` event goes only to the reader. For the sender, call `getReadBy()` for the newest own message of the open conversation, and slow down by yourself: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. Read checks have their own allowance of 1,000 requests an hour per user, separate from all other requests, so they cannot lock a user out of chat. The React hook `useReadBy` does all of this for you.
+- **Typing.** Send `start` at most every few seconds while the user types, and `stop` after 5 seconds without a keystroke or when the message is sent. Hide the other person's "typing…" when they stop, when their message arrives, or 10 seconds after their last update.
+- **Emoji are real characters.** Message `content` is HTML with emoji as characters, in lists and in live updates, so show it as it is.
 - **Calls ring in your app.** WibeChat connects the call; playing a ringtone and showing "calling…" or "call ended" for a few seconds is part of your app's screen.
 
 ## Chat Inside Your App (React, JavaScript, Flutter)
 
-An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
+An app in a browser or on a phone must never hold your `wb_chat_` key. Instead it signs in as **one chat user**, with that user's own chat login. A signed-in app can do everything a chat user does (read and send messages, conversations, joining public channels, ticks, typing, reactions, files, live updates) and nothing else: it cannot act as another user, create users or use your key's other powers.
 
 ### Your backend hands out the login
 
@@ -1312,7 +1603,7 @@ def chat_login(request):
 
 ### The app signs in with it
 
-**React** (`@wibechat/react` 2.1.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: conversations and channels, ticks, typing, reactions, files and voice notes. For your own design use the hooks `useConversations`, `useMessages`, `useTyping`, `useReadBy`, `usePresence`, `useFileUrl` and `useConnectionState`.
+**React** (`@wibechat/react` 2.2.0 or later, with `@wibechat/core` 1.5.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 `React`:
 
@@ -1323,13 +1614,43 @@ import '@wibechat/react/styles.css';
 export default function Chat({ login }) {      // login = the reply of GET /chat/login
   return (
     <WibeChatProvider userLogin={login} colorScheme="auto">
-      <ChatWindow />
+      <ChatWindow height="100vh" />
     </WibeChatProvider>
   );
 }
 ```
 
-**Any JavaScript app** (`@wibechat/core` 1.4.0 or later): Vue, Angular, Svelte or plain JavaScript.
+For your own design use the hooks. Each one is described in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
+*React (your own screens)*:
+
+```
+const { conversations, totalUnread } = useConversations();
+const { channels, joinChannel } = useChannels();           // channels[i].isMember
+const chat = useMessages({ with: 'bob@example.com' });      // or { channel: 'general' }
+const { typingUsers, notifyTyping, stopTyping } = useTyping({ with: 'bob@example.com' });
+const { isRead } = useReadBy(lastOwnMessageId);             // read tick for a message you sent
+const { presences } = usePresence();
+const state = useConnectionState();                         // 'connected' | 'reconnecting' | ...
+const { url } = useFileUrl('/user_uploads/…/voice-note.webm');
+const { currentUser, currentUserId } = useWibeChat();       // who is signed in
+
+await chat.sendMessage('Hi Bob!');     // shows at once
+await chat.sendFile(file);             // photo, document or recorded voice message: shows at once
+await chat.addReaction(id, 'thumbs_up');
+await chat.editMessage(id, 'Hi Bob 👋');
+await chat.deleteMessage(id);
+```
+
+- **Sent messages show at once.** `sendMessage` adds the message as `pending`; if it fails it becomes `failed` and `retry(localId)` sends it again. A message sent while the conversation is still loading is kept.
+- **Files show at once too.** `sendFile(file)` adds a `pending` message with `localFile` (`name`, `size`, `type`, `previewUrl` for images, `uploading`) while it uploads. If the upload or the send fails the message becomes `failed`, and `retry` works for it.
+- **Emoji are characters.** `content` is HTML with emoji as real characters. `renderEmoji(html)` is there for HTML from other places.
+- **Typing.** Call `notifyTyping()` on every keystroke: it tells the others at most every 4 seconds and stops by itself after 5 seconds. `typingUsers` forgets someone when they stop, when their message arrives, or 10 seconds after their last update.
+- **Read ticks.** `useReadBy(id)` asks at once, then every 10 seconds for the first minute, every 30 seconds after that and every 60 seconds once five minutes have passed, and stops when the message is read. `isRead` is `false` at once when you give it another message. Watch only the newest own message of the open conversation.
+- **Channels.** `useChannels()` gives `isMember` for each channel and `joinChannel(name)` / `leaveChannel(name)`. The user gets a channel's messages live only after joining.
+- **After reconnecting**, call `chat.refetch()`: it loads the newest page again and keeps messages that are still being sent.
+
+**Any JavaScript app** (`@wibechat/core` 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 *JavaScript (the browser)*:
 
@@ -1356,6 +1677,10 @@ const viewable = await client.chat.getFileUrl(uri);       // to show it: valid a
 client.events.on('message', (e) => showMessage(e.payload.message));
 client.events.on('typing', (e) => showTyping(e.payload.sender, e.payload.op));
 client.events.onStateChange((state) => showConnection(state));
+
+// Channels: the user gets a channel's messages live only as a member
+const channels = await client.chat.getChannels();        // each has is_member
+await client.chat.joinChannel('general');                 // public channels
 ```
 
 **Flutter** (`wibechat_flutter` 0.3.0 or later).
@@ -1386,7 +1711,7 @@ chat.connectionState.addListener(showConnection);
 // On logout: chat.dispose();
 ```
 
-**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour.
+**Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
 
@@ -1469,29 +1794,26 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 Upload files and include them in messages. Each file can be up to **100 MB**; a larger file is refused with `413`.
 
+In React, `sendFile` of `useMessages()` uploads a file and sends it. The file shows in the list at once, marked as uploading; if it fails, the message is marked failed and `retry` sends it again.
+
 `components/FileUpload.tsx`:
 
 ```tsx
-import { useChat } from '@wibechat/react';
+import { useMessages } from '@wibechat/react';
 
 function FileUploader() {
-  const client = useChat();  // returns the WibeChatClient instance
+  const chat = useMessages({ with: 'bob@example.com' });  // or { channel: 'general' }
 
-  const handleUpload = async (file) => {
-    // Upload a file
-    const { uri } = await client.chat.uploadFile(file);
-
-    // Send a message with the file link
-    await client.chat.sendMessage({
-      to: 'general',
-      content: `Shared a file: [${file.name}](${uri})`,
-      topic: 'files',
-    });
-  };
+  // A photo, a document or a recorded voice message (a File or a Blob)
+  const handleUpload = (file) => chat.sendFile(file).catch(() => {
+    // the message is now `failed`: offer chat.retry(message.localId)
+  });
 
   return <input type="file" onChange={e => handleUpload(e.target.files[0])} />;
 }
 ```
+
+The ready-made `<MessageInput>` has an attach button, and with `voiceMessages` a record button. Without React, upload first and then send the link as the message: `uploadFile(file, name)` returns `{ uri }`; send `[name](uri)`.
 
 ---
 
@@ -1507,7 +1829,7 @@ Your server creates a call token with the call key (`wb_call_`) for the logged-i
 
 **React**
 
-Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`.
+Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`: a complete call screen with the other people's video, and microphone, camera, screen share, speaker and leave buttons.
 
 `app/api/calls/token/route.ts`:
 
@@ -1566,6 +1888,7 @@ export default function Call({ room }: { room: string }) {
         serverUrl={call.serverUrl}
         style={{ height: '100vh' }}
         onLeave={() => setCall(null)}
+        onError={(error) => setError(error.message)}
       />
     );
   }
@@ -1578,7 +1901,36 @@ export default function Call({ room }: { room: string }) {
 }
 ```
 
-`CallButton` creates the token in the browser, so it needs the call key there. Use it only for a quick test on your own computer, never in an app other people use.
+`CallRoom` options:
+
+| Prop | Default | Description |
+|---|---|---|
+| `token` | required | The call token for this participant, from your server |
+| `serverUrl` | the WibeChat call server | Call server address |
+| `video` | `true` | Start with the camera on; `false` for a voice call |
+| `audio` | `true` | Start with the microphone on |
+| `showScreenShare` | `true` | Show the "Share screen" button |
+| `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
+| `onLeave` |  | Called when the user leaves or the call ends |
+| `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
+
+The "Speaker" button turns the other people's sound off and on for this user only; the call stays connected. It is always shown.
+
+Instead of your own button and `fetch`, you can use `CallButton`. Give it `tokenEndpoint`, the address of your own token route: it POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`. Your route still takes the identity from the login, not from this request.
+
+`components/Call.tsx`:
+
+```tsx
+<CallButton
+  room={room}
+  identity={user.email}
+  tokenEndpoint="/api/calls/token"
+  onTokenGenerated={(token, serverUrl) => setCall({ token, serverUrl })}
+/>
+```
+
+Use `CallButton` and `useCallToken` **only with `tokenEndpoint`** in a user's app. Without it they make the token with the provider's own key, which would mean your call key is in the browser.
 
 **Python**
 
@@ -1612,6 +1964,8 @@ for room in client.list_rooms():
 
 ### A call token endpoint for your app
 
+From `wibechat` 0.15.0, `except WibechatAPIError` also covers network failures: when WibeChat cannot be reached or does not answer in time, the SDK raises `WibechatConnectionError`, which is a `WibechatAPIError` with `status_code` 503. Older versions raised a plain `requests.ConnectionError` or `requests.Timeout` there. In tests, raise `WibechatAPIError(status_code, message)` from your mock. See [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Python, Errors).
+
 Your web or mobile app asks your backend for a call token; the backend checks who is logged in and asks WibeChat. The endpoint returns `{"token": "...", "server_url": "..."}`, which is what `<CallRoom>` in React and `WibeChatCall` in Flutter need. Take the identity from the logged-in user, never from the request, and check here that this user may join this room. The clients come from `wibechat_clients.py` in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
 **Framework: Django**
@@ -1639,7 +1993,7 @@ class CallTokenView(APIView):
                 user_identity=str(request.user.pk),  # from the login, never from the request
                 user_name=request.user.get_username(),
             )
-        except WibechatAPIError:
+        except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
             return Response({"detail": "Calls are unavailable right now."}, status=503)
         return Response({"token": token.access_token, "server_url": token.server_url})
 ```
@@ -1682,7 +2036,7 @@ async def call_token(body: CallTokenRequest, user=Depends(current_user)):
             user_identity=str(user.id),  # from the login, never from the request
             user_name=user.name,
         )
-    except WibechatAPIError:
+    except WibechatAPIError:  # an error answer, or WibeChat could not be reached (wibechat 0.15.0+)
         raise HTTPException(503, "Calls are unavailable right now.")
     return {"token": token.access_token, "server_url": token.server_url}
 ```
@@ -2181,7 +2535,7 @@ What happens next: the removed person’s app is disconnected at once. In Flutte
 
 ## useCallToken Hook
 
-`useCallToken` creates the token in the browser, so, like `CallButton`, it needs a `WibeChatProvider` holding your call key there. Use it only for a quick test on your own computer; in a real app, create the token on your server as shown in [Join a call](https://developer.wibechat.com/calling/).
+`useCallToken` gets a call token from your own backend. Give it `tokenEndpoint`: the hook POSTs `{ room, identity, name, ttl }` as JSON there and expects `{ token }`. Other options: `headers` (extra headers, for example your app's own sign-in) and `credentials` (default `'same-origin'`). In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key, which must not be in a browser.
 
 `hooks/useCall.ts`:
 
@@ -2189,12 +2543,13 @@ What happens next: the removed person’s app is disconnected at once. In Flutte
 import { useCallToken, CallRoom } from '@wibechat/react';
 
 function CustomCallUI() {
-  const { token, loading, error, generateToken } = useCallToken();
+  // Your own route, as in "Join a call". The call key stays on your server.
+  const { token, loading, error, generateToken } = useCallToken({ tokenEndpoint: '/api/calls/token' });
 
   const joinCall = async () => {
     const t = await generateToken({
       room: 'standup-room',
-      identity: 'alice@example.com',
+      identity: 'alice@example.com',  // your route uses the logged-in user instead
       name: 'Alice',
       ttl: 3600,
     });
@@ -2207,7 +2562,12 @@ function CustomCallUI() {
     );
   }
 
-  return <button onClick={joinCall} disabled={loading}>Join Call</button>;
+  return (
+    <div>
+      <button onClick={joinCall} disabled={loading}>Join Call</button>
+      {error && <p>{error.message}</p>}
+    </div>
+  );
 }
 ```
 
@@ -2215,29 +2575,28 @@ function CustomCallUI() {
 
 Create and list call rooms with the core client, in your server code with your call key.
 
-`components/RoomManager.tsx`:
+*lib/rooms.ts (server)*:
 
-```tsx
-import { useChat } from '@wibechat/react';
+```
+import { WibeChatClient } from '@wibechat/core';
 
-function RoomManager() {
-  const client = useChat();  // the provider's client: must hold a call key
+// Server only, with your call key.
+const calls = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY! }).calls;
 
-  const createRoom = async () => {
-    const room = await client.calls.createRoom({
-      name: 'standup-room',
-      max_participants: 10,
-      empty_timeout: 300,  // auto-close after 5 min empty
-    });
-    console.log(`Created: ${room.name} (${room.sid})`);
-  };
+export async function createRoom() {
+  const room = await calls.createRoom({
+    name: 'standup-room',
+    max_participants: 10,
+    empty_timeout: 300,  // auto-close after 5 min empty
+  });
+  console.log(`Created: ${room.name} (${room.sid})`);
+}
 
-  const listRooms = async () => {
-    const rooms = await client.calls.listRooms();
-    rooms.forEach(r =>
-      console.log(`${r.name}: ${r.num_participants} participants`)
-    );
-  };
+export async function listRooms() {
+  const rooms = await calls.listRooms();
+  rooms.forEach(r =>
+    console.log(`${r.name}: ${r.num_participants} participants`)
+  );
 }
 ```
 
@@ -2251,23 +2610,31 @@ Subscribe to live events via Server-Sent Events (SSE) for messages, typing indic
 
 ## Connecting
 
-Enable real-time events either via the provider prop or manually via the client.
+There are two kinds of live stream. Use the user's own stream in an app, and the organization's stream only on your server.
+
+| Stream | Opened with | Where | What it carries |
+|---|---|---|---|
+| A user's own stream | That user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): `userLogin`, `createUserClient(login)` or `?email=&user_key=` | In the user's app | The user's 1-to-1 and group messages, the messages of the channels they are a **member** of, typing, presence, reactions, edits, deletes and their own `read` updates |
+| The organization's stream | Your chat key: `new WibeChatClient({ apiKey })` or `?api_key=` | On your server only | Channel messages and events of your organization. It does not carry users' 1-to-1 messages |
 
 ```typescript
-// Option 1, in the browser: via the provider (connects on mount). Requests go
-// through your own /api/gateway route, which adds the key (see the Quick Start).
-<WibeChatProvider
-  apiKey="wb_proxy"
-  baseUrl={window.location.origin}
-  connectRealTime={true}
->
+// Option 1, in a React app: the provider connects on mount when it has userLogin.
+// `login` is the signed-in user's chat login, from your own backend.
+<WibeChatProvider userLogin={login}>
   {children}
 </WibeChatProvider>
 
-// Option 2, on your server (Node.js): the core client with your chat key
+// Option 2, in any JavaScript app: a client for one user
+import { createUserClient } from '@wibechat/core';
+const client = createUserClient(login);
+client.connectRealTime();
+
+// Option 3, on your server (Node.js): the core client with your chat key
 const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.connectRealTime();
 ```
+
+The first event of every stream is `connected`. After that, events arrive as they happen, and a `heartbeat` about every 30 seconds keeps the stream open. Without an SDK, see [the event stream endpoint](https://developer.wibechat.com/api-reference/#ep-events-stream-get).
 
 ## Event Types
 
@@ -2275,16 +2642,17 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 
 | Event | Payload | Description |
 |---|---|---|
-| `message` | `{ message: Message }` | New message received. `content` is formatted HTML, the same as in the message list, so show both the same way |
-| `update_message` | `{ message_id, content?, subject? }` | Message edited |
+| `connected` | `{ org }` | The first event of a stream, once it is open. `org` is your organization's short name |
+| `message` | `{ message: Message }` | New message received. `content` is formatted HTML with emoji as real characters, the same as in the message list, so show both the same way. A 1-to-1 or group message has `type: "private"` and `display_recipient` as a list of people; a channel message has `type: "stream"` and the channel name |
+| `update_message` | `{ message_id, content?, rendered_content?, subject?, edited, edit_timestamp }` | Message edited. `content` is the new text as typed, `rendered_content` the new HTML to show. `edited` is `true` and `edit_timestamp` is when (Unix seconds), so you can show "edited" |
 | `delete_message` | `{ message_id, message_type }` | Message deleted |
-| `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read. Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app) |
-| `typing` | `{ op: 'start'\|'stop', sender: { user_id, email } }` | Typing indicator |
-| `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline |
+| `read` | `{ op: 'add'\|'remove', message_ids }` | This user's messages marked read (or unread). Only on a [user's own stream](https://developer.wibechat.com/chat/#chat-app), and it goes to the reader, not to the sender |
+| `typing` | `{ op: 'start'\|'stop', sender: { user_id, email }, message_type: 'direct'\|'channel', recipients?, channel_id?, topic? }` | Typing indicator. For `direct`, `recipients` is the emails in the conversation; for `channel`, `channel_id` and `topic` say where |
+| `presence` | `{ user_email, presence: { status, timestamp } }` | User online/idle/offline (`active`, `idle`, `offline`) |
 | `channel_created` | `{ channel: { stream_id, name, description } }` | New channel created |
 | `channel_deleted` | `{ channel: { stream_id, name, description } }` | Channel deleted |
-| `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, user_id }` | Reaction added/removed |
-| `heartbeat` | `{}` | Keep-alive signal |
+| `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, emoji_code, user_id }` | Reaction added/removed. It carries the `user_id` of who reacted, not their email |
+| `heartbeat` | `{}` | Keep-alive signal, about every 30 seconds |
 
 ```typescript
 import { useChat } from '@wibechat/react';
@@ -2387,7 +2755,7 @@ REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in
 
 > **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
 
-> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key.
+> **Authentication:** All API requests require an `Authorization` header: `Authorization: Bearer wb_chat_xxxxxxxxxxxx`. Chat and event endpoints take your `wb_chat_` key; calling endpoints take your `wb_call_` call key. Both keys are for your server. An app sends the logged-in user's own [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) instead (`Authorization: Bearer wbu_...`); the endpoints that accept it say so.
 
 > **Error Responses:** Errors come back as JSON. Authentication and permission errors use `{"detail": "message"}`; validation errors list the problem per field, for example `{"content": ["This field is required."]}`; errors from the chat or calling servers use `{"error": "message"}`. Common status codes: `400` Bad Request, `401` invalid or missing key, `403` key is for another service or the service is disabled, `404` Not Found, `429` Rate Limited, `503` calling not configured for your organization, or chat called before your chat workspace is ready. See [Errors](https://developer.wibechat.com/api-reference/#errors) for each message and its fix.
 
@@ -2434,7 +2802,7 @@ Endpoints for managing channels, sending and retrieving messages, listing users,
 
 ### GET `/api/gateway/chat/channels/` — List channels
 
-Returns all channels the organization has access to.
+Returns the organization's channels. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): each channel then has `is_member`, which is `true` when that user is a member of the channel. Only a member receives a channel's messages live.
 
 *Example Request*:
 
@@ -2451,21 +2819,25 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
     {
       "stream_id": 1,
       "name": "general",
-      "description": "General discussion"
+      "description": "General discussion",
+      "is_member": true
     }
   ]
 }
 ```
 
+`is_member` is sent only with a user sign-in, not with the organization's key.
+
 ### POST `/api/gateway/chat/channels/` — Create a channel
 
-Create a new channel (stream) in the organization. All members will be able to subscribe to public channels.
+Create a new channel in the organization. Give `members` to add chat users to it at once: only a member receives the channel's messages live. Add or remove people later with [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post). Needs the organization's chat key.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `name` | `string` | Required | Channel name (lowercase, no spaces) |
+| `name` | `string` | Required | Channel name, up to 60 characters |
 | `description` | `string` | Optional | Channel description |
-| `is_private` | `boolean` | Optional | Whether the channel is private (default: false) |
+| `is_private` | `boolean` | Optional | Whether the channel is private (default: false). A user can join a public channel by themselves; a private channel needs your key |
+| `members` | `string[]` | Optional | Emails of the chat users to add to the new channel (up to 200) |
 
 *Request Body*:
 
@@ -2473,7 +2845,8 @@ Create a new channel (stream) in the organization. All members will be able to s
 {
   "name": "engineering",
   "description": "Engineering team discussions",
-  "is_private": false
+  "is_private": false,
+  "members": ["alice@example.com", "bob@example.com"]
 }
 ```
 
@@ -2483,7 +2856,7 @@ Create a new channel (stream) in the organization. All members will be able to s
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
-  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false}' \
+  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
   https://api.chat.zartek.in/api/gateway/chat/channels/
 ```
 
@@ -2499,9 +2872,108 @@ curl -X POST \
 }
 ```
 
+### GET `/api/gateway/chat/channels/members/` — List channel members
+
+Who is in a channel. Only a member receives the channel's messages live. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name, as a query parameter |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"
+```
+
+*Response 200*:
+
+```json
+{
+  "members": [
+    { "user_id": 9, "email": "alice@example.com", "full_name": "Alice" }
+  ]
+}
+```
+
+A channel that does not exist answers `404` with `{"error": "No channel named engineering."}`.
+
+### POST `/api/gateway/chat/channels/members/` — Add channel members, or join
+
+With the organization's chat key: adds the chat users in `emails` to the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user joins the channel (public channels only; a private channel needs your key). From then on they receive the channel's messages live.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to add (up to 200). Required with the organization's key. Leave it out with a user sign-in: sending it there answers `403` |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["alice@example.com", "bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
+Errors: `404` when the channel or one of the emails does not exist; `400` with the organization's key and no `emails`; `403` when the chat server does not allow it (for example a user joining a private channel).
+
+### DELETE `/api/gateway/chat/channels/members/` — Remove channel members, or leave
+
+With the organization's chat key: removes the chat users in `emails` from the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user leaves the channel. The fields go in the JSON body, as for adding.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to remove. Required with the organization's key; leave it out with a user sign-in |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
+  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
 ### GET `/api/gateway/chat/messages/` — Get messages
 
-Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic.
+Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+A channel message has `type: "stream"` and `display_recipient` is the channel name. A 1-to-1 or group message has `type: "private"` and `display_recipient` is a list of the people in the conversation. `content` is formatted HTML, and emoji in it are real characters.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2530,12 +3002,26 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
       "type": "stream",
       "display_recipient": "general",
       "subject": "greetings",
-      "content": "Hello everyone!",
+      "content": "<p>Hello everyone! 👍</p>",
       "sender_id": 42,
       "sender_email": "alice@example.com",
       "sender_full_name": "Alice",
       "timestamp": 1718456400,
       "avatar_url": "https://example.com/avatars/alice.png"
+    },
+    {
+      "id": 12350,
+      "type": "private",
+      "display_recipient": [
+        { "id": 42, "email": "alice@example.com", "full_name": "Alice" },
+        { "id": 9, "email": "bob@example.com", "full_name": "Bob" }
+      ],
+      "subject": "",
+      "content": "<p>See you at 5</p>",
+      "sender_id": 9,
+      "sender_email": "bob@example.com",
+      "sender_full_name": "Bob",
+      "timestamp": 1765380000
     }
   ]
 }
@@ -2543,12 +3029,12 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ### POST `/api/gateway/chat/messages/` — Send a message
 
-Send a new message to a channel (stream) or as a direct message to one or more users.
+Send a new message to a channel, or as a direct message to one person or to several (a group). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed. Everyone in a direct conversation gets the message live; a channel message reaches live only the channel's members.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (DM). Default: `"stream"` |
-| `to` | `string` | Required | Channel name or comma-separated emails for DM |
+| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (1-to-1 or group). Default: `"stream"`. You send `"direct"`; the message you read back has `type: "private"` |
+| `to` | `string` | Required | Channel name, or the other person's email; several emails, comma-separated, for a group |
 | `content` | `string` | Required | Message content (Markdown supported) |
 | `topic` | `string` | Optional | Topic name (for stream messages) |
 | `user` | `string` | Optional | Send as this chat user. For a 1-to-1 message use `"type": "direct"` and the other person's email in `to` |
@@ -2582,7 +3068,7 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/conversations/` — List a user's conversations
 
-A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app.
+A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2612,7 +3098,7 @@ curl -X GET \
 
 ### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
 
-Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings.
+Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2647,7 +3133,7 @@ curl -X PATCH \
 
 ### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
 
-Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why.
+Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2669,7 +3155,7 @@ curl -X DELETE \
 
 ### POST `/api/gateway/chat/messages/{id}/reactions/` — Add a reaction
 
-Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters.
+Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2703,7 +3189,7 @@ curl -X POST \
 
 ### POST `/api/gateway/chat/messages/read/` — Mark messages read
 
-Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`.
+Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2739,7 +3225,9 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/messages/{id}/read-by/` — Who has read a message
 
-The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender.
+The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+This endpoint has its own allowance: 1,000 requests an hour per user (or per key), separate from the 1,000 an hour for everything else. So read checks cannot use up a user's other requests. Still ask only for the newest own message of the open conversation, and slow down: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2763,7 +3251,7 @@ curl -X GET \
 
 ### POST `/api/gateway/chat/typing/` — Show typing
 
-Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`.
+Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2801,7 +3289,7 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/users/` — List users
 
-Returns all users in the organization.
+Returns all users in the organization. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
 
 *Example Request*:
 
@@ -2899,7 +3387,7 @@ Returns `204 No Content`.
 
 ### GET `/api/gateway/chat/presence/` — Get user presence
 
-Returns presence status for all users (active, idle, or offline).
+Returns presence status for all users (active, idle, or offline). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
 
 *Example Request*:
 
@@ -2925,7 +3413,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 ### POST `/api/gateway/chat/presence/` — Set a user online
 
-Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event.
+Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -2959,7 +3447,7 @@ curl -X POST \
 
 ### POST `/api/gateway/chat/files/` — Upload a file
 
-Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`.
+Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -3186,19 +3674,48 @@ Server-Sent Events endpoint for receiving real-time updates without polling.
 
 ### GET `/api/gateway/events/stream/` — Real-time event stream (SSE)
 
-Server-Sent Events stream. Pass your API key as a query parameter: `?api_key=wb_chat_xxxxxxxxxxxx`. The SDK handles this automatically via `client.connectRealTime()`.
+Server-Sent Events stream of live updates. A browser's `EventSource` cannot send headers, so the sign-in goes in the address. There are two forms:
 
-Events are sent as JSON with `type` and `payload` fields. See the [Real-time Events](https://developer.wibechat.com/realtime/) section for all event types.
+| Form | Address | Use |
+|---|---|---|
+| A user's own stream | `?email=<email>&user_key=<api_key>` | In the user's app. `email` and `api_key` are that user's chat login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). Carries their 1-to-1 and group messages, the channels they are a member of, typing, presence, reactions, edits, deletes and their own `read` updates |
+| The organization's stream | `?api_key=wb_chat_xxxxxxxxxxxx` | On your server only: the key must never be in an app. It does not carry users' 1-to-1 messages |
+
+The SDKs build the address for you: `createUserClient(login)` or `<WibeChatProvider userLogin>` for a user, `client.connectRealTime()` with your key on a server.
+
+Each event is one `data:` line of JSON with `type` and `payload`. The first event is `connected`; a `heartbeat` follows about every 30 seconds while nothing else happens. The other types are `message`, `update_message`, `delete_message`, `read`, `typing`, `presence`, `reaction`, `channel_created` and `channel_deleted`: see [Real-time Events](https://developer.wibechat.com/realtime/) for each payload.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `api_key` | `string` | Required | Your organization API key, passed as a query parameter |
+| `email` | `string` | Optional | A user's own stream: the chat user's email. Give it together with `user_key` |
+| `user_key` | `string` | Optional | A user's own stream: that user's `api_key` from their chat login |
+| `api_key` | `string` | Optional | The organization's stream: your chat key. Server only. Give either this, or `email` and `user_key` |
 
 *Example Request*:
 
-```bash
+```
+# A user's own stream (in the user's app)
+curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
+
+# The organization's stream (on your server)
 curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
 ```
+
+*Response 200*:
+
+```
+data: {"type": "connected", "payload": {"org": "acme-corp"}}
+
+data: {"type": "message", "payload": {"message": {"id": 12350, "type": "private", "display_recipient": [{"id": 42, "email": "alice@example.com", "full_name": "Alice"}, {"id": 9, "email": "bob@example.com", "full_name": "Bob"}], "content": "<p>See you at 5 👍</p>", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000}}}
+
+data: {"type": "update_message", "payload": {"message_id": 12350, "content": "See you at 6", "rendered_content": "<p>See you at 6</p>", "subject": null, "edited": true, "edit_timestamp": 1765380300}}
+
+data: {"type": "read", "payload": {"op": "add", "message_ids": [12350]}}
+
+data: {"type": "heartbeat", "payload": {}}
+```
+
+Errors answer as JSON before the stream opens: `401` for a missing or wrong key or user login, `503` while your chat workspace is still being set up.
 
 ## Errors
 
@@ -3211,13 +3728,31 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `403` | `{"detail": "You do not have permission to perform this action."}` | The key is for the other service (a chat key on `/calls/`, or a call key on `/chat/`), or that service is not switched on for your organization. | Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on. |
 | `403` | `{"error": "Calling is not available for this organization."}` | Calls are not switched on for your organization. | Contact the WibeChat team to enable calls. |
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
+| `400` | `{"error": "Give the emails of the users to add or remove."}` | Channel members was called with the organization's key and no `emails`. | Send `emails`. Only a user sign-in may leave it out (that user then joins or leaves). |
+| `403` | `{"detail": "Adding or removing other users needs your organization's key, from your server."}` | A user sign-in sent `emails` to channel members. | From an app, leave out `emails` (the user joins or leaves). Add other people from your server with the chat key. |
+| `403` | `{"error": "Could not add to the channel engineering: ..."}` | The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel. | Add the user from your server with the chat key. |
+| `404` | `{"error": "No channel named engineering."}` | The channel does not exist. | Check the name, or create the channel first. |
+| `404` | `{"error": "No chat user with the email bob@example.com."}` | That email is not a chat user of your organization. | Create the user first with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
 | `404` | `{"detail": "Not found."}` | The path or the item does not exist. | Check the URL and the ID. |
 | `413` | `413 Request Entity Too Large` | The uploaded file is larger than 100 MB. | Send a smaller file, or compress or split it. |
-| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key passed the limit of 1,000 requests an hour. | Wait the number of seconds in the message, then retry. Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
+| `429` | `{"detail": "Request was throttled. Expected available in 120 seconds."}` | The key, or the signed-in user, passed the limit of 1,000 requests an hour. | Wait, then retry. The number of seconds in the message is only when the *next* request will be allowed: full use can take up to an hour to come back. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits). Use [real-time events](https://developer.wibechat.com/realtime/) instead of polling. |
 | `502` | `{"error": "Chat error: ..."}` | The chat server refused the request. The reason follows the colon. | Read the reason: most often a channel or user that does not exist, or a name already in use. |
 | `503` | `{"error": "Chat is not set up for this organization."}` | Chat is switched on but its set-up is not finished. | Contact the WibeChat team. |
 | `503` | `{"error": "Your chat workspace is still being set up (usually within a minute). Try again shortly."}` | You called a chat endpoint, or opened live updates, before your chat workspace was ready. | Retry in a minute: chat works as soon as your workspace is ready, usually within a minute of signing up. If it lasts longer, contact the WibeChat team. |
 | `503` | `{"error": "Calling is not set up on the server."}` | A problem on the WibeChat side. | Retry in a minute. If it continues, contact the WibeChat team. |
+
+## Rate limits
+
+| What is counted | Limit | Counted for |
+|---|---|---|
+| Every request except read checks | 1,000 an hour | Each key, and each signed-in user, on their own. One user's app cannot use up your organization's allowance or another user's |
+| Read checks: `GET /chat/messages/{id}/read-by/` | 1,000 an hour, separate from the line above | The same: each key, and each signed-in user |
+
+Past a limit the answer is `429` until old requests drop out of the count.
+
+**How long a 429 lasts.** The hour is a sliding window: it always covers the last 60 minutes, and each request stops counting 60 minutes after it was made. The message says when the next single request will be allowed, for example `Expected available in 120 seconds`. After that wait only the oldest requests have dropped out, so an app that carries on as before is refused again after a few requests. If the 1,000 requests were made quickly, a user can be short of requests for up to an hour.
+
+To stay well inside the limits: use [live updates](https://developer.wibechat.com/realtime/) instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.
 
 ---
 
@@ -3229,80 +3764,332 @@ Complete reference for all SDK components, hooks, types, and methods.
 
 **React**
 
+`@wibechat/react` 2.2.0. It needs `@wibechat/core` 1.5.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+
 ## Components
 
 | Component | Description | Key Props |
 |---|---|---|
-| `<WibeChatProvider>` | Root provider — wraps your app | `apiKey`, `baseUrl?`, `connectRealTime?`, `colorScheme?`, `theme?` |
-| `<ChatWindow>` | Full chat UI (sidebar + messages + input) | `defaultChannel?`, `height?`, `width?`, `showChannelList?` |
-| `<ChannelList>` | Channel sidebar list | `selectedChannel?`, `onChannelSelect?` |
-| `<MessageList>` | Scrollable message area with infinite scroll | `channel?`, `topic?` |
-| `<MessageBubble>` | Single message display | `message` |
-| `<MessageInput>` | Text input with file upload | `channel?`, `topic?`, `placeholder?`, `onMessageSent?` |
-| `<UserList>` | User list with presence indicators | `className?` |
-| `<CallButton>` | Generates a call token on click | `room`, `identity`, `name?`, `serverUrl?`, `ttl?`, `onTokenGenerated?`, `label?` |
-| `<CallRoom>` | Complete call screen: video, microphone, camera, screen share, leave | `token`, `serverUrl?`, `video?`, `audio?`, `onLeave?`, `style?`, `className?` |
+| `<WibeChatProvider>` | Root provider: signs the user in and gives the client to all hooks and components | `userLogin`, `baseUrl?`, `connectRealTime?`, `keepOnline?`, `resolveFileUrl?`, `colorScheme?`, `theme?` |
+| `<ChatWindow>` | Full chat UI (sidebar + messages + input) | `defaultChannel?`, `defaultConversation?`, `height?`, `width?`, `showChannelList?`, `showConversations?` |
+| `<ConversationList>` | The signed-in user's conversations: name, last message, unread count | `selected?`, `onConversationSelect?`, `presences?`, `title?`, `action?` |
+| `<ChannelList>` | Channel sidebar list with a "Join" button | `selectedChannel?`, `onChannelSelect?`, `showJoin?` |
+| `<MessageList>` | Scrollable message area with infinite scroll | `channel?`, `topic?`, `with?`, `controller?`, `readTicks?`, `ownOnRight?` |
+| `<MessageBubble>` | Single message display | `message`, `isOwn?`, `status?`, `currentUserId?`, `onRetry?`, `onEdit?`, `onDelete?`, `onReact?`, `onUnreact?` |
+| `<MessageInput>` | Text input with file upload and voice messages | `channel?`, `topic?`, `with?`, `onSend?`, `onSendFile?`, `voiceMessages?`, `typing?`, `placeholder?`, `onMessageSent?` |
+| `<TypingIndicator>` | "Bob is typing…" | `with?`, `channel?`, `users?`, `names?` |
+| `<ConnectionBanner>` | A bar shown while live updates reconnect or the device is offline | `delayMs?` |
+| `<UserList>` | User list with presence indicators | `onUserSelect?`, `hideCurrentUser?`, `title?` |
+| `<CallButton>` | Gets a call token from your backend on click | `room`, `identity`, `tokenEndpoint`, `name?`, `tokenHeaders?`, `ttl?`, `serverUrl?`, `onTokenGenerated?`, `label?` |
+| `<CallRoom>` | Complete call screen: video, microphone, camera, screen share, speaker, leave | `token`, `serverUrl?`, `video?`, `audio?`, `showScreenShare?`, `showChat?`, `onLeave?`, `onError?`, `style?` |
+
+Every component also takes `className`.
+
+### `<WibeChatProvider>`
+
+| Prop | Default | Description |
+|---|---|---|
+| `userLogin` |  | `{ email, api_key }` of the signed-in chat user, from your backend ([Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post)). Every hook and component then acts as this user. Use this in a user's app |
+| `apiKey` |  | A WibeChat key instead of `userLogin`. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both `apiKey` and `userLogin` throws |
+| `baseUrl` | `https://api.chat.zartek.in` | API address |
+| `timeout` | `30000` | Request timeout in ms |
+| `connectRealTime` | `true` with `userLogin`, `false` with `apiKey` | Connect live updates on mount |
+| `keepOnline` | `true` | With `userLogin`: mark the user online every minute while the page is open and visible |
+| `resolveFileUrl` | `chat.getFileUrl(uri)` | `(uri) => string \| Promise<string>`: turn an uploaded file's `uri` into an address the browser can open |
+| `colorScheme` | `'light'` | `'light'`, `'dark'` or `'auto'` (follows the system) |
+| `theme` |  | Theme overrides, see [Theming](https://developer.wibechat.com/configuration/) |
+
+### `<ChatWindow>`
+
+Drop-in chat. With `userLogin` it has 1-to-1 conversations as well as channels, a "Join" button on channels, own messages on the right, emoji as characters, a record-voice-message button, and files shown at once while they upload. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+
+| Prop | Default | Description |
+|---|---|---|
+| `defaultChannel` |  | Channel selected on mount |
+| `defaultConversation` |  | 1-to-1 conversation opened on mount: the other person's email (or several) |
+| `height` | `'600px'` | CSS height |
+| `width` | `'100%'` | CSS width |
+| `showChannelList` | `true` | Show the channel list |
+| `showConversations` | `true` with `userLogin`, else `false` | Show 1-to-1 conversations and "New chat" |
+
+### `<ConversationList>`
+
+| Prop | Default | Description |
+|---|---|---|
+| `selected` |  | The open conversation: the other person's email (or several) |
+| `onConversationSelect` |  | `(emails: string[], conversation) => void` |
+| `presences` |  | From `usePresence()`: an online dot for 1-to-1 conversations |
+| `title` | `'Chats'` |  |
+| `action` |  | Shown in the header, for example a "New chat" button |
+
+### `<ChannelList>`
+
+| Prop | Default | Description |
+|---|---|---|
+| `selectedChannel` |  | Name of the open channel |
+| `onChannelSelect` |  | `(channelName) => void` |
+| `showJoin` | `true` | For a signed-in user: a "Join" button next to channels where `isMember` is `false` |
+
+### `<MessageList>`
+
+Opens at the newest message and follows new ones unless the user scrolled up; keeps its place when older messages are added.
+
+| Prop | Default | Description |
+|---|---|---|
+| `channel` / `topic` |  | The channel (and topic) to show |
+| `with` |  | Or a 1-to-1 conversation: the other person's email (or several) |
+| `controller` | own `useMessages()` | The result of your `useMessages()` call, shared with `<MessageInput>`, so what the input sends shows in the list at once |
+| `readTicks` | `true` | Sent / read ticks on own messages in 1-to-1 conversations |
+| `ownOnRight` | `false` | Put the signed-in user's messages on the right (`<ChatWindow>` turns it on) |
+
+### `<MessageInput>`
+
+Text box with attach and send. Enter sends, Shift+Enter makes a new line.
+
+| Prop | Default | Description |
+|---|---|---|
+| `channel` / `topic` |  | Where to send |
+| `with` |  | Or a 1-to-1 conversation |
+| `onSend` | sends by itself | `(content) => void \| Promise<void>`; pass `sendMessage` of your `useMessages()` so the message shows at once |
+| `onSendFile` | uploads and sends by itself | `(file: File) => void \| Promise<void>`; pass `sendFile` of your `useMessages()` |
+| `voiceMessages` | `false` | Show a record button: click to record, click again to stop and send the recording as a file (`voice-message-<date>-<time>.webm`, or `.m4a` / `.ogg` by what the browser records); "Cancel" throws it away. The button is left out where the browser cannot record |
+| `typing` | `true` | Tell the others while the user types (signed-in user) |
+| `placeholder` | `'Type a message...'` |  |
+| `onMessageSent` |  | Called after a message or file was sent |
+
+### `<MessageBubble>`
+
+One message. Shows emoji as characters, uploaded photos / audio / video / files, reactions, "edited" when `message.edited` is set, and for a file being sent its name, size, a preview (images) and "Uploading…" / "Sending…".
+
+| Prop | Default | Description |
+|---|---|---|
+| `message` | required | The message |
+| `isOwn` | `false` | Sent by the signed-in user: shows ticks and Edit / Delete |
+| `status` | from the message | `'pending' \| 'failed' \| 'sent' \| 'read'` |
+| `currentUserId` |  | Marks which reactions are the user's own |
+| `onRetry`, `onEdit(content)`, `onDelete`, `onReact(emoji)`, `onUnreact(emoji)` |  | Given: the matching action is offered |
+
+### `<TypingIndicator>`, `<ConnectionBanner>`, `<UserList>`
+
+| Component | Props |
+|---|---|
+| `<TypingIndicator>` | `with` or `channel` (what to watch), or `users` (emails from your own `useTyping()` call); `names` (`Record<email, name>`) |
+| `<ConnectionBanner>` | `delayMs` (default `2000`): how long to wait before showing "Reconnecting…" |
+| `<UserList>` | `onUserSelect` (`(user) => void`, for example to start a conversation); `hideCurrentUser` (default `true`); `title` (default `'Users'`) |
+
+### `<CallButton>`
+
+A button that gets a call token and gives it to `onTokenGenerated`. In a user's app always give `tokenEndpoint`, your own backend: see [Join a call](https://developer.wibechat.com/calling/).
+
+| Prop | Default | Description |
+|---|---|---|
+| `room` | required | Room name |
+| `identity` | required | Who is joining (their email) |
+| `name` |  | Display name |
+| `tokenEndpoint` |  | Your own backend's address. The button POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`. **Without it the token is made with the provider's key, so use that only where the key is not in a browser** |
+| `tokenHeaders` |  | Extra headers for `tokenEndpoint` |
+| `ttl` |  | Token lifetime in seconds |
+| `serverUrl` | the WibeChat call server | Passed on to `onTokenGenerated` |
+| `onTokenGenerated` |  | `(token, serverUrl, room) => void` |
+| `label` | `'Join Call'` |  |
+
+### `<CallRoom>`
+
+A complete call screen: participant video, microphone, camera, screen share, speaker on/off and leave. The "Speaker" button turns the other people's sound off and on for this user only; it is always shown. It does not need the provider.
+
+| Prop | Default | Description |
+|---|---|---|
+| `token` | required | Call token for this participant |
+| `serverUrl` | the WibeChat call server | Call server URL |
+| `video` | `true` | Start with the camera on; `false` for an audio call |
+| `audio` | `true` | Start with the microphone on |
+| `showScreenShare` | `true` | Show the "Share screen" button |
+| `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
+| `onLeave` |  | Called when the user leaves or the call ends |
+| `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
 
 ## Hooks
 
 | Hook | Returns | Description |
 |---|---|---|
-| `useChat()` | `WibeChatClient` | Returns the core client instance from the provider |
-| `useChannels()` | `{ channels, loading, error, refetch }` | Fetches channels with real-time updates |
-| `useMessages(opts?)` | `{ messages, loading, error, hasMore, loadMore, sendMessage, refetch }` | Messages with infinite scroll and real-time |
-| `useUsers()` | `{ users, loading, error, refetch }` | Fetches organization users |
+| `useChat()` | `WibeChatClient` | The core client from the provider (`client.chat`, `client.calls`, `client.events`) |
+| `useWibeChat()` | `{ client, currentUser, currentUserId, currentUserName, resolveFileUrl }` | Who is signed in |
+| `useChannels()` | `{ channels, loading, error, refetch, joinChannel, leaveChannel }` | Channels with membership, kept up to date |
+| `useMessages(opts)` | `{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }` | Messages of one channel or conversation, with live updates |
+| `useConversations(opts?)` | `{ conversations, totalUnread, loading, error, refetch }` | The signed-in user's inbox |
+| `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
+| `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
 | `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
-| `useCallToken()` | `{ token, loading, error, generateToken }` | On-demand call token generation |
+| `useUsers()` | `{ users, loading, error, refetch }` | Organization users |
+| `useFileUrl(uri, opts?)` | `{ url, loading, error, refresh }` | An address the browser can open for an uploaded file |
+| `useConnectionState()` | `'disconnected' \| 'connecting' \| 'connected' \| 'reconnecting'` | State of live updates |
+| `useCallToken(opts?)` | `{ token, loading, error, generateToken }` | Call token from your backend |
+| `useCallParticipants(room, opts?)` | `{ participants, loading, error, refetch, removeParticipant }` | Who is in a call room. Needs a call key client: server-rendered or internal tools only |
+
+### `useChat()` and `useWibeChat()`
+
+`useChat()` returns the `WibeChatClient`. `useWibeChat()` returns `{ client, currentUser, currentUserId, currentUserName, resolveFileUrl }`: the signed-in user's email, chat user id and name. The id and name are `undefined` until loaded; all three are `undefined` with `apiKey`. A `reaction` event carries `user_id`, so `currentUserId` tells which reactions are the user's own.
+
+### `useChannels()`
+
+| Returns | Description |
+|---|---|
+| `channels` | The organization's channels (`stream_id`, `name`, `description`, …). Each has `isMember`: `true` / `false` for a signed-in user, `undefined` when the server did not say (an organization key, or a channel that was just created). Kept up to date when channels are created or deleted |
+| `joinChannel(name)` | Join as the signed-in user (public channels), then sets that channel's `isMember` to `true`. Rejects, and leaves the list as it was, if the server refuses |
+| `leaveChannel(name)` | Leave, then sets `isMember` to `false` |
+| `loading`, `error`, `refetch()` |  |
+
+A signed-in user can read and post to a public channel without joining, but gets its messages live only as a member.
+
+### `useMessages(options)`
+
+| Option | Default | Description |
+|---|---|---|
+| `channel` |  | Channel name |
+| `topic` |  | Only this topic of the channel |
+| `with` |  | Or a 1-to-1 conversation: the other person's email; several emails for a group |
+| `pageSize` | `50` | Messages per page |
+| `autoMarkRead` | `true` | Mark the conversation read when it loads and when messages arrive while the page is visible |
+| `user` |  | Act as this chat user. Only with an organization key; not needed with `userLogin` |
+
+| Returns | Description |
+|---|---|
+| `messages` | Oldest first. Each is the server's message plus `reactions`, and for messages added locally `pending`, `failed`, `localId`, `rawContent`, `localFile`; `edited` / `edit_timestamp` after an edit. Emoji in `content` are characters. The list is empty in the same render in which another conversation is opened |
+| `loading` | True during the first load of a conversation and during `refetch()` |
+| `error` | The last load error, or `null` |
+| `hasMore`, `loadMore()` | Load the page before the oldest message. Calls made while one is running do nothing, and a message is never added twice |
+| `sendMessage(content, topic?)` | Sends. For a signed-in user the message shows at once as `pending`; on failure it becomes `failed` and the promise rejects. A message sent during a load or `refetch()` is kept |
+| `sendFile(file, filename?)` | Uploads a `File` or `Blob` and sends it. For a signed-in user it shows at once as a `pending` message with `localFile: { name, size, type, previewUrl?, uploading }` (`previewUrl` is a local `blob:` address, for images only; `uploading` is `true` until the upload is done). If the upload or the send fails the message becomes `failed` and the promise rejects |
+| `retry(localId)` | Sends a `failed` message again, text or file. A file whose upload had succeeded is not uploaded again |
+| `editMessage(id, content)`, `deleteMessage(id)` |  |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | `emoji` is a name such as `'thumbs_up'` |
+| `markRead()` | Mark the open conversation or channel read |
+| `refetch()` | Load the newest page again. Messages still `pending` or `failed`, and messages newer than the loaded page, are kept; older pages loaded with `loadMore()` are dropped |
+
+With an organization key and no `user`, sent messages and files are not shown at once: they appear when a live update or a load brings them.
+
+### `useConversations(options?)`
+
+The signed-in user's inbox, kept up to date from live updates. Returns `{ conversations, totalUnread, loading, error, refetch }`. Each conversation is `{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }`, newest first. Option `user`: whose conversations, only with an organization key.
+
+### `useTyping(options)`
+
+Options: `with` (the other person's email, or several) or `channel` (+ `topic`); `user` only with an organization key.
+
+| Returns | Description |
+|---|---|
+| `typingUsers` | Emails of the others typing here now. Someone is forgotten when they stop, when their message arrives, or 10 seconds after their last typing update |
+| `notifyTyping()` | Call on every keystroke. Tells the others at most every 4 seconds and stops by itself after 5 seconds without a keystroke |
+| `stopTyping()` | Call when the message is sent |
+
+### `useReadBy(messageId, options?)`
+
+Read ticks for a message the user sent. The hook asks the server while the page is visible. Each check is one request, with its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits), so watch only the newest own message of the open conversation.
+
+| Option | Default | Description |
+|---|---|---|
+| `interval` | `10000` | Starting interval in ms. The hook asks at once, then every `interval` for the first minute, then every 30 seconds, and every 60 seconds once five minutes have passed (never more often than `interval`). The clock starts again when the readers change or the user comes back to the page. `0` = ask once |
+| `stopWhenRead` | `true` | Stop asking once someone else has read it. Set `false` for groups |
+| `enabled` | `true` | `false` pauses |
+| `user` |  | Only with an organization key |
+| `pollMs` |  | Old name of `interval`; still works when `interval` is not given |
+
+Returns `{ readBy, isRead, refetch }`: `readBy` is the other people who have read the message (`{ user_id, email, full_name }`), `isRead` is `readBy.length > 0`. When `messageId` changes, `readBy` is empty and `isRead` is `false` in that same render.
+
+### `usePresence()` and `useUsers()`
+
+`usePresence()` returns `{ presences, loading, error, refetch }`; `presences[email]` `.aggregated.status` is `'active'`, `'idle'` or `'offline'`. `useUsers()` returns `{ users, loading, error, refetch }`; each user is `{ user_id, email, full_name, is_active, avatar_url? }`.
+
+### `useFileUrl(uri, options?)`
+
+An address the browser can open for an uploaded file (`/user_uploads/...`). Option `enabled` (default `true`; `false` fetches only on `refresh()`). Returns `{ url, loading, error, refresh }`; `url` is `null` until fetched, `refresh()` returns a fresh address. A fetched address is reused for 45 seconds.
+
+### `useCallToken(options?)`
+
+Options: `tokenEndpoint` (your own backend; the hook POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`), `headers`, `credentials` (default `'same-origin'`). Returns `{ token, loading, error, generateToken }`; `generateToken({ room, identity, name?, ttl? })` returns the token. In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key.
+
+### `useCallParticipants(room, options?)`
+
+Who is in a call room. It needs a client made with your call key, so it is for server-rendered or internal tools; in a user's app ask your own backend. Option `pollMs` (default `5000`, `0` = once). Returns `{ participants, loading, error, refetch, removeParticipant(identity) }`.
+
+## Message helpers
+
+| Export | Description |
+|---|---|
+| `messageUploads(html)` | The uploaded files linked in a message: `{ uri, name, kind: 'image' \| 'audio' \| 'video' \| 'file' }[]` |
+| `QUICK_REACTIONS` | The six reactions of the picker: `[name, character][]` |
+| `conversationKey(emails)` | Emails as one lowercase, sorted, comma-separated key |
+| `renderEmoji(html)`, `emojiChar(name, code?)` | The same as in `@wibechat/core`, below. The hooks and components already show emoji as characters |
 
 ## Core Client (`@wibechat/core`)
 
+`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+
 ```typescript
+// On your server
 new WibeChatClient({
-  apiKey: string,              // Required — your API key
+  apiKey: string,              // wb_chat_ for chat, wb_call_ for calls. Server only
   baseUrl?: string,            // Default: 'https://api.chat.zartek.in'
   timeout?: number,            // Default: 30000 (ms)
 })
+
+// In a user's app: no key
+createUserClient(login, { baseUrl?, timeout? })   // login = { email, api_key } from your backend
+new WibeChatClient({ userLogin: login })          // the same
+createUserEvents(login, { baseUrl? })             // only the live stream, as an EventClient
 ```
+
+Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 
 ## Client Methods
 
 | Method | Parameters | Returns |
 |---|---|---|
 | `getOrgInfo()` | — | `Promise<OrgInfo>` — organization, credentials, enabled services |
-| `connectRealTime()` | — | `void` — connect to the SSE event stream |
-| `disconnectRealTime()` | — | `void` — disconnect from the SSE event stream |
+| `connectRealTime()` | — | `void` — connect to the live event stream |
+| `disconnectRealTime()` | — | `void` — disconnect from the live event stream |
 
 ## client.chat — Chat Methods
 
+`user` (an email) means "act as this chat user" and is for a client made with your key. A client made with `userLogin` leaves it out.
+
 | Method | Parameters | Returns |
 |---|---|---|
-| `getChannels()` | — | `Promise<Channel[]>` |
-| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
-| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>` |
-| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>` |
-| `getUsers()` | — | `Promise<User[]>` |
-| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
-| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
-| `deactivateUser(email)` | `string` | `Promise<void>` |
-| `getConversations(opts)` | `{ user }` | `Promise<Conversation[]>` |
+| `getChannels()` | — | `Promise<Channel[]>`. With a user sign-in each channel has `is_member` |
+| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>`. Key only. Add members with `addChannelMembers()` |
+| `joinChannel(name)` | `string` | `Promise<void>`. User sign-in only: the signed-in user joins (public channels) |
+| `leaveChannel(name)` | `string` | `Promise<void>`. User sign-in only |
+| `getChannelMembers(name)` | `string` | `Promise<ChannelMember[]>` (`{ email, full_name }`) |
+| `addChannelMembers(name, emails)` | `string, string[]` | `Promise<void>`. Key only, from your server |
+| `removeChannelMembers(name, emails)` | `string, string[]` | `Promise<void>`. Key only, from your server |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
+| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
+| `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
 | `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
-| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
-| `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
-| `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
-| `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
-| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
-| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
-| `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
+| `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
+| `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
+| `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>`. `status`: `'active'` (default) or `'idle'` |
 | `getPresence()` | — | `Promise<PresenceData>` |
+| `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getUsers()` | — | `Promise<User[]>` |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
+| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
+| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
+| `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
 
 ## client.calls — Calling Methods
 
+These need a client made with your call key, so they are for your server.
+
 | Method | Parameters | Returns |
 |---|---|---|
-| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
+| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT). `ttl` in seconds, 60–86400, default 3600 |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
 | `listParticipants(room)` | `string` | `Promise<Participant[]>` |
@@ -3312,10 +4099,19 @@ new WibeChatClient({
 
 | Method | Parameters | Description |
 |---|---|---|
-| `connect()` | — | Connect to SSE stream |
-| `disconnect()` | — | Disconnect from SSE stream |
-| `on(type, listener)` | `EventType, (event) => void` | Subscribe to event; returns unsubscribe fn |
-| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes |
+| `connect()` | — | Connect to the live event stream |
+| `disconnect()` | — | Disconnect from it |
+| `on(type, listener)` | `EventType, (event) => void` | Subscribe to event; returns unsubscribe fn. Each event is `{ type, payload }`: see [Event Types](https://developer.wibechat.com/realtime/) |
+| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes: `'disconnected' \| 'connecting' \| 'connected' \| 'reconnecting'` |
+
+## Helpers
+
+| Export | Description |
+|---|---|
+| `renderEmoji(html)` | Message HTML with emoji as characters. The server already sends emoji as characters; this is for HTML from older servers (`<span class="emoji emoji-1f44d">:+1:</span>`). Other HTML is left unchanged |
+| `emojiChar(name, code?)` | The character for a reaction: `emojiChar('thumbs_up', '1f44d')` gives 👍. An unknown name comes back as `:name:` |
+| `userToken(login)` | The `wbu_...` sign-in text for a chat login, for your own REST requests |
+| `DEFAULT_CALL_SERVER_URL` | `wss://call.wibechat.com` |
 
 ## TypeScript Types
 
@@ -3330,20 +4126,44 @@ interface Channel {
   stream_id: number;
   name: string;
   description: string;
+  is_member?: boolean;        // with a user sign-in only
 }
+
+interface ChannelMember { email: string; full_name: string }
 
 interface Message {
   id: number;
-  type: 'stream' | 'direct';
-  display_recipient: string;
-  subject: string;
-  content: string;
+  type: 'stream' | 'private'; // 'stream' = channel; 'private' = 1-to-1 or group
+  display_recipient: string | MessageRecipient[];
+  //                 channel name, or the people for 'private'
+  subject: string;            // the topic of a channel message
+  content: string;            // HTML; emoji are real characters
   sender_id: number;
   sender_email?: string;
   sender_full_name?: string;
   timestamp: number;          // Unix seconds
   avatar_url?: string;
 }
+
+interface MessageRecipient { email: string; full_name: string; id: number }
+
+interface SendMessageOptions {
+  type?: 'stream' | 'direct'; // you SEND 'direct'; what you receive says 'private'
+  to: string;                 // channel name, or comma-separated emails
+  content: string;
+  topic?: string;
+  user?: string;
+}
+
+interface Conversation {
+  with: { email: string; full_name: string }[];
+  last_message: { id: number; content: string; sender_email: string; sender_full_name: string; timestamp: number };
+  unread_count: number;
+}
+
+interface Reader { user_id: number; email: string; full_name: string }
+
+interface ChatUserLogin { email: string; api_key: string; server_url: string }
 
 interface User {
   user_id: number;
@@ -3361,15 +4181,27 @@ interface Room {
   metadata?: string;
 }
 
+interface Participant { identity: string; name?: string; joined_at?: number }
+
 type PresenceData = Record<string, {
   aggregated: { status: 'active' | 'idle' | 'offline'; timestamp: number };
 }>;
 
 type EventType =
-  | 'message' | 'update_message' | 'delete_message'
-  | 'typing' | 'presence'
-  | 'channel_created' | 'channel_deleted'
-  | 'reaction' | 'heartbeat';
+  | 'connected' | 'heartbeat'
+  | 'message' | 'update_message' | 'delete_message' | 'read'
+  | 'typing' | 'presence' | 'reaction'
+  | 'channel_created' | 'channel_deleted';
+
+// update_message payload
+interface UpdateMessageEventPayload {
+  message_id: number;
+  content?: string;           // the new text as typed
+  rendered_content?: string;  // the new text as HTML
+  subject?: string;
+  edited?: boolean;           // true when the text was edited
+  edit_timestamp?: number;    // Unix seconds
+}
 
 type ConnectionState =
   'disconnected' | 'connecting' | 'connected' | 'reconnecting';
@@ -3383,7 +4215,7 @@ type ConnectionState =
 | `AuthenticationError` | 401 | Invalid or inactive API key |
 | `ForbiddenError` | 403 | No permission for the requested service |
 | `NotFoundError` | 404 | Resource not found |
-| `RateLimitError` | 429 | Rate limit exceeded (`retryAfter?` seconds) |
+| `RateLimitError` | 429 | Rate limit exceeded (`retryAfter?` seconds). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits) |
 | `ServerError` | 5xx | Server or gateway error |
 | `NetworkError` | — | Could not reach the server |
 | `TimeoutError` | — | Request timed out |
@@ -3398,6 +4230,8 @@ In Django, call the SDK directly from a view, a service or a background task, us
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
 
+`wibechat` 0.15.0. Both clients are for your server.
+
 ## WibechatChat — Chat Client
 
 ```python
@@ -3408,19 +4242,39 @@ chat = WibechatChat(
 )
 ```
 
+`user` is the email of one of your chat users (made with `create_user()`): the action is then done as that user. Where it is optional, leaving it out acts as your organization.
+
 | Method | Parameters | Returns |
 |---|---|---|
-| `send_message()` | to, content, topic?, message_type? | dict with `id` |
-| `send_direct_message()` | to, content | dict with `id` |
-| `get_messages()` | anchor?, num_before?, num_after?, stream?, topic? | `list[Message]` |
-| `get_streams()` | — | `list[Stream]` |
-| `create_channel()` | name, description?, is_private? | dict |
-| `get_users()` | — | `list[dict]` |
+| `send_message()` | to, content, topic?, message_type?, user? | dict with `id`. `message_type`: `"stream"` (default) or `"direct"` |
+| `send_direct_message()` | to, content, user? | dict with `id`. `to`: an email, or several comma-separated for a group |
+| `get_messages()` | anchor?, num_before?, num_after?, stream?, topic?, user?, with_users? | `list[Message]`. `with_users`: the conversation between `user` and this email (or a list, for a group) |
+| `get_conversations()` | user? | list of dict: `with`, `last_message`, `unread_count`, newest first |
+| `edit_message()` | message_id, content?, topic?, user? | dict with `id` |
+| `delete_message()` | message_id, user? | None |
+| `add_reaction()` | message_id, emoji, user? | None. `emoji` is a name such as `"thumbs_up"` |
+| `remove_reaction()` | message_id, emoji, user? | None |
+| `mark_read()` | user, message_ids? or with_users? or channel? | None |
+| `get_read_by()` | message_id, user | list of dict: `user_id`, `email`, `full_name` |
+| `set_typing()` | user, to? or channel?, topic?, op? | None. `op`: `"start"` (default) or `"stop"` |
+| `set_presence()` | user, status? | None. `status`: `"active"` (default) or `"idle"` |
 | `get_presence()` | — | dict keyed by email |
+| `get_streams()` | — | `list[Stream]` (the channels) |
+| `create_channel()` | name, description?, is_private?, members? | dict. `members`: emails to add to the new channel |
+| `add_channel_members()` | channel, emails | None. `emails`: one email or a list |
+| `remove_channel_members()` | channel, emails | None |
+| `get_channel_members()` | channel | list of dict: `user_id`, `email`, `full_name` |
+| `get_users()` | — | `list[dict]` |
+| `create_user()` | email, full_name, password? | dict: `user_id`, `email`, `full_name`. Once per user, at sign-up |
+| `get_user_login()` | email, password? | dict: `email`, `api_key`, `server_url`. Give `email` and `api_key` to the user's app. `password` only for users not made with `create_user()` |
+| `as_user()` | email, password? | A `WibechatChat` that acts as this user |
+| `deactivate_user()` | email | None |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
 | `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
 | `stream_events()` | event_types? | iterator of event dicts |
+
+Only a member of a channel receives its messages live, so add your users to the channels they should follow (`members=` or `add_channel_members()`).
 
 ## WibechatClient — Calling Client
 
@@ -3448,11 +4302,11 @@ class Message:
     id: int
     sender_email: str
     sender_name: str
-    content: str           # rendered HTML
+    content: str           # rendered HTML; emoji are real characters
     timestamp: int
     stream: str | None
     topic: str | None
-    type: str              # "stream" or "direct"
+    type: str              # "stream" (channel) or "private" (1-to-1 or group)
 
 @dataclass
 class Stream:
@@ -3481,68 +4335,100 @@ for event in chat.stream_events(event_types=["message", "typing", "presence"]):
 
 ## Errors
 
-API errors raise `WibechatAPIError`, a `requests.HTTPError` with the status code and the server's message.
+Every failure raises `WibechatAPIError`, with the status code and the message.
+
+| Class | When | Details |
+|---|---|---|
+| `WibechatAPIError(status_code, message, response=None)` | WibeChat answered with an error | `e.status_code`, `e.message` (the server's own message). It is a `requests.HTTPError`. The constructor is also what to raise from a mock in your tests |
+| `WibechatConnectionError` | WibeChat could not be reached, or did not answer in time | New in 0.15.0. It is a `WibechatAPIError` with `status_code` 503, so `except WibechatAPIError` covers it too. It is also a `requests.ConnectionError` and a `requests.Timeout`, so older handlers keep working |
 
 ```python
-from wibechat import WibechatAPIError
+from wibechat import WibechatAPIError, WibechatConnectionError
 
 try:
     chat.send_message(to="general", content="")
+except WibechatConnectionError:
+    print("WibeChat could not be reached")        # network failure or timeout
 except WibechatAPIError as e:
     print(e.status_code, e.message)  # 400 content: This field may not be blank.
+
+# One handler is enough: from 0.15.0, WibechatAPIError also covers network failures.
+# Before 0.15.0 a network failure was a plain requests.ConnectionError or requests.Timeout.
+
+# In your tests, make a mocked client fail like the real one:
+mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttled.")
 ```
 
 **JavaScript**
 
 ## Core Client (`@wibechat/core`)
 
+`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+
 ```javascript
+// On your server
 new WibeChatClient({
-  apiKey: string,       // Required — your API key
-  baseUrl?: string,     // Default: 'https://api.chat.zartek.in'
-  timeout?: number,     // Default: 30000 (ms)
+  apiKey: string,              // wb_chat_ for chat, wb_call_ for calls. Server only
+  baseUrl?: string,            // Default: 'https://api.chat.zartek.in'
+  timeout?: number,            // Default: 30000 (ms)
 })
+
+// In a user's app: no key
+createUserClient(login, { baseUrl?, timeout? })   // login = { email, api_key } from your backend
+new WibeChatClient({ userLogin: login })          // the same
+createUserEvents(login, { baseUrl? })             // only the live stream, as an EventClient
 ```
+
+Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 
 ## Client Methods
 
 | Method | Parameters | Returns |
 |---|---|---|
-| `getOrgInfo()` | — | `Promise<OrgInfo>` |
-| `connectRealTime()` | — | `void` |
-| `disconnectRealTime()` | — | `void` |
+| `getOrgInfo()` | — | `Promise<OrgInfo>` — organization, credentials, enabled services |
+| `connectRealTime()` | — | `void` — connect to the live event stream |
+| `disconnectRealTime()` | — | `void` — disconnect from the live event stream |
 
 ## client.chat — Chat Methods
 
+`user` (an email) means "act as this chat user" and is for a client made with your key. A client made with `userLogin` leaves it out.
+
 | Method | Parameters | Returns |
 |---|---|---|
-| `getChannels()` | — | `Promise<Channel[]>` |
-| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>` |
-| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>` |
-| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>` |
-| `getUsers()` | — | `Promise<User[]>` |
-| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>` |
-| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>` |
-| `deactivateUser(email)` | `string` | `Promise<void>` |
-| `getConversations(opts)` | `{ user }` | `Promise<Conversation[]>` |
+| `getChannels()` | — | `Promise<Channel[]>`. With a user sign-in each channel has `is_member` |
+| `createChannel(opts)` | `{ name, description?, is_private? }` | `Promise<Channel>`. Key only. Add members with `addChannelMembers()` |
+| `joinChannel(name)` | `string` | `Promise<void>`. User sign-in only: the signed-in user joins (public channels) |
+| `leaveChannel(name)` | `string` | `Promise<void>`. User sign-in only |
+| `getChannelMembers(name)` | `string` | `Promise<ChannelMember[]>` (`{ email, full_name }`) |
+| `addChannelMembers(name, emails)` | `string, string[]` | `Promise<void>`. Key only, from your server |
+| `removeChannelMembers(name, emails)` | `string, string[]` | `Promise<void>`. Key only, from your server |
+| `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
+| `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
+| `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
 | `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
-| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
-| `markRead(opts)` | `{ user, message_ids? \| with? \| channel? }` | `Promise<void>` |
-| `getReadBy(id, opts)` | `number, { user }` | `Promise<Reader[]>` |
-| `setTyping(opts)` | `{ user, op?, to? \| channel?, topic? }` | `Promise<void>` |
-| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>` |
-| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
-| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
+| `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
+| `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
+| `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
+| `setPresence(opts?)` | `{ user?, status? }` | `Promise<void>`. `status`: `'active'` (default) or `'idle'` |
 | `getPresence()` | — | `Promise<PresenceData>` |
 | `uploadFile(file, filename?, opts?)` | `File \| Blob, string?, { user? }` | `Promise<{ uri: string }>` |
+| `getFileUrl(uri, opts?)` | `string, { user? }` | `Promise<string>` (valid about a minute) |
+| `getUsers()` | — | `Promise<User[]>` |
+| `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
+| `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
+| `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
+| `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
 
 ## client.calls — Calling Methods
 
+These need a client made with your call key, so they are for your server.
+
 | Method | Parameters | Returns |
 |---|---|---|
-| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT) |
+| `createToken(opts)` | `{ room, identity, name?, ttl? }` | `Promise<string>` (JWT). `ttl` in seconds, 60–86400, default 3600 |
 | `listRooms()` | — | `Promise<Room[]>` |
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
 | `listParticipants(room)` | `string` | `Promise<Participant[]>` |
@@ -3552,10 +4438,126 @@ new WibeChatClient({
 
 | Method | Parameters | Description |
 |---|---|---|
-| `connect()` | — | Connect to SSE stream |
-| `disconnect()` | — | Disconnect from SSE stream |
-| `on(type, listener)` | `EventType, (event) => void` | Subscribe; returns unsubscribe fn |
-| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes |
+| `connect()` | — | Connect to the live event stream |
+| `disconnect()` | — | Disconnect from it |
+| `on(type, listener)` | `EventType, (event) => void` | Subscribe to event; returns unsubscribe fn. Each event is `{ type, payload }`: see [Event Types](https://developer.wibechat.com/realtime/) |
+| `onStateChange(listener)` | `(state) => void` | Subscribe to connection state changes: `'disconnected' \| 'connecting' \| 'connected' \| 'reconnecting'` |
+
+## Helpers
+
+| Export | Description |
+|---|---|
+| `renderEmoji(html)` | Message HTML with emoji as characters. The server already sends emoji as characters; this is for HTML from older servers (`<span class="emoji emoji-1f44d">:+1:</span>`). Other HTML is left unchanged |
+| `emojiChar(name, code?)` | The character for a reaction: `emojiChar('thumbs_up', '1f44d')` gives 👍. An unknown name comes back as `:name:` |
+| `userToken(login)` | The `wbu_...` sign-in text for a chat login, for your own REST requests |
+| `DEFAULT_CALL_SERVER_URL` | `wss://call.wibechat.com` |
+
+## TypeScript Types
+
+```typescript
+interface OrgInfo {
+  organization: { id: number; name: string; slug: string };
+  credential: { service: 'CHAT' | 'AUDIO' | 'VIDEO'; key_prefix: string };
+  services: { chat: boolean; audio: boolean; video: boolean };
+}
+
+interface Channel {
+  stream_id: number;
+  name: string;
+  description: string;
+  is_member?: boolean;        // with a user sign-in only
+}
+
+interface ChannelMember { email: string; full_name: string }
+
+interface Message {
+  id: number;
+  type: 'stream' | 'private'; // 'stream' = channel; 'private' = 1-to-1 or group
+  display_recipient: string | MessageRecipient[];
+  //                 channel name, or the people for 'private'
+  subject: string;            // the topic of a channel message
+  content: string;            // HTML; emoji are real characters
+  sender_id: number;
+  sender_email?: string;
+  sender_full_name?: string;
+  timestamp: number;          // Unix seconds
+  avatar_url?: string;
+}
+
+interface MessageRecipient { email: string; full_name: string; id: number }
+
+interface SendMessageOptions {
+  type?: 'stream' | 'direct'; // you SEND 'direct'; what you receive says 'private'
+  to: string;                 // channel name, or comma-separated emails
+  content: string;
+  topic?: string;
+  user?: string;
+}
+
+interface Conversation {
+  with: { email: string; full_name: string }[];
+  last_message: { id: number; content: string; sender_email: string; sender_full_name: string; timestamp: number };
+  unread_count: number;
+}
+
+interface Reader { user_id: number; email: string; full_name: string }
+
+interface ChatUserLogin { email: string; api_key: string; server_url: string }
+
+interface User {
+  user_id: number;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  avatar_url?: string;
+}
+
+interface Room {
+  name: string;
+  sid: string;
+  num_participants: number;
+  creation_time: number;
+  metadata?: string;
+}
+
+interface Participant { identity: string; name?: string; joined_at?: number }
+
+type PresenceData = Record<string, {
+  aggregated: { status: 'active' | 'idle' | 'offline'; timestamp: number };
+}>;
+
+type EventType =
+  | 'connected' | 'heartbeat'
+  | 'message' | 'update_message' | 'delete_message' | 'read'
+  | 'typing' | 'presence' | 'reaction'
+  | 'channel_created' | 'channel_deleted';
+
+// update_message payload
+interface UpdateMessageEventPayload {
+  message_id: number;
+  content?: string;           // the new text as typed
+  rendered_content?: string;  // the new text as HTML
+  subject?: string;
+  edited?: boolean;           // true when the text was edited
+  edit_timestamp?: number;    // Unix seconds
+}
+
+type ConnectionState =
+  'disconnected' | 'connecting' | 'connected' | 'reconnecting';
+```
+
+## Error Classes
+
+| Class | Status | Description |
+|---|---|---|
+| `WibeChatError` | — | Base error class (`message`, `status?`, `code?`) |
+| `AuthenticationError` | 401 | Invalid or inactive API key |
+| `ForbiddenError` | 403 | No permission for the requested service |
+| `NotFoundError` | 404 | Resource not found |
+| `RateLimitError` | 429 | Rate limit exceeded (`retryAfter?` seconds). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits) |
+| `ServerError` | 5xx | Server or gateway error |
+| `NetworkError` | — | Could not reach the server |
+| `TimeoutError` | — | Request timed out |
 
 **Flutter**
 
@@ -3627,6 +4629,8 @@ https://api.chat.zartek.in
 | GET | `/api/gateway/org/` | Organization info & services |
 | GET | `/api/gateway/chat/channels/` | List channels |
 | POST | `/api/gateway/chat/channels/` | Create a channel |
+| GET | `/api/gateway/chat/channels/members/` | List a channel's members |
+| POST | `/api/gateway/chat/channels/members/` | Add members to a channel, or join it (DELETE to remove or leave) |
 | GET | `/api/gateway/chat/messages/` | Get messages |
 | POST | `/api/gateway/chat/messages/` | Send a message |
 | GET | `/api/gateway/chat/users/` | List users |
@@ -3665,18 +4669,23 @@ Setup guides and configuration reference.
 | `WIBECHAT_CHAT_API_KEY` | Required | Your chat key from the [dashboard](https://dashboard.wibechat.com) (`wb_chat_` prefix). Server only. |
 | `WIBECHAT_CALL_API_KEY` | Optional | Your call key (`wb_call_` prefix), for audio and video calls. Server only. |
 
-Never give these a `NEXT_PUBLIC_` prefix or put them in browser or mobile app code. Older guides used `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY`: move the key to the server as shown in the [Quick Start](https://developer.wibechat.com/quickstart/).
+Never give these a `NEXT_PUBLIC_` prefix or put them in browser or mobile app code. Older guides used `NEXT_PUBLIC_WIBECHAT_CHAT_API_KEY`: move the key to the server and sign users in with their own chat login, as shown in the [Quick Start](https://developer.wibechat.com/quickstart/).
 
 > **Keys stay on your backend:** Neither key is safe in the browser: anyone who reads it can act as your whole organization. For chat in the app, your backend hands each logged-in user their own [chat login](https://developer.wibechat.com/chat/#chat-in-app), and the app signs in with that. For calls, your backend creates a call token.
 
 ## WibeChatProvider Options
 
+In a user's app give `userLogin`: the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app), fetched from your backend. No key is needed in the browser.
+
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `apiKey` | `string` | Required | — | In a browser app, any text (for example `"wb_proxy"`) together with `baseUrl` pointing at your own server route that adds the real key. Never pass a real key here in code that runs in the browser. |
-| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL. In a browser app, set it to your own site (`window.location.origin`) so requests go through your server route, which adds the key. |
+| `userLogin` | `{ email, api_key }` | Required | — | The signed-in chat user's login, from your backend. Every hook and component then acts as this user. Required in a user's app |
+| `apiKey` | `string` | Optional | — | A WibeChat key instead of `userLogin`. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both `apiKey` and `userLogin` throws |
+| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL |
 | `timeout` | `number` | Optional | `30000` | Request timeout in milliseconds |
-| `connectRealTime` | `boolean` | Optional | `false` | Auto-connect to SSE on mount |
+| `connectRealTime` | `boolean` | Optional | `true` with `userLogin`, `false` with `apiKey` | Connect live updates on mount |
+| `keepOnline` | `boolean` | Optional | `true` | With `userLogin`: mark the user online every minute while the page is open and visible |
+| `resolveFileUrl` | `(uri) => string \| Promise<string>` | Optional | `chat.getFileUrl(uri)` | Turn an uploaded file's `uri` into an address the browser can open |
 | `colorScheme` | `'light' \| 'dark' \| 'auto'` | Optional | `'light'` | Color scheme for built-in components |
 | `theme` | `WibeChatTheme` | Optional | — | Custom theme overrides |
 
@@ -3688,8 +4697,7 @@ Override the default theme by passing a `theme` object to `WibeChatProvider`, or
 
 ```tsx
 <WibeChatProvider
-  apiKey="wb_proxy"
-  baseUrl={baseUrl} // your own site, as in the Quick Start
+  userLogin={login} // the user's chat login, as in the Quick Start
   theme={{
     colorPrimary: '#0E7C86',
     colorPrimaryHover: '#096169',
@@ -3731,6 +4739,8 @@ All components use CSS custom properties prefixed with `--wc-`. Override them in
 
 The call screen is part of the SDKs: `<CallRoom>` in `@wibechat/react` and `WibeChatCall` in `wibechat_flutter`. There is nothing else to install. Calls connect to the WibeChat call server at `wss://call.wibechat.com`, which is the default `serverUrl`.
 
+`<CallRoom>` has microphone, camera, screen share, speaker and leave buttons. `showScreenShare` (default `true`) and `showChat` (default `false`) switch two of its buttons; `onError` tells you when the call could not connect or a device could not be used. All its props are in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
 > **One stylesheet:** In React, the call screen's styles ship in `@wibechat/react/styles.css`, the same stylesheet as the chat components. Import it once in your app.
 
 ---
@@ -3745,6 +4755,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.15.0` | 14 Dec 2026 | Channel members: `add_channel_members()`, `remove_channel_members()`, `get_channel_members()` and `create_channel(members=[...])`. Only a member receives a channel's messages live, so add your users to the channels they should follow. New `WibechatConnectionError`, raised when WibeChat cannot be reached or does not answer in time: it is a `WibechatAPIError` (`status_code` 503), so one `except WibechatAPIError` now covers every failure; it is also a `requests.ConnectionError` and `requests.Timeout`, so older handlers keep working. Emoji in message `content` arrive as real characters (this comes from the service, for every version). |
 | `0.14.0` | 10 Dec 2026 | Calls: `list_participants()` and `remove_participant()`. Chat: `get_file_url()` to show an uploaded photo or play a voice note. Fix: `upload_file(path, user=)` uploads as that user. |
 | `0.13.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user=`): 1-to-1 conversations (`get_conversations()`, `get_messages(user=, with_users=)`, `send_direct_message(user=)`), `edit_message()`, `delete_message()`, `add_reaction()` / `remove_reaction()`, `mark_read()`, `get_read_by()`, `set_typing()`, `set_presence()` and `upload_file(user=)`. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `0.12.0` | 7 Dec 2026 | Added `create_user()`, `get_user_login()`, `as_user()` and `deactivate_user()` on chat: create your app's users in chat and use chat as each of them with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Existing chat accounts are never changed. |
@@ -3759,6 +4770,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.2.0` | 14 Dec 2026 | Needs `@wibechat/core` 1.5.0. `useMessages`: a message sent during a load or `refetch()` no longer disappears; `loadMore()` can no longer add a message twice; `sendFile()` shows the file at once (`localFile`) and `retry()` works for files; `edited` / `edit_timestamp`; emoji as characters. `useReadBy`: default interval 10 s (was 5 s) and it slows down by itself; option `interval` (`pollMs` still works); `isRead` is false at once when the message changes. `useTyping`: a typer is forgotten after 10 s (was 15 s). `useChannels`: `isMember`, `joinChannel`, `leaveChannel`; `<ChannelList>` has a "Join" button (`showJoin`). `<ChatWindow>`: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props `<MessageList ownOnRight>` and `<MessageInput voiceMessages>`. `<CallRoom>`: speaker button, `showScreenShare`, `onError`, and `showChat`. **Action needed** only if you used the in-call Chat button: it is now hidden unless you set `showChat`. Types: `Message.type` is `'stream' \| 'private'` and `display_recipient` is a string or a list of people, as the server has always sent them. |
 | `2.1.1` | 11 Dec 2026 | Fix: a photo, file or voice note you send now shows properly as soon as it is delivered, instead of as its link text until the conversation is reloaded. |
 | `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
 | `2.0.0` | 23 Nov 2026 | Added `<CallRoom>`, a complete call screen; its styles ship in `@wibechat/react/styles.css`. **Action needed:** the server URL prop of `CallButton` is now `serverUrl`, and it defaults to the WibeChat call server. |
@@ -3767,6 +4779,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.5.0` | 14 Dec 2026 | Channel membership: `chat.joinChannel(name)`, `chat.leaveChannel(name)`, `chat.getChannelMembers(name)`, `chat.addChannelMembers(name, emails)`, `chat.removeChannelMembers(name, emails)`; `Channel.is_member`. `renderEmoji(html)` and `emojiChar(name, code?)`. Types now say what the server sends: `Message.type` is `'stream' \| 'private'` (was `'stream' \| 'direct'`), `Message.display_recipient` is `string \| MessageRecipient[]`; event `connected`; `update_message` has `edited?` and `edit_timestamp?`. No runtime value changed. **Action needed** only in TypeScript code that compares `message.type` with `'direct'`: compare with `'private'`. |
 | `1.4.0` | 10 Dec 2026 | Sign in as one chat user inside an app: `createUserClient(login)` or `new WibeChatClient({ userLogin })`; `user` is then not needed. Added `chat.getFileUrl()`, `chat.getMe()`, `calls.listParticipants()` and `calls.removeParticipant()`. |
 | `1.3.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user`): `chat.getConversations()`, `getMessages({ user, with })`, `sendMessage({ user })`, `editMessage()`, `deleteMessage()`, `addReaction()` / `removeReaction()`, `markRead()`, `getReadBy()`, `setTyping()`, `setPresence()`, `uploadFile(file, name, { user })`; `createUserEvents(login)` for a user's own live updates and the new `read` event. Live updates now reconnect at once when the app comes back on screen or online. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
 | `1.2.0` | 7 Dec 2026 | Added `chat.createUser()`, `chat.getUserLogin()` and `chat.deactivateUser()`: create your app's users in chat and get each user's login with only your `wb_chat_` key. See [Chat users](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
