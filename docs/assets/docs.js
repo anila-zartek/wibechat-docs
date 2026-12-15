@@ -324,10 +324,35 @@ function firstVisibleHeading() {
 }
 
 // Django or FastAPI, inside the Python tab. One choice for the whole page.
+function setPick(group, value) {
+  localStorage.setItem('wb-docs-pick-' + group, value);
+  keepPosition(firstVisibleHeading(), () => applyPick(group, value));
+}
+
+function applyPick(group, value) {
+  document.querySelectorAll('.pick-btn[data-pick-group="' + group + '"]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.pick === value);
+  });
+  document.querySelectorAll('.pick-content[data-pick-group="' + group + '"]').forEach(el => {
+    el.classList.toggle('active', el.dataset.pick === value);
+  });
+}
+
+function initPicks() {
+  const groups = {};
+  document.querySelectorAll('.pick-btn').forEach(btn => {
+    (groups[btn.dataset.pickGroup] = groups[btn.dataset.pickGroup] || []).push(btn.dataset.pick);
+  });
+  Object.keys(groups).forEach(group => {
+    const saved = localStorage.getItem('wb-docs-pick-' + group);
+    applyPick(group, groups[group].includes(saved) ? saved : groups[group][0]);
+  });
+}
+
 function setFramework(framework) {
   localStorage.setItem('wb-docs-python-framework', framework);
   keepPosition(firstVisibleHeading(), () => {
-    document.querySelectorAll('.fw-btn').forEach(btn => {
+    document.querySelectorAll('.fw-btn[data-framework]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.framework === framework);
     });
     document.querySelectorAll('.fw-content').forEach(el => {
@@ -970,6 +995,7 @@ function initPlayground() {
 buildGlobalPills();
 switchAllTabs(activePlatform);
 setFramework(localStorage.getItem('wb-docs-python-framework') || 'django');
+initPicks();
 document.getElementById('globalPills').addEventListener('scroll', updatePillsOverflow, { passive: true });
 window.addEventListener('resize', updatePillsOverflow);
 buildTOC();

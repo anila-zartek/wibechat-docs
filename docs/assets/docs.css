@@ -478,6 +478,8 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .fw-btn.active{border-color:var(--primary);background:var(--primary);color:var(--bg)}
 .tab-content > p:first-child,.tab-content > .fw-switch:first-child{margin-top:18px}
 .fw-content{display:none}
+.pick-content{display:none}
+.pick-content.active{display:block}
 .fw-content.active{display:block}
 /* Integrate with AI (home page) */
 .aib{max-width:960px;margin:0 auto;text-align:left;border:1px solid var(--border);border-radius:16px;background:var(--bg);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}

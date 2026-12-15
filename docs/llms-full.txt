@@ -2565,62 +2565,215 @@ Things to know:
 
 ### A Record button in your app
 
-The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and the ready-made Record button in your app that calls it.
+The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and a Record button in your app that calls it. Choose your backend and your app below.
 
-**1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Check here that the logged-in user is allowed to record this room.
+**1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Only logged-in users you allow should reach it.
+
+`Django: calls/views.py`:
 
 ```python
-# POST /calls/recording (Django REST Framework shown)
-def call_recording(request):
-    data = request.data
-    if data.get("action") == "stop":
-        recording = client.stop_recording(data["id"])
-    else:
-        recording = client.start_recording(data["room"], recording_type=data.get("type", "video"))
-    return Response({"recording": recording})
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from wibechat import WibechatAPIError
+
+from wibechat_clients import calls
+
+class CallRecordingView(APIView):  # path("calls/recording", CallRecordingView.as_view())
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data
+        # Check here that request.user may record this room.
+        try:
+            if data.get("action") == "stop":
+                recording = calls.stop_recording(data["id"])
+            else:
+                recording = calls.start_recording(data["room"], recording_type=data.get("type", "video"))
+        except WibechatAPIError as exc:  # 403 switched off, 404 no call in the room, 409 already recording
+            return Response({"error": exc.message}, status=exc.status_code)
+        return Response({"recording": recording})
 ```
 
-`Node.js`:
+`FastAPI: calls.py`:
+
+```python
+from fastapi import APIRouter, Depends
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from wibechat import WibechatAPIError
+
+from auth import current_user  # your own login dependency
+from wibechat_clients import calls
+
+router = APIRouter()
+
+class CallRecordingRequest(BaseModel):
+    action: str = "start"
+    room: str | None = None
+    type: str = "video"
+    id: str | None = None
+
+@router.post("/calls/recording")
+async def call_recording(body: CallRecordingRequest, user=Depends(current_user)):
+    # Check here that this user may record this room.
+    try:
+        if body.action == "stop":
+            recording = await run_in_threadpool(calls.stop_recording, body.id)
+        else:
+            recording = await run_in_threadpool(calls.start_recording, body.room, recording_type=body.type)
+    except WibechatAPIError as exc:  # 403 switched off, 404 no call in the room, 409 already recording
+        return JSONResponse({"error": exc.message}, status_code=exc.status_code)
+    return {"recording": recording}
+```
+
+The SDK is synchronous. Calling it through `run_in_threadpool` keeps it from blocking other requests.
+
+`Flask: calls.py`:
+
+```python
+from flask import Blueprint, jsonify, request
+from wibechat import WibechatAPIError
+
+from auth import login_required  # your own login check
+from wibechat_clients import calls  # calls = WibechatClient()
+
+bp = Blueprint("calls", __name__)
+
+@bp.post("/calls/recording")
+@login_required
+def call_recording():
+    data = request.get_json(force=True)
+    # Check here that the logged-in user may record this room.
+    try:
+        if data.get("action") == "stop":
+            recording = calls.stop_recording(data["id"])
+        else:
+            recording = calls.start_recording(data["room"], recording_type=data.get("type", "video"))
+    except WibechatAPIError as exc:  # 403 switched off, 404 no call in the room, 409 already recording
+        return jsonify({"error": exc.message}), exc.status_code
+    return jsonify({"recording": recording})
+```
+
+`Node.js (Express): server.js`:
 
 ```javascript
-app.post('/calls/recording', async (req, res) => {
+import express from 'express';
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
+const app = express();
+app.use(express.json());
+
+// requireLogin is your own login check
+app.post('/calls/recording', requireLogin, async (req, res) => {
   const { action, room, type, id } = req.body;
-  const recording = action === 'stop'
-    ? await client.calls.stopRecording(id)
-    : await client.calls.startRecording(room, type);
-  res.json({ recording });
+  // Check here that req.user may record this room.
+  try {
+    const recording = action === 'stop'
+      ? await client.calls.stopRecording(id)
+      : await client.calls.startRecording(room, type);
+    res.json({ recording });
+  } catch (err) {  // 403 switched off, 404 no call in the room, 409 already recording
+    res.status(err.status ?? 502).json({ error: err.message });
+  }
 });
 ```
 
-**2. The button in your app.** Put it on the call screen. It starts and stops the recording, shows "This call is being recorded" while it runs, and shows the reason if your backend refuses.
+In Laravel, Spring Boot, Go, Rails, ASP.NET Core or any other backend there is no WibeChat package to install: your route makes one HTTP request with the call key. See [Start a recording](https://developer.wibechat.com/api-reference/#ep-calls-recordings-post) and [Stop a recording](https://developer.wibechat.com/api-reference/#ep-calls-recordings-stop-post) in the API reference.
 
-`React`:
+*Any backend: the two requests*:
 
 ```
-import { RecordButton } from '@wibechat/react';   // 2.3.0 or later
+# Your route receives {"action": "start", "room": "...", "type": "video"} or {"action": "stop", "id": "..."}.
+# With the call key, it sends one of these two requests and returns the answer's "recording":
+
+# start
+curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"room": "standup-room", "type": "video"}' \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/
+
+# stop
+curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/<id>/stop/
+```
+
+**2. The button in your app.** Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.
+
+`React / Next.js`:
+
+```javascript
+import { CallRoom, RecordButton } from '@wibechat/react';   // 2.3.0 or later
+import '@wibechat/react/styles.css';
 
 <RecordButton
   room={room}
   recordingEndpoint="/calls/recording"
   onStop={(recording) => console.log('saved as', recording.id)}
 />
+<CallRoom token={token} serverUrl={serverUrl} onLeave={onLeave} />
+
+// Your own design instead of the ready button:
+// const { isRecording, loading, error, start, stop } = useCallRecording({ room, recordingEndpoint: '/calls/recording' });
 ```
+
+`<RecordButton>` shows "Record", then "Stop recording" with the line "This call is being recorded". All its props are in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
+*Vue / Angular / JavaScript*:
+
+```
+// Works in Vue, Angular, Svelte or plain JavaScript: call your backend route with fetch.
+let recording = null;
+
+async function send(body) {
+  const res = await fetch('/calls/recording', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? 'Recording failed.');
+  return data.recording;
+}
+
+async function startRecording(room) {
+  recording = await send({ action: 'start', room, type: 'video' });   // show "This call is being recorded"
+}
+
+async function stopRecording() {
+  recording = await send({ action: 'stop', id: recording.id });
+}
+```
+
+There is no ready-made button for these frameworks yet, so draw your own and call these two functions.
 
 `Flutter`:
 
 ```
-final recorder = WibeChatCallRecorder(   // wibechat_flutter 0.4.0 or later
+import 'package:wibechat_flutter/wibechat_flutter.dart';   // ^0.4.0
+
+final recorder = WibeChatCallRecorder(
   Uri.parse('https://your-backend.example.com/calls/recording'),
   headers: () async => {'Authorization': 'Bearer $loginToken'},
 );
 recorder.addListener(() => setState(() {}));   // rebuild your Record button
 
-await recorder.start('standup-room');   // audioOnly: true for sound only
-// recorder.isRecording is true: show "This call is being recorded"
-await recorder.stop();
+// In your call screen:
+ElevatedButton(
+  onPressed: recorder.busy
+      ? null
+      : () => recorder.isRecording ? recorder.stop() : recorder.start('standup-room'),
+  child: Text(recorder.isRecording ? 'Stop recording' : 'Record'),
+),
+if (recorder.isRecording) const Text('This call is being recorded'),
+if (recorder.error != null) Text(recorder.error!),
 ```
 
-For your own design in React use the `useCallRecording` hook, which gives `{ recording, isRecording, loading, error, start, stop }`. With Vue, Angular or plain JavaScript, call your route with `fetch`. The button shows the notice only to the person who pressed it: tell the other people in the call yourself.
+`WibeChatCallRecorder` is a `ChangeNotifier`. When your backend refuses, `start` throws a `WibeChatRecordingException` and `recorder.error` holds the reason.
+
+The notice shows only to the person who pressed the button: tell the other people in the call yourself.
 
 ## Remove someone from a call
 
