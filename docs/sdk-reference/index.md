@@ -265,7 +265,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -614,7 +614,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```javascript
 // On your server

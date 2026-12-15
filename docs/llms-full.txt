@@ -4269,7 +4269,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -4618,7 +4618,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.5.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```javascript
 // On your server
@@ -5015,6 +5015,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.16.0` | 15 Dec 2026 | Call recording: `start_recording()`, `stop_recording()`, `get_recording()` (gives a download link), `list_recordings()` and `delete_recording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `0.15.0` | 14 Dec 2026 | Channel members: `add_channel_members()`, `remove_channel_members()`, `get_channel_members()` and `create_channel(members=[...])`. Only a member receives a channel's messages live, so add your users to the channels they should follow. New `WibechatConnectionError`, raised when WibeChat cannot be reached or does not answer in time: it is a `WibechatAPIError` (`status_code` 503), so one `except WibechatAPIError` now covers every failure; it is also a `requests.ConnectionError` and `requests.Timeout`, so older handlers keep working. Emoji in message `content` arrive as real characters (this comes from the service, for every version). |
 | `0.14.0` | 10 Dec 2026 | Calls: `list_participants()` and `remove_participant()`. Chat: `get_file_url()` to show an uploaded photo or play a voice note. Fix: `upload_file(path, user=)` uploads as that user. |
 | `0.13.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user=`): 1-to-1 conversations (`get_conversations()`, `get_messages(user=, with_users=)`, `send_direct_message(user=)`), `edit_message()`, `delete_message()`, `add_reaction()` / `remove_reaction()`, `mark_read()`, `get_read_by()`, `set_typing()`, `set_presence()` and `upload_file(user=)`. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
@@ -5039,6 +5040,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.6.0` | 15 Dec 2026 | Call recording: `calls.startRecording()`, `calls.stopRecording()`, `calls.getRecording()` (gives a download link), `calls.listRecordings()` and `calls.deleteRecording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `1.5.0` | 14 Dec 2026 | Channel membership: `chat.joinChannel(name)`, `chat.leaveChannel(name)`, `chat.getChannelMembers(name)`, `chat.addChannelMembers(name, emails)`, `chat.removeChannelMembers(name, emails)`; `Channel.is_member`. `renderEmoji(html)` and `emojiChar(name, code?)`. Types now say what the server sends: `Message.type` is `'stream' \| 'private'` (was `'stream' \| 'direct'`), `Message.display_recipient` is `string \| MessageRecipient[]`; event `connected`; `update_message` has `edited?` and `edit_timestamp?`. No runtime value changed. **Action needed** only in TypeScript code that compares `message.type` with `'direct'`: compare with `'private'`. |
 | `1.4.0` | 10 Dec 2026 | Sign in as one chat user inside an app: `createUserClient(login)` or `new WibeChatClient({ userLogin })`; `user` is then not needed. Added `chat.getFileUrl()`, `chat.getMe()`, `calls.listParticipants()` and `calls.removeParticipant()`. |
 | `1.3.0` | 10 Dec 2026 | Everything for a full chat app, as one of your users (`user`): `chat.getConversations()`, `getMessages({ user, with })`, `sendMessage({ user })`, `editMessage()`, `deleteMessage()`, `addReaction()` / `removeReaction()`, `markRead()`, `getReadBy()`, `setTyping()`, `setPresence()`, `uploadFile(file, name, { user })`; `createUserEvents(login)` for a user's own live updates and the new `read` event. Live updates now reconnect at once when the app comes back on screen or online. See [Build a chat app](https://developer.wibechat.com/chat/#chat-app). |
