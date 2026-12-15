@@ -615,7 +615,7 @@ curl -X POST \
 {
   "email": "asha@example.com",
   "api_key": "Xk2...user-chat-key",
-  "server_url": "https://your-org.chat.zartek.in"
+  "server_url": "https://your-workspace-address"
 }
 ```
 
