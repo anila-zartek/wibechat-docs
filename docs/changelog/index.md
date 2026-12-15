@@ -7,6 +7,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.16.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.16.0` | 15 Dec 2026 | Call recording: `start_recording()`, `stop_recording()`, `get_recording()` (gives a download link), `list_recordings()` and `delete_recording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `0.15.0` | 14 Dec 2026 | Channel members: `add_channel_members()`, `remove_channel_members()`, `get_channel_members()` and `create_channel(members=[...])`. Only a member receives a channel's messages live, so add your users to the channels they should follow. New `WibechatConnectionError`, raised when WibeChat cannot be reached or does not answer in time: it is a `WibechatAPIError` (`status_code` 503), so one `except WibechatAPIError` now covers every failure; it is also a `requests.ConnectionError` and `requests.Timeout`, so older handlers keep working. Emoji in message `content` arrive as real characters (this comes from the service, for every version). |
 | `0.14.0` | 10 Dec 2026 | Calls: `list_participants()` and `remove_participant()`. Chat: `get_file_url()` to show an uploaded photo or play a voice note. Fix: `upload_file(path, user=)` uploads as that user. |
@@ -23,6 +24,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.3.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `2.2.0` | 14 Dec 2026 | Needs `@wibechat/core` 1.5.0. `useMessages`: a message sent during a load or `refetch()` no longer disappears; `loadMore()` can no longer add a message twice; `sendFile()` shows the file at once (`localFile`) and `retry()` works for files; `edited` / `edit_timestamp`; emoji as characters. `useReadBy`: default interval 10 s (was 5 s) and it slows down by itself; option `interval` (`pollMs` still works); `isRead` is false at once when the message changes. `useTyping`: a typer is forgotten after 10 s (was 15 s). `useChannels`: `isMember`, `joinChannel`, `leaveChannel`; `<ChannelList>` has a "Join" button (`showJoin`). `<ChatWindow>`: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props `<MessageList ownOnRight>` and `<MessageInput voiceMessages>`. `<CallRoom>`: speaker button, `showScreenShare`, `onError`, and `showChat`. **Action needed** only if you used the in-call Chat button: it is now hidden unless you set `showChat`. Types: `Message.type` is `'stream' \| 'private'` and `display_recipient` is a string or a list of people, as the server has always sent them. |
 | `2.1.1` | 11 Dec 2026 | Fix: a photo, file or voice note you send now shows properly as soon as it is delivered, instead of as its link text until the conversation is reloaded. |
@@ -33,6 +35,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.6.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `1.6.0` | 15 Dec 2026 | Call recording: `calls.startRecording()`, `calls.stopRecording()`, `calls.getRecording()` (gives a download link), `calls.listRecordings()` and `calls.deleteRecording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `1.5.0` | 14 Dec 2026 | Channel membership: `chat.joinChannel(name)`, `chat.leaveChannel(name)`, `chat.getChannelMembers(name)`, `chat.addChannelMembers(name, emails)`, `chat.removeChannelMembers(name, emails)`; `Channel.is_member`. `renderEmoji(html)` and `emojiChar(name, code?)`. Types now say what the server sends: `Message.type` is `'stream' \| 'private'` (was `'stream' \| 'direct'`), `Message.display_recipient` is `string \| MessageRecipient[]`; event `connected`; `update_message` has `edited?` and `edit_timestamp?`. No runtime value changed. **Action needed** only in TypeScript code that compares `message.type` with `'direct'`: compare with `'private'`. |
 | `1.4.0` | 10 Dec 2026 | Sign in as one chat user inside an app: `createUserClient(login)` or `new WibeChatClient({ userLogin })`; `user` is then not needed. Added `chat.getFileUrl()`, `chat.getMe()`, `calls.listParticipants()` and `calls.removeParticipant()`. |
@@ -45,6 +48,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.4.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |
 | `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
