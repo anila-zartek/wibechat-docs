@@ -340,14 +340,14 @@ function applyPick(group, value) {
 
 // The platform chosen at the top of the docs also chooses the code in these sections.
 const PLATFORM_PICKS = {
-  python: { 'rec-lang': 'python' },
-  javascript: { 'rec-lang': 'node', 'rec-backend': 'express', 'rec-app': 'web' },
-  rest: { 'rec-lang': 'rest', 'rec-backend': 'other' },
-  go: { 'rec-lang': 'rest', 'rec-backend': 'other' },
-  java: { 'rec-lang': 'rest', 'rec-backend': 'other' },
-  ruby: { 'rec-lang': 'rest', 'rec-backend': 'other' },
-  react: { 'rec-app': 'react' },
-  flutter: { 'rec-app': 'flutter' },
+  python: { 'rec-lang': 'python', 'be-lang': 'python' },
+  javascript: { 'rec-lang': 'node', 'rec-backend': 'express', 'rec-app': 'web', 'be-lang': 'node', 'call-app': 'react' },
+  rest: { 'rec-lang': 'rest', 'rec-backend': 'other', 'be-lang': 'other' },
+  go: { 'rec-lang': 'rest', 'rec-backend': 'other', 'be-lang': 'other' },
+  java: { 'rec-lang': 'rest', 'rec-backend': 'other', 'be-lang': 'other' },
+  ruby: { 'rec-lang': 'rest', 'rec-backend': 'other', 'be-lang': 'other' },
+  react: { 'rec-app': 'react', 'call-app': 'react' },
+  flutter: { 'rec-app': 'flutter', 'call-app': 'flutter' },
 };
 
 function syncPicksToPlatform(platform) {

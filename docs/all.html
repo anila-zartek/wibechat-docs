@@ -2793,7 +2793,13 @@ curl -X POST \
 <h3 class="section-subtitle" id="calling-leave-a-call">Leave a call</h3>
 <p>Leaving happens in the app. When a user leaves, the call ends for that user only: the others stay in the room. The room closes by itself after the last person has left, and WibeChat then sends <code>call.ended</code>.</p>
 
-<h4>React</h4>
+<h4>In the app</h4>
+<div class="fw-switch" role="group" aria-label="App">
+  <span class="fw-switch-label">App</span>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="call-app" data-pick="react" onclick="setPick('call-app','react')">React / Next.js</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="call-app" data-pick="flutter" onclick="setPick('call-app','flutter')">Flutter</button>
+</div>
+<div class="pick-content" data-pick-group="call-app" data-pick="react">
 <p><code>CallRoom</code> has its own Leave button. <code>onLeave</code> runs when the user leaves, and also when the connection is lost for good or the call server ends the connection, so close the call screen there. To leave from your own button, remove <code>CallRoom</code> from the page.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2806,8 +2812,8 @@ curl -X POST \
 <span class="cm">// Your own Leave button: remove CallRoom from the page and the user leaves.</span>
 &lt;button onClick={() =&gt; setCall(<span class="kw">null</span>)}&gt;Leave&lt;/button&gt;</code></pre>
 </div>
-
-<h4>Flutter</h4>
+</div>
+<div class="pick-content" data-pick-group="call-app" data-pick="flutter">
 <p>Call <code>leave()</code>. The status becomes <code>ended</code> and <code>endReason</code> is <code>left</code>.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">call_screen.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2821,9 +2827,17 @@ curl -X POST \
   <span class="kw">super</span>.dispose();
 }</code></pre>
 </div>
+</div>
 
-<h4>Python backend: a leave endpoint (Django / FastAPI)</h4>
+<h4>On your backend: a leave endpoint</h4>
 <p>The app normally leaves by itself, as above. Add a leave endpoint to your backend for the cases the app cannot handle: the user logs out, closes the app in the middle of a call, or is in the call on another device. It takes the logged-in user out of the room with the call key. Like the call token endpoint, it takes the identity from the login, never from the request.</p>
+<div class="fw-switch" role="group" aria-label="Backend">
+  <span class="fw-switch-label">Backend</span>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="python" onclick="setPick('be-lang','python')">Python</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="node" onclick="setPick('be-lang','node')">Node.js (Express)</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="other" onclick="setPick('be-lang','other')">Other</button>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="python">
 <div class="fw-switch" role="group" aria-label="Python framework">
   <span class="fw-switch-label">Framework</span>
   <button type="button" class="fw-btn" data-framework="django" onclick="setFramework('django')">Django</button>
@@ -2913,11 +2927,49 @@ GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
 </div>
 <p>This uses <code>httpx</code> (<code>pip install httpx</code>) so the request does not block other requests.</p>
 </div>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="node">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js (Express): server.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY })</span>
+<span class="cm">// requireLogin is your own login check</span>
+app.post(<span class="str">'/calls/leave'</span>, requireLogin, <span class="kw">async</span> (req, res) =&gt; {
+  <span class="kw">const</span> room = String(req.body.room ?? <span class="str">''</span>).trim();
+  <span class="kw">if</span> (!room) <span class="kw">return</span> res.status(400).json({ detail: <span class="str">'room is required.'</span> });
+  <span class="kw">try</span> {
+    <span class="kw">await</span> client.calls.removeParticipant(room, String(req.user.id));  <span class="cm">// the same identity you put in the call token</span>
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">if</span> (err.status !== 404) {  <span class="cm">// 404: the user was not in the call any more</span>
+      <span class="kw">return</span> res.status(503).json({ detail: <span class="str">'Could not leave the call right now.'</span> });
+    }
+  }
+  res.sendStatus(204);
+});</code></pre>
+</div>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="other">
+<p>In any other backend, your leave route makes one HTTP request with the call key. Treat <code>204</code> and <code>404</code> (the user was not in the call any more) as success.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Any backend: the request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code></pre>
+</div>
+</div>
 <p>The app calls <code>POST /calls/leave</code> with <code>{"room": "standup-room"}</code>. The answer is <code>204</code> also when the user had already left, so it is safe to call more than once, for example on every logout.</p>
 
 <h3 class="section-subtitle" id="calling-know-when-someone-left-the-call">Know when someone left the call</h3>
 <h4>In the app</h4>
-<p>The call screen updates by itself: when someone leaves, their video tile disappears. In Flutter, when the last other person leaves, the status goes from <code>connected</code> back to <code>waiting</code>, and <code>remoteParticipantCount</code> tells you how many others are still there. In a one-to-one call, end the call for this user too:</p>
+<p>The call screen updates by itself: when someone leaves, their video tile disappears.</p>
+<div class="fw-switch" role="group" aria-label="App">
+  <span class="fw-switch-label">App</span>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="call-app" data-pick="react" onclick="setPick('call-app','react')">React / Next.js</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="call-app" data-pick="flutter" onclick="setPick('call-app','flutter')">Flutter</button>
+</div>
+<div class="pick-content" data-pick-group="call-app" data-pick="react">
+<p><code>CallRoom</code> removes the tile by itself and this user stays in the room until they press Leave. To end a one-to-one call for this user too, act on the <code>call.participant_left</code> webhook below, or take them out from your backend: see <a href="#remove-someone">Remove someone from a call</a>.</p>
+</div>
+<div class="pick-content" data-pick-group="call-app" data-pick="flutter">
+<p>When the last other person leaves, the status goes from <code>connected</code> back to <code>waiting</code>, and <code>remoteParticipantCount</code> tells you how many others are still there. In a one-to-one call, end the call for this user too:</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">call_screen.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="ty">WibeChatCallStatus</span>? previous;
@@ -2939,6 +2991,7 @@ call.addListener(() {
   setState(() {});
 });</code></pre>
 </div>
+</div>
 
 <h4>On your server: the <code>call.participant_left</code> webhook</h4>
 <p>When anyone leaves a call, WibeChat sends <code>call.participant_left</code> to your webhook endpoint (add it in the dashboard under <b>Webhooks</b> and tick this event). <code>participant</code> is the identity you put in that user&rsquo;s call token, so you know exactly who left. <code>call.participant_joined</code> has the same fields, and <code>call.ended</code> adds <code>duration_seconds</code>.</p>
@@ -2959,6 +3012,13 @@ call.addListener(() {
 }</code></pre>
 </div>
 <p><code>room</code> is the room name on the call server: your organization&rsquo;s prefix (<code>acmetalk_</code> here) followed by the room name you used.</p>
+<div class="fw-switch" role="group" aria-label="Backend">
+  <span class="fw-switch-label">Backend</span>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="python" onclick="setPick('be-lang','python')">Python</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="node" onclick="setPick('be-lang','node')">Node.js (Express)</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="be-lang" data-pick="other" onclick="setPick('be-lang','other')">Other</button>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="python">
 <div class="fw-switch" role="group" aria-label="Python framework">
   <span class="fw-switch-label">Framework</span>
   <button type="button" class="fw-btn" data-framework="django" onclick="setFramework('django')">Django</button>
@@ -3002,6 +3062,8 @@ router = APIRouter()
     <span class="kw">return</span> Response(status_code=<span class="num">200</span>)</code></pre>
 </div>
 </div>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="node">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Node.js (Express)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>app.post(<span class="str">'/webhooks/wibechat'</span>, express.raw({ type: <span class="str">'application/json'</span> }), (req, res) =&gt; {
@@ -3013,6 +3075,10 @@ router = APIRouter()
   }
   res.sendStatus(<span class="num">200</span>);
 });</code></pre>
+</div>
+</div>
+<div class="pick-content" data-pick-group="be-lang" data-pick="other">
+<p>In any other backend: read the JSON body, check that <code>type</code> is <code>call.participant_left</code>, and use <code>data.participant</code>, <code>data.room</code> and <code>data.timestamp</code>. Answer <code>200</code> quickly.</p>
 </div>
 <p>Always verify the signature first and ignore repeats with <code>X-WibeChat-Delivery</code>: see <a href="#realtime">Real-time Events → Webhooks</a>.</p>
 
@@ -3322,7 +3388,7 @@ ElevatedButton(
 </div>
 <p>The notice shows only to the person who pressed the button: tell the other people in the call yourself.</p>
 
-<h3 class="section-subtitle" id="calling-remove-someone-from-a-call">Remove someone from a call</h3>
+<h3 class="section-subtitle" id="remove-someone">Remove someone from a call</h3>
 <p>Your <b>backend</b> can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.</p>
 <ol>
 <li>Optionally list who is in the room: <code>GET /api/gateway/calls/rooms/&lt;room&gt;/participants/</code>.</li>

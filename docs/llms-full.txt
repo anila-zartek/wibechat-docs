@@ -2256,7 +2256,7 @@ curl -X POST \
 
 Leaving happens in the app. When a user leaves, the call ends for that user only: the others stay in the room. The room closes by itself after the last person has left, and WibeChat then sends `call.ended`.
 
-### React
+### In the app
 
 `CallRoom` has its own Leave button. `onLeave` runs when the user leaves, and also when the connection is lost for good or the call server ends the connection, so close the call screen there. To leave from your own button, remove `CallRoom` from the page.
 
@@ -2272,8 +2272,6 @@ Leaving happens in the app. When a user leaves, the call ends for that user only
 // Your own Leave button: remove CallRoom from the page and the user leaves.
 <button onClick={() => setCall(null)}>Leave</button>
 ```
-
-### Flutter
 
 Call `leave()`. The status becomes `ended` and `endReason` is `left`.
 
@@ -2291,7 +2289,7 @@ void dispose() {
 }
 ```
 
-### Python backend: a leave endpoint (Django / FastAPI)
+### On your backend: a leave endpoint
 
 The app normally leaves by itself, as above. Add a leave endpoint to your backend for the cases the app cannot handle: the user logs out, closes the app in the middle of a call, or is in the call on another device. It takes the logged-in user out of the room with the call key. Like the call token endpoint, it takes the identity from the login, never from the request.
 
@@ -2383,13 +2381,45 @@ async def leave_call(body: LeaveCallRequest, user=Depends(current_user)):
 
 This uses `httpx` (`pip install httpx`) so the request does not block other requests.
 
+`Node.js (Express): server.js`:
+
+```javascript
+// client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY })
+// requireLogin is your own login check
+app.post('/calls/leave', requireLogin, async (req, res) => {
+  const room = String(req.body.room ?? '').trim();
+  if (!room) return res.status(400).json({ detail: 'room is required.' });
+  try {
+    await client.calls.removeParticipant(room, String(req.user.id));  // the same identity you put in the call token
+  } catch (err) {
+    if (err.status !== 404) {  // 404: the user was not in the call any more
+      return res.status(503).json({ detail: 'Could not leave the call right now.' });
+    }
+  }
+  res.sendStatus(204);
+});
+```
+
+In any other backend, your leave route makes one HTTP request with the call key. Treat `204` and `404` (the user was not in the call any more) as success.
+
+*Any backend: the request*:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
+  https://api.chat.zartek.in/api/gateway/calls/rooms/<room>/participants/<identity>/
+```
+
 The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is `204` also when the user had already left, so it is safe to call more than once, for example on every logout.
 
 ## Know when someone left the call
 
 ### In the app
 
-The call screen updates by itself: when someone leaves, their video tile disappears. In Flutter, when the last other person leaves, the status goes from `connected` back to `waiting`, and `remoteParticipantCount` tells you how many others are still there. In a one-to-one call, end the call for this user too:
+The call screen updates by itself: when someone leaves, their video tile disappears.
+
+`CallRoom` removes the tile by itself and this user stays in the room until they press Leave. To end a one-to-one call for this user too, act on the `call.participant_left` webhook below, or take them out from your backend: see [Remove someone from a call](https://developer.wibechat.com/calling/#remove-someone).
+
+When the last other person leaves, the status goes from `connected` back to `waiting`, and `remoteParticipantCount` tells you how many others are still there. In a one-to-one call, end the call for this user too:
 
 `call_screen.dart`:
 
@@ -2492,6 +2522,8 @@ app.post('/webhooks/wibechat', express.raw({ type: 'application/json' }), (req, 
   res.sendStatus(200);
 });
 ```
+
+In any other backend: read the JSON body, check that `type` is `call.participant_left`, and use `data.participant`, `data.room` and `data.timestamp`. Answer `200` quickly.
 
 Always verify the signature first and ignore repeats with `X-WibeChat-Delivery`: see [Real-time Events → Webhooks](https://developer.wibechat.com/realtime/).
 
