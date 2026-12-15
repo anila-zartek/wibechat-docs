@@ -338,6 +338,24 @@ function applyPick(group, value) {
   });
 }
 
+// The platform chosen at the top of the docs also chooses the code in these sections.
+const PLATFORM_PICKS = {
+  python: { 'rec-lang': 'python' },
+  javascript: { 'rec-lang': 'node', 'rec-backend': 'express', 'rec-app': 'web' },
+  rest: { 'rec-lang': 'rest', 'rec-backend': 'other' },
+  go: { 'rec-lang': 'rest', 'rec-backend': 'other' },
+  java: { 'rec-lang': 'rest', 'rec-backend': 'other' },
+  ruby: { 'rec-lang': 'rest', 'rec-backend': 'other' },
+  react: { 'rec-app': 'react' },
+  flutter: { 'rec-app': 'flutter' },
+};
+
+function syncPicksToPlatform(platform) {
+  const picks = Object.assign({}, PLATFORM_PICKS[platform]);
+  if (platform === 'python') picks['rec-backend'] = localStorage.getItem('wb-docs-python-framework') || 'django';
+  Object.keys(picks).forEach(group => applyPick(group, picks[group]));
+}
+
 function initPicks() {
   const groups = {};
   document.querySelectorAll('.pick-btn').forEach(btn => {
@@ -358,6 +376,7 @@ function setFramework(framework) {
     document.querySelectorAll('.fw-content').forEach(el => {
       el.classList.toggle('active', el.dataset.framework === framework);
     });
+    if (typeof activePlatform !== 'undefined' && activePlatform === 'python') syncPicksToPlatform('python');
   });
 }
 
@@ -367,7 +386,7 @@ function setGlobalPlatform(platform) {
   document.querySelectorAll('.global-platform-pill').forEach(pill => {
     pill.classList.toggle('active', pill.dataset.platform === platform);
   });
-  keepPosition(firstVisibleHeading(), () => switchAllTabs(platform));
+  keepPosition(firstVisibleHeading(), () => { switchAllTabs(platform); syncPicksToPlatform(platform); });
   revealActivePill();
 }
 
@@ -996,6 +1015,7 @@ buildGlobalPills();
 switchAllTabs(activePlatform);
 setFramework(localStorage.getItem('wb-docs-python-framework') || 'django');
 initPicks();
+syncPicksToPlatform(activePlatform);
 document.getElementById('globalPills').addEventListener('scroll', updatePillsOverflow, { passive: true });
 window.addEventListener('resize', updatePillsOverflow);
 buildTOC();

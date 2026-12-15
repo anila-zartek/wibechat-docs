@@ -3328,6 +3328,13 @@ ElevatedButton(
 <li>Optionally list who is in the room: <code>GET /api/gateway/calls/rooms/&lt;room&gt;/participants/</code>.</li>
 <li>Remove the person by the <code>identity</code> you put in their call token: <code>DELETE /api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code>. The answer is <code>204</code>, or <code>404</code> if they are not in the room.</li>
 </ol>
+<div class="fw-switch" role="group" aria-label="Language">
+  <span class="fw-switch-label">Language</span>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="rec-lang" data-pick="python" onclick="setPick('rec-lang','python')">Python</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="rec-lang" data-pick="node" onclick="setPick('rec-lang','node')">Node.js</button>
+  <button type="button" class="fw-btn pick-btn" data-pick-group="rec-lang" data-pick="rest" onclick="setPick('rec-lang','rest')">REST API</button>
+</div>
+<div class="pick-content" data-pick-group="rec-lang" data-pick="rest">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Who is in the room now</span>
@@ -3338,6 +3345,8 @@ curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
 curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
 </div>
+</div>
+<div class="pick-content" data-pick-group="rec-lang" data-pick="python">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> os, requests
@@ -3355,6 +3364,8 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
     r.raise_for_status()
     <span class="kw">return</span> <span class="kw">True</span></code></pre>
 </div>
+</div>
+<div class="pick-content" data-pick-group="rec-lang" data-pick="node">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">async</span> <span class="kw">function</span> removeFromCall(room, identity) {
@@ -3367,6 +3378,7 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
   <span class="kw">if</span> (!res.ok) <span class="kw">throw</span> <span class="kw">new</span> Error(<span class="str">`Remove failed: ${res.status}`</span>);
   <span class="kw">return</span> <span class="kw">true</span>;
 }</code></pre>
+</div>
 </div>
 <p>What happens next: the removed person&rsquo;s app is disconnected at once. In Flutter the status becomes <code>ended</code> with <code>endReason</code> <code>endedByServer</code>; in React, <code>onLeave</code> runs. The others see them leave, and your server gets <code>call.participant_left</code>.</p>
 <div class="callout warning">
