@@ -32,7 +32,7 @@ Every component also takes `className`.
 |---|---|---|
 | `userLogin` |  | `{ email, api_key }` of the signed-in chat user, from your backend ([Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post)). Every hook and component then acts as this user. Use this in a user's app |
 | `apiKey` |  | A WibeChat key instead of `userLogin`. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both `apiKey` and `userLogin` throws |
-| `baseUrl` | `https://api.chat.zartek.in` | API address |
+| `baseUrl` | The WibeChat API | API address. Leave it out |
 | `timeout` | `30000` | Request timeout in ms |
 | `connectRealTime` | `true` with `userLogin`, `false` with `apiKey` | Connect live updates on mount |
 | `keepOnline` | `true` | With `userLogin`: mark the user online every minute while the page is open and visible |
@@ -271,7 +271,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 // On your server
 new WibeChatClient({
   apiKey: string,              // wb_chat_ for chat, wb_call_ for calls. Server only
-  baseUrl?: string,            // Default: 'https://api.chat.zartek.in'
+  baseUrl?: string,            // Default: the WibeChat API. Leave it out
   timeout?: number,            // Default: 30000 (ms)
 })
 
@@ -610,7 +610,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 // On your server
 new WibeChatClient({
   apiKey: string,              // wb_chat_ for chat, wb_call_ for calls. Server only
-  baseUrl?: string,            // Default: 'https://api.chat.zartek.in'
+  baseUrl?: string,            // Default: the WibeChat API. Leave it out
   timeout?: number,            // Default: 30000 (ms)
 })
 

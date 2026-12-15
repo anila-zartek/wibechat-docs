@@ -22,7 +22,7 @@ In a user's app give `userLogin`: the logged-in user's own [chat login](https://
 |---|---|---|---|---|
 | `userLogin` | `{ email, api_key }` | Required | — | The signed-in chat user's login, from your backend. Every hook and component then acts as this user. Required in a user's app |
 | `apiKey` | `string` | Optional | — | A WibeChat key instead of `userLogin`. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both `apiKey` and `userLogin` throws |
-| `baseUrl` | `string` | Optional | `'https://api.chat.zartek.in'` | API base URL |
+| `baseUrl` | `string` | Optional | The WibeChat API | API base URL. Leave it out |
 | `timeout` | `number` | Optional | `30000` | Request timeout in milliseconds |
 | `connectRealTime` | `boolean` | Optional | `true` with `userLogin`, `false` with `apiKey` | Connect live updates on mount |
 | `keepOnline` | `boolean` | Optional | `true` | With `userLogin`: mark the user online every minute while the page is open and visible |

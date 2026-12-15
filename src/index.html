@@ -5513,7 +5513,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
   <tbody>
     <tr><td><code>userLogin</code></td><td></td><td><code>{ email, api_key }</code> of the signed-in chat user, from your backend (<a href="#ep-chat-users-token-post">Get a user's chat login</a>). Every hook and component then acts as this user. Use this in a user's app</td></tr>
     <tr><td><code>apiKey</code></td><td></td><td>A WibeChat key instead of <code>userLogin</code>. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both <code>apiKey</code> and <code>userLogin</code> throws</td></tr>
-    <tr><td><code>baseUrl</code></td><td><code>https://api.chat.zartek.in</code></td><td>API address</td></tr>
+    <tr><td><code>baseUrl</code></td><td>The WibeChat API</td><td>API address. Leave it out</td></tr>
     <tr><td><code>timeout</code></td><td><code>30000</code></td><td>Request timeout in ms</td></tr>
     <tr><td><code>connectRealTime</code></td><td><code>true</code> with <code>userLogin</code>, <code>false</code> with <code>apiKey</code></td><td>Connect live updates on mount</td></tr>
     <tr><td><code>keepOnline</code></td><td><code>true</code></td><td>With <code>userLogin</code>: mark the user online every minute while the page is open and visible</td></tr>
@@ -5782,7 +5782,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <pre><code><span class="cm">// On your server</span>
 <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
   apiKey: string,              <span class="cm">// wb_chat_ for chat, wb_call_ for calls. Server only</span>
-  baseUrl?: string,            <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
+  baseUrl?: string,            <span class="cm">// Default: the WibeChat API. Leave it out</span>
   timeout?: number,            <span class="cm">// Default: 30000 (ms)</span>
 })
 
@@ -6155,7 +6155,7 @@ mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(42
 <pre><code><span class="cm">// On your server</span>
 <span class="kw">new</span> <span class="ty">WibeChatClient</span>({
   apiKey: string,              <span class="cm">// wb_chat_ for chat, wb_call_ for calls. Server only</span>
-  baseUrl?: string,            <span class="cm">// Default: 'https://api.chat.zartek.in'</span>
+  baseUrl?: string,            <span class="cm">// Default: the WibeChat API. Leave it out</span>
   timeout?: number,            <span class="cm">// Default: 30000 (ms)</span>
 })
 
@@ -6572,7 +6572,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <tbody>
     <tr><td><code>userLogin</code></td><td><code>{ email, api_key }</code></td><td><span class="badge-required">Required</span></td><td>—</td><td>The signed-in chat user's login, from your backend. Every hook and component then acts as this user. Required in a user's app</td></tr>
     <tr><td><code>apiKey</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>—</td><td>A WibeChat key instead of <code>userLogin</code>. Server-side rendering and internal tools only: a key in the browser can be read by anyone. Giving both <code>apiKey</code> and <code>userLogin</code> throws</td></tr>
-    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>'https://api.chat.zartek.in'</code></td><td>API base URL</td></tr>
+    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The WibeChat API</td><td>API base URL. Leave it out</td></tr>
     <tr><td><code>timeout</code></td><td><code>number</code></td><td><span class="badge-optional">Optional</span></td><td><code>30000</code></td><td>Request timeout in milliseconds</td></tr>
     <tr><td><code>connectRealTime</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> with <code>userLogin</code>, <code>false</code> with <code>apiKey</code></td><td>Connect live updates on mount</td></tr>
     <tr><td><code>keepOnline</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code></td><td>With <code>userLogin</code>: mark the user online every minute while the page is open and visible</td></tr>
