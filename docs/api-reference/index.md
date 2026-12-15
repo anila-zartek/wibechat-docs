@@ -918,6 +918,172 @@ curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
 | `401` / `403` | Missing key, or not a call key. |
 | `502` | The call server could not do it right now. Try again. |
 
+## Call recordings
+
+Record calls from your backend with the call key. See [Record a call](https://developer.wibechat.com/calling/#record-a-call) for the full flow.
+
+### POST `/api/gateway/calls/recordings/` — Start a recording
+
+Starts recording a room that has a call in progress. Recording must be switched on for your organization in the dashboard.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `room` | string | Yes | Room name, as used in call tokens |
+| `type` | string | No | `video` (default) or `audio` for sound only |
+
+*Example Request*:
+
+```bash
+curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room": "standup-room", "type": "video"}' \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/
+```
+
+*Response 201*:
+
+```json
+{
+  "recording": {
+    "id": "6354c21c-f34e-4275-9d07-5ba6351b4101",
+    "room": "standup-room",
+    "type": "video",
+    "status": "active",
+    "started_at": "2026-12-15T10:00:00Z",
+    "ended_at": null,
+    "duration_seconds": null,
+    "file_size_bytes": null,
+    "download_url": null,
+    "error": null
+  }
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `201` | Recording started. |
+| `403` | Call recording is switched off for your organization. Switch it on in the dashboard. |
+| `404` | No call was found in this room. Start the call first. |
+| `409` | This room is already being recorded. |
+| `401` / `403` | Missing key, or not a call key. |
+| `502` | The call server could not do it right now. Try again. |
+
+### GET `/api/gateway/calls/recordings/` — List recordings
+
+Your recordings, newest first. The list does not include download links: fetch one recording to get its link.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `room` | string | No | Only recordings of this room |
+| `status` | string | No | `starting`, `active`, `completed`, `failed`, `stopped` |
+| `page` | integer | No | Page number, from 1 |
+| `page_size` | integer | No | 1 to 100, default 20 |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  "https://api.chat.zartek.in/api/gateway/calls/recordings/?room=standup-room&status=completed"
+```
+
+*Response 200*:
+
+```json
+{
+  "recordings": [
+    {
+      "id": "6354c21c-f34e-4275-9d07-5ba6351b4101",
+      "room": "standup-room",
+      "type": "video",
+      "status": "completed",
+      "started_at": "2026-12-15T10:00:00Z",
+      "ended_at": "2026-12-15T10:01:01Z",
+      "duration_seconds": 61,
+      "file_size_bytes": 1123429,
+      "download_url": null,
+      "error": null
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1
+}
+```
+
+### GET `/api/gateway/calls/recordings/{id}/` — Get a recording and its download link
+
+One recording. When `status` is `completed`, `download_url` is a link to the MP4 file that works for 15 minutes. Call again for a fresh link.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+```
+
+*Response 200*:
+
+```json
+{
+  "recording": {
+    "id": "6354c21c-f34e-4275-9d07-5ba6351b4101",
+    "room": "standup-room",
+    "type": "video",
+    "status": "completed",
+    "started_at": "2026-12-15T10:00:00Z",
+    "ended_at": "2026-12-15T10:01:01Z",
+    "duration_seconds": 61,
+    "file_size_bytes": 1123429,
+    "download_url": "https://files.wibechat.com/…/recording.mp4?signature=…",
+    "error": null
+  }
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `200` | The recording. |
+| `404` | Recording not found. |
+| `401` / `403` | Missing key, or not a call key. |
+| `502` | The call server could not do it right now. Try again. |
+
+### POST `/api/gateway/calls/recordings/{id}/stop/` — Stop a recording
+
+Stops a running recording. The answer usually has `status` `stopped`; it becomes `completed` a few seconds later, when the file is saved.
+
+*Example Request*:
+
+```bash
+curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+```
+
+| Status | Meaning |
+|---|---|
+| `200` | Stopped. |
+| `404` | Recording not found. |
+| `401` / `403` | Missing key, or not a call key. |
+| `502` | The call server could not do it right now. Try again. |
+
+### DELETE `/api/gateway/calls/recordings/{id}/` — Delete a recording
+
+Deletes the recording and its file for good.
+
+*Example Request*:
+
+```bash
+curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+```
+
+| Status | Meaning |
+|---|---|
+| `204` | Deleted. |
+| `404` | Recording not found. |
+| `409` | The recording is still running. Stop it first. |
+| `401` / `403` | Missing key, or not a call key. |
+| `502` | The call server could not do it right now. Try again. |
+
 ## Events (SSE)
 
 Server-Sent Events endpoint for receiving real-time updates without polling.

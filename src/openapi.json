@@ -2126,6 +2126,359 @@
           }
         }
       }
+    },
+    "/calls/recordings/": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "startRecording",
+        "summary": "Start a recording",
+        "description": "Backend only (call key). A call must be in progress in the room, and call recording must be switched on in the dashboard.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "room"
+                ],
+                "properties": {
+                  "room": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "video",
+                      "audio"
+                    ],
+                    "default": "video"
+                  }
+                }
+              },
+              "example": {
+                "room": "standup-room"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recording": {
+                      "$ref": "#/components/schemas/Recording"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No call was found in this room. Start the call, then the recording.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "No call was found in this room. Start the call, then the recording."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This room is already being recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "This room is already being recorded."
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not start the recording. A call must be in progress in the room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Could not start the recording. A call must be in progress in the room."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "listRecordings",
+        "summary": "List recordings",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "starting",
+                "active",
+                "completed",
+                "failed",
+                "stopped"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of recordings, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recordings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Recording"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "page_size": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/calls/recordings/{id}/": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "getRecording",
+        "summary": "Get a recording and its download link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Recording id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recording": {
+                      "$ref": "#/components/schemas/Recording"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recording not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Recording not found."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "deleteRecording",
+        "summary": "Delete a recording and its file",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Recording id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Recording not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Recording not found."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This recording is still running. Stop it first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "This recording is still running. Stop it first."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/calls/recordings/{id}/stop/": {
+      "post": {
+        "tags": [
+          "Calls"
+        ],
+        "operationId": "stopRecording",
+        "summary": "Stop a recording",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Recording id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recording": {
+                      "$ref": "#/components/schemas/Recording"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recording not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Recording not found."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2656,6 +3009,62 @@
           }
         },
         "additionalProperties": true
+      },
+      "Recording": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "room": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "starting",
+              "active",
+              "completed",
+              "failed",
+              "stopped"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "nullable": true
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "download_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Link to the MP4 file, valid for 15 minutes. Only when fetching one completed recording."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        }
       }
     },
     "responses": {

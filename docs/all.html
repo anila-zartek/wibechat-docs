@@ -3003,6 +3003,79 @@ router = APIRouter()
 </div>
 <p>Always verify the signature first and ignore repeats with <code>X-WibeChat-Delivery</code>: see <a href="#realtime">Real-time Events → Webhooks</a>.</p>
 
+<h3 class="section-subtitle" id="record-a-call">Record a call</h3>
+<p>Your <b>backend</b> can record a running call and download it afterwards as an MP4 file. It uses the call key, so it is never done from an app: your app asks your backend, and your backend asks WibeChat.</p>
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Switch it on first</span>
+    <p>Recording is off by default. Open the <a href="https://dashboard.wibechat.com">dashboard</a>, go to <b>Profile</b> and switch on <b>Call recording</b>. While it is off, starting a recording answers <code>403</code>.</p>
+  </div>
+</div>
+<ol>
+<li><b>Start</b> once the call is running: <code>POST /api/gateway/calls/recordings/</code> with the room name. Keep the <code>id</code> from the answer.</li>
+<li><b>Stop</b> when you want: <code>POST /api/gateway/calls/recordings/&lt;id&gt;/stop/</code>. A recording also ends by itself when everyone leaves the call.</li>
+<li><b>Download</b>: <code>GET /api/gateway/calls/recordings/&lt;id&gt;/</code>. When <code>status</code> is <code>completed</code>, <code>download_url</code> is a link to the file. The file is usually ready a few seconds after the recording stops.</li>
+</ol>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># 1. Start recording the room (type: "video" by default, or "audio")</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"room": "standup-room"}'</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/
+
+<span class="cm"># 2. Stop it</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+
+<span class="cm"># 3. Get the download link (when status is "completed")</span>
+curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatClient
+
+client = WibechatClient()  <span class="cm"># reads WIBECHAT_CALL_API_KEY</span>
+
+recording = client.start_recording(<span class="str">"standup-room"</span>)   <span class="cm"># recording_type="audio" for sound only</span>
+client.stop_recording(recording[<span class="str">"id"</span>])
+
+done = client.get_recording(recording[<span class="str">"id"</span>])
+<span class="kw">if</span> done[<span class="str">"status"</span>] == <span class="str">"completed"</span>:
+    print(done[<span class="str">"download_url"</span>])                    <span class="cm"># MP4 link, valid for 15 minutes</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
+
+<span class="kw">const</span> recording = <span class="kw">await</span> client.calls.startRecording(<span class="str">'standup-room'</span>);   <span class="cm">// or ('standup-room', 'audio')</span>
+<span class="kw">await</span> client.calls.stopRecording(recording.id);
+
+<span class="kw">const</span> done = <span class="kw">await</span> client.calls.getRecording(recording.id);
+<span class="kw">if</span> (done.status === <span class="str">'completed'</span>) console.log(done.download_url);  <span class="cm">// MP4 link, valid for 15 minutes</span></code></pre>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>starting</code> / <code>active</code></td><td>The call is being recorded.</td></tr>
+    <tr><td><code>stopped</code></td><td>Recording has ended and the file is being saved. Ask again in a few seconds.</td></tr>
+    <tr><td><code>completed</code></td><td>The file is ready: <code>download_url</code> and <code>file_size_bytes</code> are filled in.</td></tr>
+    <tr><td><code>failed</code></td><td>Nothing was saved. <code>error</code> says why.</td></tr>
+  </tbody>
+</table></div>
+<p>Things to know:</p>
+<ul>
+<li><b>The link is temporary.</b> <code>download_url</code> works for 15 minutes. Do not store it: store the recording <code>id</code> and ask for a fresh link each time. To keep a file for good, download it to your own storage.</li>
+<li><b>A call must be running.</b> Starting a recording in a room with no call answers <code>404</code>. Start it after the first person has joined.</li>
+<li><b>One recording per room at a time.</b> A second start for the same room answers <code>409</code>.</li>
+<li><b>Tell people they are recorded.</b> Many countries require consent before a call is recorded. Show a clear notice in your app.</li>
+<li><b>Switching recording off</b> in the dashboard stops new recordings only. Older recordings can still be listed, downloaded and deleted.</li>
+</ul>
+
 <h3 class="section-subtitle" id="calling-remove-someone-from-a-call">Remove someone from a call</h3>
 <p>Your <b>backend</b> can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.</p>
 <ol>
@@ -4473,6 +4546,217 @@ client.connectRealTime();</code></pre>
   </div>
 </div>
 
+<h3 class="section-subtitle" id="api-call-recordings">Call recordings</h3>
+<p>Record calls from your backend with the call key. See <a href="#record-a-call">Record a call</a> for the full flow.</p>
+
+<div class="endpoint" id="ep-calls-recordings-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/calls/recordings/</span>
+    <span class="endpoint-desc">Start a recording</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Starts recording a room that has a call in progress. Recording must be switched on for your organization in the dashboard.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>room</code></td><td>string</td><td>Yes</td><td>Room name, as used in call tokens</td></tr>
+        <tr><td><code>type</code></td><td>string</td><td>No</td><td><code>video</code> (default) or <code>audio</code> for sound only</td></tr>
+      </tbody>
+    </table></div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"room": "standup-room", "type": "video"}'</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"recording"</span>: {
+    <span class="prop">"id"</span>: <span class="str">"6354c21c-f34e-4275-9d07-5ba6351b4101"</span>,
+    <span class="prop">"room"</span>: <span class="str">"standup-room"</span>,
+    <span class="prop">"type"</span>: <span class="str">"video"</span>,
+    <span class="prop">"status"</span>: <span class="str">"active"</span>,
+    <span class="prop">"started_at"</span>: <span class="str">"2026-12-15T10:00:00Z"</span>,
+    <span class="prop">"ended_at"</span>: <span class="kw">null</span>,
+    <span class="prop">"duration_seconds"</span>: <span class="kw">null</span>,
+    <span class="prop">"file_size_bytes"</span>: <span class="kw">null</span>,
+    <span class="prop">"download_url"</span>: <span class="kw">null</span>,
+    <span class="prop">"error"</span>: <span class="kw">null</span>
+  }
+}</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>201</code></td><td>Recording started.</td></tr>
+        <tr><td><code>403</code></td><td>Call recording is switched off for your organization. Switch it on in the dashboard.</td></tr>
+        <tr><td><code>404</code></td><td>No call was found in this room. Start the call first.</td></tr>
+        <tr><td><code>409</code></td><td>This room is already being recorded.</td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-recordings-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/calls/recordings/</span>
+    <span class="endpoint-desc">List recordings</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Your recordings, newest first. The list does not include download links: fetch one recording to get its link.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>room</code></td><td>string</td><td>No</td><td>Only recordings of this room</td></tr>
+        <tr><td><code>status</code></td><td>string</td><td>No</td><td><code>starting</code>, <code>active</code>, <code>completed</code>, <code>failed</code>, <code>stopped</code></td></tr>
+        <tr><td><code>page</code></td><td>integer</td><td>No</td><td>Page number, from 1</td></tr>
+        <tr><td><code>page_size</code></td><td>integer</td><td>No</td><td>1 to 100, default 20</td></tr>
+      </tbody>
+    </table></div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://api.chat.zartek.in/api/gateway/calls/recordings/?room=standup-room&amp;status=completed"</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"recordings"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="str">"6354c21c-f34e-4275-9d07-5ba6351b4101"</span>,
+      <span class="prop">"room"</span>: <span class="str">"standup-room"</span>,
+      <span class="prop">"type"</span>: <span class="str">"video"</span>,
+      <span class="prop">"status"</span>: <span class="str">"completed"</span>,
+      <span class="prop">"started_at"</span>: <span class="str">"2026-12-15T10:00:00Z"</span>,
+      <span class="prop">"ended_at"</span>: <span class="str">"2026-12-15T10:01:01Z"</span>,
+      <span class="prop">"duration_seconds"</span>: <span class="num">61</span>,
+      <span class="prop">"file_size_bytes"</span>: <span class="num">1123429</span>,
+      <span class="prop">"download_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"error"</span>: <span class="kw">null</span>
+    }
+  ],
+  <span class="prop">"page"</span>: <span class="num">1</span>,
+  <span class="prop">"page_size"</span>: <span class="num">20</span>,
+  <span class="prop">"total"</span>: <span class="num">1</span>
+}</code></pre>
+</div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-recordings-detail-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/calls/recordings/{id}/</span>
+    <span class="endpoint-desc">Get a recording and its download link</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>One recording. When <code>status</code> is <code>completed</code>, <code>download_url</code> is a link to the MP4 file that works for 15 minutes. Call again for a fresh link.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"recording"</span>: {
+    <span class="prop">"id"</span>: <span class="str">"6354c21c-f34e-4275-9d07-5ba6351b4101"</span>,
+    <span class="prop">"room"</span>: <span class="str">"standup-room"</span>,
+    <span class="prop">"type"</span>: <span class="str">"video"</span>,
+    <span class="prop">"status"</span>: <span class="str">"completed"</span>,
+    <span class="prop">"started_at"</span>: <span class="str">"2026-12-15T10:00:00Z"</span>,
+    <span class="prop">"ended_at"</span>: <span class="str">"2026-12-15T10:01:01Z"</span>,
+    <span class="prop">"duration_seconds"</span>: <span class="num">61</span>,
+    <span class="prop">"file_size_bytes"</span>: <span class="num">1123429</span>,
+    <span class="prop">"download_url"</span>: <span class="str">"https://files.wibechat.com/…/recording.mp4?signature=…"</span>,
+    <span class="prop">"error"</span>: <span class="kw">null</span>
+  }
+}</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>200</code></td><td>The recording.</td></tr>
+        <tr><td><code>404</code></td><td>Recording not found.</td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-recordings-stop-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/calls/recordings/{id}/stop/</span>
+    <span class="endpoint-desc">Stop a recording</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Stops a running recording. The answer usually has <code>status</code> <code>stopped</code>; it becomes <code>completed</code> a few seconds later, when the file is saved.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>200</code></td><td>Stopped.</td></tr>
+        <tr><td><code>404</code></td><td>Recording not found.</td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-calls-recordings-detail-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/calls/recordings/{id}/</span>
+    <span class="endpoint-desc">Delete a recording</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Deletes the recording and its file for good.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>204</code></td><td>Deleted.</td></tr>
+        <tr><td><code>404</code></td><td>Recording not found.</td></tr>
+        <tr><td><code>409</code></td><td>The recording is still running. Stop it first.</td></tr>
+        <tr><td><code>401</code> / <code>403</code></td><td>Missing key, or not a call key.</td></tr>
+        <tr><td><code>502</code></td><td>The call server could not do it right now. Try again.</td></tr>
+      </tbody>
+    </table></div>
+    </div>
+  </div>
+</div>
+
 <h3 class="section-subtitle" id="api-reference-events-sse">Events (SSE)</h3>
 <p>Server-Sent Events endpoint for receiving real-time updates without polling.</p>
 
@@ -4982,6 +5266,11 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
     <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>startRecording(room, type?)</code></td><td><code>string, 'video' | 'audio'</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>stopRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>getRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>listRecordings(options?)</code></td><td><code>{ room?, status?, page?, page_size? }</code></td><td><code>Promise&lt;RecordingList&gt;</code></td></tr>
+    <tr><td><code>deleteRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -5201,6 +5490,11 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>create_room()</code></td><td>name, max_participants?, empty_timeout?</td><td>dict</td></tr>
     <tr><td><code>list_participants()</code></td><td>room</td><td>list of dict</td></tr>
     <tr><td><code>remove_participant()</code></td><td>room, identity</td><td>None</td></tr>
+    <tr><td><code>start_recording()</code></td><td>room, recording_type="video"</td><td>dict (the recording)</td></tr>
+    <tr><td><code>stop_recording()</code></td><td>recording_id</td><td>dict (the recording)</td></tr>
+    <tr><td><code>get_recording()</code></td><td>recording_id</td><td>dict, with <code>download_url</code> once completed</td></tr>
+    <tr><td><code>list_recordings()</code></td><td>room=, status=, page=, page_size=</td><td>dict: recordings, page, page_size, total</td></tr>
+    <tr><td><code>delete_recording()</code></td><td>recording_id</td><td>None</td></tr>
   </tbody>
 </table>
 </div>
@@ -5355,6 +5649,11 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
     <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>startRecording(room, type?)</code></td><td><code>string, 'video' | 'audio'</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>stopRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>getRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>listRecordings(options?)</code></td><td><code>{ room?, status?, page?, page_size? }</code></td><td><code>Promise&lt;RecordingList&gt;</code></td></tr>
+    <tr><td><code>deleteRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>

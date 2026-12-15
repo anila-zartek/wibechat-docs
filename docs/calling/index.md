@@ -660,6 +660,74 @@ app.post('/webhooks/wibechat', express.raw({ type: 'application/json' }), (req, 
 
 Always verify the signature first and ignore repeats with `X-WibeChat-Delivery`: see [Real-time Events → Webhooks](https://developer.wibechat.com/realtime/).
 
+## Record a call
+
+Your **backend** can record a running call and download it afterwards as an MP4 file. It uses the call key, so it is never done from an app: your app asks your backend, and your backend asks WibeChat.
+
+> **Switch it on first:** Recording is off by default. Open the [dashboard](https://dashboard.wibechat.com), go to **Profile** and switch on **Call recording**. While it is off, starting a recording answers `403`.
+
+1. **Start** once the call is running: `POST /api/gateway/calls/recordings/` with the room name. Keep the `id` from the answer.
+2. **Stop** when you want: `POST /api/gateway/calls/recordings/<id>/stop/`. A recording also ends by itself when everyone leaves the call.
+3. **Download**: `GET /api/gateway/calls/recordings/<id>/`. When `status` is `completed`, `download_url` is a link to the file. The file is usually ready a few seconds after the recording stops.
+
+```bash
+# 1. Start recording the room (type: "video" by default, or "audio")
+curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"room": "standup-room"}' \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/
+
+# 2. Stop it
+curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+
+# 3. Get the download link (when status is "completed")
+curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
+  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+```
+
+```python
+from wibechat import WibechatClient
+
+client = WibechatClient()  # reads WIBECHAT_CALL_API_KEY
+
+recording = client.start_recording("standup-room")   # recording_type="audio" for sound only
+client.stop_recording(recording["id"])
+
+done = client.get_recording(recording["id"])
+if done["status"] == "completed":
+    print(done["download_url"])                    # MP4 link, valid for 15 minutes
+```
+
+`Node.js`:
+
+```javascript
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
+
+const recording = await client.calls.startRecording('standup-room');   // or ('standup-room', 'audio')
+await client.calls.stopRecording(recording.id);
+
+const done = await client.calls.getRecording(recording.id);
+if (done.status === 'completed') console.log(done.download_url);  // MP4 link, valid for 15 minutes
+```
+
+| Status | Meaning |
+|---|---|
+| `starting` / `active` | The call is being recorded. |
+| `stopped` | Recording has ended and the file is being saved. Ask again in a few seconds. |
+| `completed` | The file is ready: `download_url` and `file_size_bytes` are filled in. |
+| `failed` | Nothing was saved. `error` says why. |
+
+Things to know:
+
+- **The link is temporary.** `download_url` works for 15 minutes. Do not store it: store the recording `id` and ask for a fresh link each time. To keep a file for good, download it to your own storage.
+- **A call must be running.** Starting a recording in a room with no call answers `404`. Start it after the first person has joined.
+- **One recording per room at a time.** A second start for the same room answers `409`.
+- **Tell people they are recorded.** Many countries require consent before a call is recorded. Show a clear notice in your app.
+- **Switching recording off** in the dashboard stops new recordings only. Older recordings can still be listed, downloaded and deleted.
+
 ## Remove someone from a call
 
 Your **backend** can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.

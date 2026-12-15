@@ -537,6 +537,11 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
     <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>startRecording(room, type?)</code></td><td><code>string, 'video' | 'audio'</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>stopRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>getRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>listRecordings(options?)</code></td><td><code>{ room?, status?, page?, page_size? }</code></td><td><code>Promise&lt;RecordingList&gt;</code></td></tr>
+    <tr><td><code>deleteRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>
@@ -756,6 +761,11 @@ client = <span class="ty">WibechatClient</span>(
     <tr><td><code>create_room()</code></td><td>name, max_participants?, empty_timeout?</td><td>dict</td></tr>
     <tr><td><code>list_participants()</code></td><td>room</td><td>list of dict</td></tr>
     <tr><td><code>remove_participant()</code></td><td>room, identity</td><td>None</td></tr>
+    <tr><td><code>start_recording()</code></td><td>room, recording_type="video"</td><td>dict (the recording)</td></tr>
+    <tr><td><code>stop_recording()</code></td><td>recording_id</td><td>dict (the recording)</td></tr>
+    <tr><td><code>get_recording()</code></td><td>recording_id</td><td>dict, with <code>download_url</code> once completed</td></tr>
+    <tr><td><code>list_recordings()</code></td><td>room=, status=, page=, page_size=</td><td>dict: recordings, page, page_size, total</td></tr>
+    <tr><td><code>delete_recording()</code></td><td>recording_id</td><td>None</td></tr>
   </tbody>
 </table>
 </div>
@@ -910,6 +920,11 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createRoom(opts)</code></td><td><code>{ name, empty_timeout?, max_participants? }</code></td><td><code>Promise&lt;Room&gt;</code></td></tr>
     <tr><td><code>listParticipants(room)</code></td><td><code>string</code></td><td><code>Promise&lt;Participant[]&gt;</code></td></tr>
     <tr><td><code>removeParticipant(room, identity)</code></td><td><code>string, string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>startRecording(room, type?)</code></td><td><code>string, 'video' | 'audio'</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>stopRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>getRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;Recording&gt;</code></td></tr>
+    <tr><td><code>listRecordings(options?)</code></td><td><code>{ room?, status?, page?, page_size? }</code></td><td><code>Promise&lt;RecordingList&gt;</code></td></tr>
+    <tr><td><code>deleteRecording(id)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
   </tbody>
 </table>
 </div>

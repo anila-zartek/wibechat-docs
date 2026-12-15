@@ -335,6 +335,11 @@ These need a client made with your call key, so they are for your server.
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
 | `listParticipants(room)` | `string` | `Promise<Participant[]>` |
 | `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
+| `startRecording(room, type?)` | `string, 'video' \| 'audio'` | `Promise<Recording>` |
+| `stopRecording(id)` | `string` | `Promise<Recording>` |
+| `getRecording(id)` | `string` | `Promise<Recording>` |
+| `listRecordings(options?)` | `{ room?, status?, page?, page_size? }` | `Promise<RecordingList>` |
+| `deleteRecording(id)` | `string` | `Promise<void>` |
 
 ## client.events — Real-time
 
@@ -534,6 +539,11 @@ client = WibechatClient(
 | `create_room()` | name, max_participants?, empty_timeout? | dict |
 | `list_participants()` | room | list of dict |
 | `remove_participant()` | room, identity | None |
+| `start_recording()` | room, recording_type="video" | dict (the recording) |
+| `stop_recording()` | recording_id | dict (the recording) |
+| `get_recording()` | recording_id | dict, with `download_url` once completed |
+| `list_recordings()` | room=, status=, page=, page_size= | dict: recordings, page, page_size, total |
+| `delete_recording()` | recording_id | None |
 
 ## Data Classes
 
@@ -674,6 +684,11 @@ These need a client made with your call key, so they are for your server.
 | `createRoom(opts)` | `{ name, empty_timeout?, max_participants? }` | `Promise<Room>` |
 | `listParticipants(room)` | `string` | `Promise<Participant[]>` |
 | `removeParticipant(room, identity)` | `string, string` | `Promise<void>` |
+| `startRecording(room, type?)` | `string, 'video' \| 'audio'` | `Promise<Recording>` |
+| `stopRecording(id)` | `string` | `Promise<Recording>` |
+| `getRecording(id)` | `string` | `Promise<Recording>` |
+| `listRecordings(options?)` | `{ room?, status?, page?, page_size? }` | `Promise<RecordingList>` |
+| `deleteRecording(id)` | `string` | `Promise<void>` |
 
 ## client.events — Real-time
 
