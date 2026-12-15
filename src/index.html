@@ -1444,7 +1444,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/</code></pre>
 </div>
 </div>
 <div class="step">
@@ -1455,7 +1455,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"to":"general","content":"Hello!","topic":"greetings"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/</code></pre>
 </div>
 </div>
 <div class="step">
@@ -1466,7 +1466,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room":"standup-room","identity":"alice@example.com","name":"Alice"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/token/</code></pre>
 </div>
 </div>
 </div>
@@ -1613,7 +1613,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// Without the SDK: every request sends the key as a Bearer token (server only).</span>
-<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://api.chat.zartek.in/api/gateway/chat/channels/&#x27;</span>, {
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://gateway.wibechat.com/api/gateway/chat/channels/&#x27;</span>, {
   headers: {
     <span class="ty">Authorization</span>: <span class="str">`Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`</span>,
     <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span>,
@@ -1661,7 +1661,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 });
 
 <span class="cm">// Or use raw HTTP with Bearer token</span>
-<span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.chat.zartek.in/api/gateway/chat/channels/'</span>, {
+<span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://gateway.wibechat.com/api/gateway/chat/channels/'</span>, {
   <span class="prop">headers</span>: { <span class="str">'Authorization'</span>: <span class="str">'Bearer wb_chat_xxxxxxxxxxxx'</span> },
 });</code></pre>
 </div>
@@ -1728,7 +1728,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Pass your API key as a Bearer token in every request</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/org/</code></pre>
+  https://gateway.wibechat.com/api/gateway/org/</code></pre>
 </div>
 </div>
 
@@ -1891,7 +1891,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "laravel": {
    "name": "Laravel (PHP)",
    "lines": [
-    "There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
     "Put all WibeChat calls in one small service class that uses Laravel's Http client (Http::withToken(...)->timeout(10)). Read the keys through config/services.php (env() only inside config files).",
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
@@ -1904,7 +1904,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "spring": {
    "name": "Spring Boot (Java)",
    "lines": [
-    "There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
     "Put all WibeChat calls in one small service class that uses Spring's RestClient (or WebClient) with timeouts. Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.",
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
@@ -1917,7 +1917,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "go": {
    "name": "Go",
    "lines": [
-    "There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
     "Put all WibeChat calls in one small service class that uses net/http with an http.Client that has a Timeout. Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.",
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
@@ -1930,7 +1930,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "rails": {
    "name": "Ruby on Rails",
    "lines": [
-    "There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
     "Put all WibeChat calls in one small service class that uses Faraday (or Net::HTTP) with timeouts. Read the keys with ENV.fetch, or from Rails credentials.",
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
@@ -1943,7 +1943,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "dotnet": {
    "name": "ASP.NET Core (C#)",
    "lines": [
-    "There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
     "Put all WibeChat calls in one small service class that uses a typed HttpClient registered with IHttpClientFactory. Read the keys from configuration (environment variables), never from appsettings.json in git.",
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
@@ -2479,21 +2479,21 @@ channels.forEach(ch =&gt; console.log(<span class="str">`#${ch.name}`</span>));
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># List channels</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 <span class="cm"># Create a channel with its members</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"name":"engineering","members":["alice@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 <span class="cm"># Add members to a channel (DELETE with the same body removes them)</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"channel":"engineering","emails":["bob@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/</code></pre>
 </div>
 </div>
 
@@ -2695,14 +2695,14 @@ messages = chat.<span class="fn">get_messages</span>(
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Get messages</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span>
 
 <span class="cm"># Send a message</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"to":"general","content":"Hello!","topic":"greetings"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/</code></pre>
 </div>
 </div>
 
@@ -3128,11 +3128,11 @@ chat.connectionState.addListener(showConnection);
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># List users</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 
 <span class="cm"># Get presence</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/presence/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/presence/</code></pre>
 </div>
 </div>
 
@@ -3649,7 +3649,7 @@ curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/token/</code></pre>
 </div>
 </div>
 
@@ -3717,7 +3717,7 @@ curl -X POST \
 <span class="kw">from</span> rest_framework.response <span class="kw">import</span> Response
 <span class="kw">from</span> rest_framework.views <span class="kw">import</span> APIView
 
-GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+GATEWAY = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 
 
 <span class="kw">class</span> <span class="ty">LeaveCallView</span>(APIView):
@@ -3766,7 +3766,7 @@ urlpatterns = [
 <span class="kw">from</span> config <span class="kw">import</span> settings
 
 router = APIRouter()
-GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+GATEWAY = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 
 
 <span class="kw">class</span> <span class="ty">LeaveCallRequest</span>(BaseModel):
@@ -3815,7 +3815,7 @@ app.post(<span class="str">'/calls/leave'</span>, requireLogin, <span class="kw"
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Any backend: the request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code></pre>
 </div>
 </div>
 <p>The app calls <code>POST /calls/leave</code> with <code>{"room": "standup-room"}</code>. The answer is <code>204</code> also when the user had already left, so it is safe to call more than once, for example on every logout.</p>
@@ -3972,15 +3972,15 @@ router = APIRouter()
 curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room": "standup-room"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 <span class="cm"># 2. Stop it</span>
 curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 
 <span class="cm"># 3. Get the download link (when status is "completed")</span>
 curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
 </div>
 </div>
 <div class="pick-content" data-pick-group="rec-lang" data-pick="python">
@@ -4167,11 +4167,11 @@ app.post(<span class="str">'/calls/recording'</span>, requireLogin, <span class=
 curl -X POST -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room": "standup-room", "type": "video"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 <span class="kw"></span>
 <span class="cm"># stop</span>
 curl -X POST -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/&lt;id&gt;/stop/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/&lt;id&gt;/stop/</code></pre>
 </div>
 </div>
 <p><b>2. The button in your app.</b> Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.</p>
@@ -4268,11 +4268,11 @@ ElevatedButton(
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Who is in the room now</span>
 curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 
 <span class="cm"># Remove one person (the identity from their call token)</span>
 curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
 </div>
 </div>
 <div class="pick-content" data-pick-group="rec-lang" data-pick="python">
@@ -4281,7 +4281,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"
 <pre><code><span class="kw">import</span> os, requests
 <span class="kw">from</span> urllib.parse <span class="kw">import</span> quote
 
-API = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+API = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"</span>}
 
 <span class="kw">def</span> <span class="fn">remove_from_call</span>(room: str, identity: str) -&gt; bool:
@@ -4298,7 +4298,7 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">async</span> <span class="kw">function</span> removeFromCall(room, identity) {
-  <span class="kw">const</span> url = <span class="str">`https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`</span>;
+  <span class="kw">const</span> url = <span class="str">`https://gateway.wibechat.com/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`</span>;
   <span class="kw">const</span> res = <span class="kw">await</span> fetch(url, {
     method: <span class="str">'DELETE'</span>,
     headers: { Authorization: <span class="str">`Bearer ${process.env.WIBECHAT_CALL_API_KEY}`</span> },
@@ -4575,7 +4575,7 @@ client.connectRealTime();</code></pre>
   <span>API Reference</span>
 </div>
 <h2 class="section-title">API Reference</h2>
-<p class="section-desc">REST API endpoints for direct integration. Base URL: <code>https://api.chat.zartek.in</code></p>
+<p class="section-desc">REST API endpoints for direct integration. Base URL: <code>https://gateway.wibechat.com</code></p>
 
 <div class="callout tip">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
@@ -4617,7 +4617,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/org/</code></pre>
+  https://gateway.wibechat.com/api/gateway/org/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4659,7 +4659,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4715,7 +4715,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4752,7 +4752,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"</span></code></pre>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/channels/members/?channel=engineering"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4799,7 +4799,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4842,7 +4842,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"channel":"engineering","emails":["bob@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4880,7 +4880,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span></code></pre>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4956,7 +4956,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4988,7 +4988,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X GET \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://api.chat.zartek.in/api/gateway/chat/conversations/?user=alice@example.com"</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/conversations/?user=alice@example.com"</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5039,7 +5039,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","content":"See you at 6"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5071,7 +5071,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/?user=alice@example.com"</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5113,7 +5113,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","emoji":"thumbs_up"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/reactions/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5157,7 +5157,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","with":"bob@example.com"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/read/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/read/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5190,7 +5190,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X GET \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5238,7 +5238,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","to":"bob@example.com","op":"start"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/typing/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/typing/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5261,7 +5261,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/users/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5307,7 +5307,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">&#x27;{&quot;email&quot;: &quot;asha@example.com&quot;, &quot;full_name&quot;: &quot;Asha&quot;}&#x27;</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/users/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5342,7 +5342,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">&#x27;{&quot;email&quot;: &quot;asha@example.com&quot;}&#x27;</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/users/token/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5371,7 +5371,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/asha@example.com/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/</code></pre>
     </div>
     <p>Returns <code>204 No Content</code>.</p>
     </div>
@@ -5391,7 +5391,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/presence/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/presence/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5442,7 +5442,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","status":"active"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/presence/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/presence/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5476,7 +5476,7 @@ client.connectRealTime();</code></pre>
 <pre><code>curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -F <span class="str">"file=@report.pdf"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/files/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/files/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5509,7 +5509,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X GET \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&amp;user=alice@example.com"</span></code></pre>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&amp;user=alice@example.com"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5533,7 +5533,7 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X GET \
   -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/me/"</span></code></pre>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/me/"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5582,7 +5582,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/token/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5605,7 +5605,7 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5658,7 +5658,7 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"name":"standup-room","max_participants":10,"empty_timeout":300}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5688,7 +5688,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/</code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5722,7 +5722,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
 </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -5762,7 +5762,7 @@ client.connectRealTime();</code></pre>
 <pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room": "standup-room", "type": "video"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/</code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5818,7 +5818,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/calls/recordings/?room=standup-room&amp;status=completed"</span></code></pre>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/calls/recordings/?room=standup-room&amp;status=completed"</span></code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5859,7 +5859,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
 </div>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5904,7 +5904,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/</code></pre>
 </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -5932,7 +5932,7 @@ client.connectRealTime();</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
 </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -5985,10 +5985,10 @@ client.connectRealTime();</code></pre>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># A user's own stream (in the user's app)</span>
-curl -N <span class="str">"https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&amp;user_key=USER_API_KEY"</span>
+curl -N <span class="str">"https://gateway.wibechat.com/api/gateway/events/stream/?email=alice@example.com&amp;user_key=USER_API_KEY"</span>
 
 <span class="cm"># The organization's stream (on your server)</span>
-curl -N <span class="str">"https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"</span></code></pre>
+curl -N <span class="str">"https://gateway.wibechat.com/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -7128,7 +7128,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <h3 class="section-subtitle">Base URL</h3>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>https://api.chat.zartek.in</code></pre>
+<pre><code>https://gateway.wibechat.com</code></pre>
 </div>
 
 <h3 class="section-subtitle">Endpoint Overview</h3>
@@ -8267,7 +8267,7 @@ function pgSelectEndpoint(idx) {
 
 const PG_API_KEY = 'wb_chat_xxxxxxxxxxxx';
 const PG_CALL_API_KEY = 'wb_call_xxxxxxxxxxxx';
-const PG_BASE_URL = 'https://api.chat.zartek.in/api/gateway';
+const PG_BASE_URL = 'https://gateway.wibechat.com/api/gateway';
 
 // Builds the cURL command for an endpoint as [text, isString] parts, in the same
 // layout as the Example Request blocks in the API Reference.
@@ -8657,7 +8657,7 @@ window.addEventListener('scroll', () => {
     send.disabled = true; reqStatus.className = 'aib-req-status'; reqStatus.textContent = 'Sending...';
     try {
       // A plain form post: the browser sends it straight away, with no CORS pre-check.
-      const res = await fetch('https://api.chat.zartek.in/api/public/tech-requests/', { method: 'POST', body: new URLSearchParams(new FormData(reqForm)) });
+      const res = await fetch('https://gateway.wibechat.com/api/public/tech-requests/', { method: 'POST', body: new URLSearchParams(new FormData(reqForm)) });
       if (res.ok) {
         reqForm.reset();
         reqStatus.className = 'aib-req-status ok';

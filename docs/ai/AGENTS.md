@@ -30,7 +30,7 @@ A full prompt for building a chat and calling app, for every backend and app: ht
 | JavaScript in the browser (Vue, Angular, Svelte, plain) | `npm install @wibechat/core` (1.5.0+) | `const client = createUserClient(login)`; `client.chat.getConversations()`, `getMessages({ with })`, `sendMessage({ type: 'direct', to, content })`, `markRead`, `getReadBy`, `setTyping`, `setPresence`, `uploadFile`, `getFileUrl`, `editMessage`, `deleteMessage`, `addReaction`, `getChannels()` (each has `is_member`), `joinChannel(name)`, `leaveChannel(name)`; `client.connectRealTime()` and `client.events.on(...)`. |
 | JavaScript / Node.js (backend) | `npm install @wibechat/core` | `new WibeChatClient({ apiKey })`; `client.chat.createUser(...)`, `client.chat.getUserLogin(email)`, `client.chat.addChannelMembers(name, emails)` / `removeChannelMembers` / `getChannelMembers(name)`, `client.calls.createToken({ room, identity, name, ttl })`, `client.calls.removeParticipant(room, identity)`. |
 | Flutter | `wibechat_flutter: ^0.3.0` | Chat: `WibeChatChat(email: ..., apiKey: ...)` with the login from your backend; `getConversations()`, `getMessages(withUser: ...)`, `sendDirectMessage`, `markRead`, `getReadBy`, `setTyping`, `setPresence`, `uploadFile`, `getFileUrl`, `events`, `connectionState`. Calls: `WibeChatCall(tokenProvider: backendTokenProvider(Uri.parse('<your backend>/calls/token'), headers: ...))`, then `join(room, video: true)`, `leave()`. Needs camera/microphone permissions on Android and iOS. |
-| Anything else (Swift, Kotlin, Go, Java, Ruby, React Native) | REST API | `https://api.chat.zartek.in/api/gateway/` with `Authorization: Bearer <key>` on a backend, or the user sign-in below in an app. |
+| Anything else (Swift, Kotlin, Go, Java, Ruby, React Native) | REST API | `https://gateway.wibechat.com/api/gateway/` with `Authorization: Bearer <key>` on a backend, or the user sign-in below in an app. |
 
 ## A chat app must have (do not ship without these)
 
@@ -57,7 +57,7 @@ A full prompt for building a chat and calling app, for every backend and app: ht
 
 ## REST API essentials
 
-- Base URL: `https://api.chat.zartek.in/api/gateway/`
+- Base URL: `https://gateway.wibechat.com/api/gateway/`
 - Full machine-readable description (OpenAPI 3.1): https://developer.wibechat.com/openapi.json
 - Call token: `POST calls/token/` with the call key, body `{"room": "...", "identity": "...", "name": "..."}`.
 - Remove someone from a call (backend only): `DELETE calls/rooms/<room>/participants/<identity>/` with the call key (204; 404 if not in the room); `GET calls/rooms/<room>/participants/` lists who is there. Also stop issuing that user call tokens, or they can rejoin.

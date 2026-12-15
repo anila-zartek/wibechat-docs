@@ -727,7 +727,7 @@ function pgSelectEndpoint(idx) {
 
 const PG_API_KEY = 'wb_chat_xxxxxxxxxxxx';
 const PG_CALL_API_KEY = 'wb_call_xxxxxxxxxxxx';
-const PG_BASE_URL = 'https://api.chat.zartek.in/api/gateway';
+const PG_BASE_URL = 'https://gateway.wibechat.com/api/gateway';
 
 // Builds the cURL command for an endpoint as [text, isString] parts, in the same
 // layout as the Example Request blocks in the API Reference.
@@ -1117,7 +1117,7 @@ window.addEventListener('scroll', () => {
     send.disabled = true; reqStatus.className = 'aib-req-status'; reqStatus.textContent = 'Sending...';
     try {
       // A plain form post: the browser sends it straight away, with no CORS pre-check.
-      const res = await fetch('https://api.chat.zartek.in/api/public/tech-requests/', { method: 'POST', body: new URLSearchParams(new FormData(reqForm)) });
+      const res = await fetch('https://gateway.wibechat.com/api/public/tech-requests/', { method: 'POST', body: new URLSearchParams(new FormData(reqForm)) });
       if (res.ok) {
         reqForm.reset();
         reqStatus.className = 'aib-req-status ok';

@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=7dd1af9657">
+<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="chat">
@@ -340,21 +340,21 @@ channels.forEach(ch =&gt; console.log(<span class="str">`#${ch.name}`</span>));
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># List channels</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 <span class="cm"># Create a channel with its members</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"name":"engineering","members":["alice@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 <span class="cm"># Add members to a channel (DELETE with the same body removes them)</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"channel":"engineering","emails":["bob@example.com"]}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/</code></pre>
 </div>
 </div>
 
@@ -556,14 +556,14 @@ messages = chat.<span class="fn">get_messages</span>(
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Get messages</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span>
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&amp;num_before=50"</span>
 
 <span class="cm"># Send a message</span>
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"to":"general","content":"Hello!","topic":"greetings"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/</code></pre>
 </div>
 </div>
 
@@ -989,11 +989,11 @@ chat.connectionState.addListener(showConnection);
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># List users</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 
 <span class="cm"># Get presence</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/presence/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/presence/</code></pre>
 </div>
 </div>
 
@@ -1094,6 +1094,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=7dd1af9657"></script>
+<script src="/assets/docs.js?v=76a6f19a93"></script>
 </body>
 </html>

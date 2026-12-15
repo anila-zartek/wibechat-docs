@@ -499,7 +499,7 @@ Retrieve your API key from the [WibeChat Admin Portal](https://dashboard.wibecha
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 ### Send a message
@@ -509,7 +509,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 ### Generate a call token
@@ -519,5 +519,5 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice"}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```

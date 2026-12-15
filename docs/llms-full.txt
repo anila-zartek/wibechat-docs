@@ -508,7 +508,7 @@ Retrieve your API key from the [WibeChat Admin Portal](https://dashboard.wibecha
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 ### Send a message
@@ -518,7 +518,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 ### Generate a call token
@@ -528,7 +528,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice"}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
 ---
@@ -628,7 +628,7 @@ export async function GET() {
 
 ```typescript
 // Without the SDK: every request sends the key as a Bearer token (server only).
-const response = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+const response = await fetch('https://gateway.wibechat.com/api/gateway/chat/channels/', {
   headers: {
     Authorization: `Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`,
     'Content-Type': 'application/json',
@@ -671,7 +671,7 @@ const client = new WibeChatClient({
 });
 
 // Or use raw HTTP with Bearer token
-const res = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+const res = await fetch('https://gateway.wibechat.com/api/gateway/chat/channels/', {
   headers: { 'Authorization': 'Bearer wb_chat_xxxxxxxxxxxx' },
 });
 ```
@@ -681,7 +681,7 @@ const res = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/',
 ```bash
 # Pass your API key as a Bearer token in every request
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/org/
+  https://gateway.wibechat.com/api/gateway/org/
 ```
 
 ## Call Room Tokens
@@ -865,7 +865,7 @@ When you are done
 #### Backend: Laravel (PHP)
 
 ```text
-- There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Laravel's Http client (Http::withToken(...)->timeout(10)). Read the keys through config/services.php (env() only inside config files).
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -878,7 +878,7 @@ When you are done
 #### Backend: Spring Boot (Java)
 
 ```text
-- There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Spring's RestClient (or WebClient) with timeouts. Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -891,7 +891,7 @@ When you are done
 #### Backend: Go
 
 ```text
-- There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses net/http with an http.Client that has a Timeout. Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -904,7 +904,7 @@ When you are done
 #### Backend: Ruby on Rails
 
 ```text
-- There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Faraday (or Net::HTTP) with timeouts. Read the keys with ENV.fetch, or from Rails credentials.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -917,7 +917,7 @@ When you are done
 #### Backend: ASP.NET Core (C#)
 
 ```text
-- There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses a typed HttpClient registered with IHttpClientFactory. Read the keys from configuration (environment variables), never from appsettings.json in git.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -1277,21 +1277,21 @@ await userClient.chat.leaveChannel('engineering');
 ```bash
 # List channels
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 # Create a channel with its members
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"engineering","members":["alice@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 # Add members to a channel (DELETE with the same body removes them)
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 ## Messages
@@ -1417,14 +1417,14 @@ const messages = await client.chat.getMessages({
 ```bash
 # Get messages
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
 
 # Send a message
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 ## Your App's Users
@@ -1798,11 +1798,11 @@ const presence = await client.chat.getPresence();
 ```bash
 # List users
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 
 # Get presence
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 ## File Uploads
@@ -2249,7 +2249,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
 ## Leave a call
@@ -2306,7 +2306,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-GATEWAY = "https://api.chat.zartek.in/api/gateway"
+GATEWAY = "https://gateway.wibechat.com/api/gateway"
 
 class LeaveCallView(APIView):
     permission_classes = [IsAuthenticated]
@@ -2358,7 +2358,7 @@ from auth import current_user  # your own login dependency
 from config import settings
 
 router = APIRouter()
-GATEWAY = "https://api.chat.zartek.in/api/gateway"
+GATEWAY = "https://gateway.wibechat.com/api/gateway"
 
 class LeaveCallRequest(BaseModel):
     room: str
@@ -2406,7 +2406,7 @@ In any other backend, your leave route makes one HTTP request with the call key.
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/<room>/participants/<identity>/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/<room>/participants/<identity>/
 ```
 
 The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is `204` also when the user had already left, so it is safe to call more than once, for example on every logout.
@@ -2542,15 +2542,15 @@ Your **backend** can record a running call and download it afterwards as an MP4 
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 # 2. Stop it
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 
 # 3. Get the download link (when status is "completed")
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 ```python
@@ -2725,11 +2725,11 @@ In Laravel, Spring Boot, Go, Rails, ASP.NET Core or any other backend there is n
 curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room", "type": "video"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 # stop
 curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/<id>/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/<id>/stop/
 ```
 
 **2. The button in your app.** Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.
@@ -2817,18 +2817,18 @@ Your **backend** can remove a person from a running call, for example when a hos
 ```bash
 # Who is in the room now
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 
 # Remove one person (the identity from their call token)
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/
 ```
 
 ```python
 import os, requests
 from urllib.parse import quote
 
-API = "https://api.chat.zartek.in/api/gateway"
+API = "https://gateway.wibechat.com/api/gateway"
 HEADERS = {"Authorization": f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"}
 
 def remove_from_call(room: str, identity: str) -> bool:
@@ -2845,7 +2845,7 @@ def remove_from_call(room: str, identity: str) -> bool:
 
 ```javascript
 async function removeFromCall(room, identity) {
-  const url = `https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`;
+  const url = `https://gateway.wibechat.com/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`;
   const res = await fetch(url, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${process.env.WIBECHAT_CALL_API_KEY}` },
@@ -3078,7 +3078,7 @@ Page: https://developer.wibechat.com/api-reference/
 
 # API Reference
 
-REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
+REST API endpoints for direct integration. Base URL: `https://gateway.wibechat.com`
 
 > **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
 
@@ -3098,7 +3098,7 @@ Returns the organization profile, credential info, and enabled services. `chat_r
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/org/
+  https://gateway.wibechat.com/api/gateway/org/
 ```
 
 *Response 200*:
@@ -3135,7 +3135,7 @@ Returns the organization's channels. Also accepts a [user sign-in](https://devel
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 *Response 200*:
@@ -3184,7 +3184,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 *Response 201*:
@@ -3211,7 +3211,7 @@ Who is in a channel. Only a member receives the channel's messages live. Also ac
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"
+  "https://gateway.wibechat.com/api/gateway/chat/channels/members/?channel=engineering"
 ```
 
 *Response 200*:
@@ -3251,7 +3251,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 *Response 204*:
@@ -3287,7 +3287,7 @@ curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 *Response 204*:
@@ -3316,7 +3316,7 @@ A channel message has `type: "stream"` and `display_recipient` is the channel na
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
 ```
 
 *Response 200*:
@@ -3384,7 +3384,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 *Response 201*:
@@ -3406,7 +3406,7 @@ A chat user's 1-to-1 and group conversations, newest first: who it is with, the 
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/conversations/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/conversations/?user=alice@example.com"
 ```
 
 *Response 200*:
@@ -3449,7 +3449,7 @@ curl -X PATCH \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","content":"See you at 6"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/
 ```
 
 *Response 200*:
@@ -3471,7 +3471,7 @@ Delete a message. Users can delete their own messages if your chat settings allo
 ```bash
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
 ```
 
 *Response 204*:
@@ -3505,7 +3505,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/reactions/
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/
 ```
 
 *Response 204*:
@@ -3541,7 +3541,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","with":"bob@example.com"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/read/
+  https://gateway.wibechat.com/api/gateway/chat/messages/read/
 ```
 
 *Response 204*:
@@ -3565,7 +3565,7 @@ This endpoint has its own allowance: 1,000 requests an hour per user (or per key
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
 ```
 
 *Response 200*:
@@ -3605,7 +3605,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","to":"bob@example.com","op":"start"}' \
-  https://api.chat.zartek.in/api/gateway/chat/typing/
+  https://gateway.wibechat.com/api/gateway/chat/typing/
 ```
 
 *Response 204*:
@@ -3622,7 +3622,7 @@ Returns all users in the organization. Also accepts a [user sign-in](https://dev
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 ```
 
 *Response 200*:
@@ -3658,7 +3658,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"email": "asha@example.com", "full_name": "Asha"}' \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 ```
 
 *Response 201*:
@@ -3683,7 +3683,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"email": "asha@example.com"}' \
-  https://api.chat.zartek.in/api/gateway/chat/users/token/
+  https://gateway.wibechat.com/api/gateway/chat/users/token/
 ```
 
 *Response 200*:
@@ -3707,7 +3707,7 @@ Deactivates a user that was created with `POST /chat/users/`, for example when t
 ```bash
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/asha@example.com/
+  https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/
 ```
 
 Returns `204 No Content`.
@@ -3720,7 +3720,7 @@ Returns presence status for all users (active, idle, or offline). Also accepts a
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 *Response 200*:
@@ -3763,7 +3763,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","status":"active"}' \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 *Response 204*:
@@ -3787,7 +3787,7 @@ Upload a file via multipart form data. Returns a URI to include in messages. Max
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -F "file=@report.pdf" \
-  https://api.chat.zartek.in/api/gateway/chat/files/
+  https://gateway.wibechat.com/api/gateway/chat/files/
 ```
 
 *Response 201*:
@@ -3810,7 +3810,7 @@ Uploaded files are private. This returns an address that opens one without a cha
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
 ```
 
 *Response 200*:
@@ -3828,7 +3828,7 @@ For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/me/"
+  "https://gateway.wibechat.com/api/gateway/chat/me/"
 ```
 
 *Response 200*:
@@ -3870,7 +3870,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
 *Response 200*:
@@ -3887,7 +3887,7 @@ Returns all currently active call rooms in your organization.
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/
 ```
 
 *Response 200*:
@@ -3932,7 +3932,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"standup-room","max_participants":10,"empty_timeout":300}' \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/
 ```
 
 *Response 201*:
@@ -3956,7 +3956,7 @@ Who is in one of your rooms right now. `room` is the room name you use in call t
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 ```
 
 *Response 200*:
@@ -3985,7 +3985,7 @@ Removes one person from a running call. Use it from your backend only. `identity
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/
 ```
 
 | Status | Meaning |
@@ -4014,7 +4014,7 @@ Starts recording a room that has a call in progress. Recording must be switched 
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room", "type": "video"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 ```
 
 *Response 201*:
@@ -4060,7 +4060,7 @@ Your recordings, newest first. The list does not include download links: fetch o
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/calls/recordings/?room=standup-room&status=completed"
+  "https://gateway.wibechat.com/api/gateway/calls/recordings/?room=standup-room&status=completed"
 ```
 
 *Response 200*:
@@ -4095,7 +4095,7 @@ One recording. When `status` is `completed`, `download_url` is a link to the MP4
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 *Response 200*:
@@ -4132,7 +4132,7 @@ Stops a running recording. The answer usually has `status` `stopped`; it becomes
 
 ```bash
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 ```
 
 | Status | Meaning |
@@ -4150,7 +4150,7 @@ Deletes the recording and its file for good.
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 | Status | Meaning |
@@ -4188,10 +4188,10 @@ Each event is one `data:` line of JSON with `type` and `payload`. The first even
 
 ```
 # A user's own stream (in the user's app)
-curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
+curl -N "https://gateway.wibechat.com/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
 
 # The organization's stream (on your server)
-curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
+curl -N "https://gateway.wibechat.com/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
 ```
 
 *Response 200*:
@@ -5147,7 +5147,7 @@ The REST API is the foundation for all WibeChat integrations. Every SDK method m
 ## Base URL
 
 ```bash
-https://api.chat.zartek.in
+https://gateway.wibechat.com
 ```
 
 ## Endpoint Overview

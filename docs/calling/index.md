@@ -414,7 +414,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
 ## Leave a call
@@ -471,7 +471,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-GATEWAY = "https://api.chat.zartek.in/api/gateway"
+GATEWAY = "https://gateway.wibechat.com/api/gateway"
 
 class LeaveCallView(APIView):
     permission_classes = [IsAuthenticated]
@@ -523,7 +523,7 @@ from auth import current_user  # your own login dependency
 from config import settings
 
 router = APIRouter()
-GATEWAY = "https://api.chat.zartek.in/api/gateway"
+GATEWAY = "https://gateway.wibechat.com/api/gateway"
 
 class LeaveCallRequest(BaseModel):
     room: str
@@ -571,7 +571,7 @@ In any other backend, your leave route makes one HTTP request with the call key.
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/<room>/participants/<identity>/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/<room>/participants/<identity>/
 ```
 
 The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is `204` also when the user had already left, so it is safe to call more than once, for example on every logout.
@@ -707,15 +707,15 @@ Your **backend** can record a running call and download it afterwards as an MP4 
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 # 2. Stop it
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 
 # 3. Get the download link (when status is "completed")
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 ```python
@@ -890,11 +890,11 @@ In Laravel, Spring Boot, Go, Rails, ASP.NET Core or any other backend there is n
 curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room", "type": "video"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 # stop
 curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/<id>/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/<id>/stop/
 ```
 
 **2. The button in your app.** Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.
@@ -982,18 +982,18 @@ Your **backend** can remove a person from a running call, for example when a hos
 ```bash
 # Who is in the room now
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 
 # Remove one person (the identity from their call token)
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/
 ```
 
 ```python
 import os, requests
 from urllib.parse import quote
 
-API = "https://api.chat.zartek.in/api/gateway"
+API = "https://gateway.wibechat.com/api/gateway"
 HEADERS = {"Authorization": f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"}
 
 def remove_from_call(room: str, identity: str) -> bool:
@@ -1010,7 +1010,7 @@ def remove_from_call(room: str, identity: str) -> bool:
 
 ```javascript
 async function removeFromCall(room, identity) {
-  const url = `https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`;
+  const url = `https://gateway.wibechat.com/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`;
   const res = await fetch(url, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${process.env.WIBECHAT_CALL_API_KEY}` },

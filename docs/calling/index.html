@@ -8,7 +8,7 @@
 <meta name="description" content="Add voice and video calls. WibeChat issues call tokens, runs the call server and manages rooms; the SDKs give you the call screen.">
 <link rel="canonical" href="https://developer.wibechat.com/calling/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=7dd1af9657">
+<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="calling">
@@ -618,7 +618,7 @@ curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/token/</code></pre>
 </div>
 </div>
 
@@ -686,7 +686,7 @@ curl -X POST \
 <span class="kw">from</span> rest_framework.response <span class="kw">import</span> Response
 <span class="kw">from</span> rest_framework.views <span class="kw">import</span> APIView
 
-GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+GATEWAY = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 
 
 <span class="kw">class</span> <span class="ty">LeaveCallView</span>(APIView):
@@ -735,7 +735,7 @@ urlpatterns = [
 <span class="kw">from</span> config <span class="kw">import</span> settings
 
 router = APIRouter()
-GATEWAY = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+GATEWAY = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 
 
 <span class="kw">class</span> <span class="ty">LeaveCallRequest</span>(BaseModel):
@@ -784,7 +784,7 @@ app.post(<span class="str">'/calls/leave'</span>, requireLogin, <span class="kw"
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Any backend: the request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/&lt;room&gt;/participants/&lt;identity&gt;/</code></pre>
 </div>
 </div>
 <p>The app calls <code>POST /calls/leave</code> with <code>{"room": "standup-room"}</code>. The answer is <code>204</code> also when the user had already left, so it is safe to call more than once, for example on every logout.</p>
@@ -941,15 +941,15 @@ router = APIRouter()
 curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room": "standup-room"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 
 <span class="cm"># 2. Stop it</span>
 curl -X POST -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 
 <span class="cm"># 3. Get the download link (when status is "completed")</span>
 curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/</code></pre>
 </div>
 </div>
 <div class="pick-content" data-pick-group="rec-lang" data-pick="python">
@@ -1136,11 +1136,11 @@ app.post(<span class="str">'/calls/recording'</span>, requireLogin, <span class=
 curl -X POST -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room": "standup-room", "type": "video"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 <span class="kw"></span>
 <span class="cm"># stop</span>
 curl -X POST -H <span class="str">"Authorization: Bearer $WIBECHAT_CALL_API_KEY"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/&lt;id&gt;/stop/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/recordings/&lt;id&gt;/stop/</code></pre>
 </div>
 </div>
 <p><b>2. The button in your app.</b> Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.</p>
@@ -1237,11 +1237,11 @@ ElevatedButton(
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Who is in the room now</span>
 curl -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 
 <span class="cm"># Remove one person (the identity from their call token)</span>
 curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/</code></pre>
 </div>
 </div>
 <div class="pick-content" data-pick-group="rec-lang" data-pick="python">
@@ -1250,7 +1250,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"
 <pre><code><span class="kw">import</span> os, requests
 <span class="kw">from</span> urllib.parse <span class="kw">import</span> quote
 
-API = <span class="str">"https://api.chat.zartek.in/api/gateway"</span>
+API = <span class="str">"https://gateway.wibechat.com/api/gateway"</span>
 HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer {os.environ['WIBECHAT_CALL_API_KEY']}"</span>}
 
 <span class="kw">def</span> <span class="fn">remove_from_call</span>(room: str, identity: str) -&gt; bool:
@@ -1267,7 +1267,7 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">async</span> <span class="kw">function</span> removeFromCall(room, identity) {
-  <span class="kw">const</span> url = <span class="str">`https://api.chat.zartek.in/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`</span>;
+  <span class="kw">const</span> url = <span class="str">`https://gateway.wibechat.com/api/gateway/calls/rooms/${encodeURIComponent(room)}/participants/${encodeURIComponent(identity)}/`</span>;
   <span class="kw">const</span> res = <span class="kw">await</span> fetch(url, {
     method: <span class="str">'DELETE'</span>,
     headers: { Authorization: <span class="str">`Bearer ${process.env.WIBECHAT_CALL_API_KEY}`</span> },
@@ -1425,6 +1425,6 @@ HEADERS = {<span class="str">"Authorization"</span>: <span class="str">f"Bearer 
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=7dd1af9657"></script>
+<script src="/assets/docs.js?v=76a6f19a93"></script>
 </body>
 </html>

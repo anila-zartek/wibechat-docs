@@ -154,7 +154,7 @@ When you are done
 #### Backend: Laravel (PHP)
 
 ```text
-- There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Laravel's Http client (Http::withToken(...)->timeout(10)). Read the keys through config/services.php (env() only inside config files).
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -167,7 +167,7 @@ When you are done
 #### Backend: Spring Boot (Java)
 
 ```text
-- There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Spring's RestClient (or WebClient) with timeouts. Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -180,7 +180,7 @@ When you are done
 #### Backend: Go
 
 ```text
-- There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses net/http with an http.Client that has a Timeout. Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -193,7 +193,7 @@ When you are done
 #### Backend: Ruby on Rails
 
 ```text
-- There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Faraday (or Net::HTTP) with timeouts. Read the keys with ENV.fetch, or from Rails credentials.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
@@ -206,7 +206,7 @@ When you are done
 #### Backend: ASP.NET Core (C#)
 
 ```text
-- There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://api.chat.zartek.in/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses a typed HttpClient registered with IHttpClientFactory. Read the keys from configuration (environment variables), never from appsettings.json in git.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.

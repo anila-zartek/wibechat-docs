@@ -92,7 +92,7 @@ export async function GET() {
 
 ```typescript
 // Without the SDK: every request sends the key as a Bearer token (server only).
-const response = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+const response = await fetch('https://gateway.wibechat.com/api/gateway/chat/channels/', {
   headers: {
     Authorization: `Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`,
     'Content-Type': 'application/json',
@@ -135,7 +135,7 @@ const client = new WibeChatClient({
 });
 
 // Or use raw HTTP with Bearer token
-const res = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/', {
+const res = await fetch('https://gateway.wibechat.com/api/gateway/chat/channels/', {
   headers: { 'Authorization': 'Bearer wb_chat_xxxxxxxxxxxx' },
 });
 ```
@@ -145,7 +145,7 @@ const res = await fetch('https://api.chat.zartek.in/api/gateway/chat/channels/',
 ```bash
 # Pass your API key as a Bearer token in every request
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/org/
+  https://gateway.wibechat.com/api/gateway/org/
 ```
 
 ## Call Room Tokens

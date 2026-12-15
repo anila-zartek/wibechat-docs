@@ -1,7 +1,7 @@
 <!-- https://developer.wibechat.com/api-reference/ -->
 # API Reference
 
-REST API endpoints for direct integration. Base URL: `https://api.chat.zartek.in`
+REST API endpoints for direct integration. Base URL: `https://gateway.wibechat.com`
 
 > **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
 
@@ -21,7 +21,7 @@ Returns the organization profile, credential info, and enabled services. `chat_r
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/org/
+  https://gateway.wibechat.com/api/gateway/org/
 ```
 
 *Response 200*:
@@ -58,7 +58,7 @@ Returns the organization's channels. Also accepts a [user sign-in](https://devel
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 *Response 200*:
@@ -107,7 +107,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 ```
 
 *Response 201*:
@@ -134,7 +134,7 @@ Who is in a channel. Only a member receives the channel's messages live. Also ac
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/channels/members/?channel=engineering"
+  "https://gateway.wibechat.com/api/gateway/chat/channels/members/?channel=engineering"
 ```
 
 *Response 200*:
@@ -174,7 +174,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 *Response 204*:
@@ -210,7 +210,7 @@ curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 *Response 204*:
@@ -239,7 +239,7 @@ A channel message has `type: "stream"` and `display_recipient` is the channel na
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
 ```
 
 *Response 200*:
@@ -307,7 +307,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 *Response 201*:
@@ -329,7 +329,7 @@ A chat user's 1-to-1 and group conversations, newest first: who it is with, the 
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/conversations/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/conversations/?user=alice@example.com"
 ```
 
 *Response 200*:
@@ -372,7 +372,7 @@ curl -X PATCH \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","content":"See you at 6"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/
 ```
 
 *Response 200*:
@@ -394,7 +394,7 @@ Delete a message. Users can delete their own messages if your chat settings allo
 ```bash
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
 ```
 
 *Response 204*:
@@ -428,7 +428,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/12350/reactions/
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/
 ```
 
 *Response 204*:
@@ -464,7 +464,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","with":"bob@example.com"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/read/
+  https://gateway.wibechat.com/api/gateway/chat/messages/read/
 ```
 
 *Response 204*:
@@ -488,7 +488,7 @@ This endpoint has its own allowance: 1,000 requests an hour per user (or per key
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
 ```
 
 *Response 200*:
@@ -528,7 +528,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","to":"bob@example.com","op":"start"}' \
-  https://api.chat.zartek.in/api/gateway/chat/typing/
+  https://gateway.wibechat.com/api/gateway/chat/typing/
 ```
 
 *Response 204*:
@@ -545,7 +545,7 @@ Returns all users in the organization. Also accepts a [user sign-in](https://dev
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 ```
 
 *Response 200*:
@@ -581,7 +581,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"email": "asha@example.com", "full_name": "Asha"}' \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 ```
 
 *Response 201*:
@@ -606,7 +606,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"email": "asha@example.com"}' \
-  https://api.chat.zartek.in/api/gateway/chat/users/token/
+  https://gateway.wibechat.com/api/gateway/chat/users/token/
 ```
 
 *Response 200*:
@@ -630,7 +630,7 @@ Deactivates a user that was created with `POST /chat/users/`, for example when t
 ```bash
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/asha@example.com/
+  https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/
 ```
 
 Returns `204 No Content`.
@@ -643,7 +643,7 @@ Returns presence status for all users (active, idle, or offline). Also accepts a
 
 ```bash
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 *Response 200*:
@@ -686,7 +686,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","status":"active"}' \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 *Response 204*:
@@ -710,7 +710,7 @@ Upload a file via multipart form data. Returns a URI to include in messages. Max
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -F "file=@report.pdf" \
-  https://api.chat.zartek.in/api/gateway/chat/files/
+  https://gateway.wibechat.com/api/gateway/chat/files/
 ```
 
 *Response 201*:
@@ -733,7 +733,7 @@ Uploaded files are private. This returns an address that opens one without a cha
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+  "https://gateway.wibechat.com/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
 ```
 
 *Response 200*:
@@ -751,7 +751,7 @@ For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who
 ```bash
 curl -X GET \
   -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/me/"
+  "https://gateway.wibechat.com/api/gateway/chat/me/"
 ```
 
 *Response 200*:
@@ -793,7 +793,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice","ttl":3600}' \
-  https://api.chat.zartek.in/api/gateway/calls/token/
+  https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
 *Response 200*:
@@ -810,7 +810,7 @@ Returns all currently active call rooms in your organization.
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/
 ```
 
 *Response 200*:
@@ -855,7 +855,7 @@ curl -X POST \
   -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"standup-room","max_participants":10,"empty_timeout":300}' \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/
 ```
 
 *Response 201*:
@@ -879,7 +879,7 @@ Who is in one of your rooms right now. `room` is the room name you use in call t
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/
 ```
 
 *Response 200*:
@@ -908,7 +908,7 @@ Removes one person from a running call. Use it from your backend only. `identity
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/rooms/standup-room/participants/user-42/
+  https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/
 ```
 
 | Status | Meaning |
@@ -937,7 +937,7 @@ Starts recording a room that has a call in progress. Recording must be switched 
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"room": "standup-room", "type": "video"}' \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/
 ```
 
 *Response 201*:
@@ -983,7 +983,7 @@ Your recordings, newest first. The list does not include download links: fetch o
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/calls/recordings/?room=standup-room&status=completed"
+  "https://gateway.wibechat.com/api/gateway/calls/recordings/?room=standup-room&status=completed"
 ```
 
 *Response 200*:
@@ -1018,7 +1018,7 @@ One recording. When `status` is `completed`, `download_url` is a link to the MP4
 
 ```bash
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 *Response 200*:
@@ -1055,7 +1055,7 @@ Stops a running recording. The answer usually has `status` `stopped`; it becomes
 
 ```bash
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/stop/
 ```
 
 | Status | Meaning |
@@ -1073,7 +1073,7 @@ Deletes the recording and its file for good.
 
 ```bash
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
+  https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
 | Status | Meaning |
@@ -1111,10 +1111,10 @@ Each event is one `data:` line of JSON with `type` and `payload`. The first even
 
 ```
 # A user's own stream (in the user's app)
-curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
+curl -N "https://gateway.wibechat.com/api/gateway/events/stream/?email=alice@example.com&user_key=USER_API_KEY"
 
 # The organization's stream (on your server)
-curl -N "https://api.chat.zartek.in/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
+curl -N "https://gateway.wibechat.com/api/gateway/events/stream/?api_key=wb_chat_xxxxxxxxxxxx"
 ```
 
 *Response 200*:

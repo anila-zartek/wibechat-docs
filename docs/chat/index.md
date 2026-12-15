@@ -110,21 +110,21 @@ await userClient.chat.leaveChannel('engineering');
 ```bash
 # List channels
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 # Create a channel with its members
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"name":"engineering","members":["alice@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/
+  https://gateway.wibechat.com/api/gateway/chat/channels/
 
 # Add members to a channel (DELETE with the same body removes them)
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"channel":"engineering","emails":["bob@example.com"]}' \
-  https://api.chat.zartek.in/api/gateway/chat/channels/members/
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
 ## Messages
@@ -250,14 +250,14 @@ const messages = await client.chat.getMessages({
 ```bash
 # Get messages
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://api.chat.zartek.in/api/gateway/chat/messages/?channel=general&num_before=50"
+  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
 
 # Send a message
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"to":"general","content":"Hello!","topic":"greetings"}' \
-  https://api.chat.zartek.in/api/gateway/chat/messages/
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
 ## Your App's Users
@@ -631,11 +631,11 @@ const presence = await client.chat.getPresence();
 ```bash
 # List users
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/users/
+  https://gateway.wibechat.com/api/gateway/chat/users/
 
 # Get presence
 curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://api.chat.zartek.in/api/gateway/chat/presence/
+  https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
 ## File Uploads

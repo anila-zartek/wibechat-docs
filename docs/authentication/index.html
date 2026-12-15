@@ -8,7 +8,7 @@
 <meta name="description" content="WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). Your organization gets a key only for the services it has: a calls-only organization has just a call key, a chat-only organization just a chat key. All API requests require an Authorization: Bearer header. Call tokens are generated via the SDK.">
 <link rel="canonical" href="https://developer.wibechat.com/authentication/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=7dd1af9657">
+<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="authentication">
@@ -268,7 +268,7 @@
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// Without the SDK: every request sends the key as a Bearer token (server only).</span>
-<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://api.chat.zartek.in/api/gateway/chat/channels/&#x27;</span>, {
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">&#x27;https://gateway.wibechat.com/api/gateway/chat/channels/&#x27;</span>, {
   headers: {
     <span class="ty">Authorization</span>: <span class="str">`Bearer ${process.env.WIBECHAT_CHAT_API_KEY}`</span>,
     <span class="str">&#x27;Content-Type&#x27;</span>: <span class="str">&#x27;application/json&#x27;</span>,
@@ -316,7 +316,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 });
 
 <span class="cm">// Or use raw HTTP with Bearer token</span>
-<span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.chat.zartek.in/api/gateway/chat/channels/'</span>, {
+<span class="kw">const</span> <span class="var">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://gateway.wibechat.com/api/gateway/chat/channels/'</span>, {
   <span class="prop">headers</span>: { <span class="str">'Authorization'</span>: <span class="str">'Bearer wb_chat_xxxxxxxxxxxx'</span> },
 });</code></pre>
 </div>
@@ -383,7 +383,7 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm"># Pass your API key as a Bearer token in every request</span>
 curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/org/</code></pre>
+  https://gateway.wibechat.com/api/gateway/org/</code></pre>
 </div>
 </div>
 
@@ -490,6 +490,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=7dd1af9657"></script>
+<script src="/assets/docs.js?v=76a6f19a93"></script>
 </body>
 </html>

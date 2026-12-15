@@ -8,7 +8,7 @@
 <meta name="description" content="Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.">
 <link rel="canonical" href="https://developer.wibechat.com/quickstart/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=7dd1af9657">
+<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="quickstart">
@@ -727,7 +727,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://api.chat.zartek.in/api/gateway/chat/channels/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/channels/</code></pre>
 </div>
 </div>
 <div class="step">
@@ -738,7 +738,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"to":"general","content":"Hello!","topic":"greetings"}'</span> \
-  https://api.chat.zartek.in/api/gateway/chat/messages/</code></pre>
+  https://gateway.wibechat.com/api/gateway/chat/messages/</code></pre>
 </div>
 </div>
 <div class="step">
@@ -749,7 +749,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   -H <span class="str">"Authorization: Bearer wb_call_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"room":"standup-room","identity":"alice@example.com","name":"Alice"}'</span> \
-  https://api.chat.zartek.in/api/gateway/calls/token/</code></pre>
+  https://gateway.wibechat.com/api/gateway/calls/token/</code></pre>
 </div>
 </div>
 </div>
@@ -830,6 +830,6 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=7dd1af9657"></script>
+<script src="/assets/docs.js?v=76a6f19a93"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 
 ## Reference
 
-- [API Reference](https://developer.wibechat.com/api-reference/index.md): REST endpoints under `https://api.chat.zartek.in/api/gateway/`
+- [API Reference](https://developer.wibechat.com/api-reference/index.md): REST endpoints under `https://gateway.wibechat.com/api/gateway/`
 - [Errors](https://developer.wibechat.com/api-reference/index.md#errors): every error message, what it means and how to fix it; rate limits
 - [SDK Reference](https://developer.wibechat.com/sdk-reference/index.md): components, hooks and client methods
 - [Configuration](https://developer.wibechat.com/configuration/index.md): environment variables and options

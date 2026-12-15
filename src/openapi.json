@@ -16,7 +16,7 @@
   },
   "servers": [
     {
-      "url": "https://api.chat.zartek.in/api/gateway",
+      "url": "https://gateway.wibechat.com/api/gateway",
       "description": "WibeChat API"
     }
   ],

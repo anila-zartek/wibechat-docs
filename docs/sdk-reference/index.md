@@ -895,7 +895,7 @@ The REST API is the foundation for all WibeChat integrations. Every SDK method m
 ## Base URL
 
 ```bash
-https://api.chat.zartek.in
+https://gateway.wibechat.com
 ```
 
 ## Endpoint Overview
