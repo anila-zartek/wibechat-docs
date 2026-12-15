@@ -728,6 +728,65 @@ Things to know:
 - **Tell people they are recorded.** Many countries require consent before a call is recorded. Show a clear notice in your app.
 - **Switching recording off** in the dashboard stops new recordings only. Older recordings can still be listed, downloaded and deleted.
 
+### A Record button in your app
+
+The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and the ready-made Record button in your app that calls it.
+
+**1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Check here that the logged-in user is allowed to record this room.
+
+```python
+# POST /calls/recording (Django REST Framework shown)
+def call_recording(request):
+    data = request.data
+    if data.get("action") == "stop":
+        recording = client.stop_recording(data["id"])
+    else:
+        recording = client.start_recording(data["room"], recording_type=data.get("type", "video"))
+    return Response({"recording": recording})
+```
+
+`Node.js`:
+
+```javascript
+app.post('/calls/recording', async (req, res) => {
+  const { action, room, type, id } = req.body;
+  const recording = action === 'stop'
+    ? await client.calls.stopRecording(id)
+    : await client.calls.startRecording(room, type);
+  res.json({ recording });
+});
+```
+
+**2. The button in your app.** Put it on the call screen. It starts and stops the recording, shows "This call is being recorded" while it runs, and shows the reason if your backend refuses.
+
+`React`:
+
+```
+import { RecordButton } from '@wibechat/react';   // 2.3.0 or later
+
+<RecordButton
+  room={room}
+  recordingEndpoint="/calls/recording"
+  onStop={(recording) => console.log('saved as', recording.id)}
+/>
+```
+
+`Flutter`:
+
+```
+final recorder = WibeChatCallRecorder(   // wibechat_flutter 0.4.0 or later
+  Uri.parse('https://your-backend.example.com/calls/recording'),
+  headers: () async => {'Authorization': 'Bearer $loginToken'},
+);
+recorder.addListener(() => setState(() {}));   // rebuild your Record button
+
+await recorder.start('standup-room');   // audioOnly: true for sound only
+// recorder.isRecording is true: show "This call is being recorded"
+await recorder.stop();
+```
+
+For your own design in React use the `useCallRecording` hook, which gives `{ recording, isRecording, loading, error, start, stop }`. With Vue, Angular or plain JavaScript, call your route with `fetch`. The button shows the notice only to the person who pressed it: tell the other people in the call yourself.
+
 ## Remove someone from a call
 
 Your **backend** can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.

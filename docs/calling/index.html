@@ -921,6 +921,55 @@ done = client.get_recording(recording[<span class="str">"id"</span>])
 <li><b>Switching recording off</b> in the dashboard stops new recordings only. Older recordings can still be listed, downloaded and deleted.</li>
 </ul>
 
+<h4 id="record-button">A Record button in your app</h4>
+<p>The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and the ready-made Record button in your app that calls it.</p>
+<p><b>1. Your backend route.</b> It gets <code>{"action": "start", "room": "...", "type": "video"}</code> or <code>{"action": "stop", "id": "..."}</code> and answers <code>{"recording": {...}}</code>. Check here that the logged-in user is allowed to record this room.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># POST /calls/recording (Django REST Framework shown)</span>
+<span class="kw">def</span> call_recording(request):
+    data = request.data
+    <span class="kw">if</span> data.get(<span class="str">"action"</span>) == <span class="str">"stop"</span>:
+        recording = client.stop_recording(data[<span class="str">"id"</span>])
+    <span class="kw">else</span>:
+        recording = client.start_recording(data[<span class="str">"room"</span>], recording_type=data.get(<span class="str">"type"</span>, <span class="str">"video"</span>))
+    <span class="kw">return</span> Response({<span class="str">"recording"</span>: recording})</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>app.post(<span class="str">'/calls/recording'</span>, <span class="kw">async</span> (req, res) =&gt; {
+  <span class="kw">const</span> { action, room, type, id } = req.body;
+  <span class="kw">const</span> recording = action === <span class="str">'stop'</span>
+    ? <span class="kw">await</span> client.calls.stopRecording(id)
+    : <span class="kw">await</span> client.calls.startRecording(room, type);
+  res.json({ recording });
+});</code></pre>
+</div>
+<p><b>2. The button in your app.</b> Put it on the call screen. It starts and stops the recording, shows "This call is being recorded" while it runs, and shows the reason if your backend refuses.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">RecordButton</span> } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;   <span class="cm">// 2.3.0 or later</span>
+
+&lt;<span class="ty">RecordButton</span>
+  room={room}
+  recordingEndpoint=<span class="str">"/calls/recording"</span>
+  onStop={(recording) =&gt; console.log(<span class="str">'saved as'</span>, recording.id)}
+/&gt;</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> recorder = <span class="ty">WibeChatCallRecorder</span>(   <span class="cm">// wibechat_flutter 0.4.0 or later</span>
+  Uri.parse(<span class="str">'https://your-backend.example.com/calls/recording'</span>),
+  headers: () <span class="kw">async</span> =&gt; {<span class="str">'Authorization'</span>: <span class="str">'Bearer $loginToken'</span>},
+);
+recorder.addListener(() =&gt; setState(() {}));   <span class="cm">// rebuild your Record button</span>
+
+<span class="kw">await</span> recorder.start(<span class="str">'standup-room'</span>);   <span class="cm">// audioOnly: true for sound only</span>
+<span class="cm">// recorder.isRecording is true: show "This call is being recorded"</span>
+<span class="kw">await</span> recorder.stop();</code></pre>
+</div>
+<p>For your own design in React use the <code>useCallRecording</code> hook, which gives <code>{ recording, isRecording, loading, error, start, stop }</code>. With Vue, Angular or plain JavaScript, call your route with <code>fetch</code>. The button shows the notice only to the person who pressed it: tell the other people in the call yourself.</p>
+
 <h3 class="section-subtitle" id="calling-remove-someone-from-a-call">Remove someone from a call</h3>
 <p>Your <b>backend</b> can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.</p>
 <ol>

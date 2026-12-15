@@ -23,6 +23,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `2.2.0` | 14 Dec 2026 | Needs `@wibechat/core` 1.5.0. `useMessages`: a message sent during a load or `refetch()` no longer disappears; `loadMore()` can no longer add a message twice; `sendFile()` shows the file at once (`localFile`) and `retry()` works for files; `edited` / `edit_timestamp`; emoji as characters. `useReadBy`: default interval 10 s (was 5 s) and it slows down by itself; option `interval` (`pollMs` still works); `isRead` is false at once when the message changes. `useTyping`: a typer is forgotten after 10 s (was 15 s). `useChannels`: `isMember`, `joinChannel`, `leaveChannel`; `<ChannelList>` has a "Join" button (`showJoin`). `<ChatWindow>`: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props `<MessageList ownOnRight>` and `<MessageInput voiceMessages>`. `<CallRoom>`: speaker button, `showScreenShare`, `onError`, and `showChat`. **Action needed** only if you used the in-call Chat button: it is now hidden unless you set `showChat`. Types: `Message.type` is `'stream' \| 'private'` and `display_recipient` is a string or a list of people, as the server has always sent them. |
 | `2.1.1` | 11 Dec 2026 | Fix: a photo, file or voice note you send now shows properly as soon as it is delivered, instead of as its link text until the conversation is reloaded. |
 | `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
@@ -44,6 +45,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |
 | `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
 | `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |

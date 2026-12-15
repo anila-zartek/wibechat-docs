@@ -22,6 +22,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 | `<ConnectionBanner>` | A bar shown while live updates reconnect or the device is offline | `delayMs?` |
 | `<UserList>` | User list with presence indicators | `onUserSelect?`, `hideCurrentUser?`, `title?` |
 | `<CallButton>` | Gets a call token from your backend on click | `room`, `identity`, `tokenEndpoint`, `name?`, `tokenHeaders?`, `ttl?`, `serverUrl?`, `onTokenGenerated?`, `label?` |
+| `<RecordButton>` | Records the call through your backend | `room`, `recordingEndpoint`, `type`, `onStart`, `onStop` |
 | `<CallRoom>` | Complete call screen: video, microphone, camera, screen share, speaker, leave | `token`, `serverUrl?`, `video?`, `audio?`, `showScreenShare?`, `showChat?`, `onLeave?`, `onError?`, `style?` |
 
 Every component also takes `className`.
@@ -134,6 +135,20 @@ A button that gets a call token and gives it to `onTokenGenerated`. In a user's 
 | `onTokenGenerated` |  | `(token, serverUrl, room) => void` |
 | `label` | `'Join Call'` |  |
 
+### `<RecordButton>`
+
+A Record / Stop button for a call screen. It works through your own backend: see [A Record button in your app](https://developer.wibechat.com/calling/#record-button).
+
+| Prop | Default | Description |
+|---|---|---|
+| `room` | required | Room name, as used for the call tokens |
+| `recordingEndpoint` | required | Your own backend's address. The button POSTs `{ action: 'start', room, type }` or `{ action: 'stop', id }` as JSON and expects `{ recording }` |
+| `recordingHeaders` |  | Extra headers for `recordingEndpoint` |
+| `type` | `'video'` | `'audio'` records sound only |
+| `initialRecording` |  | A recording already running in this room, for example after a page reload |
+| `onStart`, `onStop` |  | `(recording) => void` |
+| `label`, `stopLabel` | `'Record'`, `'Stop recording'` |  |
+
 ### `<CallRoom>`
 
 A complete call screen: participant video, microphone, camera, screen share, speaker on/off and leave. The "Speaker" button turns the other people's sound off and on for this user only; it is always shown. It does not need the provider.
@@ -166,6 +181,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useFileUrl(uri, opts?)` | `{ url, loading, error, refresh }` | An address the browser can open for an uploaded file |
 | `useConnectionState()` | `'disconnected' \| 'connecting' \| 'connected' \| 'reconnecting'` | State of live updates |
 | `useCallToken(opts?)` | `{ token, loading, error, generateToken }` | Call token from your backend |
+| `useCallRecording(opts)` | `{ recording, isRecording, loading, error, start, stop }` | Record a call through your backend |
 | `useCallParticipants(room, opts?)` | `{ participants, loading, error, refetch, removeParticipant }` | Who is in a call room. Needs a call key client: server-rendered or internal tools only |
 
 ### `useChat()` and `useWibeChat()`
@@ -249,6 +265,10 @@ An address the browser can open for an uploaded file (`/user_uploads/...`). Opti
 ### `useCallToken(options?)`
 
 Options: `tokenEndpoint` (your own backend; the hook POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`), `headers`, `credentials` (default `'same-origin'`). Returns `{ token, loading, error, generateToken }`; `generateToken({ room, identity, name?, ttl? })` returns the token. In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key.
+
+### `useCallRecording(options)`
+
+For your own Record button. Options: `room`, `recordingEndpoint` (your own backend; the hook POSTs `{ action: 'start', room, type }` or `{ action: 'stop', id }` as JSON and expects `{ recording }`), `headers`, `credentials` (default `'same-origin'`), `initialRecording`. Returns `{ recording, isRecording, loading, error, start(type?), stop() }`. `error` holds the message your backend sent.
 
 ### `useCallParticipants(room, options?)`
 

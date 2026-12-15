@@ -189,6 +189,7 @@
     <tr><td><code>&lt;ConnectionBanner&gt;</code></td><td>A bar shown while live updates reconnect or the device is offline</td><td><code>delayMs?</code></td></tr>
     <tr><td><code>&lt;UserList&gt;</code></td><td>User list with presence indicators</td><td><code>onUserSelect?</code>, <code>hideCurrentUser?</code>, <code>title?</code></td></tr>
     <tr><td><code>&lt;CallButton&gt;</code></td><td>Gets a call token from your backend on click</td><td><code>room</code>, <code>identity</code>, <code>tokenEndpoint</code>, <code>name?</code>, <code>tokenHeaders?</code>, <code>ttl?</code>, <code>serverUrl?</code>, <code>onTokenGenerated?</code>, <code>label?</code></td></tr>
+    <tr><td><code>&lt;RecordButton&gt;</code></td><td>Records the call through your backend</td><td><code>room</code>, <code>recordingEndpoint</code>, <code>type</code>, <code>onStart</code>, <code>onStop</code></td></tr>
     <tr><td><code>&lt;CallRoom&gt;</code></td><td>Complete call screen: video, microphone, camera, screen share, speaker, leave</td><td><code>token</code>, <code>serverUrl?</code>, <code>video?</code>, <code>audio?</code>, <code>showScreenShare?</code>, <code>showChat?</code>, <code>onLeave?</code>, <code>onError?</code>, <code>style?</code></td></tr>
   </tbody>
 </table>
@@ -324,6 +325,22 @@
   </tbody>
 </table>
 </div>
+<h4><code>&lt;RecordButton&gt;</code></h4>
+<p>A Record / Stop button for a call screen. It works through your own backend: see <a href="/calling/#record-button">A Record button in your app</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Prop</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>room</code></td><td>required</td><td>Room name, as used for the call tokens</td></tr>
+    <tr><td><code>recordingEndpoint</code></td><td>required</td><td>Your own backend's address. The button POSTs <code>{ action: 'start', room, type }</code> or <code>{ action: 'stop', id }</code> as JSON and expects <code>{ recording }</code></td></tr>
+    <tr><td><code>recordingHeaders</code></td><td></td><td>Extra headers for <code>recordingEndpoint</code></td></tr>
+    <tr><td><code>type</code></td><td><code>'video'</code></td><td><code>'audio'</code> records sound only</td></tr>
+    <tr><td><code>initialRecording</code></td><td></td><td>A recording already running in this room, for example after a page reload</td></tr>
+    <tr><td><code>onStart</code>, <code>onStop</code></td><td></td><td><code>(recording) =&gt; void</code></td></tr>
+    <tr><td><code>label</code>, <code>stopLabel</code></td><td><code>'Record'</code>, <code>'Stop recording'</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
 <h4><code>&lt;CallRoom&gt;</code></h4>
 <p>A complete call screen: participant video, microphone, camera, screen share, speaker on/off and leave. The "Speaker" button turns the other people's sound off and on for this user only; it is always shown. It does not need the provider.</p>
 <div class="table-wrap">
@@ -360,6 +377,7 @@
     <tr><td><code>useFileUrl(uri, opts?)</code></td><td><code>{ url, loading, error, refresh }</code></td><td>An address the browser can open for an uploaded file</td></tr>
     <tr><td><code>useConnectionState()</code></td><td><code>'disconnected' | 'connecting' | 'connected' | 'reconnecting'</code></td><td>State of live updates</td></tr>
     <tr><td><code>useCallToken(opts?)</code></td><td><code>{ token, loading, error, generateToken }</code></td><td>Call token from your backend</td></tr>
+    <tr><td><code>useCallRecording(opts)</code></td><td><code>{ recording, isRecording, loading, error, start, stop }</code></td><td>Record a call through your backend</td></tr>
     <tr><td><code>useCallParticipants(room, opts?)</code></td><td><code>{ participants, loading, error, refetch, removeParticipant }</code></td><td>Who is in a call room. Needs a call key client: server-rendered or internal tools only</td></tr>
   </tbody>
 </table>
@@ -447,6 +465,8 @@
 <p>An address the browser can open for an uploaded file (<code>/user_uploads/...</code>). Option <code>enabled</code> (default <code>true</code>; <code>false</code> fetches only on <code>refresh()</code>). Returns <code>{ url, loading, error, refresh }</code>; <code>url</code> is <code>null</code> until fetched, <code>refresh()</code> returns a fresh address. A fetched address is reused for 45 seconds.</p>
 <h4><code>useCallToken(options?)</code></h4>
 <p>Options: <code>tokenEndpoint</code> (your own backend; the hook POSTs <code>{ room, identity, name, ttl }</code> as JSON and expects <code>{ token }</code>), <code>headers</code>, <code>credentials</code> (default <code>'same-origin'</code>). Returns <code>{ token, loading, error, generateToken }</code>; <code>generateToken({ room, identity, name?, ttl? })</code> returns the token. In a user's app always give <code>tokenEndpoint</code>; without it the token is made with the provider's key.</p>
+<h4><code>useCallRecording(options)</code></h4>
+<p>For your own Record button. Options: <code>room</code>, <code>recordingEndpoint</code> (your own backend; the hook POSTs <code>{ action: 'start', room, type }</code> or <code>{ action: 'stop', id }</code> as JSON and expects <code>{ recording }</code>), <code>headers</code>, <code>credentials</code> (default <code>'same-origin'</code>), <code>initialRecording</code>. Returns <code>{ recording, isRecording, loading, error, start(type?), stop() }</code>. <code>error</code> holds the message your backend sent.</p>
 <h4><code>useCallParticipants(room, options?)</code></h4>
 <p>Who is in a call room. It needs a client made with your call key, so it is for server-rendered or internal tools; in a user's app ask your own backend. Option <code>pollMs</code> (default <code>5000</code>, <code>0</code> = once). Returns <code>{ participants, loading, error, refetch, removeParticipant(identity) }</code>.</p>
 

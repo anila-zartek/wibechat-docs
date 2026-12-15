@@ -777,7 +777,7 @@ Backend details
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
-- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 
 App details
@@ -787,6 +787,7 @@ App details
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
 - The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
 - Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
+- Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint="/calls/recording" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key.
 
 When you are done
 - List every file you created or changed.
@@ -806,7 +807,7 @@ When you are done
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
-- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 ```
 
@@ -820,7 +821,7 @@ When you are done
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
-- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 ```
 
@@ -833,7 +834,7 @@ When you are done
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
-- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 ```
 
@@ -845,7 +846,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
-- Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
 ```
 
@@ -857,7 +858,7 @@ When you are done
 - Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
-- Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
 ```
 
@@ -870,7 +871,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
-- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
@@ -883,7 +884,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
-- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
@@ -896,7 +897,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
-- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
@@ -909,7 +910,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
-- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
@@ -922,7 +923,7 @@ When you are done
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
-- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key; the app asks my backend, for logged-in users allowed to record. Show people a clear notice that the call is being recorded.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
@@ -937,6 +938,7 @@ When you are done
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
 - The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
 - Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
+- Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint="/calls/recording" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key.
 ```
 
 #### App: Web app built with Vue, Angular, Svelte or plain JavaScript
@@ -945,6 +947,7 @@ When you are done
 - Chat: install @wibechat/core (1.5.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
 - Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
 - Never put a key in the front-end code or its build variables.
 ```
 
@@ -955,6 +958,7 @@ When you are done
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
 - Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.
+- Recording (only when I ask for it, needs wibechat_flutter ^0.4.0): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show "This call is being recorded" while it runs.
 ```
 
 ## Give your AI the docs
@@ -2559,6 +2563,65 @@ Things to know:
 - **Tell people they are recorded.** Many countries require consent before a call is recorded. Show a clear notice in your app.
 - **Switching recording off** in the dashboard stops new recordings only. Older recordings can still be listed, downloaded and deleted.
 
+### A Record button in your app
+
+The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and the ready-made Record button in your app that calls it.
+
+**1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Check here that the logged-in user is allowed to record this room.
+
+```python
+# POST /calls/recording (Django REST Framework shown)
+def call_recording(request):
+    data = request.data
+    if data.get("action") == "stop":
+        recording = client.stop_recording(data["id"])
+    else:
+        recording = client.start_recording(data["room"], recording_type=data.get("type", "video"))
+    return Response({"recording": recording})
+```
+
+`Node.js`:
+
+```javascript
+app.post('/calls/recording', async (req, res) => {
+  const { action, room, type, id } = req.body;
+  const recording = action === 'stop'
+    ? await client.calls.stopRecording(id)
+    : await client.calls.startRecording(room, type);
+  res.json({ recording });
+});
+```
+
+**2. The button in your app.** Put it on the call screen. It starts and stops the recording, shows "This call is being recorded" while it runs, and shows the reason if your backend refuses.
+
+`React`:
+
+```
+import { RecordButton } from '@wibechat/react';   // 2.3.0 or later
+
+<RecordButton
+  room={room}
+  recordingEndpoint="/calls/recording"
+  onStop={(recording) => console.log('saved as', recording.id)}
+/>
+```
+
+`Flutter`:
+
+```
+final recorder = WibeChatCallRecorder(   // wibechat_flutter 0.4.0 or later
+  Uri.parse('https://your-backend.example.com/calls/recording'),
+  headers: () async => {'Authorization': 'Bearer $loginToken'},
+);
+recorder.addListener(() => setState(() {}));   // rebuild your Record button
+
+await recorder.start('standup-room');   // audioOnly: true for sound only
+// recorder.isRecording is true: show "This call is being recorded"
+await recorder.stop();
+```
+
+For your own design in React use the `useCallRecording` hook, which gives `{ recording, isRecording, loading, error, start, stop }`. With Vue, Angular or plain JavaScript, call your route with `fetch`. The button shows the notice only to the person who pressed it: tell the other people in the call yourself.
+
 ## Remove someone from a call
 
 Your **backend** can remove a person from a running call, for example when a host removes a guest or a moderator ends a session. It uses the call key, so it is never done from an app.
@@ -4026,6 +4089,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 | `<ConnectionBanner>` | A bar shown while live updates reconnect or the device is offline | `delayMs?` |
 | `<UserList>` | User list with presence indicators | `onUserSelect?`, `hideCurrentUser?`, `title?` |
 | `<CallButton>` | Gets a call token from your backend on click | `room`, `identity`, `tokenEndpoint`, `name?`, `tokenHeaders?`, `ttl?`, `serverUrl?`, `onTokenGenerated?`, `label?` |
+| `<RecordButton>` | Records the call through your backend | `room`, `recordingEndpoint`, `type`, `onStart`, `onStop` |
 | `<CallRoom>` | Complete call screen: video, microphone, camera, screen share, speaker, leave | `token`, `serverUrl?`, `video?`, `audio?`, `showScreenShare?`, `showChat?`, `onLeave?`, `onError?`, `style?` |
 
 Every component also takes `className`.
@@ -4138,6 +4202,20 @@ A button that gets a call token and gives it to `onTokenGenerated`. In a user's 
 | `onTokenGenerated` |  | `(token, serverUrl, room) => void` |
 | `label` | `'Join Call'` |  |
 
+### `<RecordButton>`
+
+A Record / Stop button for a call screen. It works through your own backend: see [A Record button in your app](https://developer.wibechat.com/calling/#record-button).
+
+| Prop | Default | Description |
+|---|---|---|
+| `room` | required | Room name, as used for the call tokens |
+| `recordingEndpoint` | required | Your own backend's address. The button POSTs `{ action: 'start', room, type }` or `{ action: 'stop', id }` as JSON and expects `{ recording }` |
+| `recordingHeaders` |  | Extra headers for `recordingEndpoint` |
+| `type` | `'video'` | `'audio'` records sound only |
+| `initialRecording` |  | A recording already running in this room, for example after a page reload |
+| `onStart`, `onStop` |  | `(recording) => void` |
+| `label`, `stopLabel` | `'Record'`, `'Stop recording'` |  |
+
 ### `<CallRoom>`
 
 A complete call screen: participant video, microphone, camera, screen share, speaker on/off and leave. The "Speaker" button turns the other people's sound off and on for this user only; it is always shown. It does not need the provider.
@@ -4170,6 +4248,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useFileUrl(uri, opts?)` | `{ url, loading, error, refresh }` | An address the browser can open for an uploaded file |
 | `useConnectionState()` | `'disconnected' \| 'connecting' \| 'connected' \| 'reconnecting'` | State of live updates |
 | `useCallToken(opts?)` | `{ token, loading, error, generateToken }` | Call token from your backend |
+| `useCallRecording(opts)` | `{ recording, isRecording, loading, error, start, stop }` | Record a call through your backend |
 | `useCallParticipants(room, opts?)` | `{ participants, loading, error, refetch, removeParticipant }` | Who is in a call room. Needs a call key client: server-rendered or internal tools only |
 
 ### `useChat()` and `useWibeChat()`
@@ -4253,6 +4332,10 @@ An address the browser can open for an uploaded file (`/user_uploads/...`). Opti
 ### `useCallToken(options?)`
 
 Options: `tokenEndpoint` (your own backend; the hook POSTs `{ room, identity, name, ttl }` as JSON and expects `{ token }`), `headers`, `credentials` (default `'same-origin'`). Returns `{ token, loading, error, generateToken }`; `generateToken({ room, identity, name?, ttl? })` returns the token. In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key.
+
+### `useCallRecording(options)`
+
+For your own Record button. Options: `room`, `recordingEndpoint` (your own backend; the hook POSTs `{ action: 'start', room, type }` or `{ action: 'stop', id }` as JSON and expects `{ recording }`), `headers`, `credentials` (default `'same-origin'`), `initialRecording`. Returns `{ recording, isRecording, loading, error, start(type?), stop() }`. `error` holds the message your backend sent.
 
 ### `useCallParticipants(room, options?)`
 
@@ -5031,6 +5114,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `2.2.0` | 14 Dec 2026 | Needs `@wibechat/core` 1.5.0. `useMessages`: a message sent during a load or `refetch()` no longer disappears; `loadMore()` can no longer add a message twice; `sendFile()` shows the file at once (`localFile`) and `retry()` works for files; `edited` / `edit_timestamp`; emoji as characters. `useReadBy`: default interval 10 s (was 5 s) and it slows down by itself; option `interval` (`pollMs` still works); `isRead` is false at once when the message changes. `useTyping`: a typer is forgotten after 10 s (was 15 s). `useChannels`: `isMember`, `joinChannel`, `leaveChannel`; `<ChannelList>` has a "Join" button (`showJoin`). `<ChatWindow>`: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props `<MessageList ownOnRight>` and `<MessageInput voiceMessages>`. `<CallRoom>`: speaker button, `showScreenShare`, `onError`, and `showChat`. **Action needed** only if you used the in-call Chat button: it is now hidden unless you set `showChat`. Types: `Message.type` is `'stream' \| 'private'` and `display_recipient` is a string or a list of people, as the server has always sent them. |
 | `2.1.1` | 11 Dec 2026 | Fix: a photo, file or voice note you send now shows properly as soon as it is delivered, instead of as its link text until the conversation is reloaded. |
 | `2.1.0` | 10 Dec 2026 | `WibeChatProvider userLogin`: chat in the browser as one user, without a key. `ChatWindow` shows 1-to-1 conversations with ticks, typing, reactions, edit and delete, files and voice notes. New hooks: `useConversations`, `useTyping`, `useReadBy`, `useFileUrl`, `useConnectionState`; `useMessages` takes `with`. |
@@ -5052,6 +5136,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |
 | `0.2.1` | 23 Nov 2026 | Documentation only: call keys start with `wb_call_`. |
 | `0.2.0` | 23 Nov 2026 | Video is given as ready widgets, `call.remoteVideo` and `call.localVideo`. Added `call.switchCamera()` and `call.setSpeakerphoneEnabled()`. **Action needed:** `remoteVideoTrack`, `localVideoTrack`, `room` and `VideoTrackRenderer` are removed; use the widgets and methods above. |
