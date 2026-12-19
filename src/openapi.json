@@ -3340,7 +3340,7 @@
                     "reason": "spam",
                     "description": "Sends the same link to everyone",
                     "status": "pending",
-                    "created_at": "2026-12-19T10:15:00+00:00"
+                    "created_at": 1797675300
                   }
                 }
               }
@@ -3429,7 +3429,7 @@
                       "reason": "spam",
                       "description": "Sends the same link to everyone",
                       "status": "pending",
-                      "created_at": "2026-12-19T10:15:00+00:00",
+                      "created_at": 1797675300,
                       "resolved_by_id": null,
                       "resolved_by_name": null
                     }
@@ -3501,7 +3501,7 @@
                     "reason": "spam",
                     "description": "Sends the same link to everyone",
                     "status": "pending",
-                    "created_at": "2026-12-19T10:15:00+00:00",
+                    "created_at": 1797675300,
                     "resolved_by_id": null,
                     "resolved_by_name": null
                   }
@@ -4355,7 +4355,8 @@
             ]
           },
           "created_at": {
-            "type": "string"
+            "type": "integer",
+            "description": "When the report was made, in Unix seconds."
           },
           "resolved_by_id": {
             "type": [

@@ -1022,7 +1022,7 @@ curl -X POST \
     "reason": "spam",
     "description": "Sends the same link to everyone",
     "status": "pending",
-    "created_at": "2026-12-19T10:15:00+00:00"
+    "created_at": 1797675300
   }
 }
 ```
@@ -1058,7 +1058,7 @@ curl -X GET \
       "reason": "spam",
       "description": "Sends the same link to everyone",
       "status": "pending",
-      "created_at": "2026-12-19T10:15:00+00:00",
+      "created_at": 1797675300,
       "resolved_by_id": null,
       "resolved_by_name": null
     }
@@ -1091,7 +1091,7 @@ curl -X GET \
     "reason": "spam",
     "description": "Sends the same link to everyone",
     "status": "pending",
-    "created_at": "2026-12-19T10:15:00+00:00",
+    "created_at": 1797675300,
     "resolved_by_id": null,
     "resolved_by_name": null
   }
