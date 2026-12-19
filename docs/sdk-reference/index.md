@@ -174,6 +174,8 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useChannels()` | `{ channels, loading, error, refetch, joinChannel, leaveChannel }` | Channels with membership, kept up to date |
 | `useMessages(opts)` | `{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }` | Messages of one channel or conversation, with live updates |
 | `useConversations(opts?)` | `{ conversations, totalUnread, loading, error, refetch }` | The signed-in user's inbox |
+| `useContacts(opts?)` | `{ contacts, totalUnread, loading, error, refetch, pin, unpin }` | The chats screen in one request, pinned first (2.4.0+) |
+| `useReplies(messageId, opts?)` | `{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }` | The replies under one message (2.4.0+) |
 | `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
 | `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
 | `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
@@ -219,7 +221,8 @@ A signed-in user can read and post to a public channel without joining, but gets
 | `sendMessage(content, topic?)` | Sends. For a signed-in user the message shows at once as `pending`; on failure it becomes `failed` and the promise rejects. A message sent during a load or `refetch()` is kept |
 | `sendFile(file, filename?)` | Uploads a `File` or `Blob` and sends it. For a signed-in user it shows at once as a `pending` message with `localFile: { name, size, type, previewUrl?, uploading }` (`previewUrl` is a local `blob:` address, for images only; `uploading` is `true` until the upload is done). If the upload or the send fails the message becomes `failed` and the promise rejects |
 | `retry(localId)` | Sends a `failed` message again, text or file. A file whose upload had succeeded is not uploaded again |
-| `editMessage(id, content)`, `deleteMessage(id)` |  |
+| `editMessage(id, content)` |  |
+| `deleteMessage(id, options?)` | Deletes for everyone; with `{ forMe: true }` (2.4.0+) hides it only for this user. Either way it leaves the list |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | `emoji` is a name such as `'thumbs_up'` |
 | `markRead()` | Mark the open conversation or channel read |
 | `refetch()` | Load the newest page again. Messages still `pending` or `failed`, and messages newer than the loaded page, are kept; older pages loaded with `loadMore()` are dropped |
@@ -229,6 +232,24 @@ With an organization key and no `user`, sent messages and files are not shown at
 ### `useConversations(options?)`
 
 The signed-in user's inbox, kept up to date from live updates. Returns `{ conversations, totalUnread, loading, error, refetch }`. Each conversation is `{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }`, newest first. Option `user`: whose conversations, only with an organization key.
+
+### `useContacts(options?)`
+
+2.4.0 or later. The people the signed-in user has 1-to-1 chats with, for a chats screen: one request instead of loading every user. Pinned first, then the newest conversation first, kept up to date from live updates. Returns `{ contacts, totalUnread, loading, error, refetch, pin, unpin }`. Each contact is `{ user_id, email, full_name, avatar_url, unread_count, is_pinned, last_message }`; `last_message` is `{ id, sender_email, text, timestamp }` (`text` as typed, not HTML) or `null`. `pin(email)` / `unpin(email)` change the order and load the list again. Options: `search` (name or email contains it), `user` (only with an organization key).
+
+### `useReplies(messageId, options?)`
+
+2.4.0 or later. The replies under one message. Options: `pageSize` (1 to 200, default 50), `enabled`, `user` (only with an organization key). Replies are not sent as live updates: call `refetch()` when the thread is opened again.
+
+| Returns | Description |
+|---|---|
+| `replies` | Oldest first. Empty in the same render in which `messageId` changes |
+| `replyCount` | All replies of the message, also the ones not loaded |
+| `hasOlder`, `loadOlder()` | Load the page before the oldest loaded reply |
+| `sendReply(content)` | Adds a reply; it joins `replies` when the server has it |
+| `deleteReply(id)` | Its writer, the message's sender or a workspace admin may |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | On a reply |
+| `loading`, `error`, `refetch()` |  |
 
 ### `useTyping(options)`
 
@@ -327,10 +348,18 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
 | `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
 | `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
+| `getContacts(opts?)` | `{ user?, search? }` | `Promise<Contact[]>`. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+ |
+| `pinContact(email, opts?)`, `unpinContact(email, opts?)` | `string, { user? }` | `Promise<void>`. 1.7.0+ |
+| `clearConversation(opts)` | `{ with, user? }` | `Promise<number>`: how many messages were hidden, for this user only. 1.7.0+ |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
-| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `deleteMessage(id, opts?)` | `number, { user?, forMe? }` | `Promise<void>`. For everyone; `forMe: true` hides it only for this user (1.7.0+) |
+| `deleteMessages(ids, opts?)` | `number[], { user? }` | `Promise<void>`. 1 to 100, for everyone. 1.7.0+ |
 | `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `getReplies(id, opts?)` | `number, { user?, after_id?, before_id?, limit? }` | `Promise<ReplyPage>` (`{ replies, reply_count, found_oldest, found_newest }`). 1.7.0+ |
+| `addReply(id, content, opts?)` | `number, string, { user? }` | `Promise<{ reply, reply_count }>`. 1.7.0+ |
+| `deleteReply(replyId, opts?)` | `number, { user? }` | `Promise<void>`. 1.7.0+ |
+| `addReplyReaction(replyId, emoji, opts?)`, `removeReplyReaction(replyId, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. 1.7.0+ |
 | `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
 | `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
@@ -343,6 +372,9 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
+| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -516,10 +548,18 @@ chat = WibechatChat(
 | `send_direct_message()` | to, content, user? | dict with `id`. `to`: an email, or several comma-separated for a group |
 | `get_messages()` | anchor?, num_before?, num_after?, stream?, topic?, user?, with_users? | `list[Message]`. `with_users`: the conversation between `user` and this email (or a list, for a group) |
 | `get_conversations()` | user? | list of dict: `with`, `last_message`, `unread_count`, newest first |
+| `get_contacts()` | user, search? | list of dict: the chats screen in one call, pinned first (0.17.0+) |
+| `pin_contact()`, `unpin_contact()` | email, user | None (0.17.0+) |
+| `clear_conversation()` | user, with_user | int: how many messages were hidden, for this user only (0.17.0+) |
 | `edit_message()` | message_id, content?, topic?, user? | dict with `id` |
-| `delete_message()` | message_id, user? | None |
+| `delete_message()` | message_id, user?, for_me? | None. For everyone; `for_me=True` (needs `user`, 0.17.0+) hides it only for that user |
+| `delete_messages()` | message_ids, user? | None. 1 to 100, for everyone (0.17.0+) |
 | `add_reaction()` | message_id, emoji, user? | None. `emoji` is a name such as `"thumbs_up"` |
 | `remove_reaction()` | message_id, emoji, user? | None |
+| `get_replies()` | message_id, user?, after_id?, before_id?, limit? | dict: `replies`, `reply_count`, `found_oldest`, `found_newest` (0.17.0+) |
+| `add_reply()` | message_id, content, user? | dict: `reply`, `reply_count` (0.17.0+) |
+| `delete_reply()` | reply_id, user? | None (0.17.0+) |
+| `add_reply_reaction()`, `remove_reply_reaction()` | reply_id, emoji, user? | None (0.17.0+) |
 | `mark_read()` | user, message_ids? or with_users? or channel? | None |
 | `get_read_by()` | message_id, user | list of dict: `user_id`, `email`, `full_name` |
 | `set_typing()` | user, to? or channel?, topic?, op? | None. `op`: `"start"` (default) or `"stop"` |
@@ -535,6 +575,9 @@ chat = WibechatChat(
 | `get_user_login()` | email, password? | dict: `email`, `api_key`, `server_url`. Give `email` and `api_key` to the user's app. `password` only for users not made with `create_user()` |
 | `as_user()` | email, password? | A `WibechatChat` that acts as this user |
 | `deactivate_user()` | email | None |
+| `report_user()` | email, user, reason, description? | dict: the new report (0.17.0+) |
+| `get_reports()`, `get_report()` | status?, reported? / report_id | list of dict / dict (0.17.0+) |
+| `update_report()` | report_id, status | dict: `id`, `status`, `resolved_by_id` (0.17.0+) |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
 | `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
@@ -676,10 +719,18 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
 | `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
 | `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
+| `getContacts(opts?)` | `{ user?, search? }` | `Promise<Contact[]>`. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+ |
+| `pinContact(email, opts?)`, `unpinContact(email, opts?)` | `string, { user? }` | `Promise<void>`. 1.7.0+ |
+| `clearConversation(opts)` | `{ with, user? }` | `Promise<number>`: how many messages were hidden, for this user only. 1.7.0+ |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
-| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `deleteMessage(id, opts?)` | `number, { user?, forMe? }` | `Promise<void>`. For everyone; `forMe: true` hides it only for this user (1.7.0+) |
+| `deleteMessages(ids, opts?)` | `number[], { user? }` | `Promise<void>`. 1 to 100, for everyone. 1.7.0+ |
 | `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `getReplies(id, opts?)` | `number, { user?, after_id?, before_id?, limit? }` | `Promise<ReplyPage>` (`{ replies, reply_count, found_oldest, found_newest }`). 1.7.0+ |
+| `addReply(id, content, opts?)` | `number, string, { user? }` | `Promise<{ reply, reply_count }>`. 1.7.0+ |
+| `deleteReply(replyId, opts?)` | `number, { user? }` | `Promise<void>`. 1.7.0+ |
+| `addReplyReaction(replyId, emoji, opts?)`, `removeReplyReaction(replyId, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. 1.7.0+ |
 | `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
 | `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
@@ -692,6 +743,9 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
+| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -847,9 +901,14 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 |---|---|
 | `WibeChatChat({email, apiKey, baseUrl})` | Signs in as the chat user this login belongs to |
 | `getConversations()` | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getContacts({search})` | The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (`ChatContact`). 0.5.0+ |
+| `pinContact(email)`, `unpinContact(email)` | Pins a person to the top of the chats screen, or unpins them. 0.5.0+ |
 | `getMessages({withUser, channel, topic, anchor, numBefore, numAfter})` | Messages of a conversation or a channel |
 | `sendDirectMessage({to, content})`, `sendChannelMessage({channel, content, topic})` | Sends a message; returns its id |
-| `editMessage(id, {content, topic})`, `deleteMessage(id)` | Changes or removes the user's own message |
+| `editMessage(id, {content, topic})`, `deleteMessage(id, {forMe})` | Changes or removes the user's own message; `forMe: true` (0.5.0+) hides it only for this user |
+| `deleteMessages(ids)`, `clearConversation(email)` | Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+ |
+| `getReplies(id, {afterId, beforeId, limit})`, `addReply(id, content)`, `deleteReply(replyId)`, `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Reply threads under a message (`ChatReplies`, `ChatReply`). 0.5.0+ |
+| `reportUser(email, reason, {description})` | Reports a person to your organization (`ChatReportReason`); returns a `ChatReport`. 0.5.0+ |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
 | `markRead({messageIds \| withUser \| channel})` | Marks messages read |
 | `getReadBy(id)` | Who has read a message (read ticks) |
@@ -923,6 +982,16 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/chat/messages/{id}/read-by/` | Who has read a message |
 | POST | `/api/gateway/chat/typing/` | Show typing |
 | POST | `/api/gateway/chat/files/` | Upload a file |
+| GET | `/api/gateway/chat/contacts/` | A user's contacts for the chats screen (pinned first) |
+| POST | `/api/gateway/chat/contacts/{email}/pin/` | Pin a contact (DELETE to unpin) |
+| POST | `/api/gateway/chat/conversations/clear/` | Clear a 1-to-1 chat for one user |
+| POST | `/api/gateway/chat/messages/delete/` | Delete several messages |
+| GET | `/api/gateway/chat/messages/{id}/replies/` | List the replies to a message (POST to reply) |
+| DELETE | `/api/gateway/chat/replies/{id}/` | Delete a reply |
+| POST | `/api/gateway/chat/replies/{id}/reactions/` | React to a reply (DELETE to remove) |
+| POST | `/api/gateway/chat/users/{email}/report/` | Report a user |
+| GET | `/api/gateway/chat/reports/` | List reports (organization key only) |
+| PATCH | `/api/gateway/chat/reports/{id}/` | Update a report's status (organization key only) |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |
 | POST | `/api/gateway/calls/rooms/` | Create a call room |

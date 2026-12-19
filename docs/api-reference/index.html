@@ -578,6 +578,176 @@
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-contacts-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/</span>
+    <span class="endpoint-desc">List a user's contacts (chats screen)</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The people a chat user has 1-to-1 chats with, in one call: pinned people first, then the newest conversation first, each with their unread count and the last message. Use it for the chats screen of your app instead of loading every user or looking people up by email one by one. Group conversations and channels are not in it: use <a href="#ep-chat-conversations-get">List a user's conversations</a> and <a href="#ep-chat-channels-get">List channels</a> for those. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>). Not needed with a user sign-in.</td></tr>
+        <tr><td><code>search</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only people whose name or email contains this text (up to 100 characters)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"contacts"</span>: [
+    {
+      <span class="prop">"user_id"</span>: <span class="num">12</span>,
+      <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"unread_count"</span>: <span class="num">2</span>,
+      <span class="prop">"is_pinned"</span>: <span class="kw">true</span>,
+      <span class="prop">"last_message"</span>: { <span class="prop">"id"</span>: <span class="num">12350</span>, <span class="prop">"sender_email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"text"</span>: <span class="str">"See you at 5"</span>, <span class="prop">"timestamp"</span>: <span class="num">1765380000</span> }
+    },
+    {
+      <span class="prop">"user_id"</span>: <span class="num">14</span>,
+      <span class="prop">"email"</span>: <span class="str">"carol@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Carol"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"unread_count"</span>: <span class="num">0</span>,
+      <span class="prop">"is_pinned"</span>: <span class="kw">false</span>,
+      <span class="prop">"last_message"</span>: <span class="kw">null</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    <p><code>last_message.text</code> is the message as it was typed (not HTML), for a one-line preview. <code>timestamp</code> is in seconds since 1970 (UTC). <code>last_message</code> is <code>null</code> when there is no message to show.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-contact-pin-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/{email}/pin/</span>
+    <span class="endpoint-desc">Pin a contact</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Pin a person to the top of a chat user's contacts. <code>{email}</code> is the person to pin. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-contact-pin-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/{email}/pin/</span>
+    <span class="endpoint-desc">Unpin a contact</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Unpin a person. <code>user</code> is a query parameter. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-conversations-clear-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/conversations/clear/</span>
+    <span class="endpoint-desc">Clear a 1-to-1 chat</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Hide every message of a 1-to-1 chat <strong>for this user only</strong>, for a "Clear chat" button. The other person still sees all of them. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+        <tr><td><code>with</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the other person in the 1-to-1 chat</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"with"</span>: <span class="str">"bob@example.com"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","with":"bob@example.com"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"cleared"</span>: <span class="num">42</span> }</code></pre>
+    </div>
+    <p><code>cleared</code> is how many messages were hidden.</p>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-message-patch">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method patch">PATCH</span>
@@ -630,12 +800,13 @@
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <p>Delete a message for everyone. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. With <code>for_me=true</code> the message is instead hidden only for that user ("Delete for me"), and the others still see it. To delete several at once, use <a href="#ep-chat-messages-delete-post">Delete several messages</a>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>for_me</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> hides the message only for <code>user</code> (needed with the organization key). Default: <code>false</code>, delete for everyone</td></tr>
       </tbody>
     </table>
     </div>
@@ -643,7 +814,54 @@
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
+
+<span class="cm"># Delete for me: hidden only for Alice</span>
+curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com&amp;for_me=true"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-messages-delete-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/delete/</span>
+    <span class="endpoint-desc">Delete several messages</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Delete up to 100 messages at once <strong>for everyone</strong>, for example after the user selects several messages. The same rules as <a href="#ep-chat-message-delete">Delete a message</a> apply to each one. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>message_ids</code></td><td><code>integer[]</code></td><td><span class="badge-required">Required</span></td><td>The IDs of the messages to delete: 1 to 100</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"message_ids"</span>: [<span class="num">12350</span>, <span class="num">12351</span>, <span class="num">12352</span>]
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","message_ids":[12350,12351,12352]}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -686,6 +904,222 @@
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","emoji":"thumbs_up"}'</span> \
   https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-replies-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/replies/</span>
+    <span class="endpoint-desc">List the replies to a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The reply thread under a message, oldest first. With neither <code>after_id</code> nor <code>before_id</code> you get the newest page. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>after_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Only replies after this reply ID (newer ones)</td></tr>
+        <tr><td><code>before_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Only replies before this reply ID (older ones, for scrolling up)</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How many replies: 1 to 200 (default: 50)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?user=alice@example.com&amp;limit=50"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+  <span class="prop">"reply_count"</span>: <span class="num">1</span>,
+  <span class="prop">"replies"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">501</span>,
+      <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+      <span class="prop">"sender_id"</span>: <span class="num">12</span>,
+      <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>,
+      <span class="prop">"rendered_content"</span>: <span class="str">"&lt;p&gt;Agreed, 5 works&lt;/p&gt;"</span>,
+      <span class="prop">"timestamp"</span>: <span class="num">1765380300</span>,
+      <span class="prop">"reactions"</span>: []
+    }
+  ],
+  <span class="prop">"found_oldest"</span>: <span class="kw">true</span>,
+  <span class="prop">"found_newest"</span>: <span class="kw">true</span>
+}</code></pre>
+    </div>
+    <p><code>found_oldest</code> / <code>found_newest</code> say whether there are no more replies in that direction. <code>content</code> is the reply as typed; <code>rendered_content</code> is HTML with emoji as real characters. <code>timestamp</code> is in seconds since 1970 (UTC).</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-replies-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/replies/</span>
+    <span class="endpoint-desc">Reply to a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Add a reply to the thread under a message. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>content</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The reply (Markdown), up to 10,000 characters</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"bob@example.com"</span>,
+  <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"bob@example.com","content":"Agreed, 5 works"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"reply"</span>: {
+    <span class="prop">"id"</span>: <span class="num">501</span>,
+    <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+    <span class="prop">"sender_id"</span>: <span class="num">12</span>,
+    <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>,
+    <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+    <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>,
+    <span class="prop">"rendered_content"</span>: <span class="str">"&lt;p&gt;Agreed, 5 works&lt;/p&gt;"</span>,
+    <span class="prop">"timestamp"</span>: <span class="num">1765380300</span>,
+    <span class="prop">"reactions"</span>: []
+  },
+  <span class="prop">"reply_count"</span>: <span class="num">1</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/</span>
+    <span class="endpoint-desc">Delete a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Delete a reply. The person who wrote it, the sender of the message it replies to, or a workspace admin may delete it. <code>{id}</code> is the reply's <code>id</code>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/?user=bob@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-reactions-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/reactions/</span>
+    <span class="endpoint-desc">React to a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Add an emoji reaction to a reply. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>emoji</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Emoji name, for example <code>heart</code> or <code>thumbs_up</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"emoji"</span>: <span class="str">"heart"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","emoji":"heart"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-reactions-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/reactions/</span>
+    <span class="endpoint-desc">Remove a reaction from a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Remove an emoji reaction from a reply. <code>emoji</code> and <code>user</code> are query parameters. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>emoji</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The emoji name to remove</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?user=alice@example.com&amp;emoji=heart"</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -946,6 +1380,188 @@
   https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/</code></pre>
     </div>
     <p>Returns <code>204 No Content</code>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-user-report-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/report/</span>
+    <span class="endpoint-desc">Report a user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A chat user reports another user, for a "Report" button in your app. <code>{email}</code> is the person being reported. Your organization reviews reports with <a href="#ep-chat-reports-get">List reports</a>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+        <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>One of <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code>, <code>other</code></td></tr>
+        <tr><td><code>description</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>What happened, in the user's words (up to 2,000 characters)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+  <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: {
+    <span class="prop">"id"</span>: <span class="num">7</span>,
+    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reports-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/</span>
+    <span class="endpoint-desc">List reports</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The reports your users have made, for your own moderation screen. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports with this status: <code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
+        <tr><td><code>reported</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports about the chat user with this email</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"reports"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">7</span>,
+      <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
+      <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
+      <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+      <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+      <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+      <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+      <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
+      <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
+      <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-report-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
+    <span class="endpoint-desc">Get a report</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>One report, with the same fields as in the list. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: {
+    <span class="prop">"id"</span>: <span class="num">7</span>,
+    <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
+    <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
+    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+    <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
+    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
+    <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
+    <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-report-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
+    <span class="endpoint-desc">Update a report's status</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Record what you decided about a report. What happens to the reported user (a warning, or <a href="#ep-chat-users-delete">deactivating</a> them) is up to you. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"status"</span>: <span class="str">"resolved"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"status":"resolved"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: { <span class="prop">"id"</span>: <span class="num">7</span>, <span class="prop">"status"</span>: <span class="str">"resolved"</span>, <span class="prop">"resolved_by_id"</span>: <span class="num">3</span> }
+}</code></pre>
+    </div>
     </div>
   </div>
 </div>
@@ -1593,6 +2209,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
     <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-reports-get">List reports</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "A user sign-in can only act as that user."}</code></td><td>A user sign-in sent <code>user</code> with someone else's email.</td><td>Leave out <code>user</code> in the app: it is filled in from the sign-in.</td></tr>
+    <tr><td><code>400</code></td><td><code>{"non_field_errors": ["for_me needs a user."]}</code></td><td>Delete for me was called with the organization key and no <code>user</code>.</td><td>Send <code>user</code>: the message is hidden for that user.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>
     <tr><td><code>404</code></td><td><code>{"error": "No channel named engineering."}</code></td><td>The channel does not exist.</td><td>Check the name, or create the channel first.</td></tr>
     <tr><td><code>404</code></td><td><code>{"error": "No chat user with the email bob@example.com."}</code></td><td>That email is not a chat user of your organization.</td><td>Create the user first with <a href="#ep-chat-users-post">Create a chat user</a>.</td></tr>

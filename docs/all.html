@@ -968,10 +968,11 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "django": {
    "name": "Django with Django REST Framework",
    "lines": [
-    "Install the Python SDK: pip install \"wibechat>=0.15.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.",
+    "Install the Python SDK: pip install \"wibechat>=0.17.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.",
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
+    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
     "Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is \"completed\", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -981,11 +982,12 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "fastapi": {
    "name": "FastAPI",
    "lines": [
-    "Install the Python SDK: pip install \"wibechat>=0.15.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.",
+    "Install the Python SDK: pip install \"wibechat>=0.17.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.",
     "The SDK is synchronous: call it through run_in_threadpool in async routes.",
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
+    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
     "Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is \"completed\", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -995,10 +997,11 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "flask": {
    "name": "Flask",
    "lines": [
-    "Install the Python SDK: pip install \"wibechat>=0.15.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.",
+    "Install the Python SDK: pip install \"wibechat>=0.17.0\". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.",
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
+    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
     "Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is \"completed\", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1008,10 +1011,11 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "node": {
    "name": "Node.js (Express, or Next.js route handlers if my app is Next.js)",
    "lines": [
-    "Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.",
+    "Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.",
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
+    "Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: \"wss://call.wibechat.com\" }."
@@ -1020,10 +1024,11 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "nestjs": {
    "name": "NestJS",
    "lines": [
-    "Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.",
+    "Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.",
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
+    "Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: \"wss://call.wibechat.com\" }."
@@ -1037,6 +1042,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
@@ -1050,6 +1056,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
@@ -1063,6 +1070,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
@@ -1076,6 +1084,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
@@ -1089,6 +1098,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
@@ -1099,10 +1109,11 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "react": {
    "name": "React / Next.js web app",
    "lines": [
-    "Install @wibechat/react (2.2.0 or later) and @wibechat/core (1.5.0 or later) and import \"@wibechat/react/styles.css\".",
+    "Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import \"@wibechat/react/styles.css\".",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.",
     "Ready-made screen: <ChatWindow height=\"100vh\" />. It already has 1-to-1 conversations with unread counts, \"New chat\", channels with a \"Join\" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a \"Reconnecting...\" bar. Use it unless I ask for my own design.",
     "My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.",
+    "Chats screen, pins, replies, reports: useContacts({ search }) gives contacts (pinned first, with unread_count and last_message) and pin(email) / unpin(email), and stays up to date from live updates; use it instead of useUsers for the chats screen. useReplies(messageId) gives replies, replyCount, loadOlder, sendReply, deleteReply, addReaction and removeReaction. useMessages().deleteMessage(id, { forMe: true }) deletes for me. For the rest use the client of useWibeChat(): client.chat.deleteMessages(ids), client.chat.clearConversation({ with }), client.chat.reportUser(email, { reason, description }).",
     "The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.",
     "Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.",
     "Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint=\"/calls/recording\" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key."
@@ -1111,7 +1122,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "web": {
    "name": "Web app built with Vue, Angular, Svelte or plain JavaScript",
    "lines": [
-    "Chat: install @wibechat/core (1.5.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
+    "Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
+    "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).",
     "Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.",
     "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
     "Recording (only when I ask for it): add a Record button that POSTs {\"action\": \"start\", \"room\": ...} and later {\"action\": \"stop\", \"id\": ...} to my backend's POST /calls/recording, and show \"This call is being recorded\" while it runs.",
@@ -1121,8 +1133,9 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "flutter": {
    "name": "Flutter app for Android and iOS",
    "lines": [
-    "Add wibechat_flutter ^0.3.0.",
+    "Add wibechat_flutter ^0.5.0.",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.",
+    "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).",
     "Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).",
     "Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.",
     "Recording (only when I ask for it, needs wibechat_flutter ^0.4.0): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show \"This call is being recorded\" while it runs."
@@ -1140,7 +1153,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)",
   "- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)",
   "Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.",
-  "Minimum versions: @wibechat/react 2.2.0, @wibechat/core 1.5.0, wibechat (Python) 0.15.0, wibechat_flutter 0.3.0.",
+  "Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.5.0.",
   "",
   "Keys",
   "- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).",
@@ -1152,13 +1165,16 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "2. When someone signs up, create them once as a WibeChat chat user.",
   "3. Chat login: the app asks my backend for the logged-in user's own chat login (GET /chat/login) and signs in to WibeChat with it. Every chat action below is then done as that user, straight from the app. My chat key stays on the backend.",
   "4. Chat screens:",
-  "   - A conversation list (inbox): 1-to-1 conversations with the last message, time and unread count, newest first. A way to start a conversation by picking a user.",
+  "   - A chats screen (inbox) built from the contacts list: GET chat/contacts/ returns, in ONE request, everyone the user has a 1-to-1 chat with, pinned people first, then the newest conversation first, each with the last message (text as typed and time) and the unread count. Do not build it by loading every user (chat/users/) and do not look users up by email one by one. Show group conversations from the conversations list and channels from the channel list. A search box filters contacts (search=...).",
+  "   - Pin and unpin a person (pinned people stay at the top), Clear chat (hides that 1-to-1 chat only for me) and Report (see Moderation) on each contact. A way to start a conversation by picking a user: load the user list only for that picker, once.",
   "   - Group chat: a group of a few people is a direct conversation with several emails (to / with = all the other emails). Everyone in it gets the messages live, with unread counts. Use this for \"New group\".",
   "   - Channels (named rooms): only a member of a channel gets its messages live. Show the channels with whether the user is a member, and a Join button for public channels (or add users from my backend). Do not expect live messages from a channel the user has not joined.",
   "   - A conversation screen: messages oldest to newest, loading older ones on scroll up, my messages on the right, opened at the newest message.",
   "   - Send text and emoji. Attach photos, videos and files. Record and send voice messages (record audio in the app, upload it, send the link).",
   "   - Sent and read ticks on my messages, \"typing...\" from the other person, online / offline status of each user.",
-  "   - Edit and delete my own messages (show \"edited\" on an edited message). Emoji reactions.",
+  "   - Edit and delete my own messages (show \"edited\" on an edited message). Delete has two choices: \"Delete for everyone\" and \"Delete for me\" (for_me=true, hidden only for me). Select several messages and delete them at once (up to 100). Emoji reactions.",
+  "   - Replies: a \"Reply\" action opens a thread under a message (list, add and delete replies, with their own emoji reactions). Replies are not pushed live: load the thread when it is opened.",
+  "   - Moderation: a Report button on a person, with a reason (harassment, spam, inappropriate_content, impersonation, other) and an optional description. Reviewing reports (list them, open one, set the status to reviewed, resolved or dismissed) happens only on my backend with the chat key, for example on an admin page; the app never reads reports.",
   "5. Calls: \"Voice call\" and \"Video call\" buttons in a 1-to-1 conversation. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {\"token\": \"...\", \"server_url\": \"...\"}.",
   "6. Ringing: WibeChat connects the call; telling the other person \"you have a call\" is my app's job. Keep each call on my backend (caller, callee, room, voice or video, status: ringing, accepted, declined, cancelled, missed, ended) with endpoints to start, accept, decline, cancel and end it, and deliver changes to both apps at once (server-sent events or a WebSocket from my backend).",
   "7. A call screen with mute, camera on/off, speaker, leave and the other person's video; an incoming-call screen with Accept and Decline.",
@@ -1177,6 +1193,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "- Live updates connection: show \"Reconnecting...\" only while it is really down. Reconnect by itself when the app comes back to the screen or the network returns, and reload the open conversation after reconnecting. Never disable the Send or Call buttons because of the banner.",
   "- Ringtone: play a ringing sound for the caller (ringback) and the callee (ringtone) while the call is ringing, and stop it on accept, decline, cancel or timeout. Ring for 30 seconds, then mark the call missed.",
   "- Call notices (\"Call cancelled\", \"Call ended\", \"Call declined\", \"Missed call\"): show each as a short notice for 3 seconds, then remove it. Show each person the notice from their own side (\"You cancelled the call\" for the caller, \"Missed call from Alice\" for the other). Do not send call status as chat messages.",
+  "- Load things once, not on every screen: fetch the chat login once per app session and keep it, create one WibeChat client for the whole app, load the contacts list when the chats screen opens and after reconnecting (in between, update it from live updates), and load the user list only for the new-chat picker. Never reload the session, the login or the full user list on each navigation or render.",
   "- Do not poll WibeChat for new messages; use live updates. The limit is 1,000 requests an hour per user, counted over the last 60 minutes, so a user who passes it can be short of requests for up to an hour.",
   "",
   "Backend details",
@@ -1187,7 +1204,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "",
   "When you are done",
   "- List every file you created or changed.",
-  "- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, and a call that rings, is accepted and is ended.",
+  "- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, the chats screen (unread count, pin, clear chat), delete for me, a reply thread, a report, and a call that rings, is accepted and is ended.",
   "- Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.",
   "- Check that no wb_chat_ or wb_call_ key is in the app code or in git."
  ]
@@ -1899,6 +1916,10 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Edit and delete</td><td><code>editMessage()</code>, <code>deleteMessage()</code>; the others get <code>update_message</code> (with <code>edited: true</code> and <code>edit_timestamp</code>, to show "edited") / <code>delete_message</code></td></tr>
     <tr><td>Emoji reactions</td><td><code>addReaction()</code>, <code>removeReaction()</code>; the <code>reaction</code> event</td></tr>
     <tr><td>Messages arriving live</td><td><code>createUserEvents(login)</code> in the user's app</td></tr>
+    <tr><td>Chats screen with pinned people</td><td><a href="#chat-contacts">Contacts</a>: one call, pinned first, with unread counts and the last message</td></tr>
+    <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
+    <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
+    <tr><td>Report a user</td><td><a href="#chat-reports">Reports</a>; your server reviews them</td></tr>
   </tbody>
 </table>
 </div>
@@ -2124,6 +2145,259 @@ chat.connectionState.addListener(showConnection);
 </div>
 <p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="#api-reference">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (<code>read-by</code>). See <a href="#rate-limits">Rate limits</a>.</p>
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
+
+<h3 class="section-subtitle" id="chat-contacts">Chats Screen: Contacts and Pins</h3>
+<p>For the list of people on your app's chats screen, ask for the user's <strong>contacts</strong>: everyone they have a 1-to-1 chat with, in <strong>one call</strong>, pinned people first and then the newest conversation first, each with the unread count and a one-line preview of the last message. Do not load every user of your organization, and do not look people up by email one by one: both are slow with many users and use up the request limit.</p>
+<ul>
+<li><a href="#ep-chat-contacts-get">List contacts</a>: <code>GET /chat/contacts/</code>, with <code>search</code> to filter by name or email.</li>
+<li><a href="#ep-chat-contact-pin-post">Pin</a> and <a href="#ep-chat-contact-pin-delete">unpin</a> a person: <code>POST</code> / <code>DELETE /chat/contacts/{email}/pin/</code>.</li>
+<li>Load the list when the screen opens and after reconnecting. While it is open, update it from live <code>message</code> and <code>read</code> events instead of asking again.</li>
+<li>Contacts are 1-to-1 chats only. Group conversations are in <a href="#ep-chat-conversations-get">conversations</a> and channels in <a href="#ep-chat-channels-get">channels</a>. To start a chat with someone new, let the user pick a person (from your own app's users, or <a href="#ep-chat-users-get">List users</a> once) and send the first message.</li>
+</ul>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># The chats screen: one call</span>
+curl -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/
+
+<span class="cm"># Pin Bob to the top, and unpin him</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com&amp;search=bo"</span></code></pre>
+</div>
+<p><strong>With the packages:</strong></p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { useContacts } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+
+<span class="kw">const</span> { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ search });
+<span class="cm">// contacts[i]: { email, full_name, avatar_url, unread_count, is_pinned, last_message }</span>
+<span class="cm">// kept up to date from live updates; pin(email) / unpin(email) reorder the list</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> client = createUserClient(login);                  <span class="cm">// login from your backend</span>
+
+<span class="kw">const</span> contacts = <span class="kw">await</span> client.chat.getContacts();         <span class="cm">// or getContacts({ search: 'bo' })</span>
+<span class="kw">await</span> client.chat.pinContact(<span class="str">'bob@example.com'</span>);
+<span class="kw">await</span> client.chat.unpinContact(<span class="str">'bob@example.com'</span>);</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> contacts = <span class="kw">await</span> chat.getContacts();                <span class="cm">// or getContacts(search: 'bo')</span>
+<span class="kw">for</span> (<span class="kw">final</span> c <span class="kw">in</span> contacts) {
+  <span class="kw">print</span>(<span class="str">'${c.fullName} ${c.unreadCount} ${c.lastMessage?.text}'</span>);   <span class="cm">// text as typed, not HTML</span>
+}
+<span class="kw">await</span> chat.pinContact(<span class="str">'bob@example.com'</span>);
+<span class="kw">await</span> chat.unpinContact(<span class="str">'bob@example.com'</span>);</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>contacts = chat.get_contacts(user=<span class="str">"alice@example.com"</span>, search=<span class="str">"bo"</span>)
+chat.pin_contact(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>)
+chat.unpin_contact(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> contacts = <span class="kw">await</span> chat.getContacts({ user: <span class="str">'alice@example.com'</span> });
+<span class="kw">await</span> chat.pinContact(<span class="str">'bob@example.com'</span>, { user: <span class="str">'alice@example.com'</span> });
+<span class="kw">await</span> chat.unpinContact(<span class="str">'bob@example.com'</span>, { user: <span class="str">'alice@example.com'</span> });</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="chat-delete-clear">Delete for Me, Delete Several, Clear Chat</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Button in your app</th><th>Request</th><th>Who stops seeing it</th></tr></thead>
+  <tbody>
+    <tr><td>Delete (for everyone)</td><td><a href="#ep-chat-message-delete"><code>DELETE /chat/messages/{id}/</code></a></td><td>Everyone; the others get a <code>delete_message</code> event</td></tr>
+    <tr><td>Delete for me</td><td><a href="#ep-chat-message-delete"><code>DELETE /chat/messages/{id}/?for_me=true</code></a></td><td>Only this user</td></tr>
+    <tr><td>Delete selected messages</td><td><a href="#ep-chat-messages-delete-post"><code>POST /chat/messages/delete/</code></a> with <code>message_ids</code> (up to 100)</td><td>Everyone</td></tr>
+    <tr><td>Clear chat</td><td><a href="#ep-chat-conversations-clear-post"><code>POST /chat/conversations/clear/</code></a> with <code>with</code></td><td>Only this user: every message of that 1-to-1 chat</td></tr>
+  </tbody>
+</table>
+</div>
+<p>"Delete for me" and "Clear chat" change only what this user sees, so the app removes those messages from its own screen when the request succeeds. The others are not told.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># Delete for me</span>
+curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/messages/12350/?for_me=true"</span>
+
+<span class="cm"># Delete several messages for everyone</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"message_ids":[12350,12351,12352]}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
+
+<span class="cm"># Clear the chat with Bob (only for me)</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"with":"bob@example.com"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/</code></pre>
+</div>
+<p><strong>With the packages:</strong></p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> chat = useMessages({ with: <span class="str">'bob@example.com'</span> });
+<span class="kw">await</span> chat.deleteMessage(id);                    <span class="cm">// for everyone</span>
+<span class="kw">await</span> chat.deleteMessage(id, { forMe: true });   <span class="cm">// hidden only for this user</span>
+
+<span class="kw">const</span> { client } = useWibeChat();                <span class="cm">// acts as the signed-in user</span>
+<span class="kw">await</span> client.chat.deleteMessages([12350, 12351]);
+<span class="kw">await</span> client.chat.clearConversation({ with: <span class="str">'bob@example.com'</span> });</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">await</span> client.chat.deleteMessage(12350, { forMe: true });            <span class="cm">// delete for me</span>
+<span class="kw">await</span> client.chat.deleteMessages([12350, 12351, 12352]);            <span class="cm">// for everyone, up to 100</span>
+<span class="kw">const</span> cleared = <span class="kw">await</span> client.chat.clearConversation({ with: <span class="str">'bob@example.com'</span> });   <span class="cm">// for me only</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">await</span> chat.deleteMessage(id, forMe: true);                 <span class="cm">// delete for me</span>
+<span class="kw">await</span> chat.deleteMessages([id1, id2, id3]);                <span class="cm">// for everyone, up to 100</span>
+<span class="kw">final</span> cleared = <span class="kw">await</span> chat.clearConversation(<span class="str">'bob@example.com'</span>);   <span class="cm">// for me only</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>me = <span class="str">"alice@example.com"</span>
+chat.delete_message(12350, user=me, for_me=True)
+chat.delete_messages([12350, 12351, 12352], user=me)
+cleared = chat.clear_conversation(user=me, with_user=<span class="str">"bob@example.com"</span>)</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="chat-replies">Reply Threads</h3>
+<p>Any message can have a thread of replies under it, with its own reactions. Show a "2 replies" link under the message and open the thread when it is tapped.</p>
+<ul>
+<li><a href="#ep-chat-message-replies-get">List replies</a>: <code>GET /chat/messages/{id}/replies/</code>, oldest first, the newest page when you give no <code>after_id</code> / <code>before_id</code>. Use <code>before_id</code> (the oldest reply you have) to load older ones, and <code>after_id</code> (the newest you have) to catch up.</li>
+<li><a href="#ep-chat-message-replies-post">Reply</a>: <code>POST /chat/messages/{id}/replies/</code> with <code>content</code>. The answer has the new <code>reply</code> and the new <code>reply_count</code>.</li>
+<li><a href="#ep-chat-reply-delete">Delete a reply</a>: <code>DELETE /chat/replies/{id}/</code>. Its writer, the sender of the message, or a workspace admin may.</li>
+<li><a href="#ep-chat-reply-reactions-post">React to a reply</a> and <a href="#ep-chat-reply-reactions-delete">remove the reaction</a>: <code>POST</code> / <code>DELETE /chat/replies/{id}/reactions/</code> with <code>emoji</code>.</li>
+</ul>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># Open the thread under message 12350</span>
+curl -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?limit=50"</span>
+
+<span class="cm"># Reply</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"content":"Agreed, 5 works"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
+
+<span class="cm"># React to reply 501, then remove the reaction</span>
+curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"emoji":"heart"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
+curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?emoji=heart"</span>
+
+<span class="cm"># Delete reply 501</span>
+curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/</code></pre>
+</div>
+<p>Replies do not arrive as live updates: load the thread when it is opened, and again after the user sends a reply or comes back to it.</p>
+<p><strong>With the packages:</strong></p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { useReplies } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+
+<span class="kw">const</span> thread = useReplies(messageId);
+<span class="cm">// thread.replies (oldest first), thread.replyCount, thread.hasOlder, thread.loadOlder()</span>
+<span class="kw">await</span> thread.sendReply(<span class="str">'Agreed, 5 works'</span>);
+<span class="kw">await</span> thread.addReaction(replyId, <span class="str">'heart'</span>);
+<span class="kw">await</span> thread.removeReaction(replyId, <span class="str">'heart'</span>);
+<span class="kw">await</span> thread.deleteReply(replyId);</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> page = <span class="kw">await</span> client.chat.getReplies(12350);          <span class="cm">// { replies, reply_count, found_oldest, found_newest }</span>
+<span class="kw">const</span> older = <span class="kw">await</span> client.chat.getReplies(12350, { before_id: page.replies[0].id });
+<span class="kw">const</span> { reply } = <span class="kw">await</span> client.chat.addReply(12350, <span class="str">'Agreed, 5 works'</span>);
+<span class="kw">await</span> client.chat.addReplyReaction(reply.id, <span class="str">'heart'</span>);
+<span class="kw">await</span> client.chat.removeReplyReaction(reply.id, <span class="str">'heart'</span>);
+<span class="kw">await</span> client.chat.deleteReply(reply.id);</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> page = <span class="kw">await</span> chat.getReplies(messageId);             <span class="cm">// newest page, oldest first</span>
+<span class="kw">if</span> (!page.foundOldest) {
+  <span class="kw">final</span> older = <span class="kw">await</span> chat.getReplies(messageId, beforeId: page.replies.first.id);
+}
+<span class="kw">final</span> reply = <span class="kw">await</span> chat.addReply(messageId, <span class="str">'Agreed, 5 works'</span>);
+<span class="kw">await</span> chat.addReplyReaction(reply.id, <span class="str">'heart'</span>);
+<span class="kw">await</span> chat.removeReplyReaction(reply.id, <span class="str">'heart'</span>);
+<span class="kw">await</span> chat.deleteReply(reply.id);</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>me = <span class="str">"bob@example.com"</span>
+reply = chat.add_reply(12350, <span class="str">"Agreed, 5 works"</span>, user=me)[<span class="str">"reply"</span>]
+page = chat.get_replies(12350, user=me, limit=50)
+chat.add_reply_reaction(reply[<span class="str">"id"</span>], <span class="str">"heart"</span>, user=me)
+chat.remove_reply_reaction(reply[<span class="str">"id"</span>], <span class="str">"heart"</span>, user=me)
+chat.delete_reply(reply[<span class="str">"id"</span>], user=me)</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="chat-reports">Report a User</h3>
+<p>Let your users report someone who harasses them or sends spam, and review the reports on your server.</p>
+<ol>
+<li><strong>In the app:</strong> a "Report" button sends <a href="#ep-chat-user-report-post"><code>POST /chat/users/{email}/report/</code></a> with a <code>reason</code> (<code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>) and an optional <code>description</code>.</li>
+<li><strong>On your server only</strong>, with the chat key: <a href="#ep-chat-reports-get">list reports</a> (filter by <code>status</code> or by the <code>reported</code> person), <a href="#ep-chat-report-get">open one</a>, and <a href="#ep-chat-report-patch">set its status</a> to <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code>. A user sign-in cannot read reports (<code>403</code>), so build the review screen into your own admin tools, never into the app.</li>
+<li>What happens to the reported person is your decision, for example a warning, or <a href="#ep-chat-users-delete">deactivating</a> their chat user.</li>
+</ol>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"reason":"spam","description":"Sends the same link to everyone"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># Reports waiting for a decision</span>
+curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</span>
+
+<span class="cm"># Close one</span>
+curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"status":"resolved"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+</div>
+<p><strong>With the packages:</strong> in the app,</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// React: const { client } = useWibeChat();</span>
+<span class="kw">await</span> client.chat.reportUser(<span class="str">'bob@example.com'</span>, { reason: <span class="str">'spam'</span>, description: <span class="str">'Sends the same link to everyone'</span> });</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">await</span> chat.reportUser(<span class="str">'bob@example.com'</span>, ChatReportReason.spam,
+    description: <span class="str">'Sends the same link to everyone'</span>);</code></pre>
+</div>
+<p>and on your server:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>chat.report_user(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>, reason=<span class="str">"spam"</span>)   <span class="cm"># on behalf of a user</span>
+
+<span class="kw">for</span> report <span class="kw">in</span> chat.get_reports(status=<span class="str">"pending"</span>):          <span class="cm"># or reported="bob@example.com"</span>
+    chat.update_report(report[<span class="str">"id"</span>], status=<span class="str">"resolved"</span>)</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> reports = <span class="kw">await</span> chat.getReports({ status: <span class="str">'pending'</span> });   <span class="cm">// or { reported: 'bob@example.com' }</span>
+<span class="kw">const</span> report = <span class="kw">await</span> chat.getReport(reports[0].id);
+<span class="kw">await</span> chat.updateReport(report.id, <span class="str">'resolved'</span>);                 <span class="cm">// pending | reviewed | resolved | dismissed</span></code></pre>
+</div>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
@@ -4139,6 +4413,176 @@ client.connectRealTime();</code></pre>
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-contacts-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/</span>
+    <span class="endpoint-desc">List a user's contacts (chats screen)</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The people a chat user has 1-to-1 chats with, in one call: pinned people first, then the newest conversation first, each with their unread count and the last message. Use it for the chats screen of your app instead of loading every user or looking people up by email one by one. Group conversations and channels are not in it: use <a href="#ep-chat-conversations-get">List a user's conversations</a> and <a href="#ep-chat-channels-get">List channels</a> for those. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as (one made with <a href="#ep-chat-users-post">Create a chat user</a>). Not needed with a user sign-in.</td></tr>
+        <tr><td><code>search</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only people whose name or email contains this text (up to 100 characters)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"contacts"</span>: [
+    {
+      <span class="prop">"user_id"</span>: <span class="num">12</span>,
+      <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"unread_count"</span>: <span class="num">2</span>,
+      <span class="prop">"is_pinned"</span>: <span class="kw">true</span>,
+      <span class="prop">"last_message"</span>: { <span class="prop">"id"</span>: <span class="num">12350</span>, <span class="prop">"sender_email"</span>: <span class="str">"bob@example.com"</span>, <span class="prop">"text"</span>: <span class="str">"See you at 5"</span>, <span class="prop">"timestamp"</span>: <span class="num">1765380000</span> }
+    },
+    {
+      <span class="prop">"user_id"</span>: <span class="num">14</span>,
+      <span class="prop">"email"</span>: <span class="str">"carol@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Carol"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"unread_count"</span>: <span class="num">0</span>,
+      <span class="prop">"is_pinned"</span>: <span class="kw">false</span>,
+      <span class="prop">"last_message"</span>: <span class="kw">null</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    <p><code>last_message.text</code> is the message as it was typed (not HTML), for a one-line preview. <code>timestamp</code> is in seconds since 1970 (UTC). <code>last_message</code> is <code>null</code> when there is no message to show.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-contact-pin-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/{email}/pin/</span>
+    <span class="endpoint-desc">Pin a contact</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Pin a person to the top of a chat user's contacts. <code>{email}</code> is the person to pin. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-contact-pin-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/contacts/{email}/pin/</span>
+    <span class="endpoint-desc">Unpin a contact</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Unpin a person. <code>user</code> is a query parameter. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/?user=alice@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-conversations-clear-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/conversations/clear/</span>
+    <span class="endpoint-desc">Clear a 1-to-1 chat</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Hide every message of a 1-to-1 chat <strong>for this user only</strong>, for a "Clear chat" button. The other person still sees all of them. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+        <tr><td><code>with</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the other person in the 1-to-1 chat</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"with"</span>: <span class="str">"bob@example.com"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","with":"bob@example.com"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{ <span class="prop">"cleared"</span>: <span class="num">42</span> }</code></pre>
+    </div>
+    <p><code>cleared</code> is how many messages were hidden.</p>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-message-patch">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method patch">PATCH</span>
@@ -4191,12 +4635,13 @@ client.connectRealTime();</code></pre>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <p>Delete a message for everyone. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. With <code>for_me=true</code> the message is instead hidden only for that user ("Delete for me"), and the others still see it. To delete several at once, use <a href="#ep-chat-messages-delete-post">Delete several messages</a>. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>for_me</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> hides the message only for <code>user</code> (needed with the organization key). Default: <code>false</code>, delete for everyone</td></tr>
       </tbody>
     </table>
     </div>
@@ -4204,7 +4649,54 @@ client.connectRealTime();</code></pre>
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
+
+<span class="cm"># Delete for me: hidden only for Alice</span>
+curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com&amp;for_me=true"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-messages-delete-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/delete/</span>
+    <span class="endpoint-desc">Delete several messages</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Delete up to 100 messages at once <strong>for everyone</strong>, for example after the user selects several messages. The same rules as <a href="#ep-chat-message-delete">Delete a message</a> apply to each one. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>message_ids</code></td><td><code>integer[]</code></td><td><span class="badge-required">Required</span></td><td>The IDs of the messages to delete: 1 to 100</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"message_ids"</span>: [<span class="num">12350</span>, <span class="num">12351</span>, <span class="num">12352</span>]
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","message_ids":[12350,12351,12352]}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4247,6 +4739,222 @@ client.connectRealTime();</code></pre>
   -H <span class="str">"Content-Type: application/json"</span> \
   -d <span class="str">'{"user":"alice@example.com","emoji":"thumbs_up"}'</span> \
   https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-replies-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/replies/</span>
+    <span class="endpoint-desc">List the replies to a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The reply thread under a message, oldest first. With neither <code>after_id</code> nor <code>before_id</code> you get the newest page. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>after_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Only replies after this reply ID (newer ones)</td></tr>
+        <tr><td><code>before_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Only replies before this reply ID (older ones, for scrolling up)</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How many replies: 1 to 200 (default: 50)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?user=alice@example.com&amp;limit=50"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+  <span class="prop">"reply_count"</span>: <span class="num">1</span>,
+  <span class="prop">"replies"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">501</span>,
+      <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+      <span class="prop">"sender_id"</span>: <span class="num">12</span>,
+      <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+      <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>,
+      <span class="prop">"rendered_content"</span>: <span class="str">"&lt;p&gt;Agreed, 5 works&lt;/p&gt;"</span>,
+      <span class="prop">"timestamp"</span>: <span class="num">1765380300</span>,
+      <span class="prop">"reactions"</span>: []
+    }
+  ],
+  <span class="prop">"found_oldest"</span>: <span class="kw">true</span>,
+  <span class="prop">"found_newest"</span>: <span class="kw">true</span>
+}</code></pre>
+    </div>
+    <p><code>found_oldest</code> / <code>found_newest</code> say whether there are no more replies in that direction. <code>content</code> is the reply as typed; <code>rendered_content</code> is HTML with emoji as real characters. <code>timestamp</code> is in seconds since 1970 (UTC).</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-message-replies-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/messages/{id}/replies/</span>
+    <span class="endpoint-desc">Reply to a message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Add a reply to the thread under a message. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>content</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The reply (Markdown), up to 10,000 characters</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"bob@example.com"</span>,
+  <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"bob@example.com","content":"Agreed, 5 works"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"reply"</span>: {
+    <span class="prop">"id"</span>: <span class="num">501</span>,
+    <span class="prop">"message_id"</span>: <span class="num">12350</span>,
+    <span class="prop">"sender_id"</span>: <span class="num">12</span>,
+    <span class="prop">"sender_full_name"</span>: <span class="str">"Bob"</span>,
+    <span class="prop">"avatar_url"</span>: <span class="kw">null</span>,
+    <span class="prop">"content"</span>: <span class="str">"Agreed, 5 works"</span>,
+    <span class="prop">"rendered_content"</span>: <span class="str">"&lt;p&gt;Agreed, 5 works&lt;/p&gt;"</span>,
+    <span class="prop">"timestamp"</span>: <span class="num">1765380300</span>,
+    <span class="prop">"reactions"</span>: []
+  },
+  <span class="prop">"reply_count"</span>: <span class="num">1</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/</span>
+    <span class="endpoint-desc">Delete a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Delete a reply. The person who wrote it, the sender of the message it replies to, or a workspace admin may delete it. <code>{id}</code> is the reply's <code>id</code>. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/?user=bob@example.com"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-reactions-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/reactions/</span>
+    <span class="endpoint-desc">React to a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Add an emoji reaction to a reply. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>emoji</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Emoji name, for example <code>heart</code> or <code>thumbs_up</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"emoji"</span>: <span class="str">"heart"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","emoji":"heart"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reply-reactions-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/replies/{id}/reactions/</span>
+    <span class="endpoint-desc">Remove a reaction from a reply</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Remove an emoji reaction from a reply. <code>emoji</code> and <code>user</code> are query parameters. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Act as this chat user. Leave out to act as your organization.</td></tr>
+        <tr><td><code>emoji</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The emoji name to remove</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?user=alice@example.com&amp;emoji=heart"</code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4507,6 +5215,188 @@ client.connectRealTime();</code></pre>
   https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/</code></pre>
     </div>
     <p>Returns <code>204 No Content</code>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-user-report-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/report/</span>
+    <span class="endpoint-desc">Report a user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A chat user reports another user, for a "Report" button in your app. <code>{email}</code> is the person being reported. Your organization reviews reports with <a href="#ep-chat-reports-get">List reports</a>. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
+        <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>One of <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code>, <code>other</code></td></tr>
+        <tr><td><code>description</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>What happened, in the user's words (up to 2,000 characters)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+  <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: {
+    <span class="prop">"id"</span>: <span class="num">7</span>,
+    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-reports-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/</span>
+    <span class="endpoint-desc">List reports</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The reports your users have made, for your own moderation screen. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports with this status: <code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
+        <tr><td><code>reported</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports about the chat user with this email</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"reports"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">7</span>,
+      <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
+      <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
+      <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+      <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+      <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+      <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+      <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
+      <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
+      <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-report-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
+    <span class="endpoint-desc">Get a report</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>One report, with the same fields as in the list. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: {
+    <span class="prop">"id"</span>: <span class="num">7</span>,
+    <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
+    <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
+    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
+    <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
+    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
+    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
+    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
+    <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
+    <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-report-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
+    <span class="endpoint-desc">Update a report's status</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Record what you decided about a report. What happens to the reported user (a warning, or <a href="#ep-chat-users-delete">deactivating</a> them) is up to you. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"status"</span>: <span class="str">"resolved"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"status":"resolved"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"report"</span>: { <span class="prop">"id"</span>: <span class="num">7</span>, <span class="prop">"status"</span>: <span class="str">"resolved"</span>, <span class="prop">"resolved_by_id"</span>: <span class="num">3</span> }
+}</code></pre>
+    </div>
     </div>
   </div>
 </div>
@@ -5154,6 +6044,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
     <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-reports-get">List reports</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "A user sign-in can only act as that user."}</code></td><td>A user sign-in sent <code>user</code> with someone else's email.</td><td>Leave out <code>user</code> in the app: it is filled in from the sign-in.</td></tr>
+    <tr><td><code>400</code></td><td><code>{"non_field_errors": ["for_me needs a user."]}</code></td><td>Delete for me was called with the organization key and no <code>user</code>.</td><td>Send <code>user</code>: the message is hidden for that user.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>
     <tr><td><code>404</code></td><td><code>{"error": "No channel named engineering."}</code></td><td>The channel does not exist.</td><td>Check the name, or create the channel first.</td></tr>
     <tr><td><code>404</code></td><td><code>{"error": "No chat user with the email bob@example.com."}</code></td><td>That email is not a chat user of your organization.</td><td>Create the user first with <a href="#ep-chat-users-post">Create a chat user</a>.</td></tr>
@@ -5423,6 +6316,8 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>useChannels()</code></td><td><code>{ channels, loading, error, refetch, joinChannel, leaveChannel }</code></td><td>Channels with membership, kept up to date</td></tr>
     <tr><td><code>useMessages(opts)</code></td><td><code>{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }</code></td><td>Messages of one channel or conversation, with live updates</td></tr>
     <tr><td><code>useConversations(opts?)</code></td><td><code>{ conversations, totalUnread, loading, error, refetch }</code></td><td>The signed-in user's inbox</td></tr>
+    <tr><td><code>useContacts(opts?)</code></td><td><code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code></td><td>The chats screen in one request, pinned first (2.4.0+)</td></tr>
+    <tr><td><code>useReplies(messageId, opts?)</code></td><td><code>{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }</code></td><td>The replies under one message (2.4.0+)</td></tr>
     <tr><td><code>useTyping(opts)</code></td><td><code>{ typingUsers, notifyTyping, stopTyping }</code></td><td>Typing indicator, both ways</td></tr>
     <tr><td><code>useReadBy(messageId, opts?)</code></td><td><code>{ readBy, isRead, refetch }</code></td><td>Read ticks for a message the user sent</td></tr>
     <tr><td><code>usePresence()</code></td><td><code>{ presences, loading, error, refetch }</code></td><td>User presence (online/idle/offline)</td></tr>
@@ -5475,7 +6370,8 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>sendMessage(content, topic?)</code></td><td>Sends. For a signed-in user the message shows at once as <code>pending</code>; on failure it becomes <code>failed</code> and the promise rejects. A message sent during a load or <code>refetch()</code> is kept</td></tr>
     <tr><td><code>sendFile(file, filename?)</code></td><td>Uploads a <code>File</code> or <code>Blob</code> and sends it. For a signed-in user it shows at once as a <code>pending</code> message with <code>localFile: { name, size, type, previewUrl?, uploading }</code> (<code>previewUrl</code> is a local <code>blob:</code> address, for images only; <code>uploading</code> is <code>true</code> until the upload is done). If the upload or the send fails the message becomes <code>failed</code> and the promise rejects</td></tr>
     <tr><td><code>retry(localId)</code></td><td>Sends a <code>failed</code> message again, text or file. A file whose upload had succeeded is not uploaded again</td></tr>
-    <tr><td><code>editMessage(id, content)</code>, <code>deleteMessage(id)</code></td><td></td></tr>
+    <tr><td><code>editMessage(id, content)</code></td><td></td></tr>
+    <tr><td><code>deleteMessage(id, options?)</code></td><td>Deletes for everyone; with <code>{ forMe: true }</code> (2.4.0+) hides it only for this user. Either way it leaves the list</td></tr>
     <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td><code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>markRead()</code></td><td>Mark the open conversation or channel read</td></tr>
     <tr><td><code>refetch()</code></td><td>Load the newest page again. Messages still <code>pending</code> or <code>failed</code>, and messages newer than the loaded page, are kept; older pages loaded with <code>loadMore()</code> are dropped</td></tr>
@@ -5485,6 +6381,24 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>With an organization key and no <code>user</code>, sent messages and files are not shown at once: they appear when a live update or a load brings them.</p>
 <h4><code>useConversations(options?)</code></h4>
 <p>The signed-in user's inbox, kept up to date from live updates. Returns <code>{ conversations, totalUnread, loading, error, refetch }</code>. Each conversation is <code>{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }</code>, newest first. Option <code>user</code>: whose conversations, only with an organization key.</p>
+<h4><code>useContacts(options?)</code></h4>
+<p>2.4.0 or later. The people the signed-in user has 1-to-1 chats with, for a chats screen: one request instead of loading every user. Pinned first, then the newest conversation first, kept up to date from live updates. Returns <code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code>. Each contact is <code>{ user_id, email, full_name, avatar_url, unread_count, is_pinned, last_message }</code>; <code>last_message</code> is <code>{ id, sender_email, text, timestamp }</code> (<code>text</code> as typed, not HTML) or <code>null</code>. <code>pin(email)</code> / <code>unpin(email)</code> change the order and load the list again. Options: <code>search</code> (name or email contains it), <code>user</code> (only with an organization key).</p>
+<h4><code>useReplies(messageId, options?)</code></h4>
+<p>2.4.0 or later. The replies under one message. Options: <code>pageSize</code> (1 to 200, default 50), <code>enabled</code>, <code>user</code> (only with an organization key). Replies are not sent as live updates: call <code>refetch()</code> when the thread is opened again.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Returns</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>replies</code></td><td>Oldest first. Empty in the same render in which <code>messageId</code> changes</td></tr>
+    <tr><td><code>replyCount</code></td><td>All replies of the message, also the ones not loaded</td></tr>
+    <tr><td><code>hasOlder</code>, <code>loadOlder()</code></td><td>Load the page before the oldest loaded reply</td></tr>
+    <tr><td><code>sendReply(content)</code></td><td>Adds a reply; it joins <code>replies</code> when the server has it</td></tr>
+    <tr><td><code>deleteReply(id)</code></td><td>Its writer, the message's sender or a workspace admin may</td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>On a reply</td></tr>
+    <tr><td><code>loading</code>, <code>error</code>, <code>refetch()</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
 <h4><code>useTyping(options)</code></h4>
 <p>Options: <code>with</code> (the other person's email, or several) or <code>channel</code> (+ <code>topic</code>); <code>user</code> only with an organization key.</p>
 <div class="table-wrap">
@@ -5580,10 +6494,18 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
     <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getContacts(opts?)</code></td><td><code>{ user?, search? }</code></td><td><code>Promise&lt;Contact[]&gt;</code>. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+</td></tr>
+    <tr><td><code>pinContact(email, opts?)</code>, <code>unpinContact(email, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>clearConversation(opts)</code></td><td><code>{ with, user? }</code></td><td><code>Promise&lt;number&gt;</code>: how many messages were hidden, for this user only. 1.7.0+</td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user?, forMe? }</code></td><td><code>Promise&lt;void&gt;</code>. For everyone; <code>forMe: true</code> hides it only for this user (1.7.0+)</td></tr>
+    <tr><td><code>deleteMessages(ids, opts?)</code></td><td><code>number[], { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1 to 100, for everyone. 1.7.0+</td></tr>
     <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReplies(id, opts?)</code></td><td><code>number, { user?, after_id?, before_id?, limit? }</code></td><td><code>Promise&lt;ReplyPage&gt;</code> (<code>{ replies, reply_count, found_oldest, found_newest }</code>). 1.7.0+</td></tr>
+    <tr><td><code>addReply(id, content, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;{ reply, reply_count }&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>deleteReply(replyId, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji, opts?)</code>, <code>removeReplyReaction(replyId, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
     <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="#rate-limits">allowance</a></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
@@ -5596,6 +6518,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
+    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
+    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -5786,10 +6711,18 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>send_direct_message()</code></td><td>to, content, user?</td><td>dict with <code>id</code>. <code>to</code>: an email, or several comma-separated for a group</td></tr>
     <tr><td><code>get_messages()</code></td><td>anchor?, num_before?, num_after?, stream?, topic?, user?, with_users?</td><td><code>list[Message]</code>. <code>with_users</code>: the conversation between <code>user</code> and this email (or a list, for a group)</td></tr>
     <tr><td><code>get_conversations()</code></td><td>user?</td><td>list of dict: <code>with</code>, <code>last_message</code>, <code>unread_count</code>, newest first</td></tr>
+    <tr><td><code>get_contacts()</code></td><td>user, search?</td><td>list of dict: the chats screen in one call, pinned first (0.17.0+)</td></tr>
+    <tr><td><code>pin_contact()</code>, <code>unpin_contact()</code></td><td>email, user</td><td>None (0.17.0+)</td></tr>
+    <tr><td><code>clear_conversation()</code></td><td>user, with_user</td><td>int: how many messages were hidden, for this user only (0.17.0+)</td></tr>
     <tr><td><code>edit_message()</code></td><td>message_id, content?, topic?, user?</td><td>dict with <code>id</code></td></tr>
-    <tr><td><code>delete_message()</code></td><td>message_id, user?</td><td>None</td></tr>
+    <tr><td><code>delete_message()</code></td><td>message_id, user?, for_me?</td><td>None. For everyone; <code>for_me=True</code> (needs <code>user</code>, 0.17.0+) hides it only for that user</td></tr>
+    <tr><td><code>delete_messages()</code></td><td>message_ids, user?</td><td>None. 1 to 100, for everyone (0.17.0+)</td></tr>
     <tr><td><code>add_reaction()</code></td><td>message_id, emoji, user?</td><td>None. <code>emoji</code> is a name such as <code>"thumbs_up"</code></td></tr>
     <tr><td><code>remove_reaction()</code></td><td>message_id, emoji, user?</td><td>None</td></tr>
+    <tr><td><code>get_replies()</code></td><td>message_id, user?, after_id?, before_id?, limit?</td><td>dict: <code>replies</code>, <code>reply_count</code>, <code>found_oldest</code>, <code>found_newest</code> (0.17.0+)</td></tr>
+    <tr><td><code>add_reply()</code></td><td>message_id, content, user?</td><td>dict: <code>reply</code>, <code>reply_count</code> (0.17.0+)</td></tr>
+    <tr><td><code>delete_reply()</code></td><td>reply_id, user?</td><td>None (0.17.0+)</td></tr>
+    <tr><td><code>add_reply_reaction()</code>, <code>remove_reply_reaction()</code></td><td>reply_id, emoji, user?</td><td>None (0.17.0+)</td></tr>
     <tr><td><code>mark_read()</code></td><td>user, message_ids? or with_users? or channel?</td><td>None</td></tr>
     <tr><td><code>get_read_by()</code></td><td>message_id, user</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code></td></tr>
     <tr><td><code>set_typing()</code></td><td>user, to? or channel?, topic?, op?</td><td>None. <code>op</code>: <code>"start"</code> (default) or <code>"stop"</code></td></tr>
@@ -5805,6 +6738,9 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>get_user_login()</code></td><td>email, password?</td><td>dict: <code>email</code>, <code>api_key</code>, <code>server_url</code>. Give <code>email</code> and <code>api_key</code> to the user's app. <code>password</code> only for users not made with <code>create_user()</code></td></tr>
     <tr><td><code>as_user()</code></td><td>email, password?</td><td>A <code>WibechatChat</code> that acts as this user</td></tr>
     <tr><td><code>deactivate_user()</code></td><td>email</td><td>None</td></tr>
+    <tr><td><code>report_user()</code></td><td>email, user, reason, description?</td><td>dict: the new report (0.17.0+)</td></tr>
+    <tr><td><code>get_reports()</code>, <code>get_report()</code></td><td>status?, reported? / report_id</td><td>list of dict / dict (0.17.0+)</td></tr>
+    <tr><td><code>update_report()</code></td><td>report_id, status</td><td>dict: <code>id</code>, <code>status</code>, <code>resolved_by_id</code> (0.17.0+)</td></tr>
     <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
     <tr><td><code>get_file_url()</code></td><td>uri, user?</td><td>str (valid about a minute)</td></tr>
     <tr><td><code>get_org()</code></td><td>—</td><td>dict: organization and enabled services</td></tr>
@@ -5963,10 +6899,18 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
     <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getContacts(opts?)</code></td><td><code>{ user?, search? }</code></td><td><code>Promise&lt;Contact[]&gt;</code>. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+</td></tr>
+    <tr><td><code>pinContact(email, opts?)</code>, <code>unpinContact(email, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>clearConversation(opts)</code></td><td><code>{ with, user? }</code></td><td><code>Promise&lt;number&gt;</code>: how many messages were hidden, for this user only. 1.7.0+</td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user?, forMe? }</code></td><td><code>Promise&lt;void&gt;</code>. For everyone; <code>forMe: true</code> hides it only for this user (1.7.0+)</td></tr>
+    <tr><td><code>deleteMessages(ids, opts?)</code></td><td><code>number[], { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1 to 100, for everyone. 1.7.0+</td></tr>
     <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReplies(id, opts?)</code></td><td><code>number, { user?, after_id?, before_id?, limit? }</code></td><td><code>Promise&lt;ReplyPage&gt;</code> (<code>{ replies, reply_count, found_oldest, found_newest }</code>). 1.7.0+</td></tr>
+    <tr><td><code>addReply(id, content, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;{ reply, reply_count }&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>deleteReply(replyId, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji, opts?)</code>, <code>removeReplyReaction(replyId, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
     <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="#rate-limits">allowance</a></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
@@ -5979,6 +6923,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
+    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
+    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -6156,9 +7103,14 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <tbody>
     <tr><td><code>WibeChatChat({email, apiKey, baseUrl})</code></td><td>Signs in as the chat user this login belongs to</td></tr>
     <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getContacts({search})</code></td><td>The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (<code>ChatContact</code>). 0.5.0+</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pins a person to the top of the chats screen, or unpins them. 0.5.0+</td></tr>
     <tr><td><code>getMessages({withUser, channel, topic, anchor, numBefore, numAfter})</code></td><td>Messages of a conversation or a channel</td></tr>
     <tr><td><code>sendDirectMessage({to, content})</code>, <code>sendChannelMessage({channel, content, topic})</code></td><td>Sends a message; returns its id</td></tr>
-    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id)</code></td><td>Changes or removes the user's own message</td></tr>
+    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id, {forMe})</code></td><td>Changes or removes the user's own message; <code>forMe: true</code> (0.5.0+) hides it only for this user</td></tr>
+    <tr><td><code>deleteMessages(ids)</code>, <code>clearConversation(email)</code></td><td>Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+</td></tr>
+    <tr><td><code>getReplies(id, {afterId, beforeId, limit})</code>, <code>addReply(id, content)</code>, <code>deleteReply(replyId)</code>, <code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Reply threads under a message (<code>ChatReplies</code>, <code>ChatReply</code>). 0.5.0+</td></tr>
+    <tr><td><code>reportUser(email, reason, {description})</code></td><td>Reports a person to your organization (<code>ChatReportReason</code>); returns a <code>ChatReport</code>. 0.5.0+</td></tr>
     <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Emoji reactions, for example <code>thumbs_up</code></td></tr>
     <tr><td><code>markRead({messageIds | withUser | channel})</code></td><td>Marks messages read</td></tr>
     <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
@@ -6288,6 +7240,16 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/read-by/</code></td><td>Who has read a message</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/typing/</code></td><td>Show typing</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/files/</code></td><td>Upload a file</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/contacts/</code></td><td>A user's contacts for the chats screen (pinned first)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/contacts/{email}/pin/</code></td><td>Pin a contact (DELETE to unpin)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/conversations/clear/</code></td><td>Clear a 1-to-1 chat for one user</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/delete/</code></td><td>Delete several messages</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/replies/</code></td><td>List the replies to a message (POST to reply)</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/replies/{id}/</code></td><td>Delete a reply</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/replies/{id}/reactions/</code></td><td>React to a reply (DELETE to remove)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/{email}/report/</code></td><td>Report a user</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/reports/</code></td><td>List reports (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/reports/{id}/</code></td><td>Update a report's status (organization key only)</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>Create a call room</td></tr>
@@ -6437,11 +7399,22 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <h2 class="section-title">Changelog</h2>
 <p class="section-desc">What changed in each SDK release, newest first. Changes that need an edit in your code are marked <strong>Action needed</strong>.</p>
 
+<h3 class="section-subtitle" id="changelog-rest-api">REST API</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Change</th><th>Date</th><th>What changed</th></tr></thead>
+  <tbody>
+<tr><td>Contacts, replies, reports</td><td style="white-space:nowrap">19 Dec 2026</td><td>New chat endpoints: <a href="#chat-contacts">contacts and pins</a> for the chats screen, <a href="#chat-delete-clear">delete for me, delete several and clear chat</a> (<code>DELETE /chat/messages/{id}/</code> takes <code>for_me=true</code>), <a href="#chat-replies">reply threads</a> with reactions, and <a href="#chat-reports">reports</a> (reviewed with the organization key only). Existing endpoints work as before.</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h3 class="section-subtitle" id="changelog-python-wibechat">Python: wibechat</h3>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.17.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Contacts: <code>get_contacts()</code>, <code>pin_contact()</code>, <code>unpin_contact()</code>. <code>delete_message(for_me=True)</code>, <code>delete_messages()</code> and <code>clear_conversation()</code>. Replies: <code>get_replies()</code>, <code>add_reply()</code>, <code>delete_reply()</code>, <code>add_reply_reaction()</code>, <code>remove_reply_reaction()</code>. Reports: <code>report_user()</code>; on your server <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code>. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>0.16.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>0.16.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>Call recording: <code>start_recording()</code>, <code>stop_recording()</code>, <code>get_recording()</code> (gives a download link), <code>list_recordings()</code> and <code>delete_recording()</code>. See <a href="#record-a-call">Record a call</a>.</td></tr>
 <tr><td><code>0.15.0</code></td><td style="white-space:nowrap">14 Dec 2026</td><td>Channel members: <code>add_channel_members()</code>, <code>remove_channel_members()</code>, <code>get_channel_members()</code> and <code>create_channel(members=[...])</code>. Only a member receives a channel's messages live, so add your users to the channels they should follow. New <code>WibechatConnectionError</code>, raised when WibeChat cannot be reached or does not answer in time: it is a <code>WibechatAPIError</code> (<code>status_code</code> 503), so one <code>except WibechatAPIError</code> now covers every failure; it is also a <code>requests.ConnectionError</code> and <code>requests.Timeout</code>, so older handlers keep working. Emoji in message <code>content</code> arrive as real characters (this comes from the service, for every version).</td></tr>
@@ -6463,6 +7436,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.4.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.7.0. <code>useContacts()</code>: the chats screen in one request, with <code>pin</code> and <code>unpin</code>. <code>useReplies(messageId)</code>: reply threads with <code>sendReply</code>, <code>deleteReply</code>, <code>loadOlder</code> and reactions. <code>useMessages().deleteMessage(id, { forMe: true })</code> hides a message only for this user. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>2.3.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>2.3.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td><code>&lt;RecordButton&gt;</code> and <code>useCallRecording</code>: a Record button for the call screen, working through your own backend. See <a href="#record-button">A Record button in your app</a>.</td></tr>
 <tr><td><code>2.2.0</code></td><td style="white-space:nowrap">14 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.5.0. <code>useMessages</code>: a message sent during a load or <code>refetch()</code> no longer disappears; <code>loadMore()</code> can no longer add a message twice; <code>sendFile()</code> shows the file at once (<code>localFile</code>) and <code>retry()</code> works for files; <code>edited</code> / <code>edit_timestamp</code>; emoji as characters. <code>useReadBy</code>: default interval 10 s (was 5 s) and it slows down by itself; option <code>interval</code> (<code>pollMs</code> still works); <code>isRead</code> is false at once when the message changes. <code>useTyping</code>: a typer is forgotten after 10 s (was 15 s). <code>useChannels</code>: <code>isMember</code>, <code>joinChannel</code>, <code>leaveChannel</code>; <code>&lt;ChannelList&gt;</code> has a "Join" button (<code>showJoin</code>). <code>&lt;ChatWindow&gt;</code>: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props <code>&lt;MessageList ownOnRight&gt;</code> and <code>&lt;MessageInput voiceMessages&gt;</code>. <code>&lt;CallRoom&gt;</code>: speaker button, <code>showScreenShare</code>, <code>onError</code>, and <code>showChat</code>. <strong>Action needed</strong> only if you used the in-call Chat button: it is now hidden unless you set <code>showChat</code>. Types: <code>Message.type</code> is <code>'stream' | 'private'</code> and <code>display_recipient</code> is a string or a list of people, as the server has always sent them.</td></tr>
@@ -6478,6 +7452,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.7.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Contacts: <code>chat.getContacts()</code>, <code>chat.pinContact()</code>, <code>chat.unpinContact()</code>. <code>chat.deleteMessage(id, { forMe: true })</code>, <code>chat.deleteMessages()</code> and <code>chat.clearConversation()</code>. Replies: <code>chat.getReplies()</code>, <code>chat.addReply()</code>, <code>chat.deleteReply()</code>, <code>chat.addReplyReaction()</code>, <code>chat.removeReplyReaction()</code>. Reports: <code>chat.reportUser()</code>; on your server <code>chat.getReports()</code>, <code>chat.getReport()</code>, <code>chat.updateReport()</code>. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>1.6.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>1.6.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>Call recording: <code>calls.startRecording()</code>, <code>calls.stopRecording()</code>, <code>calls.getRecording()</code> (gives a download link), <code>calls.listRecordings()</code> and <code>calls.deleteRecording()</code>. See <a href="#record-a-call">Record a call</a>.</td></tr>
 <tr><td><code>1.5.0</code></td><td style="white-space:nowrap">14 Dec 2026</td><td>Channel membership: <code>chat.joinChannel(name)</code>, <code>chat.leaveChannel(name)</code>, <code>chat.getChannelMembers(name)</code>, <code>chat.addChannelMembers(name, emails)</code>, <code>chat.removeChannelMembers(name, emails)</code>; <code>Channel.is_member</code>. <code>renderEmoji(html)</code> and <code>emojiChar(name, code?)</code>. Types now say what the server sends: <code>Message.type</code> is <code>'stream' | 'private'</code> (was <code>'stream' | 'direct'</code>), <code>Message.display_recipient</code> is <code>string | MessageRecipient[]</code>; event <code>connected</code>; <code>update_message</code> has <code>edited?</code> and <code>edit_timestamp?</code>. No runtime value changed. <strong>Action needed</strong> only in TypeScript code that compares <code>message.type</code> with <code>'direct'</code>: compare with <code>'private'</code>.</td></tr>
@@ -6495,6 +7470,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.5.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Chat: <code>getContacts()</code> for the chats screen, <code>pinContact()</code> / <code>unpinContact()</code>, <code>reportUser()</code>, <code>deleteMessage(id, forMe: true)</code>, <code>deleteMessages()</code>, <code>clearConversation()</code>, and reply threads (<code>getReplies()</code>, <code>addReply()</code>, <code>deleteReply()</code>, <code>addReplyReaction()</code>, <code>removeReplyReaction()</code>). See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>0.4.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>0.4.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td><code>WibeChatCallRecorder</code>: record a call from the app, through your own backend. See <a href="#record-button">A Record button in your app</a>.</td></tr>
 <tr><td><code>0.3.0</code></td><td style="white-space:nowrap">10 Dec 2026</td><td>Chat: <code>WibeChatChat</code> with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user.</td></tr>

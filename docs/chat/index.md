@@ -319,6 +319,10 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` (with `edited: true` and `edit_timestamp`, to show "edited") / `delete_message` |
 | Emoji reactions | `addReaction()`, `removeReaction()`; the `reaction` event |
 | Messages arriving live | `createUserEvents(login)` in the user's app |
+| Chats screen with pinned people | [Contacts](https://developer.wibechat.com/chat/#chat-contacts): one call, pinned first, with unread counts and the last message |
+| Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
+| Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
+| Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
@@ -562,6 +566,308 @@ chat.connectionState.addListener(showConnection);
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
+## Chats Screen: Contacts and Pins
+
+For the list of people on your app's chats screen, ask for the user's **contacts**: everyone they have a 1-to-1 chat with, in **one call**, pinned people first and then the newest conversation first, each with the unread count and a one-line preview of the last message. Do not load every user of your organization, and do not look people up by email one by one: both are slow with many users and use up the request limit.
+
+- [List contacts](https://developer.wibechat.com/api-reference/#ep-chat-contacts-get): `GET /chat/contacts/`, with `search` to filter by name or email.
+- [Pin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-post) and [unpin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-delete) a person: `POST` / `DELETE /chat/contacts/{email}/pin/`.
+- Load the list when the screen opens and after reconnecting. While it is open, update it from live `message` and `read` events instead of asking again.
+- Contacts are 1-to-1 chats only. Group conversations are in [conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and channels in [channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get). To start a chat with someone new, let the user pick a person (from your own app's users, or [List users](https://developer.wibechat.com/api-reference/#ep-chat-users-get) once) and send the first message.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# The chats screen: one call
+curl -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/
+
+# Pin Bob to the top, and unpin him
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+```
+
+*REST (your server, chat key)*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com&search=bo"
+```
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+import { useContacts } from '@wibechat/react';
+
+const { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ search });
+// contacts[i]: { email, full_name, avatar_url, unread_count, is_pinned, last_message }
+// kept up to date from live updates; pin(email) / unpin(email) reorder the list
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+const client = createUserClient(login);                  // login from your backend
+
+const contacts = await client.chat.getContacts();         // or getContacts({ search: 'bo' })
+await client.chat.pinContact('bob@example.com');
+await client.chat.unpinContact('bob@example.com');
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+final contacts = await chat.getContacts();                // or getContacts(search: 'bo')
+for (final c in contacts) {
+  print('${c.fullName} ${c.unreadCount} ${c.lastMessage?.text}');   // text as typed, not HTML
+}
+await chat.pinContact('bob@example.com');
+await chat.unpinContact('bob@example.com');
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+contacts = chat.get_contacts(user="alice@example.com", search="bo")
+chat.pin_contact("bob@example.com", user="alice@example.com")
+chat.unpin_contact("bob@example.com", user="alice@example.com")
+```
+
+*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+
+```
+const contacts = await chat.getContacts({ user: 'alice@example.com' });
+await chat.pinContact('bob@example.com', { user: 'alice@example.com' });
+await chat.unpinContact('bob@example.com', { user: 'alice@example.com' });
+```
+
+## Delete for Me, Delete Several, Clear Chat
+
+| Button in your app | Request | Who stops seeing it |
+|---|---|---|
+| Delete (for everyone) | [`DELETE /chat/messages/{id}/`](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) | Everyone; the others get a `delete_message` event |
+| Delete for me | [`DELETE /chat/messages/{id}/?for_me=true`](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) | Only this user |
+| Delete selected messages | [`POST /chat/messages/delete/`](https://developer.wibechat.com/api-reference/#ep-chat-messages-delete-post) with `message_ids` (up to 100) | Everyone |
+| Clear chat | [`POST /chat/conversations/clear/`](https://developer.wibechat.com/api-reference/#ep-chat-conversations-clear-post) with `with` | Only this user: every message of that 1-to-1 chat |
+
+"Delete for me" and "Clear chat" change only what this user sees, so the app removes those messages from its own screen when the request succeeds. The others are not told.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# Delete for me
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?for_me=true"
+
+# Delete several messages for everyone
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"message_ids":[12350,12351,12352]}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
+
+# Clear the chat with Bob (only for me)
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"with":"bob@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
+```
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+const chat = useMessages({ with: 'bob@example.com' });
+await chat.deleteMessage(id);                    // for everyone
+await chat.deleteMessage(id, { forMe: true });   // hidden only for this user
+
+const { client } = useWibeChat();                // acts as the signed-in user
+await client.chat.deleteMessages([12350, 12351]);
+await client.chat.clearConversation({ with: 'bob@example.com' });
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+await client.chat.deleteMessage(12350, { forMe: true });            // delete for me
+await client.chat.deleteMessages([12350, 12351, 12352]);            // for everyone, up to 100
+const cleared = await client.chat.clearConversation({ with: 'bob@example.com' });   // for me only
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+await chat.deleteMessage(id, forMe: true);                 // delete for me
+await chat.deleteMessages([id1, id2, id3]);                // for everyone, up to 100
+final cleared = await chat.clearConversation('bob@example.com');   // for me only
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+me = "alice@example.com"
+chat.delete_message(12350, user=me, for_me=True)
+chat.delete_messages([12350, 12351, 12352], user=me)
+cleared = chat.clear_conversation(user=me, with_user="bob@example.com")
+```
+
+## Reply Threads
+
+Any message can have a thread of replies under it, with its own reactions. Show a "2 replies" link under the message and open the thread when it is tapped.
+
+- [List replies](https://developer.wibechat.com/api-reference/#ep-chat-message-replies-get): `GET /chat/messages/{id}/replies/`, oldest first, the newest page when you give no `after_id` / `before_id`. Use `before_id` (the oldest reply you have) to load older ones, and `after_id` (the newest you have) to catch up.
+- [Reply](https://developer.wibechat.com/api-reference/#ep-chat-message-replies-post): `POST /chat/messages/{id}/replies/` with `content`. The answer has the new `reply` and the new `reply_count`.
+- [Delete a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-delete): `DELETE /chat/replies/{id}/`. Its writer, the sender of the message, or a workspace admin may.
+- [React to a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-post) and [remove the reaction](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-delete): `POST` / `DELETE /chat/replies/{id}/reactions/` with `emoji`.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# Open the thread under message 12350
+curl -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?limit=50"
+
+# Reply
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"content":"Agreed, 5 works"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
+
+# React to reply 501, then remove the reaction
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"emoji":"heart"}' \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?emoji=heart"
+
+# Delete reply 501
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/
+```
+
+Replies do not arrive as live updates: load the thread when it is opened, and again after the user sends a reply or comes back to it.
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+import { useReplies } from '@wibechat/react';
+
+const thread = useReplies(messageId);
+// thread.replies (oldest first), thread.replyCount, thread.hasOlder, thread.loadOlder()
+await thread.sendReply('Agreed, 5 works');
+await thread.addReaction(replyId, 'heart');
+await thread.removeReaction(replyId, 'heart');
+await thread.deleteReply(replyId);
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+const page = await client.chat.getReplies(12350);          // { replies, reply_count, found_oldest, found_newest }
+const older = await client.chat.getReplies(12350, { before_id: page.replies[0].id });
+const { reply } = await client.chat.addReply(12350, 'Agreed, 5 works');
+await client.chat.addReplyReaction(reply.id, 'heart');
+await client.chat.removeReplyReaction(reply.id, 'heart');
+await client.chat.deleteReply(reply.id);
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+final page = await chat.getReplies(messageId);             // newest page, oldest first
+if (!page.foundOldest) {
+  final older = await chat.getReplies(messageId, beforeId: page.replies.first.id);
+}
+final reply = await chat.addReply(messageId, 'Agreed, 5 works');
+await chat.addReplyReaction(reply.id, 'heart');
+await chat.removeReplyReaction(reply.id, 'heart');
+await chat.deleteReply(reply.id);
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+me = "bob@example.com"
+reply = chat.add_reply(12350, "Agreed, 5 works", user=me)["reply"]
+page = chat.get_replies(12350, user=me, limit=50)
+chat.add_reply_reaction(reply["id"], "heart", user=me)
+chat.remove_reply_reaction(reply["id"], "heart", user=me)
+chat.delete_reply(reply["id"], user=me)
+```
+
+## Report a User
+
+Let your users report someone who harasses them or sends spam, and review the reports on your server.
+
+1. **In the app:** a "Report" button sends [`POST /chat/users/{email}/report/`](https://developer.wibechat.com/api-reference/#ep-chat-user-report-post) with a `reason` (`harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`) and an optional `description`.
+2. **On your server only**, with the chat key: [list reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get) (filter by `status` or by the `reported` person), [open one](https://developer.wibechat.com/api-reference/#ep-chat-report-get), and [set its status](https://developer.wibechat.com/api-reference/#ep-chat-report-patch) to `reviewed`, `resolved` or `dismissed`. A user sign-in cannot read reports (`403`), so build the review screen into your own admin tools, never into the app.
+3. What happens to the reported person is your decision, for example a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) their chat user.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```bash
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"reason":"spam","description":"Sends the same link to everyone"}' \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
+```
+
+*REST (your server, chat key)*:
+
+```
+# Reports waiting for a decision
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"
+
+# Close one
+curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"resolved"}' \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/
+```
+
+**With the packages:** in the app,
+
+*JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+// React: const { client } = useWibeChat();
+await client.chat.reportUser('bob@example.com', { reason: 'spam', description: 'Sends the same link to everyone' });
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+await chat.reportUser('bob@example.com', ChatReportReason.spam,
+    description: 'Sends the same link to everyone');
+```
+
+and on your server:
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+chat.report_user("bob@example.com", user="alice@example.com", reason="spam")   # on behalf of a user
+
+for report in chat.get_reports(status="pending"):          # or reported="bob@example.com"
+    chat.update_report(report["id"], status="resolved")
+```
+
+*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+
+```
+const reports = await chat.getReports({ status: 'pending' });   // or { reported: 'bob@example.com' }
+const report = await chat.getReport(reports[0].id);
+await chat.updateReport(report.id, 'resolved');                 // pending | reviewed | resolved | dismissed
+```
 
 ## Users & Presence
 

@@ -370,6 +370,8 @@
     <tr><td><code>useChannels()</code></td><td><code>{ channels, loading, error, refetch, joinChannel, leaveChannel }</code></td><td>Channels with membership, kept up to date</td></tr>
     <tr><td><code>useMessages(opts)</code></td><td><code>{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }</code></td><td>Messages of one channel or conversation, with live updates</td></tr>
     <tr><td><code>useConversations(opts?)</code></td><td><code>{ conversations, totalUnread, loading, error, refetch }</code></td><td>The signed-in user's inbox</td></tr>
+    <tr><td><code>useContacts(opts?)</code></td><td><code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code></td><td>The chats screen in one request, pinned first (2.4.0+)</td></tr>
+    <tr><td><code>useReplies(messageId, opts?)</code></td><td><code>{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }</code></td><td>The replies under one message (2.4.0+)</td></tr>
     <tr><td><code>useTyping(opts)</code></td><td><code>{ typingUsers, notifyTyping, stopTyping }</code></td><td>Typing indicator, both ways</td></tr>
     <tr><td><code>useReadBy(messageId, opts?)</code></td><td><code>{ readBy, isRead, refetch }</code></td><td>Read ticks for a message the user sent</td></tr>
     <tr><td><code>usePresence()</code></td><td><code>{ presences, loading, error, refetch }</code></td><td>User presence (online/idle/offline)</td></tr>
@@ -422,7 +424,8 @@
     <tr><td><code>sendMessage(content, topic?)</code></td><td>Sends. For a signed-in user the message shows at once as <code>pending</code>; on failure it becomes <code>failed</code> and the promise rejects. A message sent during a load or <code>refetch()</code> is kept</td></tr>
     <tr><td><code>sendFile(file, filename?)</code></td><td>Uploads a <code>File</code> or <code>Blob</code> and sends it. For a signed-in user it shows at once as a <code>pending</code> message with <code>localFile: { name, size, type, previewUrl?, uploading }</code> (<code>previewUrl</code> is a local <code>blob:</code> address, for images only; <code>uploading</code> is <code>true</code> until the upload is done). If the upload or the send fails the message becomes <code>failed</code> and the promise rejects</td></tr>
     <tr><td><code>retry(localId)</code></td><td>Sends a <code>failed</code> message again, text or file. A file whose upload had succeeded is not uploaded again</td></tr>
-    <tr><td><code>editMessage(id, content)</code>, <code>deleteMessage(id)</code></td><td></td></tr>
+    <tr><td><code>editMessage(id, content)</code></td><td></td></tr>
+    <tr><td><code>deleteMessage(id, options?)</code></td><td>Deletes for everyone; with <code>{ forMe: true }</code> (2.4.0+) hides it only for this user. Either way it leaves the list</td></tr>
     <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td><code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>markRead()</code></td><td>Mark the open conversation or channel read</td></tr>
     <tr><td><code>refetch()</code></td><td>Load the newest page again. Messages still <code>pending</code> or <code>failed</code>, and messages newer than the loaded page, are kept; older pages loaded with <code>loadMore()</code> are dropped</td></tr>
@@ -432,6 +435,24 @@
 <p>With an organization key and no <code>user</code>, sent messages and files are not shown at once: they appear when a live update or a load brings them.</p>
 <h4><code>useConversations(options?)</code></h4>
 <p>The signed-in user's inbox, kept up to date from live updates. Returns <code>{ conversations, totalUnread, loading, error, refetch }</code>. Each conversation is <code>{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }</code>, newest first. Option <code>user</code>: whose conversations, only with an organization key.</p>
+<h4><code>useContacts(options?)</code></h4>
+<p>2.4.0 or later. The people the signed-in user has 1-to-1 chats with, for a chats screen: one request instead of loading every user. Pinned first, then the newest conversation first, kept up to date from live updates. Returns <code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code>. Each contact is <code>{ user_id, email, full_name, avatar_url, unread_count, is_pinned, last_message }</code>; <code>last_message</code> is <code>{ id, sender_email, text, timestamp }</code> (<code>text</code> as typed, not HTML) or <code>null</code>. <code>pin(email)</code> / <code>unpin(email)</code> change the order and load the list again. Options: <code>search</code> (name or email contains it), <code>user</code> (only with an organization key).</p>
+<h4><code>useReplies(messageId, options?)</code></h4>
+<p>2.4.0 or later. The replies under one message. Options: <code>pageSize</code> (1 to 200, default 50), <code>enabled</code>, <code>user</code> (only with an organization key). Replies are not sent as live updates: call <code>refetch()</code> when the thread is opened again.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Returns</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>replies</code></td><td>Oldest first. Empty in the same render in which <code>messageId</code> changes</td></tr>
+    <tr><td><code>replyCount</code></td><td>All replies of the message, also the ones not loaded</td></tr>
+    <tr><td><code>hasOlder</code>, <code>loadOlder()</code></td><td>Load the page before the oldest loaded reply</td></tr>
+    <tr><td><code>sendReply(content)</code></td><td>Adds a reply; it joins <code>replies</code> when the server has it</td></tr>
+    <tr><td><code>deleteReply(id)</code></td><td>Its writer, the message's sender or a workspace admin may</td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>On a reply</td></tr>
+    <tr><td><code>loading</code>, <code>error</code>, <code>refetch()</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
 <h4><code>useTyping(options)</code></h4>
 <p>Options: <code>with</code> (the other person's email, or several) or <code>channel</code> (+ <code>topic</code>); <code>user</code> only with an organization key.</p>
 <div class="table-wrap">
@@ -527,10 +548,18 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
     <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getContacts(opts?)</code></td><td><code>{ user?, search? }</code></td><td><code>Promise&lt;Contact[]&gt;</code>. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+</td></tr>
+    <tr><td><code>pinContact(email, opts?)</code>, <code>unpinContact(email, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>clearConversation(opts)</code></td><td><code>{ with, user? }</code></td><td><code>Promise&lt;number&gt;</code>: how many messages were hidden, for this user only. 1.7.0+</td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user?, forMe? }</code></td><td><code>Promise&lt;void&gt;</code>. For everyone; <code>forMe: true</code> hides it only for this user (1.7.0+)</td></tr>
+    <tr><td><code>deleteMessages(ids, opts?)</code></td><td><code>number[], { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1 to 100, for everyone. 1.7.0+</td></tr>
     <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReplies(id, opts?)</code></td><td><code>number, { user?, after_id?, before_id?, limit? }</code></td><td><code>Promise&lt;ReplyPage&gt;</code> (<code>{ replies, reply_count, found_oldest, found_newest }</code>). 1.7.0+</td></tr>
+    <tr><td><code>addReply(id, content, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;{ reply, reply_count }&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>deleteReply(replyId, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji, opts?)</code>, <code>removeReplyReaction(replyId, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
     <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="/api-reference/#rate-limits">allowance</a></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
@@ -543,6 +572,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
+    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
+    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -733,10 +765,18 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>send_direct_message()</code></td><td>to, content, user?</td><td>dict with <code>id</code>. <code>to</code>: an email, or several comma-separated for a group</td></tr>
     <tr><td><code>get_messages()</code></td><td>anchor?, num_before?, num_after?, stream?, topic?, user?, with_users?</td><td><code>list[Message]</code>. <code>with_users</code>: the conversation between <code>user</code> and this email (or a list, for a group)</td></tr>
     <tr><td><code>get_conversations()</code></td><td>user?</td><td>list of dict: <code>with</code>, <code>last_message</code>, <code>unread_count</code>, newest first</td></tr>
+    <tr><td><code>get_contacts()</code></td><td>user, search?</td><td>list of dict: the chats screen in one call, pinned first (0.17.0+)</td></tr>
+    <tr><td><code>pin_contact()</code>, <code>unpin_contact()</code></td><td>email, user</td><td>None (0.17.0+)</td></tr>
+    <tr><td><code>clear_conversation()</code></td><td>user, with_user</td><td>int: how many messages were hidden, for this user only (0.17.0+)</td></tr>
     <tr><td><code>edit_message()</code></td><td>message_id, content?, topic?, user?</td><td>dict with <code>id</code></td></tr>
-    <tr><td><code>delete_message()</code></td><td>message_id, user?</td><td>None</td></tr>
+    <tr><td><code>delete_message()</code></td><td>message_id, user?, for_me?</td><td>None. For everyone; <code>for_me=True</code> (needs <code>user</code>, 0.17.0+) hides it only for that user</td></tr>
+    <tr><td><code>delete_messages()</code></td><td>message_ids, user?</td><td>None. 1 to 100, for everyone (0.17.0+)</td></tr>
     <tr><td><code>add_reaction()</code></td><td>message_id, emoji, user?</td><td>None. <code>emoji</code> is a name such as <code>"thumbs_up"</code></td></tr>
     <tr><td><code>remove_reaction()</code></td><td>message_id, emoji, user?</td><td>None</td></tr>
+    <tr><td><code>get_replies()</code></td><td>message_id, user?, after_id?, before_id?, limit?</td><td>dict: <code>replies</code>, <code>reply_count</code>, <code>found_oldest</code>, <code>found_newest</code> (0.17.0+)</td></tr>
+    <tr><td><code>add_reply()</code></td><td>message_id, content, user?</td><td>dict: <code>reply</code>, <code>reply_count</code> (0.17.0+)</td></tr>
+    <tr><td><code>delete_reply()</code></td><td>reply_id, user?</td><td>None (0.17.0+)</td></tr>
+    <tr><td><code>add_reply_reaction()</code>, <code>remove_reply_reaction()</code></td><td>reply_id, emoji, user?</td><td>None (0.17.0+)</td></tr>
     <tr><td><code>mark_read()</code></td><td>user, message_ids? or with_users? or channel?</td><td>None</td></tr>
     <tr><td><code>get_read_by()</code></td><td>message_id, user</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code></td></tr>
     <tr><td><code>set_typing()</code></td><td>user, to? or channel?, topic?, op?</td><td>None. <code>op</code>: <code>"start"</code> (default) or <code>"stop"</code></td></tr>
@@ -752,6 +792,9 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>get_user_login()</code></td><td>email, password?</td><td>dict: <code>email</code>, <code>api_key</code>, <code>server_url</code>. Give <code>email</code> and <code>api_key</code> to the user's app. <code>password</code> only for users not made with <code>create_user()</code></td></tr>
     <tr><td><code>as_user()</code></td><td>email, password?</td><td>A <code>WibechatChat</code> that acts as this user</td></tr>
     <tr><td><code>deactivate_user()</code></td><td>email</td><td>None</td></tr>
+    <tr><td><code>report_user()</code></td><td>email, user, reason, description?</td><td>dict: the new report (0.17.0+)</td></tr>
+    <tr><td><code>get_reports()</code>, <code>get_report()</code></td><td>status?, reported? / report_id</td><td>list of dict / dict (0.17.0+)</td></tr>
+    <tr><td><code>update_report()</code></td><td>report_id, status</td><td>dict: <code>id</code>, <code>status</code>, <code>resolved_by_id</code> (0.17.0+)</td></tr>
     <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
     <tr><td><code>get_file_url()</code></td><td>uri, user?</td><td>str (valid about a minute)</td></tr>
     <tr><td><code>get_org()</code></td><td>—</td><td>dict: organization and enabled services</td></tr>
@@ -910,10 +953,18 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMessages(opts?)</code></td><td><code>{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }</code></td><td><code>Promise&lt;Message[]&gt;</code>. <code>with</code>: an email, or several for a group</td></tr>
     <tr><td><code>sendMessage(opts)</code></td><td><code>{ type?, to, content, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code>. <code>type: 'direct'</code> for 1-to-1 and group (<code>to</code>: emails, comma-separated)</td></tr>
     <tr><td><code>getConversations(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;Conversation[]&gt;</code></td></tr>
+    <tr><td><code>getContacts(opts?)</code></td><td><code>{ user?, search? }</code></td><td><code>Promise&lt;Contact[]&gt;</code>. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+</td></tr>
+    <tr><td><code>pinContact(email, opts?)</code>, <code>unpinContact(email, opts?)</code></td><td><code>string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>clearConversation(opts)</code></td><td><code>{ with, user? }</code></td><td><code>Promise&lt;number&gt;</code>: how many messages were hidden, for this user only. 1.7.0+</td></tr>
     <tr><td><code>editMessage(id, opts)</code></td><td><code>number, { content?, topic?, user? }</code></td><td><code>Promise&lt;{ id: number }&gt;</code></td></tr>
-    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>deleteMessage(id, opts?)</code></td><td><code>number, { user?, forMe? }</code></td><td><code>Promise&lt;void&gt;</code>. For everyone; <code>forMe: true</code> hides it only for this user (1.7.0+)</td></tr>
+    <tr><td><code>deleteMessages(ids, opts?)</code></td><td><code>number[], { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1 to 100, for everyone. 1.7.0+</td></tr>
     <tr><td><code>addReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>emoji</code> is a name such as <code>'thumbs_up'</code></td></tr>
     <tr><td><code>removeReaction(id, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
+    <tr><td><code>getReplies(id, opts?)</code></td><td><code>number, { user?, after_id?, before_id?, limit? }</code></td><td><code>Promise&lt;ReplyPage&gt;</code> (<code>{ replies, reply_count, found_oldest, found_newest }</code>). 1.7.0+</td></tr>
+    <tr><td><code>addReply(id, content, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;{ reply, reply_count }&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>deleteReply(replyId, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji, opts?)</code>, <code>removeReplyReaction(replyId, emoji, opts?)</code></td><td><code>number, string, { user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.7.0+</td></tr>
     <tr><td><code>markRead(opts)</code></td><td><code>{ user?, message_ids? | with? | channel? }</code></td><td><code>Promise&lt;void&gt;</code></td></tr>
     <tr><td><code>getReadBy(id, opts?)</code></td><td><code>number, { user? }</code></td><td><code>Promise&lt;Reader[]&gt;</code>. Has its own <a href="/api-reference/#rate-limits">allowance</a></td></tr>
     <tr><td><code>setTyping(opts)</code></td><td><code>{ user?, op?, to? | channel?, topic? }</code></td><td><code>Promise&lt;void&gt;</code>. <code>op</code>: <code>'start'</code> (default) or <code>'stop'</code></td></tr>
@@ -926,6 +977,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
     <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
+    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
+    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -1103,9 +1157,14 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <tbody>
     <tr><td><code>WibeChatChat({email, apiKey, baseUrl})</code></td><td>Signs in as the chat user this login belongs to</td></tr>
     <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getContacts({search})</code></td><td>The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (<code>ChatContact</code>). 0.5.0+</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pins a person to the top of the chats screen, or unpins them. 0.5.0+</td></tr>
     <tr><td><code>getMessages({withUser, channel, topic, anchor, numBefore, numAfter})</code></td><td>Messages of a conversation or a channel</td></tr>
     <tr><td><code>sendDirectMessage({to, content})</code>, <code>sendChannelMessage({channel, content, topic})</code></td><td>Sends a message; returns its id</td></tr>
-    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id)</code></td><td>Changes or removes the user's own message</td></tr>
+    <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id, {forMe})</code></td><td>Changes or removes the user's own message; <code>forMe: true</code> (0.5.0+) hides it only for this user</td></tr>
+    <tr><td><code>deleteMessages(ids)</code>, <code>clearConversation(email)</code></td><td>Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+</td></tr>
+    <tr><td><code>getReplies(id, {afterId, beforeId, limit})</code>, <code>addReply(id, content)</code>, <code>deleteReply(replyId)</code>, <code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Reply threads under a message (<code>ChatReplies</code>, <code>ChatReply</code>). 0.5.0+</td></tr>
+    <tr><td><code>reportUser(email, reason, {description})</code></td><td>Reports a person to your organization (<code>ChatReportReason</code>); returns a <code>ChatReport</code>. 0.5.0+</td></tr>
     <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Emoji reactions, for example <code>thumbs_up</code></td></tr>
     <tr><td><code>markRead({messageIds | withUser | channel})</code></td><td>Marks messages read</td></tr>
     <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
@@ -1235,6 +1294,16 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/read-by/</code></td><td>Who has read a message</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/typing/</code></td><td>Show typing</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/files/</code></td><td>Upload a file</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/contacts/</code></td><td>A user's contacts for the chats screen (pinned first)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/contacts/{email}/pin/</code></td><td>Pin a contact (DELETE to unpin)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/conversations/clear/</code></td><td>Clear a 1-to-1 chat for one user</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/messages/delete/</code></td><td>Delete several messages</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/replies/</code></td><td>List the replies to a message (POST to reply)</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/replies/{id}/</code></td><td>Delete a reply</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/replies/{id}/reactions/</code></td><td>React to a reply (DELETE to remove)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/{email}/report/</code></td><td>Report a user</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/reports/</code></td><td>List reports (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/reports/{id}/</code></td><td>Update a report's status (organization key only)</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>Create a call room</td></tr>
