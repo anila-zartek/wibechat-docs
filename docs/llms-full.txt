@@ -731,7 +731,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.2.0, @wibechat/core 1.5.0, wibechat (Python) 0.15.0, wibechat_flutter 0.3.0.
+Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.5.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -743,13 +743,16 @@ What to build
 2. When someone signs up, create them once as a WibeChat chat user.
 3. Chat login: the app asks my backend for the logged-in user's own chat login (GET /chat/login) and signs in to WibeChat with it. Every chat action below is then done as that user, straight from the app. My chat key stays on the backend.
 4. Chat screens:
-   - A conversation list (inbox): 1-to-1 conversations with the last message, time and unread count, newest first. A way to start a conversation by picking a user.
+   - A chats screen (inbox) built from the contacts list: GET chat/contacts/ returns, in ONE request, everyone the user has a 1-to-1 chat with, pinned people first, then the newest conversation first, each with the last message (text as typed and time) and the unread count. Do not build it by loading every user (chat/users/) and do not look users up by email one by one. Show group conversations from the conversations list and channels from the channel list. A search box filters contacts (search=...).
+   - Pin and unpin a person (pinned people stay at the top), Clear chat (hides that 1-to-1 chat only for me) and Report (see Moderation) on each contact. A way to start a conversation by picking a user: load the user list only for that picker, once.
    - Group chat: a group of a few people is a direct conversation with several emails (to / with = all the other emails). Everyone in it gets the messages live, with unread counts. Use this for "New group".
    - Channels (named rooms): only a member of a channel gets its messages live. Show the channels with whether the user is a member, and a Join button for public channels (or add users from my backend). Do not expect live messages from a channel the user has not joined.
    - A conversation screen: messages oldest to newest, loading older ones on scroll up, my messages on the right, opened at the newest message.
    - Send text and emoji. Attach photos, videos and files. Record and send voice messages (record audio in the app, upload it, send the link).
    - Sent and read ticks on my messages, "typing..." from the other person, online / offline status of each user.
-   - Edit and delete my own messages (show "edited" on an edited message). Emoji reactions.
+   - Edit and delete my own messages (show "edited" on an edited message). Delete has two choices: "Delete for everyone" and "Delete for me" (for_me=true, hidden only for me). Select several messages and delete them at once (up to 100). Emoji reactions.
+   - Replies: a "Reply" action opens a thread under a message (list, add and delete replies, with their own emoji reactions). Replies are not pushed live: load the thread when it is opened.
+   - Moderation: a Report button on a person, with a reason (harassment, spam, inappropriate_content, impersonation, other) and an optional description. Reviewing reports (list them, open one, set the status to reviewed, resolved or dismissed) happens only on my backend with the chat key, for example on an admin page; the app never reads reports.
 5. Calls: "Voice call" and "Video call" buttons in a 1-to-1 conversation. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {"token": "...", "server_url": "..."}.
 6. Ringing: WibeChat connects the call; telling the other person "you have a call" is my app's job. Keep each call on my backend (caller, callee, room, voice or video, status: ringing, accepted, declined, cancelled, missed, ended) with endpoints to start, accept, decline, cancel and end it, and deliver changes to both apps at once (server-sent events or a WebSocket from my backend).
 7. A call screen with mute, camera on/off, speaker, leave and the other person's video; an incoming-call screen with Accept and Decline.
@@ -768,30 +771,33 @@ Rules that make it feel right (each one is a bug testers report when it is missi
 - Live updates connection: show "Reconnecting..." only while it is really down. Reconnect by itself when the app comes back to the screen or the network returns, and reload the open conversation after reconnecting. Never disable the Send or Call buttons because of the banner.
 - Ringtone: play a ringing sound for the caller (ringback) and the callee (ringtone) while the call is ringing, and stop it on accept, decline, cancel or timeout. Ring for 30 seconds, then mark the call missed.
 - Call notices ("Call cancelled", "Call ended", "Call declined", "Missed call"): show each as a short notice for 3 seconds, then remove it. Show each person the notice from their own side ("You cancelled the call" for the caller, "Missed call from Alice" for the other). Do not send call status as chat messages.
+- Load things once, not on every screen: fetch the chat login once per app session and keep it, create one WibeChat client for the whole app, load the contacts list when the chats screen opens and after reconnecting (in between, update it from live updates), and load the user list only for the new-chat picker. Never reload the session, the login or the full user list on each navigation or render.
 - Do not poll WibeChat for new messages; use live updates. The limit is 1,000 requests an hour per user, counted over the last 60 minutes, so a user who passes it can be short of requests for up to an hour.
 
 Backend details
-- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- Install the Python SDK: pip install "wibechat>=0.17.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
 - Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 
 App details
-- Install @wibechat/react (2.2.0 or later) and @wibechat/core (1.5.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
+- Chats screen, pins, replies, reports: useContacts({ search }) gives contacts (pinned first, with unread_count and last_message) and pin(email) / unpin(email), and stays up to date from live updates; use it instead of useUsers for the chats screen. useReplies(messageId) gives replies, replyCount, loadOlder, sendReply, deleteReply, addReaction and removeReaction. useMessages().deleteMessage(id, { forMe: true }) deletes for me. For the rest use the client of useWibeChat(): client.chat.deleteMessages(ids), client.chat.clearConversation({ with }), client.chat.reportUser(email, { reason, description }).
 - The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
 - Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
 - Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint="/calls/recording" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key.
 
 When you are done
 - List every file you created or changed.
-- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, and a call that rings, is accepted and is ended.
+- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, the chats screen (unread count, pin, clear chat), delete for me, a reply thread, a report, and a call that rings, is accepted and is ended.
 - Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.
 - Check that no wb_chat_ or wb_call_ key is in the app code or in git.
 ````
@@ -801,10 +807,11 @@ When you are done
 #### Backend: Django with Django REST Framework
 
 ```text
-- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- Install the Python SDK: pip install "wibechat>=0.17.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
 - Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
@@ -814,11 +821,12 @@ When you are done
 #### Backend: FastAPI
 
 ```text
-- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
+- Install the Python SDK: pip install "wibechat>=0.17.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - The SDK is synchronous: call it through run_in_threadpool in async routes.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
 - Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
@@ -828,10 +836,11 @@ When you are done
 #### Backend: Flask
 
 ```text
-- Install the Python SDK: pip install "wibechat>=0.15.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.
+- Install the Python SDK: pip install "wibechat>=0.17.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
+- Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).
 - Recording (optional, needs wibechat 0.16.0 or later): client.start_recording(room) returns a recording with an id; client.stop_recording(id); client.get_recording(id) gives status and, once status is "completed", download_url; client.list_recordings(room=...) and client.delete_recording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
@@ -841,10 +850,11 @@ When you are done
 #### Backend: Node.js (Express, or Next.js route handlers if my app is Next.js)
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
+- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
+- Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
 - Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
@@ -853,10 +863,11 @@ When you are done
 #### Backend: NestJS
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.5.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
+- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
+- Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.
 - Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).
 - Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is "completed", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: client.calls.createToken({ room, identity, name }) and return { token, server_url: "wss://call.wibechat.com" }.
@@ -870,6 +881,7 @@ When you are done
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
 - Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
@@ -883,6 +895,7 @@ When you are done
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
 - Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
@@ -896,6 +909,7 @@ When you are done
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
 - Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
@@ -909,6 +923,7 @@ When you are done
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
 - Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
@@ -922,6 +937,7 @@ When you are done
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
 - Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
 - Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
@@ -932,10 +948,11 @@ When you are done
 #### App: React / Next.js web app
 
 ```text
-- Install @wibechat/react (2.2.0 or later) and @wibechat/core (1.5.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
+- Chats screen, pins, replies, reports: useContacts({ search }) gives contacts (pinned first, with unread_count and last_message) and pin(email) / unpin(email), and stays up to date from live updates; use it instead of useUsers for the chats screen. useReplies(messageId) gives replies, replyCount, loadOlder, sendReply, deleteReply, addReaction and removeReaction. useMessages().deleteMessage(id, { forMe: true }) deletes for me. For the rest use the client of useWibeChat(): client.chat.deleteMessages(ids), client.chat.clearConversation({ with }), client.chat.reportUser(email, { reason, description }).
 - The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.
 - Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.
 - Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint="/calls/recording" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key.
@@ -944,7 +961,8 @@ When you are done
 #### App: Web app built with Vue, Angular, Svelte or plain JavaScript
 
 ```text
-- Chat: install @wibechat/core (1.5.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
+- Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
+- Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
 - Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
 - Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
@@ -954,8 +972,9 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.3.0.
+- Add wibechat_flutter ^0.5.0.
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
+- Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
 - Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.
 - Recording (only when I ask for it, needs wibechat_flutter ^0.4.0): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show "This call is being recorded" while it runs.
@@ -1486,6 +1505,10 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Edit and delete | `editMessage()`, `deleteMessage()`; the others get `update_message` (with `edited: true` and `edit_timestamp`, to show "edited") / `delete_message` |
 | Emoji reactions | `addReaction()`, `removeReaction()`; the `reaction` event |
 | Messages arriving live | `createUserEvents(login)` in the user's app |
+| Chats screen with pinned people | [Contacts](https://developer.wibechat.com/chat/#chat-contacts): one call, pinned first, with unread counts and the last message |
+| Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
+| Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
+| Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
@@ -1729,6 +1752,308 @@ chat.connectionState.addListener(showConnection);
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
+## Chats Screen: Contacts and Pins
+
+For the list of people on your app's chats screen, ask for the user's **contacts**: everyone they have a 1-to-1 chat with, in **one call**, pinned people first and then the newest conversation first, each with the unread count and a one-line preview of the last message. Do not load every user of your organization, and do not look people up by email one by one: both are slow with many users and use up the request limit.
+
+- [List contacts](https://developer.wibechat.com/api-reference/#ep-chat-contacts-get): `GET /chat/contacts/`, with `search` to filter by name or email.
+- [Pin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-post) and [unpin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-delete) a person: `POST` / `DELETE /chat/contacts/{email}/pin/`.
+- Load the list when the screen opens and after reconnecting. While it is open, update it from live `message` and `read` events instead of asking again.
+- Contacts are 1-to-1 chats only. Group conversations are in [conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and channels in [channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get). To start a chat with someone new, let the user pick a person (from your own app's users, or [List users](https://developer.wibechat.com/api-reference/#ep-chat-users-get) once) and send the first message.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# The chats screen: one call
+curl -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/
+
+# Pin Bob to the top, and unpin him
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+```
+
+*REST (your server, chat key)*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com&search=bo"
+```
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+import { useContacts } from '@wibechat/react';
+
+const { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ search });
+// contacts[i]: { email, full_name, avatar_url, unread_count, is_pinned, last_message }
+// kept up to date from live updates; pin(email) / unpin(email) reorder the list
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+const client = createUserClient(login);                  // login from your backend
+
+const contacts = await client.chat.getContacts();         // or getContacts({ search: 'bo' })
+await client.chat.pinContact('bob@example.com');
+await client.chat.unpinContact('bob@example.com');
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+final contacts = await chat.getContacts();                // or getContacts(search: 'bo')
+for (final c in contacts) {
+  print('${c.fullName} ${c.unreadCount} ${c.lastMessage?.text}');   // text as typed, not HTML
+}
+await chat.pinContact('bob@example.com');
+await chat.unpinContact('bob@example.com');
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+contacts = chat.get_contacts(user="alice@example.com", search="bo")
+chat.pin_contact("bob@example.com", user="alice@example.com")
+chat.unpin_contact("bob@example.com", user="alice@example.com")
+```
+
+*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+
+```
+const contacts = await chat.getContacts({ user: 'alice@example.com' });
+await chat.pinContact('bob@example.com', { user: 'alice@example.com' });
+await chat.unpinContact('bob@example.com', { user: 'alice@example.com' });
+```
+
+## Delete for Me, Delete Several, Clear Chat
+
+| Button in your app | Request | Who stops seeing it |
+|---|---|---|
+| Delete (for everyone) | [`DELETE /chat/messages/{id}/`](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) | Everyone; the others get a `delete_message` event |
+| Delete for me | [`DELETE /chat/messages/{id}/?for_me=true`](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) | Only this user |
+| Delete selected messages | [`POST /chat/messages/delete/`](https://developer.wibechat.com/api-reference/#ep-chat-messages-delete-post) with `message_ids` (up to 100) | Everyone |
+| Clear chat | [`POST /chat/conversations/clear/`](https://developer.wibechat.com/api-reference/#ep-chat-conversations-clear-post) with `with` | Only this user: every message of that 1-to-1 chat |
+
+"Delete for me" and "Clear chat" change only what this user sees, so the app removes those messages from its own screen when the request succeeds. The others are not told.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# Delete for me
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?for_me=true"
+
+# Delete several messages for everyone
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"message_ids":[12350,12351,12352]}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
+
+# Clear the chat with Bob (only for me)
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"with":"bob@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
+```
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+const chat = useMessages({ with: 'bob@example.com' });
+await chat.deleteMessage(id);                    // for everyone
+await chat.deleteMessage(id, { forMe: true });   // hidden only for this user
+
+const { client } = useWibeChat();                // acts as the signed-in user
+await client.chat.deleteMessages([12350, 12351]);
+await client.chat.clearConversation({ with: 'bob@example.com' });
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+await client.chat.deleteMessage(12350, { forMe: true });            // delete for me
+await client.chat.deleteMessages([12350, 12351, 12352]);            // for everyone, up to 100
+const cleared = await client.chat.clearConversation({ with: 'bob@example.com' });   // for me only
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+await chat.deleteMessage(id, forMe: true);                 // delete for me
+await chat.deleteMessages([id1, id2, id3]);                // for everyone, up to 100
+final cleared = await chat.clearConversation('bob@example.com');   // for me only
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+me = "alice@example.com"
+chat.delete_message(12350, user=me, for_me=True)
+chat.delete_messages([12350, 12351, 12352], user=me)
+cleared = chat.clear_conversation(user=me, with_user="bob@example.com")
+```
+
+## Reply Threads
+
+Any message can have a thread of replies under it, with its own reactions. Show a "2 replies" link under the message and open the thread when it is tapped.
+
+- [List replies](https://developer.wibechat.com/api-reference/#ep-chat-message-replies-get): `GET /chat/messages/{id}/replies/`, oldest first, the newest page when you give no `after_id` / `before_id`. Use `before_id` (the oldest reply you have) to load older ones, and `after_id` (the newest you have) to catch up.
+- [Reply](https://developer.wibechat.com/api-reference/#ep-chat-message-replies-post): `POST /chat/messages/{id}/replies/` with `content`. The answer has the new `reply` and the new `reply_count`.
+- [Delete a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-delete): `DELETE /chat/replies/{id}/`. Its writer, the sender of the message, or a workspace admin may.
+- [React to a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-post) and [remove the reaction](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-delete): `POST` / `DELETE /chat/replies/{id}/reactions/` with `emoji`.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```
+# Open the thread under message 12350
+curl -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?limit=50"
+
+# Reply
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"content":"Agreed, 5 works"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
+
+# React to reply 501, then remove the reaction
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"emoji":"heart"}' \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?emoji=heart"
+
+# Delete reply 501
+curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/
+```
+
+Replies do not arrive as live updates: load the thread when it is opened, and again after the user sends a reply or comes back to it.
+
+**With the packages:**
+
+*React (@wibechat/react 2.4.0 or later)*:
+
+```
+import { useReplies } from '@wibechat/react';
+
+const thread = useReplies(messageId);
+// thread.replies (oldest first), thread.replyCount, thread.hasOlder, thread.loadOlder()
+await thread.sendReply('Agreed, 5 works');
+await thread.addReaction(replyId, 'heart');
+await thread.removeReaction(replyId, 'heart');
+await thread.deleteReply(replyId);
+```
+
+*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+const page = await client.chat.getReplies(12350);          // { replies, reply_count, found_oldest, found_newest }
+const older = await client.chat.getReplies(12350, { before_id: page.replies[0].id });
+const { reply } = await client.chat.addReply(12350, 'Agreed, 5 works');
+await client.chat.addReplyReaction(reply.id, 'heart');
+await client.chat.removeReplyReaction(reply.id, 'heart');
+await client.chat.deleteReply(reply.id);
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+final page = await chat.getReplies(messageId);             // newest page, oldest first
+if (!page.foundOldest) {
+  final older = await chat.getReplies(messageId, beforeId: page.replies.first.id);
+}
+final reply = await chat.addReply(messageId, 'Agreed, 5 works');
+await chat.addReplyReaction(reply.id, 'heart');
+await chat.removeReplyReaction(reply.id, 'heart');
+await chat.deleteReply(reply.id);
+```
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+me = "bob@example.com"
+reply = chat.add_reply(12350, "Agreed, 5 works", user=me)["reply"]
+page = chat.get_replies(12350, user=me, limit=50)
+chat.add_reply_reaction(reply["id"], "heart", user=me)
+chat.remove_reply_reaction(reply["id"], "heart", user=me)
+chat.delete_reply(reply["id"], user=me)
+```
+
+## Report a User
+
+Let your users report someone who harasses them or sends spam, and review the reports on your server.
+
+1. **In the app:** a "Report" button sends [`POST /chat/users/{email}/report/`](https://developer.wibechat.com/api-reference/#ep-chat-user-report-post) with a `reason` (`harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`) and an optional `description`.
+2. **On your server only**, with the chat key: [list reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get) (filter by `status` or by the `reported` person), [open one](https://developer.wibechat.com/api-reference/#ep-chat-report-get), and [set its status](https://developer.wibechat.com/api-reference/#ep-chat-report-patch) to `reviewed`, `resolved` or `dismissed`. A user sign-in cannot read reports (`403`), so build the review screen into your own admin tools, never into the app.
+3. What happens to the reported person is your decision, for example a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) their chat user.
+
+*REST (inside the user's app, with their sign-in)*:
+
+```bash
+curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"reason":"spam","description":"Sends the same link to everyone"}' \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
+```
+
+*REST (your server, chat key)*:
+
+```
+# Reports waiting for a decision
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"
+
+# Close one
+curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"resolved"}' \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/
+```
+
+**With the packages:** in the app,
+
+*JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)*:
+
+```
+// React: const { client } = useWibeChat();
+await client.chat.reportUser('bob@example.com', { reason: 'spam', description: 'Sends the same link to everyone' });
+```
+
+*Flutter (wibechat_flutter 0.5.0 or later)*:
+
+```
+await chat.reportUser('bob@example.com', ChatReportReason.spam,
+    description: 'Sends the same link to everyone');
+```
+
+and on your server:
+
+*Python, your server (wibechat 0.17.0 or later)*:
+
+```
+chat.report_user("bob@example.com", user="alice@example.com", reason="spam")   # on behalf of a user
+
+for report in chat.get_reports(status="pending"):          # or reported="bob@example.com"
+    chat.update_report(report["id"], status="resolved")
+```
+
+*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+
+```
+const reports = await chat.getReports({ status: 'pending' });   // or { reported: 'bob@example.com' }
+const report = await chat.getReport(reports[0].id);
+await chat.updateReport(report.id, 'resolved');                 // pending | reviewed | resolved | dismissed
+```
 
 ## Users & Presence
 
@@ -3423,6 +3748,142 @@ curl -X GET \
 }
 ```
 
+### GET `/api/gateway/chat/contacts/` — List a user's contacts (chats screen)
+
+The people a chat user has 1-to-1 chats with, in one call: pinned people first, then the newest conversation first, each with their unread count and the last message. Use it for the chats screen of your app instead of loading every user or looking people up by email one by one. Group conversations and channels are not in it: use [List a user's conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and [List channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get) for those. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)). Not needed with a user sign-in. |
+| `search` | `string` | Optional | Only people whose name or email contains this text (up to 100 characters) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "contacts": [
+    {
+      "user_id": 12,
+      "email": "bob@example.com",
+      "full_name": "Bob",
+      "avatar_url": null,
+      "unread_count": 2,
+      "is_pinned": true,
+      "last_message": { "id": 12350, "sender_email": "bob@example.com", "text": "See you at 5", "timestamp": 1765380000 }
+    },
+    {
+      "user_id": 14,
+      "email": "carol@example.com",
+      "full_name": "Carol",
+      "avatar_url": null,
+      "unread_count": 0,
+      "is_pinned": false,
+      "last_message": null
+    }
+  ]
+}
+```
+
+`last_message.text` is the message as it was typed (not HTML), for a one-line preview. `timestamp` is in seconds since 1970 (UTC). `last_message` is `null` when there is no message to show.
+
+### POST `/api/gateway/chat/contacts/{email}/pin/` — Pin a contact
+
+Pin a person to the top of a chat user's contacts. `{email}` is the person to pin. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/contacts/{email}/pin/` — Unpin a contact
+
+Unpin a person. `user` is a query parameter. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/?user=alice@example.com"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/conversations/clear/` — Clear a 1-to-1 chat
+
+Hide every message of a 1-to-1 chat **for this user only**, for a "Clear chat" button. The other person still sees all of them. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+| `with` | `string` | Required | Email of the other person in the 1-to-1 chat |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "with": "bob@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
+```
+
+*Response 200*:
+
+```json
+{ "cleared": 42 }
+```
+
+`cleared` is how many messages were hidden.
+
 ### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
 
 Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
@@ -3460,11 +3921,12 @@ curl -X PATCH \
 
 ### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
 
-Delete a message. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+Delete a message for everyone. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. With `for_me=true` the message is instead hidden only for that user ("Delete for me"), and the others still see it. To delete several at once, use [Delete several messages](https://developer.wibechat.com/api-reference/#ep-chat-messages-delete-post). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `for_me` | `boolean` | Optional | `true` hides the message only for `user` (needed with the organization key). Default: `false`, delete for everyone |
 
 *Example Request*:
 
@@ -3472,6 +3934,45 @@ Delete a message. Users can delete their own messages if your chat settings allo
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
+
+# Delete for me: hidden only for Alice
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com&for_me=true"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/delete/` — Delete several messages
+
+Delete up to 100 messages at once **for everyone**, for example after the user selects several messages. The same rules as [Delete a message](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) apply to each one. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `message_ids` | `integer[]` | Required | The IDs of the messages to delete: 1 to 100 |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "message_ids": [12350, 12351, 12352]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","message_ids":[12350,12351,12352]}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
 ```
 
 *Response 204*:
@@ -3506,6 +4007,177 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
   https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### GET `/api/gateway/chat/messages/{id}/replies/` — List the replies to a message
+
+The reply thread under a message, oldest first. With neither `after_id` nor `before_id` you get the newest page. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `after_id` | `integer` | Optional | Only replies after this reply ID (newer ones) |
+| `before_id` | `integer` | Optional | Only replies before this reply ID (older ones, for scrolling up) |
+| `limit` | `integer` | Optional | How many replies: 1 to 200 (default: 50) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?user=alice@example.com&limit=50"
+```
+
+*Response 200*:
+
+```json
+{
+  "message_id": 12350,
+  "reply_count": 1,
+  "replies": [
+    {
+      "id": 501,
+      "message_id": 12350,
+      "sender_id": 12,
+      "sender_full_name": "Bob",
+      "avatar_url": null,
+      "content": "Agreed, 5 works",
+      "rendered_content": "<p>Agreed, 5 works</p>",
+      "timestamp": 1765380300,
+      "reactions": []
+    }
+  ],
+  "found_oldest": true,
+  "found_newest": true
+}
+```
+
+`found_oldest` / `found_newest` say whether there are no more replies in that direction. `content` is the reply as typed; `rendered_content` is HTML with emoji as real characters. `timestamp` is in seconds since 1970 (UTC).
+
+### POST `/api/gateway/chat/messages/{id}/replies/` — Reply to a message
+
+Add a reply to the thread under a message. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `content` | `string` | Required | The reply (Markdown), up to 10,000 characters |
+
+*Request Body*:
+
+```json
+{
+  "user": "bob@example.com",
+  "content": "Agreed, 5 works"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"bob@example.com","content":"Agreed, 5 works"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
+```
+
+*Response 201*:
+
+```json
+{
+  "reply": {
+    "id": 501,
+    "message_id": 12350,
+    "sender_id": 12,
+    "sender_full_name": "Bob",
+    "avatar_url": null,
+    "content": "Agreed, 5 works",
+    "rendered_content": "<p>Agreed, 5 works</p>",
+    "timestamp": 1765380300,
+    "reactions": []
+  },
+  "reply_count": 1
+}
+```
+
+### DELETE `/api/gateway/chat/replies/{id}/` — Delete a reply
+
+Delete a reply. The person who wrote it, the sender of the message it replies to, or a workspace admin may delete it. `{id}` is the reply's `id`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/?user=bob@example.com"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/replies/{id}/reactions/` — React to a reply
+
+Add an emoji reaction to a reply. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | Emoji name, for example `heart` or `thumbs_up` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "emoji": "heart"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","emoji":"heart"}' \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/replies/{id}/reactions/` — Remove a reaction from a reply
+
+Remove an emoji reaction from a reply. `emoji` and `user` are query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | The emoji name to remove |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?user=alice@example.com&emoji=heart"
 ```
 
 *Response 204*:
@@ -3711,6 +4383,156 @@ curl -X DELETE \
 ```
 
 Returns `204 No Content`.
+
+### POST `/api/gateway/chat/users/{email}/report/` — Report a user
+
+A chat user reports another user, for a "Report" button in your app. `{email}` is the person being reported. Your organization reviews reports with [List reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+| `reason` | `string` | Required | One of `harassment`, `spam`, `inappropriate_content`, `impersonation`, `other` |
+| `description` | `string` | Optional | What happened, in the user's words (up to 2,000 characters) |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "reason": "spam",
+  "description": "Sends the same link to everyone"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}' \
+  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
+```
+
+*Response 201*:
+
+```json
+{
+  "report": {
+    "id": 7,
+    "reported_user_id": 12,
+    "reason": "spam",
+    "description": "Sends the same link to everyone",
+    "status": "pending",
+    "created_at": "2026-12-19T10:15:00+00:00"
+  }
+}
+```
+
+### GET `/api/gateway/chat/reports/` — List reports
+
+The reports your users have made, for your own moderation screen. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `status` | `string` | Optional | Only reports with this status: `pending`, `reviewed`, `resolved` or `dismissed` |
+| `reported` | `string` | Optional | Only reports about the chat user with this email |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"
+```
+
+*Response 200*:
+
+```json
+{
+  "reports": [
+    {
+      "id": 7,
+      "reporter_id": 11,
+      "reporter_name": "Alice",
+      "reported_user_id": 12,
+      "reported_user_name": "Bob",
+      "reason": "spam",
+      "description": "Sends the same link to everyone",
+      "status": "pending",
+      "created_at": "2026-12-19T10:15:00+00:00",
+      "resolved_by_id": null,
+      "resolved_by_name": null
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/reports/{id}/` — Get a report
+
+One report, with the same fields as in the list. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/
+```
+
+*Response 200*:
+
+```json
+{
+  "report": {
+    "id": 7,
+    "reporter_id": 11,
+    "reporter_name": "Alice",
+    "reported_user_id": 12,
+    "reported_user_name": "Bob",
+    "reason": "spam",
+    "description": "Sends the same link to everyone",
+    "status": "pending",
+    "created_at": "2026-12-19T10:15:00+00:00",
+    "resolved_by_id": null,
+    "resolved_by_name": null
+  }
+}
+```
+
+### PATCH `/api/gateway/chat/reports/{id}/` — Update a report's status
+
+Record what you decided about a report. What happens to the reported user (a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) them) is up to you. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `status` | `string` | Required | `pending`, `reviewed`, `resolved` or `dismissed` |
+
+*Request Body*:
+
+```json
+{
+  "status": "resolved"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"resolved"}' \
+  https://gateway.wibechat.com/api/gateway/chat/reports/7/
+```
+
+*Response 200*:
+
+```json
+{
+  "report": { "id": 7, "status": "resolved", "resolved_by_id": 3 }
+}
+```
 
 ### GET `/api/gateway/chat/presence/` — Get user presence
 
@@ -4223,6 +5045,9 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
 | `400` | `{"error": "Give the emails of the users to add or remove."}` | Channel members was called with the organization's key and no `emails`. | Send `emails`. Only a user sign-in may leave it out (that user then joins or leaves). |
 | `403` | `{"detail": "Adding or removing other users needs your organization's key, from your server."}` | A user sign-in sent `emails` to channel members. | From an app, leave out `emails` (the user joins or leaves). Add other people from your server with the chat key. |
+| `403` | `{"detail": "This needs your organization's key, from your server."}` | A user sign-in called an endpoint that only your server may use, for example [List reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get). | Call it from your server with the `wb_chat_` key. |
+| `403` | `{"detail": "A user sign-in can only act as that user."}` | A user sign-in sent `user` with someone else's email. | Leave out `user` in the app: it is filled in from the sign-in. |
+| `400` | `{"non_field_errors": ["for_me needs a user."]}` | Delete for me was called with the organization key and no `user`. | Send `user`: the message is hidden for that user. |
 | `403` | `{"error": "Could not add to the channel engineering: ..."}` | The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel. | Add the user from your server with the chat key. |
 | `404` | `{"error": "No channel named engineering."}` | The channel does not exist. | Check the name, or create the channel first. |
 | `404` | `{"error": "No chat user with the email bob@example.com."}` | That email is not a chat user of your organization. | Create the user first with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). |
@@ -4426,6 +5251,8 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useChannels()` | `{ channels, loading, error, refetch, joinChannel, leaveChannel }` | Channels with membership, kept up to date |
 | `useMessages(opts)` | `{ messages, loading, error, hasMore, loadMore, sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, refetch }` | Messages of one channel or conversation, with live updates |
 | `useConversations(opts?)` | `{ conversations, totalUnread, loading, error, refetch }` | The signed-in user's inbox |
+| `useContacts(opts?)` | `{ contacts, totalUnread, loading, error, refetch, pin, unpin }` | The chats screen in one request, pinned first (2.4.0+) |
+| `useReplies(messageId, opts?)` | `{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }` | The replies under one message (2.4.0+) |
 | `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
 | `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
 | `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
@@ -4471,7 +5298,8 @@ A signed-in user can read and post to a public channel without joining, but gets
 | `sendMessage(content, topic?)` | Sends. For a signed-in user the message shows at once as `pending`; on failure it becomes `failed` and the promise rejects. A message sent during a load or `refetch()` is kept |
 | `sendFile(file, filename?)` | Uploads a `File` or `Blob` and sends it. For a signed-in user it shows at once as a `pending` message with `localFile: { name, size, type, previewUrl?, uploading }` (`previewUrl` is a local `blob:` address, for images only; `uploading` is `true` until the upload is done). If the upload or the send fails the message becomes `failed` and the promise rejects |
 | `retry(localId)` | Sends a `failed` message again, text or file. A file whose upload had succeeded is not uploaded again |
-| `editMessage(id, content)`, `deleteMessage(id)` |  |
+| `editMessage(id, content)` |  |
+| `deleteMessage(id, options?)` | Deletes for everyone; with `{ forMe: true }` (2.4.0+) hides it only for this user. Either way it leaves the list |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | `emoji` is a name such as `'thumbs_up'` |
 | `markRead()` | Mark the open conversation or channel read |
 | `refetch()` | Load the newest page again. Messages still `pending` or `failed`, and messages newer than the loaded page, are kept; older pages loaded with `loadMore()` are dropped |
@@ -4481,6 +5309,24 @@ With an organization key and no `user`, sent messages and files are not shown at
 ### `useConversations(options?)`
 
 The signed-in user's inbox, kept up to date from live updates. Returns `{ conversations, totalUnread, loading, error, refetch }`. Each conversation is `{ with: [{ email, full_name }], last_message: { id, content, sender_email, sender_full_name, timestamp }, unread_count }`, newest first. Option `user`: whose conversations, only with an organization key.
+
+### `useContacts(options?)`
+
+2.4.0 or later. The people the signed-in user has 1-to-1 chats with, for a chats screen: one request instead of loading every user. Pinned first, then the newest conversation first, kept up to date from live updates. Returns `{ contacts, totalUnread, loading, error, refetch, pin, unpin }`. Each contact is `{ user_id, email, full_name, avatar_url, unread_count, is_pinned, last_message }`; `last_message` is `{ id, sender_email, text, timestamp }` (`text` as typed, not HTML) or `null`. `pin(email)` / `unpin(email)` change the order and load the list again. Options: `search` (name or email contains it), `user` (only with an organization key).
+
+### `useReplies(messageId, options?)`
+
+2.4.0 or later. The replies under one message. Options: `pageSize` (1 to 200, default 50), `enabled`, `user` (only with an organization key). Replies are not sent as live updates: call `refetch()` when the thread is opened again.
+
+| Returns | Description |
+|---|---|
+| `replies` | Oldest first. Empty in the same render in which `messageId` changes |
+| `replyCount` | All replies of the message, also the ones not loaded |
+| `hasOlder`, `loadOlder()` | Load the page before the oldest loaded reply |
+| `sendReply(content)` | Adds a reply; it joins `replies` when the server has it |
+| `deleteReply(id)` | Its writer, the message's sender or a workspace admin may |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | On a reply |
+| `loading`, `error`, `refetch()` |  |
 
 ### `useTyping(options)`
 
@@ -4579,10 +5425,18 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
 | `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
 | `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
+| `getContacts(opts?)` | `{ user?, search? }` | `Promise<Contact[]>`. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+ |
+| `pinContact(email, opts?)`, `unpinContact(email, opts?)` | `string, { user? }` | `Promise<void>`. 1.7.0+ |
+| `clearConversation(opts)` | `{ with, user? }` | `Promise<number>`: how many messages were hidden, for this user only. 1.7.0+ |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
-| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `deleteMessage(id, opts?)` | `number, { user?, forMe? }` | `Promise<void>`. For everyone; `forMe: true` hides it only for this user (1.7.0+) |
+| `deleteMessages(ids, opts?)` | `number[], { user? }` | `Promise<void>`. 1 to 100, for everyone. 1.7.0+ |
 | `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `getReplies(id, opts?)` | `number, { user?, after_id?, before_id?, limit? }` | `Promise<ReplyPage>` (`{ replies, reply_count, found_oldest, found_newest }`). 1.7.0+ |
+| `addReply(id, content, opts?)` | `number, string, { user? }` | `Promise<{ reply, reply_count }>`. 1.7.0+ |
+| `deleteReply(replyId, opts?)` | `number, { user? }` | `Promise<void>`. 1.7.0+ |
+| `addReplyReaction(replyId, emoji, opts?)`, `removeReplyReaction(replyId, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. 1.7.0+ |
 | `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
 | `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
@@ -4595,6 +5449,9 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
+| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -4768,10 +5625,18 @@ chat = WibechatChat(
 | `send_direct_message()` | to, content, user? | dict with `id`. `to`: an email, or several comma-separated for a group |
 | `get_messages()` | anchor?, num_before?, num_after?, stream?, topic?, user?, with_users? | `list[Message]`. `with_users`: the conversation between `user` and this email (or a list, for a group) |
 | `get_conversations()` | user? | list of dict: `with`, `last_message`, `unread_count`, newest first |
+| `get_contacts()` | user, search? | list of dict: the chats screen in one call, pinned first (0.17.0+) |
+| `pin_contact()`, `unpin_contact()` | email, user | None (0.17.0+) |
+| `clear_conversation()` | user, with_user | int: how many messages were hidden, for this user only (0.17.0+) |
 | `edit_message()` | message_id, content?, topic?, user? | dict with `id` |
-| `delete_message()` | message_id, user? | None |
+| `delete_message()` | message_id, user?, for_me? | None. For everyone; `for_me=True` (needs `user`, 0.17.0+) hides it only for that user |
+| `delete_messages()` | message_ids, user? | None. 1 to 100, for everyone (0.17.0+) |
 | `add_reaction()` | message_id, emoji, user? | None. `emoji` is a name such as `"thumbs_up"` |
 | `remove_reaction()` | message_id, emoji, user? | None |
+| `get_replies()` | message_id, user?, after_id?, before_id?, limit? | dict: `replies`, `reply_count`, `found_oldest`, `found_newest` (0.17.0+) |
+| `add_reply()` | message_id, content, user? | dict: `reply`, `reply_count` (0.17.0+) |
+| `delete_reply()` | reply_id, user? | None (0.17.0+) |
+| `add_reply_reaction()`, `remove_reply_reaction()` | reply_id, emoji, user? | None (0.17.0+) |
 | `mark_read()` | user, message_ids? or with_users? or channel? | None |
 | `get_read_by()` | message_id, user | list of dict: `user_id`, `email`, `full_name` |
 | `set_typing()` | user, to? or channel?, topic?, op? | None. `op`: `"start"` (default) or `"stop"` |
@@ -4787,6 +5652,9 @@ chat = WibechatChat(
 | `get_user_login()` | email, password? | dict: `email`, `api_key`, `server_url`. Give `email` and `api_key` to the user's app. `password` only for users not made with `create_user()` |
 | `as_user()` | email, password? | A `WibechatChat` that acts as this user |
 | `deactivate_user()` | email | None |
+| `report_user()` | email, user, reason, description? | dict: the new report (0.17.0+) |
+| `get_reports()`, `get_report()` | status?, reported? / report_id | list of dict / dict (0.17.0+) |
+| `update_report()` | report_id, status | dict: `id`, `status`, `resolved_by_id` (0.17.0+) |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
 | `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
@@ -4928,10 +5796,18 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMessages(opts?)` | `{ anchor?, num_before?, num_after?, channel?, topic?, user?, with? }` | `Promise<Message[]>`. `with`: an email, or several for a group |
 | `sendMessage(opts)` | `{ type?, to, content, topic?, user? }` | `Promise<{ id: number }>`. `type: 'direct'` for 1-to-1 and group (`to`: emails, comma-separated) |
 | `getConversations(opts?)` | `{ user? }` | `Promise<Conversation[]>` |
+| `getContacts(opts?)` | `{ user?, search? }` | `Promise<Contact[]>`. The chats screen in one request: pinned first, then the newest conversation first. 1.7.0+ |
+| `pinContact(email, opts?)`, `unpinContact(email, opts?)` | `string, { user? }` | `Promise<void>`. 1.7.0+ |
+| `clearConversation(opts)` | `{ with, user? }` | `Promise<number>`: how many messages were hidden, for this user only. 1.7.0+ |
 | `editMessage(id, opts)` | `number, { content?, topic?, user? }` | `Promise<{ id: number }>` |
-| `deleteMessage(id, opts?)` | `number, { user? }` | `Promise<void>` |
+| `deleteMessage(id, opts?)` | `number, { user?, forMe? }` | `Promise<void>`. For everyone; `forMe: true` hides it only for this user (1.7.0+) |
+| `deleteMessages(ids, opts?)` | `number[], { user? }` | `Promise<void>`. 1 to 100, for everyone. 1.7.0+ |
 | `addReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. `emoji` is a name such as `'thumbs_up'` |
 | `removeReaction(id, emoji, opts?)` | `number, string, { user? }` | `Promise<void>` |
+| `getReplies(id, opts?)` | `number, { user?, after_id?, before_id?, limit? }` | `Promise<ReplyPage>` (`{ replies, reply_count, found_oldest, found_newest }`). 1.7.0+ |
+| `addReply(id, content, opts?)` | `number, string, { user? }` | `Promise<{ reply, reply_count }>`. 1.7.0+ |
+| `deleteReply(replyId, opts?)` | `number, { user? }` | `Promise<void>`. 1.7.0+ |
+| `addReplyReaction(replyId, emoji, opts?)`, `removeReplyReaction(replyId, emoji, opts?)` | `number, string, { user? }` | `Promise<void>`. 1.7.0+ |
 | `markRead(opts)` | `{ user?, message_ids? \| with? \| channel? }` | `Promise<void>` |
 | `getReadBy(id, opts?)` | `number, { user? }` | `Promise<Reader[]>`. Has its own [allowance](https://developer.wibechat.com/api-reference/#rate-limits) |
 | `setTyping(opts)` | `{ user?, op?, to? \| channel?, topic? }` | `Promise<void>`. `op`: `'start'` (default) or `'stop'` |
@@ -4944,6 +5820,9 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
+| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -5099,9 +5978,14 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 |---|---|
 | `WibeChatChat({email, apiKey, baseUrl})` | Signs in as the chat user this login belongs to |
 | `getConversations()` | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getContacts({search})` | The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (`ChatContact`). 0.5.0+ |
+| `pinContact(email)`, `unpinContact(email)` | Pins a person to the top of the chats screen, or unpins them. 0.5.0+ |
 | `getMessages({withUser, channel, topic, anchor, numBefore, numAfter})` | Messages of a conversation or a channel |
 | `sendDirectMessage({to, content})`, `sendChannelMessage({channel, content, topic})` | Sends a message; returns its id |
-| `editMessage(id, {content, topic})`, `deleteMessage(id)` | Changes or removes the user's own message |
+| `editMessage(id, {content, topic})`, `deleteMessage(id, {forMe})` | Changes or removes the user's own message; `forMe: true` (0.5.0+) hides it only for this user |
+| `deleteMessages(ids)`, `clearConversation(email)` | Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+ |
+| `getReplies(id, {afterId, beforeId, limit})`, `addReply(id, content)`, `deleteReply(replyId)`, `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Reply threads under a message (`ChatReplies`, `ChatReply`). 0.5.0+ |
+| `reportUser(email, reason, {description})` | Reports a person to your organization (`ChatReportReason`); returns a `ChatReport`. 0.5.0+ |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
 | `markRead({messageIds \| withUser \| channel})` | Marks messages read |
 | `getReadBy(id)` | Who has read a message (read ticks) |
@@ -5175,6 +6059,16 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/chat/messages/{id}/read-by/` | Who has read a message |
 | POST | `/api/gateway/chat/typing/` | Show typing |
 | POST | `/api/gateway/chat/files/` | Upload a file |
+| GET | `/api/gateway/chat/contacts/` | A user's contacts for the chats screen (pinned first) |
+| POST | `/api/gateway/chat/contacts/{email}/pin/` | Pin a contact (DELETE to unpin) |
+| POST | `/api/gateway/chat/conversations/clear/` | Clear a 1-to-1 chat for one user |
+| POST | `/api/gateway/chat/messages/delete/` | Delete several messages |
+| GET | `/api/gateway/chat/messages/{id}/replies/` | List the replies to a message (POST to reply) |
+| DELETE | `/api/gateway/chat/replies/{id}/` | Delete a reply |
+| POST | `/api/gateway/chat/replies/{id}/reactions/` | React to a reply (DELETE to remove) |
+| POST | `/api/gateway/chat/users/{email}/report/` | Report a user |
+| GET | `/api/gateway/chat/reports/` | List reports (organization key only) |
+| PATCH | `/api/gateway/chat/reports/{id}/` | Update a report's status (organization key only) |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |
 | POST | `/api/gateway/calls/rooms/` | Create a call room |
@@ -5279,10 +6173,17 @@ Page: https://developer.wibechat.com/changelog/
 
 What changed in each SDK release, newest first. Changes that need an edit in your code are marked **Action needed**.
 
+## REST API
+
+| Change | Date | What changed |
+|---|---|---|
+| Contacts, replies, reports | Upcoming | New chat endpoints: [contacts and pins](https://developer.wibechat.com/chat/#chat-contacts) for the chats screen, [delete for me, delete several and clear chat](https://developer.wibechat.com/chat/#chat-delete-clear) (`DELETE /chat/messages/{id}/` takes `for_me=true`), [reply threads](https://developer.wibechat.com/chat/#chat-replies) with reactions, and [reports](https://developer.wibechat.com/chat/#chat-reports) (reviewed with the organization key only). Existing endpoints work as before. |
+
 ## Python: wibechat
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.17.0` | Upcoming | Contacts: `get_contacts()`, `pin_contact()`, `unpin_contact()`. `delete_message(for_me=True)`, `delete_messages()` and `clear_conversation()`. Replies: `get_replies()`, `add_reply()`, `delete_reply()`, `add_reply_reaction()`, `remove_reply_reaction()`. Reports: `report_user()`; on your server `get_reports()`, `get_report()`, `update_report()`. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `0.16.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.16.0` | 15 Dec 2026 | Call recording: `start_recording()`, `stop_recording()`, `get_recording()` (gives a download link), `list_recordings()` and `delete_recording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `0.15.0` | 14 Dec 2026 | Channel members: `add_channel_members()`, `remove_channel_members()`, `get_channel_members()` and `create_channel(members=[...])`. Only a member receives a channel's messages live, so add your users to the channels they should follow. New `WibechatConnectionError`, raised when WibeChat cannot be reached or does not answer in time: it is a `WibechatAPIError` (`status_code` 503), so one `except WibechatAPIError` now covers every failure; it is also a `requests.ConnectionError` and `requests.Timeout`, so older handlers keep working. Emoji in message `content` arrive as real characters (this comes from the service, for every version). |
@@ -5300,6 +6201,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.4.0` | Upcoming | Needs `@wibechat/core` 1.7.0. `useContacts()`: the chats screen in one request, with `pin` and `unpin`. `useReplies(messageId)`: reply threads with `sendReply`, `deleteReply`, `loadOlder` and reactions. `useMessages().deleteMessage(id, { forMe: true })` hides a message only for this user. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `2.3.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `2.2.0` | 14 Dec 2026 | Needs `@wibechat/core` 1.5.0. `useMessages`: a message sent during a load or `refetch()` no longer disappears; `loadMore()` can no longer add a message twice; `sendFile()` shows the file at once (`localFile`) and `retry()` works for files; `edited` / `edit_timestamp`; emoji as characters. `useReadBy`: default interval 10 s (was 5 s) and it slows down by itself; option `interval` (`pollMs` still works); `isRead` is false at once when the message changes. `useTyping`: a typer is forgotten after 10 s (was 15 s). `useChannels`: `isMember`, `joinChannel`, `leaveChannel`; `<ChannelList>` has a "Join" button (`showJoin`). `<ChatWindow>`: own messages on the right, voice messages, stays at the newest message, no duplicate messages. New props `<MessageList ownOnRight>` and `<MessageInput voiceMessages>`. `<CallRoom>`: speaker button, `showScreenShare`, `onError`, and `showChat`. **Action needed** only if you used the in-call Chat button: it is now hidden unless you set `showChat`. Types: `Message.type` is `'stream' \| 'private'` and `display_recipient` is a string or a list of people, as the server has always sent them. |
@@ -5311,6 +6213,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.7.0` | Upcoming | Contacts: `chat.getContacts()`, `chat.pinContact()`, `chat.unpinContact()`. `chat.deleteMessage(id, { forMe: true })`, `chat.deleteMessages()` and `chat.clearConversation()`. Replies: `chat.getReplies()`, `chat.addReply()`, `chat.deleteReply()`, `chat.addReplyReaction()`, `chat.removeReplyReaction()`. Reports: `chat.reportUser()`; on your server `chat.getReports()`, `chat.getReport()`, `chat.updateReport()`. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `1.6.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `1.6.0` | 15 Dec 2026 | Call recording: `calls.startRecording()`, `calls.stopRecording()`, `calls.getRecording()` (gives a download link), `calls.listRecordings()` and `calls.deleteRecording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
 | `1.5.0` | 14 Dec 2026 | Channel membership: `chat.joinChannel(name)`, `chat.leaveChannel(name)`, `chat.getChannelMembers(name)`, `chat.addChannelMembers(name, emails)`, `chat.removeChannelMembers(name, emails)`; `Channel.is_member`. `renderEmoji(html)` and `emojiChar(name, code?)`. Types now say what the server sends: `Message.type` is `'stream' \| 'private'` (was `'stream' \| 'direct'`), `Message.display_recipient` is `string \| MessageRecipient[]`; event `connected`; `update_message` has `edited?` and `edit_timestamp?`. No runtime value changed. **Action needed** only in TypeScript code that compares `message.type` with `'direct'`: compare with `'private'`. |
@@ -5324,6 +6227,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.5.0` | Upcoming | Chat: `getContacts()` for the chats screen, `pinContact()` / `unpinContact()`, `reportUser()`, `deleteMessage(id, forMe: true)`, `deleteMessages()`, `clearConversation()`, and reply threads (`getReplies()`, `addReply()`, `deleteReply()`, `addReplyReaction()`, `removeReplyReaction()`). See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `0.4.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
 | `0.3.0` | 10 Dec 2026 | Chat: `WibeChatChat` with conversations, messages, ticks, typing, reactions, files and live updates, signed in as one user. |

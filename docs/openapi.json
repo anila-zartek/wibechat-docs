@@ -1595,7 +1595,7 @@
         ],
         "operationId": "deleteMessage",
         "summary": "Delete a message",
-        "description": "Delete a message. The chat's own rules apply to users.",
+        "description": "Delete a message for everyone. The chat's own rules apply to users. With `for_me=true` the message is hidden only for that user. Also accepts a user sign-in (wbu_); `user` is then not needed.",
         "parameters": [
           {
             "name": "id",
@@ -1615,6 +1615,16 @@
               "format": "email"
             },
             "description": "Act as this chat user (one created with POST /chat/users/)."
+          },
+          {
+            "name": "for_me",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Hide the message only for `user` (needs a user) instead of deleting it for everyone."
           }
         ],
         "responses": {
@@ -2479,6 +2489,1154 @@
           }
         }
       }
+    },
+    "/chat/contacts/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listContacts",
+        "summary": "List a user's contacts (chats screen)",
+        "description": "The people a chat user has 1-to-1 chats with: pinned first, then the newest conversation first, each with the unread count and the last message. Use it for a chats screen instead of loading every user or looking users up by email. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/). Not needed with a user sign-in (wbu_)."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Only people whose name or email contains this."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contacts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contacts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Contact"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "contacts": [
+                    {
+                      "user_id": 12,
+                      "email": "bob@example.com",
+                      "full_name": "Bob",
+                      "avatar_url": null,
+                      "unread_count": 2,
+                      "is_pinned": true,
+                      "last_message": {
+                        "id": 12350,
+                        "sender_email": "bob@example.com",
+                        "text": "See you at 5",
+                        "timestamp": 1765380000
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/contacts/{email}/pin/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "pinContact",
+        "summary": "Pin a contact",
+        "description": "Pin a person to the top of a chat user's contacts. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "The person to pin."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  }
+                }
+              },
+              "example": {
+                "user": "alice@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Pinned"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "unpinContact",
+        "summary": "Unpin a contact",
+        "description": "Unpin a person. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "The person to unpin."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/). Not needed with a user sign-in (wbu_)."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unpinned"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/conversations/clear/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "clearConversation",
+        "summary": "Clear a 1-to-1 chat",
+        "description": "Hide every message of a 1-to-1 chat for this user only. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  },
+                  "with": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The other person in the 1-to-1 chat."
+                  }
+                },
+                "required": [
+                  "with"
+                ]
+              },
+              "example": {
+                "user": "alice@example.com",
+                "with": "bob@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cleared": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "cleared": 42
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/delete/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "deleteMessages",
+        "summary": "Delete several messages",
+        "description": "Delete 1 to 100 messages for everyone. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  },
+                  "message_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "message_ids"
+                ]
+              },
+              "example": {
+                "user": "alice@example.com",
+                "message_ids": [
+                  12350,
+                  12351,
+                  12352
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/messages/{id}/replies/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listReplies",
+        "summary": "List the replies to a message",
+        "description": "The reply thread under a message, oldest first; with no after_id or before_id, the newest page. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/). Not needed with a user sign-in (wbu_)."
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Only replies after this reply id."
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Only replies before this reply id."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "description": "How many replies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Replies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message_id": {
+                      "type": "integer"
+                    },
+                    "reply_count": {
+                      "type": "integer"
+                    },
+                    "replies": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reply"
+                      }
+                    },
+                    "found_oldest": {
+                      "type": "boolean"
+                    },
+                    "found_newest": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "message_id": 12350,
+                  "reply_count": 1,
+                  "replies": [
+                    {
+                      "id": 501,
+                      "message_id": 12350,
+                      "sender_id": 12,
+                      "sender_full_name": "Bob",
+                      "avatar_url": null,
+                      "content": "Agreed, 5 works",
+                      "rendered_content": "<p>Agreed, 5 works</p>",
+                      "timestamp": 1765380300,
+                      "reactions": []
+                    }
+                  ],
+                  "found_oldest": true,
+                  "found_newest": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "addReply",
+        "summary": "Reply to a message",
+        "description": "Add a reply to the thread under a message. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The message id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 10000
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              },
+              "example": {
+                "user": "bob@example.com",
+                "content": "Agreed, 5 works"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reply added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reply": {
+                      "$ref": "#/components/schemas/Reply"
+                    },
+                    "reply_count": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "reply": {
+                    "id": 501,
+                    "message_id": 12350,
+                    "sender_id": 12,
+                    "sender_full_name": "Bob",
+                    "avatar_url": null,
+                    "content": "Agreed, 5 works",
+                    "rendered_content": "<p>Agreed, 5 works</p>",
+                    "timestamp": 1765380300,
+                    "reactions": []
+                  },
+                  "reply_count": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/replies/{id}/": {
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "deleteReply",
+        "summary": "Delete a reply",
+        "description": "Delete a reply. Its writer, the sender of the message, or a workspace admin may. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The reply id."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/). Not needed with a user sign-in (wbu_)."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/replies/{id}/reactions/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "addReplyReaction",
+        "summary": "React to a reply",
+        "description": "Add an emoji reaction to a reply. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The reply id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  },
+                  "emoji": {
+                    "type": "string",
+                    "description": "Emoji name, e.g. heart or thumbs_up."
+                  }
+                },
+                "required": [
+                  "emoji"
+                ]
+              },
+              "example": {
+                "user": "alice@example.com",
+                "emoji": "heart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Added"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "removeReplyReaction",
+        "summary": "Remove a reaction from a reply",
+        "description": "Remove an emoji reaction from a reply. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The reply id."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Act as this chat user (one created with POST /chat/users/). Not needed with a user sign-in (wbu_)."
+          },
+          {
+            "name": "emoji",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The emoji name to remove."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/users/{email}/report/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "reportUser",
+        "summary": "Report a user",
+        "description": "A chat user reports another user. The organization reviews reports with GET /chat/reports/. Also accepts a user sign-in (wbu_); `user` is then not needed.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "The person being reported."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Act as this chat user. Not needed with a user sign-in (wbu_)."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "harassment",
+                      "spam",
+                      "inappropriate_content",
+                      "impersonation",
+                      "other"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              },
+              "example": {
+                "user": "alice@example.com",
+                "reason": "spam",
+                "description": "Sends the same link to everyone"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "report": {
+                      "$ref": "#/components/schemas/Report"
+                    }
+                  }
+                },
+                "example": {
+                  "report": {
+                    "id": 7,
+                    "reported_user_id": 12,
+                    "reason": "spam",
+                    "description": "Sends the same link to everyone",
+                    "status": "pending",
+                    "created_at": "2026-12-19T10:15:00+00:00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/reports/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listReports",
+        "summary": "List reports",
+        "description": "Reports made by your users, for your moderation screen. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "reviewed",
+                "resolved",
+                "dismissed"
+              ]
+            },
+            "description": "Only reports with this status."
+          },
+          {
+            "name": "reported",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Only reports about this chat user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Report"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "reports": [
+                    {
+                      "id": 7,
+                      "reporter_id": 11,
+                      "reporter_name": "Alice",
+                      "reported_user_id": 12,
+                      "reported_user_name": "Bob",
+                      "reason": "spam",
+                      "description": "Sends the same link to everyone",
+                      "status": "pending",
+                      "created_at": "2026-12-19T10:15:00+00:00",
+                      "resolved_by_id": null,
+                      "resolved_by_name": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
+    },
+    "/chat/reports/{id}/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getReport",
+        "summary": "Get a report",
+        "description": "One report. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The report id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "report": {
+                      "$ref": "#/components/schemas/Report"
+                    }
+                  }
+                },
+                "example": {
+                  "report": {
+                    "id": 7,
+                    "reporter_id": 11,
+                    "reporter_name": "Alice",
+                    "reported_user_id": 12,
+                    "reported_user_name": "Bob",
+                    "reason": "spam",
+                    "description": "Sends the same link to everyone",
+                    "status": "pending",
+                    "created_at": "2026-12-19T10:15:00+00:00",
+                    "resolved_by_id": null,
+                    "resolved_by_name": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "updateReport",
+        "summary": "Update a report's status",
+        "description": "Record what you decided about a report. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The report id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "reviewed",
+                      "resolved",
+                      "dismissed"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "example": {
+                "status": "resolved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "report": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "reviewed",
+                            "resolved",
+                            "dismissed"
+                          ]
+                        },
+                        "resolved_by_id": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "report": {
+                    "id": 7,
+                    "status": "resolved",
+                    "resolved_by_id": 3
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "No such chat user, message or channel"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "502": {
+            "$ref": "#/components/responses/ChatError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2497,7 +3655,7 @@
       "userSignIn": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Inside a user's app: `wbu_` + URL-safe base64 (no padding) of `email:api_key`, the user's own chat login from POST /chat/users/token/. Accepted by the chat message, conversation, read, reaction, typing, presence and file endpoints and by GET /chat/channels/ and GET /chat/users/. `user` is not needed."
+        "description": "Inside a user's app: `wbu_` + URL-safe base64 (no padding) of `email:api_key`, the user's own chat login from POST /chat/users/token/. Accepted by the chat message, conversation, read, reaction, typing, presence and file endpoints and by GET /chat/channels/ and GET /chat/users/, and by the contacts, pin, clear, delete-several, replies and report-a-user endpoints. Not by /chat/reports/. `user` is not needed."
       }
     },
     "schemas": {
@@ -3063,6 +4221,153 @@
           "error": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unread_count": {
+            "type": "integer"
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "last_message": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "sender_email": {
+                "type": "string",
+                "format": "email"
+              },
+              "text": {
+                "type": "string",
+                "description": "The message as typed (not HTML)."
+              },
+              "timestamp": {
+                "type": "integer",
+                "description": "Unix time in seconds."
+              }
+            }
+          }
+        }
+      },
+      "Reply": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "message_id": {
+            "type": "integer"
+          },
+          "sender_id": {
+            "type": "integer"
+          },
+          "sender_full_name": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "The reply as typed."
+          },
+          "rendered_content": {
+            "type": "string",
+            "description": "HTML, emoji as characters."
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "reporter_id": {
+            "type": "integer"
+          },
+          "reporter_name": {
+            "type": "string"
+          },
+          "reported_user_id": {
+            "type": "integer"
+          },
+          "reported_user_name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "harassment",
+              "spam",
+              "inappropriate_content",
+              "impersonation",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed",
+              "resolved",
+              "dismissed"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "resolved_by_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "resolved_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }

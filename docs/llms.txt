@@ -16,7 +16,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 
 ## Guides
 
-- [Chat Integration](https://developer.wibechat.com/chat/index.md): channels and their members, messages, your app's users, 1-to-1 and group chat, chat inside an app, presence, file uploads
+- [Chat Integration](https://developer.wibechat.com/chat/index.md): channels and their members, messages, your app's users, 1-to-1 and group chat, chat inside an app, the chats screen (contacts and pins), delete for me and clear chat, reply threads, reporting users, presence, file uploads
 - [Calling Integration](https://developer.wibechat.com/calling/index.md): call tokens, rooms, audio and video calls
 - [Real-time Events](https://developer.wibechat.com/realtime/index.md): live events over Server-Sent Events, for one user or for the organization
 - [Webhooks](https://developer.wibechat.com/realtime/index.md#webhooks): signed POST requests to your server for call and invoice events
@@ -36,6 +36,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 - SDKs: React (`@wibechat/react` 2.2.0), JavaScript (`@wibechat/core` 1.5.0), Python (`pip install "wibechat>=0.15.0"`), Flutter (`wibechat_flutter` 0.3.0). Other platforms use the REST API.
 - Keep API keys on your server. Create call tokens on your backend and pass only the token to the app. For chat in an app, your backend gives each logged-in user their own chat login and the app signs in with it (`userLogin`).
 - Only a member of a channel receives its messages live: add users to channels (`chat/channels/members/`) or let them join. A group chat between a few people can also be a direct conversation with several emails.
+- For a chats screen use `GET chat/contacts/` (one request, pinned first, with unread counts and the last message), not the full user list or one lookup per email.
 - A 1-to-1 or group message has `type: "private"` and `display_recipient` as a list of people; you send it with `type: "direct"`. Emoji in `content` are real characters.
 - Limit: 1,000 requests an hour per key and per signed-in user; read checks (`read-by`) have their own 1,000 an hour. The hour is a sliding window, so a 429 can last up to an hour.
 - Sign up: https://dashboard.wibechat.com/signup. Dashboard: https://dashboard.wibechat.com.
