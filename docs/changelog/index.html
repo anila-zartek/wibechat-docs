@@ -220,6 +220,7 @@
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.6.0</code></td><td style="white-space:nowrap">20 Dec 2026</td><td>Calling on iPhone, for calls answered on the system call screen (CallKit): <code>setSpeakerphoneEnabled(enabled, force: true)</code> for a Speaker button, <code>join(room, speakerphone: …)</code> to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working.</td></tr>
 <tr><td><code>0.5.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Chat: <code>getContacts()</code> for the chats screen, <code>pinContact()</code> / <code>unpinContact()</code>, <code>reportUser()</code>, <code>deleteMessage(id, forMe: true)</code>, <code>deleteMessages()</code>, <code>clearConversation()</code>, and reply threads (<code>getReplies()</code>, <code>addReply()</code>, <code>deleteReply()</code>, <code>addReplyReaction()</code>, <code>removeReplyReaction()</code>). See <a href="/chat/#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>0.4.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>0.4.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td><code>WibeChatCallRecorder</code>: record a call from the app, through your own backend. See <a href="/calling/#record-button">A Record button in your app</a>.</td></tr>

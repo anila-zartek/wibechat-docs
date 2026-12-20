@@ -480,15 +480,17 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   ),
 );
 
-<span class="kw">await</span> call.join(<span class="str">'standup-room'</span>, video: <span class="kw">true</span>);  <span class="cm">// video: false for audio</span>
+<span class="cm">// video: false for audio. speakerphone picks the output from the first sound.</span>
+<span class="kw">await</span> call.join(<span class="str">'standup-room'</span>, video: <span class="kw">true</span>, speakerphone: <span class="kw">true</span>);
 
 <span class="kw">await</span> call.setMicrophoneEnabled(<span class="kw">false</span>);  <span class="cm">// mute</span>
 <span class="kw">await</span> call.setCameraEnabled(<span class="kw">false</span>);      <span class="cm">// camera off</span>
 <span class="kw">await</span> call.switchCamera();               <span class="cm">// front / back</span>
-<span class="kw">await</span> call.setSpeakerphoneEnabled(<span class="kw">true</span>); <span class="cm">// loudspeaker</span>
+<span class="kw">await</span> call.setSpeakerphoneEnabled(<span class="kw">true</span>, force: <span class="kw">true</span>); <span class="cm">// Speaker button: loudspeaker now</span>
 
 <span class="kw">await</span> call.leave();</code></pre>
 </div>
+<p><strong>iPhone, calls answered on the system call screen (CallKit):</strong> call <code>join</code> once the call's audio session is active. The microphone starts together with the connection, and the speaker choice is applied before it, so the call starts on the right output. For a Speaker button, pass <code>force: true</code>: the sound moves at once, even over a headset. Leave <code>force</code> off at the start of a call. Needs <code>wibechat_flutter</code> 0.6.0 or later.</p>
 </div>
 <div class="step">
 <h4>Show the call on screen</h4>

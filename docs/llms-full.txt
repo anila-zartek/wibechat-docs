@@ -2482,15 +2482,18 @@ final call = WibeChatCall(
   ),
 );
 
-await call.join('standup-room', video: true);  // video: false for audio
+// video: false for audio. speakerphone picks the output from the first sound.
+await call.join('standup-room', video: true, speakerphone: true);
 
 await call.setMicrophoneEnabled(false);  // mute
 await call.setCameraEnabled(false);      // camera off
 await call.switchCamera();               // front / back
-await call.setSpeakerphoneEnabled(true); // loudspeaker
+await call.setSpeakerphoneEnabled(true, force: true); // Speaker button: loudspeaker now
 
 await call.leave();
 ```
+
+**iPhone, calls answered on the system call screen (CallKit):** call `join` once the call's audio session is active. The microphone starts together with the connection, and the speaker choice is applied before it, so the call starts on the right output. For a Speaker button, pass `force: true`: the sound moves at once, even over a headset. Leave `force` off at the start of a call. Needs `wibechat_flutter` 0.6.0 or later.
 
 ### Show the call on screen
 
@@ -6001,7 +6004,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | Member | Description |
 |---|---|
 | `WibeChatCall({tokenProvider, rejoinWhenConnectionLost})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost |
-| `join(roomName, {video})` | Joins the room with the microphone on, and the camera on when `video` is `true`. Throws if the token or the connection fails |
+| `join(roomName, {video, speakerphone})` | Joins the room with the microphone on, and the camera on when `video` is `true`. `speakerphone` picks the loudspeaker (`true`) or the earpiece (`false`) from the first sound; left out, the last `setSpeakerphoneEnabled` choice is used. Throws if the token or the connection fails |
 | `leave()` | Leaves the call. Safe to call more than once |
 | `setMicrophoneEnabled(bool)` | Mutes or unmutes the microphone |
 | `setCameraEnabled(bool)` | Turns the camera on or off |
@@ -6011,7 +6014,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `remoteParticipantCount` | How many other people are in the room |
 | `connectedAt` | When another participant was first in the room with this user |
 | `switchCamera()` | Switches between the front and back camera |
-| `setSpeakerphoneEnabled(bool)` | Loudspeaker or earpiece. Phones only |
+| `setSpeakerphoneEnabled(bool, {force})` | Loudspeaker or earpiece. Phones only. With `force: true` the sound moves to the loudspeaker at once, even over a headset; use it for a Speaker button. Made before `join`, the choice is applied before the call connects |
 | `remoteVideo`, `localVideo` | Ready widgets showing the other person's camera and this user's own; `null` while that camera is off |
 | `addListener` / `removeListener` / `dispose` | `WibeChatCall` is a `ChangeNotifier`. `dispose` also leaves the call |
 
@@ -6227,6 +6230,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.6.0` | 20 Dec 2026 | Calling on iPhone, for calls answered on the system call screen (CallKit): `setSpeakerphoneEnabled(enabled, force: true)` for a Speaker button, `join(room, speakerphone: …)` to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working. |
 | `0.5.0` | 19 Dec 2026 | Chat: `getContacts()` for the chats screen, `pinContact()` / `unpinContact()`, `reportUser()`, `deleteMessage(id, forMe: true)`, `deleteMessages()`, `clearConversation()`, and reply threads (`getReplies()`, `addReply()`, `deleteReply()`, `addReplyReaction()`, `removeReplyReaction()`). See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `0.4.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
