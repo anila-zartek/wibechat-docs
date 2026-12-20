@@ -1183,7 +1183,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <thead><tr><th>Member</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost</td></tr>
-    <tr><td><code>join(roomName, {video})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. Throws if the token or the connection fails</td></tr>
+    <tr><td><code>join(roomName, {video, speakerphone})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. <code>speakerphone</code> picks the loudspeaker (<code>true</code>) or the earpiece (<code>false</code>) from the first sound; left out, the last <code>setSpeakerphoneEnabled</code> choice is used. Throws if the token or the connection fails</td></tr>
     <tr><td><code>leave()</code></td><td>Leaves the call. Safe to call more than once</td></tr>
     <tr><td><code>setMicrophoneEnabled(bool)</code></td><td>Mutes or unmutes the microphone</td></tr>
     <tr><td><code>setCameraEnabled(bool)</code></td><td>Turns the camera on or off</td></tr>
@@ -1193,7 +1193,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>remoteParticipantCount</code></td><td>How many other people are in the room</td></tr>
     <tr><td><code>connectedAt</code></td><td>When another participant was first in the room with this user</td></tr>
     <tr><td><code>switchCamera()</code></td><td>Switches between the front and back camera</td></tr>
-    <tr><td><code>setSpeakerphoneEnabled(bool)</code></td><td>Loudspeaker or earpiece. Phones only</td></tr>
+    <tr><td><code>setSpeakerphoneEnabled(bool, {force})</code></td><td>Loudspeaker or earpiece. Phones only. With <code>force: true</code> the sound moves to the loudspeaker at once, even over a headset; use it for a Speaker button. Made before <code>join</code>, the choice is applied before the call connects</td></tr>
     <tr><td><code>remoteVideo</code>, <code>localVideo</code></td><td>Ready widgets showing the other person's camera and this user's own; <code>null</code> while that camera is off</td></tr>
     <tr><td><code>addListener</code> / <code>removeListener</code> / <code>dispose</code></td><td><code>WibeChatCall</code> is a <code>ChangeNotifier</code>. <code>dispose</code> also leaves the call</td></tr>
   </tbody>

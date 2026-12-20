@@ -322,15 +322,18 @@ final call = WibeChatCall(
   ),
 );
 
-await call.join('standup-room', video: true);  // video: false for audio
+// video: false for audio. speakerphone picks the output from the first sound.
+await call.join('standup-room', video: true, speakerphone: true);
 
 await call.setMicrophoneEnabled(false);  // mute
 await call.setCameraEnabled(false);      // camera off
 await call.switchCamera();               // front / back
-await call.setSpeakerphoneEnabled(true); // loudspeaker
+await call.setSpeakerphoneEnabled(true, force: true); // Speaker button: loudspeaker now
 
 await call.leave();
 ```
+
+**iPhone, calls answered on the system call screen (CallKit):** call `join` once the call's audio session is active. The microphone starts together with the connection, and the speaker choice is applied before it, so the call starts on the right output. For a Speaker button, pass `force: true`: the sound moves at once, even over a headset. Leave `force` off at the start of a call. Needs `wibechat_flutter` 0.6.0 or later.
 
 ### Show the call on screen
 

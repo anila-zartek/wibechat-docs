@@ -924,7 +924,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | Member | Description |
 |---|---|
 | `WibeChatCall({tokenProvider, rejoinWhenConnectionLost})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost |
-| `join(roomName, {video})` | Joins the room with the microphone on, and the camera on when `video` is `true`. Throws if the token or the connection fails |
+| `join(roomName, {video, speakerphone})` | Joins the room with the microphone on, and the camera on when `video` is `true`. `speakerphone` picks the loudspeaker (`true`) or the earpiece (`false`) from the first sound; left out, the last `setSpeakerphoneEnabled` choice is used. Throws if the token or the connection fails |
 | `leave()` | Leaves the call. Safe to call more than once |
 | `setMicrophoneEnabled(bool)` | Mutes or unmutes the microphone |
 | `setCameraEnabled(bool)` | Turns the camera on or off |
@@ -934,7 +934,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `remoteParticipantCount` | How many other people are in the room |
 | `connectedAt` | When another participant was first in the room with this user |
 | `switchCamera()` | Switches between the front and back camera |
-| `setSpeakerphoneEnabled(bool)` | Loudspeaker or earpiece. Phones only |
+| `setSpeakerphoneEnabled(bool, {force})` | Loudspeaker or earpiece. Phones only. With `force: true` the sound moves to the loudspeaker at once, even over a headset; use it for a Speaker button. Made before `join`, the choice is applied before the call connects |
 | `remoteVideo`, `localVideo` | Ready widgets showing the other person's camera and this user's own; `null` while that camera is off |
 | `addListener` / `removeListener` / `dispose` | `WibeChatCall` is a `ChangeNotifier`. `dispose` also leaves the call |
 

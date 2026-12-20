@@ -57,6 +57,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.6.0` | 20 Dec 2026 | Calling on iPhone, for calls answered on the system call screen (CallKit): `setSpeakerphoneEnabled(enabled, force: true)` for a Speaker button, `join(room, speakerphone: …)` to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working. |
 | `0.5.0` | 19 Dec 2026 | Chat: `getContacts()` for the chats screen, `pinContact()` / `unpinContact()`, `reportUser()`, `deleteMessage(id, forMe: true)`, `deleteMessages()`, `clearConversation()`, and reply threads (`getReplies()`, `addReply()`, `deleteReply()`, `addReplyReaction()`, `removeReplyReaction()`). See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `0.4.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `0.4.0` | 15 Dec 2026 | `WibeChatCallRecorder`: record a call from the app, through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |

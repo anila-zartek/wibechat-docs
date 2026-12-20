@@ -3785,15 +3785,17 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
   ),
 );
 
-<span class="kw">await</span> call.join(<span class="str">'standup-room'</span>, video: <span class="kw">true</span>);  <span class="cm">// video: false for audio</span>
+<span class="cm">// video: false for audio. speakerphone picks the output from the first sound.</span>
+<span class="kw">await</span> call.join(<span class="str">'standup-room'</span>, video: <span class="kw">true</span>, speakerphone: <span class="kw">true</span>);
 
 <span class="kw">await</span> call.setMicrophoneEnabled(<span class="kw">false</span>);  <span class="cm">// mute</span>
 <span class="kw">await</span> call.setCameraEnabled(<span class="kw">false</span>);      <span class="cm">// camera off</span>
 <span class="kw">await</span> call.switchCamera();               <span class="cm">// front / back</span>
-<span class="kw">await</span> call.setSpeakerphoneEnabled(<span class="kw">true</span>); <span class="cm">// loudspeaker</span>
+<span class="kw">await</span> call.setSpeakerphoneEnabled(<span class="kw">true</span>, force: <span class="kw">true</span>); <span class="cm">// Speaker button: loudspeaker now</span>
 
 <span class="kw">await</span> call.leave();</code></pre>
 </div>
+<p><strong>iPhone, calls answered on the system call screen (CallKit):</strong> call <code>join</code> once the call's audio session is active. The microphone starts together with the connection, and the speaker choice is applied before it, so the call starts on the right output. For a Speaker button, pass <code>force: true</code>: the sound moves at once, even over a headset. Leave <code>force</code> off at the start of a call. Needs <code>wibechat_flutter</code> 0.6.0 or later.</p>
 </div>
 <div class="step">
 <h4>Show the call on screen</h4>
@@ -7998,7 +8000,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <thead><tr><th>Member</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost</td></tr>
-    <tr><td><code>join(roomName, {video})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. Throws if the token or the connection fails</td></tr>
+    <tr><td><code>join(roomName, {video, speakerphone})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. <code>speakerphone</code> picks the loudspeaker (<code>true</code>) or the earpiece (<code>false</code>) from the first sound; left out, the last <code>setSpeakerphoneEnabled</code> choice is used. Throws if the token or the connection fails</td></tr>
     <tr><td><code>leave()</code></td><td>Leaves the call. Safe to call more than once</td></tr>
     <tr><td><code>setMicrophoneEnabled(bool)</code></td><td>Mutes or unmutes the microphone</td></tr>
     <tr><td><code>setCameraEnabled(bool)</code></td><td>Turns the camera on or off</td></tr>
@@ -8008,7 +8010,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>remoteParticipantCount</code></td><td>How many other people are in the room</td></tr>
     <tr><td><code>connectedAt</code></td><td>When another participant was first in the room with this user</td></tr>
     <tr><td><code>switchCamera()</code></td><td>Switches between the front and back camera</td></tr>
-    <tr><td><code>setSpeakerphoneEnabled(bool)</code></td><td>Loudspeaker or earpiece. Phones only</td></tr>
+    <tr><td><code>setSpeakerphoneEnabled(bool, {force})</code></td><td>Loudspeaker or earpiece. Phones only. With <code>force: true</code> the sound moves to the loudspeaker at once, even over a headset; use it for a Speaker button. Made before <code>join</code>, the choice is applied before the call connects</td></tr>
     <tr><td><code>remoteVideo</code>, <code>localVideo</code></td><td>Ready widgets showing the other person's camera and this user's own; <code>null</code> while that camera is off</td></tr>
     <tr><td><code>addListener</code> / <code>removeListener</code> / <code>dispose</code></td><td><code>WibeChatCall</code> is a <code>ChangeNotifier</code>. <code>dispose</code> also leaves the call</td></tr>
   </tbody>
@@ -8343,6 +8345,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.6.0</code></td><td style="white-space:nowrap">20 Dec 2026</td><td>Calling on iPhone, for calls answered on the system call screen (CallKit): <code>setSpeakerphoneEnabled(enabled, force: true)</code> for a Speaker button, <code>join(room, speakerphone: …)</code> to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working.</td></tr>
 <tr><td><code>0.5.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Chat: <code>getContacts()</code> for the chats screen, <code>pinContact()</code> / <code>unpinContact()</code>, <code>reportUser()</code>, <code>deleteMessage(id, forMe: true)</code>, <code>deleteMessages()</code>, <code>clearConversation()</code>, and reply threads (<code>getReplies()</code>, <code>addReply()</code>, <code>deleteReply()</code>, <code>addReplyReaction()</code>, <code>removeReplyReaction()</code>). See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>0.4.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>0.4.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td><code>WibeChatCallRecorder</code>: record a call from the app, through your own backend. See <a href="#record-button">A Record button in your app</a>.</td></tr>
