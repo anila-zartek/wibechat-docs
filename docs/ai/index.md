@@ -488,6 +488,43 @@ List the files you change and how to test it with two browser windows.
 
 <!--/wb:only-->
 
+### Calls: record a call
+
+<!--wb:only react-->
+
+```text
+Add call recording to my app with WibeChat. Calls already work in it. My backend is <FastAPI / Django / Flask / Node.js / other> and my app is <React or Next.js / Flutter / Vue, Angular or plain JavaScript>.
+First read https://developer.wibechat.com/calling/index.md (the part "Record a call") and https://developer.wibechat.com/ai/AGENTS.md. Use only the methods and endpoints shown there.
+
+Before you start, remind me: recording is off by default. I must switch on "Call recording" in https://dashboard.wibechat.com (Profile), or every start is refused with 403.
+
+Backend:
+- Recording is started with the call key, so it happens on the backend only. Read the key from WIBECHAT_CALL_API_KEY; never put it in the app.
+- Python: install "wibechat>=0.17.0" and reuse one WibechatClient. Use client.start_recording(room, recording_type="video" or "audio"), client.stop_recording(id), client.get_recording(id), client.list_recordings(room=...) and client.delete_recording(id). In FastAPI, call them through run_in_threadpool.
+- Node.js: @wibechat/core 1.7.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
+- Any other language: POST calls/recordings/ with {"room": ...}, POST calls/recordings/<id>/stop/, GET calls/recordings/<id>/, with Authorization: Bearer <call key>, under https://gateway.wibechat.com/api/gateway/.
+- Add POST /calls/recording for logged-in users only. It takes {"action": "start", "room": "...", "type": "video"} or {"action": "stop", "id": "..."} and answers {"recording": {...}}. Check that this user may record this room (for example, only the host).
+- Pass WibeChat's refusals to the app with the same status and a clear message: 403 recording is switched off, 404 no call is running in that room, 409 the room is already being recorded.
+- Save each recording's id with the call in my database. Do not save download_url: it works for 15 minutes only.
+- Add GET /calls/recordings/<id> for the people allowed to see it. It asks WibeChat for the recording and returns its status and, when the status is "completed", a fresh download_url. While the status is "stopped" the file is still being saved: tell the app to ask again in a few seconds.
+- Add tests: a logged-out user gets 401, start and stop work with the SDK mocked, and 403, 404 and 409 are passed on.
+
+App:
+- React or Next.js: put <RecordButton room={...} recordingEndpoint="/calls/recording" /> from @wibechat/react (2.3.0 or later) on the call screen. For my own design use useCallRecording({ room, recordingEndpoint }).
+- Flutter: WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: <my login token>) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error. It is a ChangeNotifier.
+- Other web apps: a Record button that sends the start and stop requests to my backend route with fetch.
+- While a call is being recorded, show "This call is being recorded" to everyone in it. Show the refusal message when the backend refuses.
+- Add a screen or a list where an allowed user can open a finished recording. It asks my backend for a fresh link each time.
+
+Things to keep right:
+- A call must be running before a recording starts, and one room has one recording at a time.
+- A recording also ends by itself when everyone leaves the call.
+
+Show me every file you change and how to test it: start a call between two devices, record for a few seconds, stop, and open the file.
+```
+
+<!--/wb:only-->
+
 ### Chat: send and show messages from my backend
 
 ```text

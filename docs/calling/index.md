@@ -777,6 +777,8 @@ Your **backend** can record a running call and download it afterwards as an MP4 
 2. **Stop** when you want: `POST /api/gateway/calls/recordings/<id>/stop/`. A recording also ends by itself when everyone leaves the call.
 3. **Download**: `GET /api/gateway/calls/recordings/<id>/`. When `status` is `completed`, `download_url` is a link to the file. The file is usually ready a few seconds after the recording stops.
 
+**Using an AI tool?** Copy the ready [recording prompt](https://developer.wibechat.com/ai/#prompt-recording): it asks the AI to add the backend route, the Record button and a way to open the finished file.
+
 **The three steps on their own.** This short example only shows start, stop and download, so you can try them from a script. It is not the code for your app: for that, add the backend route under [A Record button in your app](https://developer.wibechat.com/calling/#record-button) below.
 
 <!--wb:only rest-->
