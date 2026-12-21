@@ -8,7 +8,7 @@
 <meta name="description" content="WibeChat issues one API key per service: a chat key and a call key (the call key covers audio and video). Your organization gets a key only for the services it has: a calls-only organization has just a call key, a chat-only organization just a chat key. All API requests require an Authorization: Bearer header. Call tokens are generated via the SDK.">
 <link rel="canonical" href="https://developer.wibechat.com/authentication/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=bfe8ce2bc2">
+<link rel="stylesheet" href="/assets/docs.css?v=3af52cd0ac">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="authentication">
@@ -243,9 +243,6 @@
 </div>
 <div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
   <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
-  <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
-  <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
-  <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
 </div>
 </div>
@@ -351,30 +348,6 @@ client = <span class="ty">WibechatClient</span>()</code></pre>
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
   <h4>Kotlin SDK — Coming Soon</h4>
   <p>The Kotlin SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="go" data-group="auth-token">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Go SDK — Coming Soon</h4>
-  <p>The Go SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="java" data-group="auth-token">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Java SDK — Coming Soon</h4>
-  <p>The Java SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="ruby" data-group="auth-token">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Ruby SDK — Coming Soon</h4>
-  <p>The Ruby SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
 </div>
 </div>
 
@@ -490,6 +463,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=bfe8ce2bc2"></script>
+<script src="/assets/docs.js?v=3af52cd0ac"></script>
 </body>
 </html>
