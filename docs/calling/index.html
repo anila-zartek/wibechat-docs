@@ -903,7 +903,8 @@ router = APIRouter()
 <li><b>Stop</b> when you want: <code>POST /api/gateway/calls/recordings/&lt;id&gt;/stop/</code>. A recording also ends by itself when everyone leaves the call.</li>
 <li><b>Download</b>: <code>GET /api/gateway/calls/recordings/&lt;id&gt;/</code>. When <code>status</code> is <code>completed</code>, <code>download_url</code> is a link to the file. The file is usually ready a few seconds after the recording stops.</li>
 </ol>
-<p style="margin-top:16px"><b>The three steps on their own.</b> This short example only shows start, stop and download, so you can try them from a script. It is not the code for your app: for that, add the backend route under <a href="#record-button">A Record button in your app</a> below.</p>
+<p style="margin-top:16px"><b>Using an AI tool?</b> Copy the ready <a href="/ai/#prompt-recording">recording prompt</a>: it asks the AI to add the backend route, the Record button and a way to open the finished file.</p>
+<p><b>The three steps on their own.</b> This short example only shows start, stop and download, so you can try them from a script. It is not the code for your app: for that, add the backend route under <a href="#record-button">A Record button in your app</a> below.</p>
 <div class="fw-switch" role="group" aria-label="Language">
   <span class="fw-switch-label">Language</span>
   <button type="button" class="fw-btn pick-btn" data-pick-group="rec-lang" data-pick="python" onclick="setPick('rec-lang','python')">Python</button>

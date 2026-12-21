@@ -664,6 +664,38 @@ Show me every file you change and how to test a call between two devices.</code>
 
 List the files you change and how to test it with two browser windows.</code></pre>
 </div>
+<h4 id="prompt-recording">Calls: record a call</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>Add call recording to my app with WibeChat. Calls already work in it. My backend is &lt;FastAPI / Django / Flask / Node.js / other&gt; and my app is &lt;React or Next.js / Flutter / Vue, Angular or plain JavaScript&gt;.
+First read https://developer.wibechat.com/calling/index.md (the part &quot;Record a call&quot;) and https://developer.wibechat.com/ai/AGENTS.md. Use only the methods and endpoints shown there.
+
+Before you start, remind me: recording is off by default. I must switch on &quot;Call recording&quot; in https://dashboard.wibechat.com (Profile), or every start is refused with 403.
+
+Backend:
+- Recording is started with the call key, so it happens on the backend only. Read the key from WIBECHAT_CALL_API_KEY; never put it in the app.
+- Python: install &quot;wibechat&gt;=0.17.0&quot; and reuse one WibechatClient. Use client.start_recording(room, recording_type=&quot;video&quot; or &quot;audio&quot;), client.stop_recording(id), client.get_recording(id), client.list_recordings(room=...) and client.delete_recording(id). In FastAPI, call them through run_in_threadpool.
+- Node.js: @wibechat/core 1.7.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
+- Any other language: POST calls/recordings/ with {&quot;room&quot;: ...}, POST calls/recordings/&lt;id&gt;/stop/, GET calls/recordings/&lt;id&gt;/, with Authorization: Bearer &lt;call key&gt;, under https://gateway.wibechat.com/api/gateway/.
+- Add POST /calls/recording for logged-in users only. It takes {&quot;action&quot;: &quot;start&quot;, &quot;room&quot;: &quot;...&quot;, &quot;type&quot;: &quot;video&quot;} or {&quot;action&quot;: &quot;stop&quot;, &quot;id&quot;: &quot;...&quot;} and answers {&quot;recording&quot;: {...}}. Check that this user may record this room (for example, only the host).
+- Pass WibeChat&#x27;s refusals to the app with the same status and a clear message: 403 recording is switched off, 404 no call is running in that room, 409 the room is already being recorded.
+- Save each recording&#x27;s id with the call in my database. Do not save download_url: it works for 15 minutes only.
+- Add GET /calls/recordings/&lt;id&gt; for the people allowed to see it. It asks WibeChat for the recording and returns its status and, when the status is &quot;completed&quot;, a fresh download_url. While the status is &quot;stopped&quot; the file is still being saved: tell the app to ask again in a few seconds.
+- Add tests: a logged-out user gets 401, start and stop work with the SDK mocked, and 403, 404 and 409 are passed on.
+
+App:
+- React or Next.js: put &lt;RecordButton room={...} recordingEndpoint=&quot;/calls/recording&quot; /&gt; from @wibechat/react (2.3.0 or later) on the call screen. For my own design use useCallRecording({ room, recordingEndpoint }).
+- Flutter: WibeChatCallRecorder(Uri.parse(&lt;my POST /calls/recording&gt;), headers: &lt;my login token&gt;) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error. It is a ChangeNotifier.
+- Other web apps: a Record button that sends the start and stop requests to my backend route with fetch.
+- While a call is being recorded, show &quot;This call is being recorded&quot; to everyone in it. Show the refusal message when the backend refuses.
+- Add a screen or a list where an allowed user can open a finished recording. It asks my backend for a fresh link each time.
+
+Things to keep right:
+- A call must be running before a recording starts, and one room has one recording at a time.
+- A recording also ends by itself when everyone leaves the call.
+
+Show me every file you change and how to test it: start a call between two devices, record for a few seconds, stop, and open the file.</code></pre>
+</div>
 <h4>Chat: send and show messages from my backend</h4>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
