@@ -707,10 +707,42 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
+        <div class="platform-card" data-stack="react" onclick="openStack('react','app','react')">
+          <div class="platform-dot" style="background:#111827"></div>
+          <div class="platform-info">
+            <span class="platform-name">Next.js</span>
+            <span class="platform-pkg">@wibechat/react</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
         <div class="platform-card" data-platform="javascript" onclick="openPlatform('javascript')">
           <div class="platform-dot" style="background:#F7DF1E"></div>
           <div class="platform-info">
             <span class="platform-name">JavaScript</span>
+            <span class="platform-pkg">@wibechat/core</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="javascript" onclick="openStack('javascript','app','javascript')">
+          <div class="platform-dot" style="background:#42B883"></div>
+          <div class="platform-info">
+            <span class="platform-name">Vue</span>
+            <span class="platform-pkg">@wibechat/core</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="javascript" onclick="openStack('javascript','app','javascript')">
+          <div class="platform-dot" style="background:#DD0031"></div>
+          <div class="platform-info">
+            <span class="platform-name">Angular</span>
+            <span class="platform-pkg">@wibechat/core</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="javascript" onclick="openStack('javascript','app','javascript')">
+          <div class="platform-dot" style="background:#FF3E00"></div>
+          <div class="platform-info">
+            <span class="platform-name">Svelte</span>
             <span class="platform-pkg">@wibechat/core</span>
           </div>
           <span class="platform-arrow">&#8594;</span>
@@ -749,13 +781,21 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
         </div>
       </div>
 <p class="platform-group-title">Backend SDKs</p>
-<p class="platform-group-desc">Run on your server: hold your API key, create users and hand out chat logins and call tokens.</p>
+<p class="platform-group-desc">Run on your server: hold your API key, create users and hand out chat logins and call tokens. Any other language works through the REST API.</p>
       <div class="platform-grid" style="max-width:960px;margin:0 auto 24px">
         <div class="platform-card" data-platform="python" onclick="openPlatform('python')">
           <div class="platform-dot" style="background:#3776AB"></div>
           <div class="platform-info">
             <span class="platform-name">Python</span>
             <span class="platform-pkg">pip install wibechat</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="node" onclick="openStack('javascript','backend','node')">
+          <div class="platform-dot" style="background:#3C873A"></div>
+          <div class="platform-info">
+            <span class="platform-name">Node.js</span>
+            <span class="platform-pkg">@wibechat/core</span>
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
@@ -780,6 +820,38 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           <div class="platform-info">
             <span class="platform-name">Ruby <span class="soon-badge">Soon</span></span>
             <span class="platform-pkg">wibechat-ruby</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="php" onclick="openStack('rest','backend','php')">
+          <div class="platform-dot" style="background:#777BB4"></div>
+          <div class="platform-info">
+            <span class="platform-name">PHP / Laravel</span>
+            <span class="platform-pkg">REST API</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="csharp" onclick="openStack('rest','backend','csharp')">
+          <div class="platform-dot" style="background:#512BD4"></div>
+          <div class="platform-info">
+            <span class="platform-name">C# / .NET</span>
+            <span class="platform-pkg">REST API</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="rust" onclick="openStack('rest','backend','rust')">
+          <div class="platform-dot" style="background:#B7410E"></div>
+          <div class="platform-info">
+            <span class="platform-name">Rust</span>
+            <span class="platform-pkg">REST API</span>
+          </div>
+          <span class="platform-arrow">&#8594;</span>
+        </div>
+        <div class="platform-card" data-stack="kotlin-server" onclick="openStack('rest','backend','kotlin-server')">
+          <div class="platform-dot" style="background:#7F52FF"></div>
+          <div class="platform-info">
+            <span class="platform-name">Kotlin (server)</span>
+            <span class="platform-pkg">REST API</span>
           </div>
           <span class="platform-arrow">&#8594;</span>
         </div>
@@ -9163,6 +9235,14 @@ function setGlobalPlatform(platform) {
 // A platform card on the home page: switch platform and go to its quick start.
 // Setting location.hash alone does nothing when the hash is already
 // #quickstart, so scroll explicitly every time.
+// A home-page card for a stack that has no platform of its own (Vue, Node.js, PHP...):
+// open the platform its guide is written for, and set the "Copy for AI" stack to it.
+function openStack(platform, group, value) {
+  localStorage.setItem('wb-docs-ai-' + group, value);
+  if (group === 'backend') localStorage.setItem('wb-docs-ai-app', '');
+  openPlatform(platform);
+}
+
 function openPlatform(platform) {
   if (IS_SPLIT) {
     localStorage.setItem('wb-docs-platform', platform);

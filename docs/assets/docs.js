@@ -554,6 +554,14 @@ function setGlobalPlatform(platform) {
 // A platform card on the home page: switch platform and go to its quick start.
 // Setting location.hash alone does nothing when the hash is already
 // #quickstart, so scroll explicitly every time.
+// A home-page card for a stack that has no platform of its own (Vue, Node.js, PHP...):
+// open the platform its guide is written for, and set the "Copy for AI" stack to it.
+function openStack(platform, group, value) {
+  localStorage.setItem('wb-docs-ai-' + group, value);
+  if (group === 'backend') localStorage.setItem('wb-docs-ai-app', '');
+  openPlatform(platform);
+}
+
 function openPlatform(platform) {
   if (IS_SPLIT) {
     localStorage.setItem('wb-docs-platform', platform);
