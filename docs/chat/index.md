@@ -625,7 +625,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.6.0`).
+**Flutter** (`wibechat_flutter: ^0.7.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -654,6 +654,17 @@ chat.connectionState.addListener(showConnection);
 ```
 
 <!--/wb:only-->
+
+### Load once, and wait before trying again
+
+Load the conversation list **once**, when chat opens, and keep it up to date from live updates. Do not reload it on a timer, on every screen build, or in a loop when a request fails. An app that reloads in a loop is slowed down for its own users: the answer becomes `429` (too many requests), and the chat list stays empty until the app stops.
+
+- **One load at a time.** Do not start a second load while the first is still running.
+- **Wait before trying again.** After a failed request wait 2 seconds, then 4, then 8, up to a minute. When the answer has a `Retry-After` header, wait at least that long.
+- **Do not repeat a wrong request.** A `400`, `401`, `403` or `404` will fail again; show the error.
+- **Keep the sign-in.** Ask your backend for the user's chat login once and reuse it; do not sign in again before every request.
+
+The **Flutter package** (0.7.0 and later) does this for you: loads made at the same moment share one request, the conversation, contact, user and channel lists are reused for 2 seconds (pass `refresh: true` for pull to refresh), a failed read is tried again up to 2 times with a growing wait, sending is never repeated, and after a `429` every request waits as long as the server asked. When a call still fails, `WibeChatChatException` has `isTemporary` (trying later can work) and `retryAfter`.
 
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
