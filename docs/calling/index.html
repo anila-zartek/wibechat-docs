@@ -903,6 +903,7 @@ router = APIRouter()
 <li><b>Stop</b> when you want: <code>POST /api/gateway/calls/recordings/&lt;id&gt;/stop/</code>. A recording also ends by itself when everyone leaves the call.</li>
 <li><b>Download</b>: <code>GET /api/gateway/calls/recordings/&lt;id&gt;/</code>. When <code>status</code> is <code>completed</code>, <code>download_url</code> is a link to the file. The file is usually ready a few seconds after the recording stops.</li>
 </ol>
+<p style="margin-top:16px"><b>The three steps on their own.</b> This short example only shows start, stop and download, so you can try them from a script. It is not the code for your app: for that, add the backend route under <a href="#record-button">A Record button in your app</a> below.</p>
 <div class="fw-switch" role="group" aria-label="Language">
   <span class="fw-switch-label">Language</span>
   <button type="button" class="fw-btn pick-btn" data-pick-group="rec-lang" data-pick="python" onclick="setPick('rec-lang','python')">Python</button>
@@ -976,7 +977,7 @@ done = client.get_recording(recording[<span class="str">"id"</span>])
 
 <h4 id="record-button">A Record button in your app</h4>
 <p>The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and a Record button in your app that calls it. Choose your backend and your app below.</p>
-<p><b>1. Your backend route.</b> It gets <code>{"action": "start", "room": "...", "type": "video"}</code> or <code>{"action": "stop", "id": "..."}</code> and answers <code>{"recording": {...}}</code>. Only logged-in users you allow should reach it.</p>
+<p><b>1. Your backend route.</b> This is the code to add to your server; you need only the one for your framework. It gets <code>{"action": "start", "room": "...", "type": "video"}</code> or <code>{"action": "stop", "id": "..."}</code> and answers <code>{"recording": {...}}</code>. Only logged-in users you allow should reach it.</p>
 <div class="fw-switch" role="group" aria-label="Backend">
   <span class="fw-switch-label">Backend</span>
   <button type="button" class="fw-btn pick-btn" data-pick-group="rec-backend" data-pick="django" onclick="setPick('rec-backend','django')">Django</button>
