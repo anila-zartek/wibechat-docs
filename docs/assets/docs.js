@@ -2,19 +2,37 @@
 // ============================================================
 // PLATFORMS
 // ============================================================
+// A platform with `alias` has no guide of its own: it shows the guide of the platform it
+// names, with `note` above it. `stack` is its choice in the "Copy for AI" stack.
+const REST_NOTE = lang => `There is no WibeChat package for ${lang} yet. These REST API calls work from any language: write them in ${lang}.`;
+const CORE_NOTE = name => `${name} has no package of its own: it uses the JavaScript package, <code>@wibechat/core</code>, shown here. For calls, see the Calling page.`;
 const PLATFORMS = [
   { id: 'react',        name: 'React',        color: '#61DAFB', pkg: '@wibechat/react', side: 'frontend' },
+  { id: 'nextjs',       name: 'Next.js',      color: '#111827', pkg: '@wibechat/react', side: 'frontend', alias: 'react', stack: ['app', 'react'],
+    note: 'Next.js uses the React package, shown here. Keep your keys in route handlers or server actions, never in client components.' },
   { id: 'javascript',   name: 'JavaScript',   color: '#F7DF1E', pkg: '@wibechat/core', side: 'frontend' },
+  { id: 'vue',          name: 'Vue',          color: '#42B883', pkg: '@wibechat/core', side: 'frontend', alias: 'javascript', stack: ['app', 'javascript'], note: CORE_NOTE('Vue') },
+  { id: 'angular',      name: 'Angular',      color: '#DD0031', pkg: '@wibechat/core', side: 'frontend', alias: 'javascript', stack: ['app', 'javascript'], note: CORE_NOTE('Angular') },
+  { id: 'svelte',       name: 'Svelte',       color: '#FF3E00', pkg: '@wibechat/core', side: 'frontend', alias: 'javascript', stack: ['app', 'javascript'], note: CORE_NOTE('Svelte') },
   { id: 'react-native', name: 'React Native', color: '#61DAFB', pkg: '@wibechat/react-native', comingSoon: true, side: 'frontend' },
   { id: 'flutter',      name: 'Flutter',      color: '#02569B', pkg: 'wibechat_flutter', side: 'frontend' },
   { id: 'swift',        name: 'Swift',        color: '#F05138', pkg: 'WibeChatSwift', comingSoon: true, side: 'frontend' },
   { id: 'kotlin',       name: 'Kotlin',       color: '#7F52FF', pkg: 'wibechat-android', comingSoon: true, side: 'frontend' },
   { id: 'python',       name: 'Python',       color: '#3776AB', pkg: 'pip install wibechat', side: 'backend' },
+  { id: 'node',         name: 'Node.js',      color: '#3C873A', pkg: '@wibechat/core', side: 'backend', alias: 'javascript', stack: ['backend', 'node'],
+    note: 'Node.js uses the JavaScript package, <code>@wibechat/core</code>, shown here: on your server, make the client with your key.' },
   { id: 'go',           name: 'Go',           color: '#00ADD8', pkg: 'wibechat-go', comingSoon: true, side: 'backend' },
   { id: 'java',         name: 'Java',         color: '#E76F00', pkg: 'wibechat-java', comingSoon: true, side: 'backend' },
   { id: 'ruby',         name: 'Ruby',         color: '#CC342D', pkg: 'wibechat-ruby', comingSoon: true, side: 'backend' },
+  { id: 'php',          name: 'PHP',          color: '#777BB4', pkg: 'REST API', side: 'backend', alias: 'rest', stack: ['backend', 'php'], note: REST_NOTE('PHP') },
+  { id: 'csharp',       name: 'C# / .NET',    color: '#512BD4', pkg: 'REST API', side: 'backend', alias: 'rest', stack: ['backend', 'csharp'], note: REST_NOTE('C#') },
+  { id: 'rust',         name: 'Rust',         color: '#B7410E', pkg: 'REST API', side: 'backend', alias: 'rest', stack: ['backend', 'rust'], note: REST_NOTE('Rust') },
+  { id: 'kotlin-server', name: 'Kotlin (server)', color: '#7F52FF', pkg: 'REST API', side: 'backend', alias: 'rest', stack: ['backend', 'kotlin-server'], note: REST_NOTE('Kotlin') },
   { id: 'rest',         name: 'REST API',     color: '#22C55E', pkg: 'cURL / HTTP', side: 'backend' },
 ];
+const platformById = id => PLATFORMS.find(p => p.id === id);
+// The platform whose guide is shown for this one.
+const contentPlatform = id => (platformById(id) || {}).alias || id;
 let activePlatform = localStorage.getItem('wb-docs-platform') || 'react';
 
 // build.py writes each section to its own page and sets <body data-page="chat">
@@ -42,14 +60,14 @@ const AI_APPS = [
 ];
 const AI_BACKENDS = [
   ['python', 'Python', '#3776AB', 'python', 'python', ''],
-  ['node', 'Node.js', '#3C873A', 'node', 'javascript', ''],
-  ['php', 'PHP', '#777BB4', 'rest', 'rest', AI_NO_SDK('PHP')],
+  ['node', 'Node.js', '#3C873A', 'node', 'node', ''],
+  ['php', 'PHP', '#777BB4', 'rest', 'php', AI_NO_SDK('PHP')],
   ['java', 'Java', '#E76F00', 'rest', 'rest', AI_NO_SDK('Java')],
   ['go', 'Go', '#00ADD8', 'rest', 'rest', AI_NO_SDK('Go')],
   ['ruby', 'Ruby', '#CC342D', 'rest', 'rest', AI_NO_SDK('Ruby')],
-  ['csharp', 'C# / .NET', '#512BD4', 'rest', 'rest', AI_NO_SDK('C#')],
-  ['rust', 'Rust', '#B7410E', 'rest', 'rest', AI_NO_SDK('Rust')],
-  ['kotlin-server', 'Kotlin', '#7F52FF', 'rest', 'rest', AI_NO_SDK('Kotlin')],
+  ['csharp', 'C# / .NET', '#512BD4', 'rest', 'csharp', AI_NO_SDK('C#')],
+  ['rust', 'Rust', '#B7410E', 'rest', 'rust', AI_NO_SDK('Rust')],
+  ['kotlin-server', 'Kotlin', '#7F52FF', 'rest', 'kotlin-server', AI_NO_SDK('Kotlin')],
   ['rest', 'REST API', '#22C55E', 'rest', 'rest', ''],
 ];
 const AI_APP_IDS = new Set(AI_APPS.map(([id]) => id));
@@ -132,12 +150,15 @@ function addAiActions() {
   // is part of the stack, and picking a stack opens its platform.
   const followPlatform = platform => {
     if (platform === platformOf()) return false;   // the page already shows this stack
-    if (AI_APP_IDS.has(platform)) pick.app = platform;
-    else if (AI_BACKEND_IDS.has(platform)) pick.backend = platform;
-    else return false;
+    // Vue is the JavaScript app in the stack, Node.js the node backend, and so on.
+    const [group, value] = (platformById(platform) || {}).stack ||
+      (AI_APP_IDS.has(platform) ? ['app', platform] : AI_BACKEND_IDS.has(platform) ? ['backend', platform] : []);
+    if (!group || pick[group] === value) return false;
+    pick[group] = value;
     return true;
   };
-  if (pick.app || pick.backend) followPlatform(activePlatform);
+  // On load, a page on the guide this stack uses (REST API for a PHP stack) keeps the stack.
+  if ((pick.app || pick.backend) && contentPlatform(platformOf()) !== activePlatform) followPlatform(activePlatform);
   const stackNames = () => [pick.app && nameOf(AI_APPS, pick.app), pick.backend && nameOf(AI_BACKENDS, pick.backend)].filter(Boolean);
   const pop = bar.querySelector('[data-ai-pop]');
   const toggle = bar.querySelector('[data-ai-toggle]');
@@ -170,7 +191,9 @@ function addAiActions() {
     // Show the same platform on the page: the app when there is one, else the backend.
     const platform = platformOf();
     const shown = group === 'backend' && entry(AI_APPS, pick.app)[4] ? null : platform;
-    if (shown && shown !== activePlatform) { syncing = true; setGlobalPlatform(shown); syncing = false; }
+    // Vue, Angular and Svelte are all "JavaScript" in the stack: leave the open one alone.
+    const same = shown && ((platformById(activePlatform) || {}).stack || []).join() === [group, value].join() && value;
+    if (shown && shown !== activePlatform && !same) { syncing = true; setGlobalPlatform(shown); syncing = false; }
   };
   let syncing = false;
   document.addEventListener('wb-platform', event => {
@@ -511,7 +534,7 @@ const PLATFORM_PICKS = {
 };
 
 function syncPicksToPlatform(platform) {
-  const picks = Object.assign({}, PLATFORM_PICKS[platform]);
+  const picks = Object.assign({}, PLATFORM_PICKS[platform] || PLATFORM_PICKS[contentPlatform(platform)]);
   if (platform === 'python') picks['rec-backend'] = localStorage.getItem('wb-docs-python-framework') || 'django';
   Object.keys(picks).forEach(group => applyPick(group, picks[group]));
 }
@@ -606,18 +629,50 @@ function updatePillsOverflow() {
 function switchTab(btn) {
   const wrapper = btn.closest('.platform-tabs-wrapper');
   if (!wrapper) return;
-  const platform = btn.dataset.tab;
+  const platform = btn.dataset.alias || btn.dataset.tab;   // the guide to show
   const groupName = wrapper.dataset.tabGroup;
+  const note = wrapper.querySelector('.platform-alias-note');
+  if (note) {
+    const def = btn.dataset.alias ? platformById(btn.dataset.tab) : null;
+    note.innerHTML = def ? def.note : '';
+    note.hidden = !def;
+  }
   wrapper.querySelectorAll('.platform-tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  let sibling = wrapper.nextElementSibling;
-  while (sibling && sibling.classList.contains('tab-content')) {
-    if (sibling.dataset.group === groupName) {
-      sibling.classList.toggle('active', sibling.dataset.platform === platform);
-    }
-    sibling = sibling.nextElementSibling;
-  }
+  // By group name, not by position: a note between the tabs and the guides (as on
+  // Quick Start) must not stop the switch.
+  document.querySelectorAll(`.tab-content[data-group="${groupName}"]`).forEach(content => {
+    content.classList.toggle('active', content.dataset.platform === platform);
+  });
 }
+// Give every tab row a tab for each platform that shows another platform's guide
+// (Vue, Node.js, PHP...), in the order of PLATFORMS, wherever that guide has a tab.
+function addAliasTabs() {
+  const order = id => PLATFORMS.findIndex(p => p.id === id);
+  document.querySelectorAll('.platform-tabs-wrapper').forEach(wrapper => {
+    const rows = wrapper.querySelectorAll('.platform-tabs-row');
+    PLATFORMS.filter(p => p.alias).forEach(p => {
+      const target = wrapper.querySelector(`.platform-tab[data-tab="${p.alias}"]`);
+      if (!target || wrapper.querySelector(`.platform-tab[data-tab="${p.id}"]`)) return;
+      const row = (rows.length === 2 ? rows[p.side === 'frontend' ? 0 : 1] : null) || target.parentElement;
+      const tab = document.createElement('button');
+      tab.className = 'platform-tab';
+      tab.dataset.tab = p.id;
+      tab.dataset.alias = p.alias;
+      tab.setAttribute('onclick', 'switchTab(this)');
+      tab.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}`;
+      const after = Array.from(row.querySelectorAll('.platform-tab')).find(t => order(t.dataset.tab) > order(p.id));
+      row.insertBefore(tab, after || null);
+    });
+    if (!wrapper.querySelector('.platform-alias-note')) {
+      const note = document.createElement('p');
+      note.className = 'platform-alias-note';
+      note.hidden = true;
+      wrapper.appendChild(note);
+    }
+  });
+}
+
 function switchAllTabs(platform) {
   document.querySelectorAll('.platform-tabs-wrapper').forEach(wrapper => {
     const tab = wrapper.querySelector(`[data-tab="${platform}"]`);
@@ -1181,6 +1236,7 @@ function initPlayground() {
 // INIT
 // ============================================================
 buildGlobalPills();
+addAliasTabs();
 switchAllTabs(activePlatform);
 setFramework(localStorage.getItem('wb-docs-python-framework') || 'django');
 initPicks();
