@@ -8635,7 +8635,7 @@ function addAiActions() {
         `<span data-ai-summary></span>${caret}</button>` +
       `<div class="ai-pop" data-ai-pop role="dialog" aria-label="Choose your stack" hidden>` +
         `<p class="ai-pop-title">What are you building with?</p>` +
-        `<p class="ai-pop-hint">Pick your app, your backend, or both. The copy holds only those parts. Click a choice again to clear it.</p>` +
+        `<p class="ai-pop-hint">Pick your app, your backend, or both. The copy holds only those parts, and the page shows the same platform. Click a choice again to clear it.</p>` +
         `<p class="ai-pop-group">App</p><div class="ai-chips">${chips('app', AI_APPS)}</div>` +
         `<p class="ai-pop-group">Backend</p><div class="ai-chips">${chips('backend', AI_BACKENDS)}</div>` +
         `<div class="ai-pop-foot"><button type="button" class="ai-pop-clear" data-ai-clear>Whole page</button>` +
@@ -8656,6 +8656,15 @@ function addAiActions() {
   };
   if (!AI_APP_IDS.has(pick.app)) pick.app = '';             // also clears an older saved "all"
   if (!AI_BACKEND_IDS.has(pick.backend)) pick.backend = '';
+  // The stack and the page's platform tabs always agree: the platform that is open
+  // is part of the stack, and picking a stack opens its platform.
+  const followPlatform = platform => {
+    if (AI_APP_IDS.has(platform)) pick.app = platform;
+    else if (AI_BACKEND_IDS.has(platform)) pick.backend = platform;
+    else return false;
+    return true;
+  };
+  if (pick.app || pick.backend) followPlatform(activePlatform);
 
   const nameOf = (list, id) => list.find(([value]) => value === id)[1];
   const stackNames = () => [pick.app && nameOf(AI_APPS, pick.app), pick.backend && nameOf(AI_BACKENDS, pick.backend)].filter(Boolean);
@@ -8678,11 +8687,27 @@ function addAiActions() {
     bar.querySelector('[data-ai-chatgpt]').href = `https://chatgpt.com/?q=${ask}`;
     bar.querySelector('[data-ai-claude]').href = `https://claude.ai/new?q=${ask}`;
   };
+  const save = () => {
+    localStorage.setItem('wb-docs-ai-app', pick.app);
+    localStorage.setItem('wb-docs-ai-backend', pick.backend);
+  };
+  // Node.js has no tab of its own: its code is under JavaScript.
+  const platformOf = () => pick.app || (pick.backend === 'node' ? 'javascript' : pick.backend);
   const setPick = (group, value) => {
     pick[group] = value;
-    localStorage.setItem(`wb-docs-ai-${group}`, value);
+    save();
     refresh();
+    // Show the same platform on the page: the app when there is one, else the backend.
+    const platform = platformOf();
+    const shown = group === 'backend' && pick.app ? null : platform;
+    if (shown && shown !== activePlatform) { syncing = true; setGlobalPlatform(shown); syncing = false; }
   };
+  let syncing = false;
+  document.addEventListener('wb-platform', event => {
+    if (syncing) return;
+    // "Whole page" stays the whole page whatever platform is opened.
+    if ((pick.app || pick.backend) && followPlatform(event.detail)) { save(); refresh(); }
+  });
   refresh();
 
   const openPop = open => {
@@ -8695,7 +8720,7 @@ function addAiActions() {
     const group = chip.dataset.aiGroup, value = chip.dataset.aiValue;
     setPick(group, pick[group] === value ? '' : value);
   }));
-  bar.querySelector('[data-ai-clear]').addEventListener('click', () => { setPick('app', ''); setPick('backend', ''); });
+  bar.querySelector('[data-ai-clear]').addEventListener('click', () => { pick.app = ''; pick.backend = ''; save(); refresh(); });
   bar.querySelector('[data-ai-done]').addEventListener('click', () => { openPop(false); toggle.focus(); });
   document.addEventListener('click', event => { if (!pop.hidden && !event.target.closest('.ai-split')) openPop(false); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !pop.hidden) { openPop(false); toggle.focus(); } });
@@ -9052,6 +9077,7 @@ function setGlobalPlatform(platform) {
   });
   keepPosition(firstVisibleHeading(), () => { switchAllTabs(platform); syncPicksToPlatform(platform); });
   revealActivePill();
+  document.dispatchEvent(new CustomEvent('wb-platform', { detail: platform }));
 }
 
 // A platform card on the home page: switch platform and go to its quick start.
