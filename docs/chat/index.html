@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=bfe8ce2bc2">
+<link rel="stylesheet" href="/assets/docs.css?v=3af52cd0ac">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="chat">
@@ -180,9 +180,6 @@
 </div>
 <div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
   <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
-  <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
-  <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
-  <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
 </div>
 </div>
@@ -311,30 +308,6 @@ channels.forEach(ch =&gt; console.log(<span class="str">`#${ch.name}`</span>));
 </div>
 </div>
 
-<div class="tab-content" data-platform="go" data-group="chat-channels">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Go SDK — Coming Soon</h4>
-  <p>The Go SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="java" data-group="chat-channels">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Java SDK — Coming Soon</h4>
-  <p>The Java SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="ruby" data-group="chat-channels">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Ruby SDK — Coming Soon</h4>
-  <p>The Ruby SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
 <div class="tab-content" data-platform="rest" data-group="chat-channels">
 <div class="code-block">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -386,9 +359,6 @@ curl -X POST \
 </div>
 <div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
   <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
-  <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
-  <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
-  <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
 </div>
 </div>
@@ -524,30 +494,6 @@ messages = chat.<span class="fn">get_messages</span>(
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
   <h4>Kotlin SDK — Coming Soon</h4>
   <p>The Kotlin SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="go" data-group="chat-messages">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Go SDK — Coming Soon</h4>
-  <p>The Go SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="java" data-group="chat-messages">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Java SDK — Coming Soon</h4>
-  <p>The Java SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="ruby" data-group="chat-messages">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Ruby SDK — Coming Soon</h4>
-  <p>The Ruby SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
 </div>
 </div>
 
@@ -1119,9 +1065,6 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 </div>
 <div class="platform-tabs-row"><span class="platform-tabs-group" title="SDKs for your server">Backend</span>
   <button class="platform-tab" data-tab="python" onclick="switchTab(this)"><span class="dot" style="background:#3776AB"></span>Python</button>
-  <button class="platform-tab" data-tab="go" onclick="switchTab(this)"><span class="dot" style="background:#00ADD8"></span>Go</button>
-  <button class="platform-tab" data-tab="java" onclick="switchTab(this)"><span class="dot" style="background:#E76F00"></span>Java</button>
-  <button class="platform-tab" data-tab="ruby" onclick="switchTab(this)"><span class="dot" style="background:#CC342D"></span>Ruby</button>
   <button class="platform-tab" data-tab="rest" onclick="switchTab(this)"><span class="dot" style="background:#22C55E"></span>REST API</button>
 </div>
 </div>
@@ -1214,30 +1157,6 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
   <h4>Kotlin SDK — Coming Soon</h4>
   <p>The Kotlin SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="go" data-group="chat-presence">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Go SDK — Coming Soon</h4>
-  <p>The Go SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="java" data-group="chat-presence">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Java SDK — Coming Soon</h4>
-  <p>The Java SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
-</div>
-</div>
-
-<div class="tab-content" data-platform="ruby" data-group="chat-presence">
-<div class="coming-soon">
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  <h4>Ruby SDK — Coming Soon</h4>
-  <p>The Ruby SDK is under development. Use the <a href="/api-reference/">REST API</a> directly in the meantime.</p>
 </div>
 </div>
 
@@ -1351,6 +1270,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=bfe8ce2bc2"></script>
+<script src="/assets/docs.js?v=3af52cd0ac"></script>
 </body>
 </html>
