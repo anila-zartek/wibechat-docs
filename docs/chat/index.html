@@ -8,7 +8,7 @@
 <meta name="description" content="Embed full-featured messaging in your application: channels, messages, users, presence, and file uploads.">
 <link rel="canonical" href="https://developer.wibechat.com/chat/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
+<link rel="stylesheet" href="/assets/docs.css?v=a676da5c3a">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="chat">
@@ -747,7 +747,7 @@ def chat_login(request):
 </div>
 <div class="step">
 <h4>The app signs in with it</h4>
-<p><strong>React</strong> (<code>@wibechat/react</code> 2.2.0 or later, with <code>@wibechat/core</code> 1.5.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.4.0 or later, with <code>@wibechat/core</code> 1.7.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
@@ -789,7 +789,7 @@ def chat_login(request):
 <li><strong>Channels.</strong> <code>useChannels()</code> gives <code>isMember</code> for each channel and <code>joinChannel(name)</code> / <code>leaveChannel(name)</code>. The user gets a channel's messages live only after joining.</li>
 <li><strong>After reconnecting</strong>, call <code>chat.refetch()</code>: it loads the newest page again and keeps messages that are still being sent.</li>
 </ul>
-<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -1351,6 +1351,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=76a6f19a93"></script>
+<script src="/assets/docs.js?v=a676da5c3a"></script>
 </body>
 </html>

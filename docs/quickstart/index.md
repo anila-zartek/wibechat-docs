@@ -5,13 +5,15 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 > **Before you start:** You need a WibeChat account and its API keys. [Sign up](https://dashboard.wibechat.com/signup) to create your organization, or [log in](https://dashboard.wibechat.com) if you already have one. See [Create your account](https://developer.wibechat.com/authentication/).
 
+<!--wb:only react-->
+
 **React**
 
 > **Keep your keys on the server:** Never put a `wb_chat_` or `wb_call_` key in browser code or in a `NEXT_PUBLIC_` variable: anyone could copy it from your site. In this guide the browser signs in as one chat user, with that user's own chat login from your server, and asks your server for call tokens. Only your server uses the keys.
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.2.0 and `@wibechat/core` 1.5.0 or later.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.4.0 and `@wibechat/core` 1.7.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core
@@ -195,6 +197,10 @@ export default function Call({ room }: { room: string }) {
 }
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 Choose your framework. The WibeChat SDK is the same in both; only the way you load settings and write endpoints differs.
@@ -206,7 +212,7 @@ Choose your framework. The WibeChat SDK is the same in both; only the way you lo
 Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
 
 ```bash
-pip install "wibechat>=0.15.0" python-decouple
+pip install "wibechat>=0.17.0" python-decouple
 ```
 
 ### Set your API keys
@@ -310,7 +316,7 @@ class SendMessageView(APIView):
 Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
 
 ```bash
-pip install "wibechat>=0.15.0" pydantic-settings
+pip install "wibechat>=0.17.0" pydantic-settings
 ```
 
 ### Set your API keys
@@ -422,6 +428,10 @@ async def send_message(body: MessageRequest, user=Depends(current_user)):
     return {"id": result["id"]}
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
 
 ### Install the SDK
@@ -489,6 +499,10 @@ const token = await callClient.calls.createToken({
 console.log(token); // call token (a JWT string)
 ```
 
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 **REST API**
 
 ### Get your API key
@@ -521,3 +535,5 @@ curl -X POST \
   -d '{"room":"standup-room","identity":"alice@example.com","name":"Alice"}' \
   https://gateway.wibechat.com/api/gateway/calls/token/
 ```
+
+<!--/wb:only-->

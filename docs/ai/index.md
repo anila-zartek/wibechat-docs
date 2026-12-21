@@ -253,7 +253,7 @@ When you are done
 - Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
 - Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
-- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
 - Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
 - Never put a key in the front-end code or its build variables.
 ```
@@ -281,7 +281,7 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 | [`developer.wibechat.com/openapi.json`](https://developer.wibechat.com/openapi.json) | The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK. |
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
-Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.
+Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title. Pick **your stack** beside them first (your app and your backend): the copy then holds only the parts for that stack, so the AI is not given code for platforms you do not use.
 
 ## Connect the docs to your AI tool (MCP)
 
@@ -405,7 +405,7 @@ Add WibeChat audio and video calls to my project. My backend is Django (Django R
 First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
 
 Backend:
-- Install `wibechat>=0.15.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Install `wibechat>=0.17.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
 - Create one WibechatClient(api_key=...) and reuse it.
 - Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}. Return 503 on WibechatAPIError (from 0.15.0 it also covers network failures).
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
@@ -421,6 +421,8 @@ Show me every file you change and how to test a call between two devices.
 
 ### Calls: React or Next.js web app
 
+<!--wb:only react-->
+
 ```text
 Add WibeChat video calls to my React (Next.js) app. Read https://developer.wibechat.com/calling/index.md first.
 
@@ -432,12 +434,14 @@ Add WibeChat video calls to my React (Next.js) app. Read https://developer.wibec
 List the files you change and how to test it with two browser windows.
 ```
 
+<!--/wb:only-->
+
 ### Chat: send and show messages from my backend
 
 ```text
 Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
 
-- Install wibechat>=0.15.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Install wibechat>=0.17.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
 - Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
 - Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
 - Only a member of a channel gets its messages live: add each user to the channels they should follow with chat.add_channel_members(channel, [email]), or pass members=[...] to create_channel.

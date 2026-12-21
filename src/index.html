@@ -137,6 +137,14 @@ section{padding-top:16px;margin-bottom:48px}
 .ai-btn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 Inter,sans-serif;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text-secondary);text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .ai-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
 .ai-btn svg{flex-shrink:0}
+.ai-stack{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 12px;border:1px solid var(--border);border-radius:999px;background:var(--bg-subtle)}
+.ai-stack-label{font:700 11px/1 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap}
+@media(max-width:560px){.ai-stack{flex-wrap:wrap;border-radius:16px;padding:6px 8px;max-width:100%}.ai-select{max-width:150px}}
+.ai-stack-plus{font:600 12.5px/1 Inter,sans-serif;color:var(--text-muted)}
+.ai-select{font:600 12.5px/1 Inter,sans-serif;padding:5px 8px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text);cursor:pointer;max-width:190px}
+.ai-select:hover,.ai-select:focus{border-color:var(--primary);outline:none}
+[data-theme="dark"] .ai-stack{background:transparent}
+[data-theme="dark"] .ai-select{background:#1D1638;color:#E7E3F2}
 [data-theme="dark"] .ai-btn{background:transparent}
 p{color:var(--text-secondary);margin-bottom:14px;font-size:15px;line-height:1.75}
 code{background:var(--bg-subtle);color:var(--text);padding:2px 6px;border-radius:4px;font-size:0.875em;border:1px solid var(--border)}
@@ -907,7 +915,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 
 <div class="step">
 <h4>Install the SDK</h4>
-<p>Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs <code>@wibechat/react</code> 2.2.0 and <code>@wibechat/core</code> 1.5.0 or later.</p>
+<p>Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs <code>@wibechat/react</code> 2.4.0 and <code>@wibechat/core</code> 1.7.0 or later.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>npm install @wibechat/react @wibechat/core</code></pre>
@@ -1098,7 +1106,7 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 <p>Install the WibeChat Python SDK. This guide reads the keys with <code>python-decouple</code>; use whatever your project already uses for settings.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>pip install <span class="str">"wibechat&gt;=0.15.0"</span> python-decouple</code></pre>
+<pre><code>pip install <span class="str">"wibechat&gt;=0.17.0"</span> python-decouple</code></pre>
 </div>
 </div>
 <div class="step">
@@ -1195,7 +1203,7 @@ calls = WibechatClient(api_key=settings.WIBECHAT_CALL_API_KEY)</code></pre>
 <p>Install the WibeChat Python SDK with <code>pydantic-settings</code>, which reads your keys from <code>.env</code>.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>pip install <span class="str">"wibechat&gt;=0.15.0"</span> pydantic-settings</code></pre>
+<pre><code>pip install <span class="str">"wibechat&gt;=0.17.0"</span> pydantic-settings</code></pre>
 </div>
 </div>
 <div class="step">
@@ -1571,7 +1579,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 </div>
 
 <h3 class="section-subtitle">Python SDK</h3>
-<p>The Python SDK (<code>pip install "wibechat&gt;=0.15.0"</code>) uses the same dashboard keys: your chat key for <code>WibechatChat</code> and your call key for <code>WibechatClient</code>. Versions before 0.5.0 used a chat account's email and API key and an <code>lk_</code> calling license key; those still work if you already have them.</p>
+<p>The Python SDK (<code>pip install "wibechat&gt;=0.17.0"</code>) uses the same dashboard keys: your chat key for <code>WibechatChat</code> and your call key for <code>WibechatClient</code>. Versions before 0.5.0 used a chat account's email and API key and an <code>lk_</code> calling license key; those still work if you already have them.</p>
 
 <h3 class="section-subtitle">Using the API Key</h3>
 <p>All requests to the WibeChat gateway require the API key in the <code>Authorization</code> header.</p>
@@ -1984,7 +1992,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
     "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).",
     "Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.",
-    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
+    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
     "Recording (only when I ask for it): add a Record button that POSTs {\"action\": \"start\", \"room\": ...} and later {\"action\": \"stop\", \"id\": ...} to my backend's POST /calls/recording, and show \"This call is being recorded\" while it runs.",
     "Never put a key in the front-end code or its build variables."
    ]
@@ -2101,7 +2109,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
 <tr><td><a href="/openapi.json"><code>developer.wibechat.com/openapi.json</code></a></td><td>The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK.</td></tr>
 <tr><td><code>developer.wibechat.com/&lt;page&gt;/index.md</code></td><td>Any page as Markdown, for example <a href="/calling/index.md"><code>/calling/index.md</code></a>.</td></tr>
 </tbody></table></div>
-<p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title.</p>
+<p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title. Pick <b>your stack</b> beside them first (your app and your backend): the copy then holds only the parts for that stack, so the AI is not given code for platforms you do not use.</p>
 
 <h3 class="section-subtitle">Connect the docs to your AI tool (MCP)</h3>
 <p>The WibeChat docs are also an MCP server. Connect it once and your AI tool can search and read the docs itself whenever you ask a WibeChat question, so its answers come from the current docs. It is free, needs no key, and only reads the documentation.</p>
@@ -2216,7 +2224,7 @@ mkdir -p .github &amp;&amp; curl -o .github/copilot-instructions.md https://deve
 First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
 
 Backend:
-- Install `wibechat&gt;=0.15.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Install `wibechat&gt;=0.17.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
 - Create one WibechatClient(api_key=...) and reuse it.
 - Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {&quot;token&quot;: token.access_token, &quot;server_url&quot;: token.server_url}. Return 503 on WibechatAPIError (from 0.15.0 it also covers network failures).
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, &quot;down&quot;) to test the 503).
@@ -2246,7 +2254,7 @@ List the files you change and how to test it with two browser windows.</code></p
 <div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
 
-- Install wibechat&gt;=0.15.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Install wibechat&gt;=0.17.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
 - Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
 - Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
 - Only a member of a channel gets its messages live: add each user to the channels they should follow with chat.add_channel_members(channel, [email]), or pass members=[...] to create_channel.
@@ -2904,7 +2912,7 @@ def chat_login(request):
 </div>
 <div class="step">
 <h4>The app signs in with it</h4>
-<p><strong>React</strong> (<code>@wibechat/react</code> 2.2.0 or later, with <code>@wibechat/core</code> 1.5.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.4.0 or later, with <code>@wibechat/core</code> 1.7.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
@@ -2946,7 +2954,7 @@ def chat_login(request):
 <li><strong>Channels.</strong> <code>useChannels()</code> gives <code>isMember</code> for each channel and <code>joinChannel(name)</code> / <code>leaveChannel(name)</code>. The user gets a channel's messages live only after joining.</li>
 <li><strong>After reconnecting</strong>, call <code>chat.refetch()</code>: it loads the newest page again and keeps messages that are still being sent.</li>
 </ul>
-<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -6989,7 +6997,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 
 <!-- React SDK -->
 <div class="tab-content active" data-platform="react" data-group="sdk-ref">
-<p><code>@wibechat/react</code> 2.2.0. It needs <code>@wibechat/core</code> 1.5.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
+<p><code>@wibechat/react</code> 2.4.0. It needs <code>@wibechat/core</code> 1.7.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
 
 <h3 class="section-subtitle">Components</h3>
 <div class="table-wrap">
@@ -7323,7 +7331,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 </div>
 
 <h3 class="section-subtitle">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -7563,7 +7571,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <div class="fw-content" data-framework="fastapi">
 <p>The SDK is synchronous. Inside an <code>async def</code> endpoint, run each call through <code>run_in_threadpool</code>, for example <code>await run_in_threadpool(chat.get_streams)</code>.</p>
 </div>
-<p><code>wibechat</code> 0.15.0. Both clients are for your server.</p>
+<p><code>wibechat</code> 0.17.0. Both clients are for your server.</p>
 <h3 class="section-subtitle">WibechatChat — Chat Client</h3>
 
 <div class="code-block standalone">
@@ -7728,7 +7736,7 @@ mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(42
 <div class="tab-content" data-platform="javascript" data-group="sdk-ref">
 
 <h3 class="section-subtitle">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -8550,6 +8558,38 @@ const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
 // ============================================================
 // FOR AI TOOLS: copy the page as Markdown, or open it in ChatGPT / Claude
 // ============================================================
+// "Copy for AI" copies the page for one stack: the reader picks the app and the
+// backend, and the parts written for other platforms are left out. build.py marks
+// those parts in each page's index.md with <!--wb:only react--> ... <!--/wb:only-->.
+const AI_APPS = [
+  ['react', 'React / Next.js'], ['javascript', 'JavaScript (Vue, Angular, plain)'],
+  ['flutter', 'Flutter'], ['all', 'All apps'],
+];
+const AI_BACKENDS = [
+  ['python', 'Python'], ['node', 'Node.js'], ['rest', 'Other language (REST API)'], ['all', 'All backends'],
+];
+const AI_APP_IDS = new Set(['react', 'javascript', 'flutter']);
+
+function markdownForStack(md, app, backend) {
+  const out = [];
+  const open = [];              // one true/false per open mark: keep its content?
+  let skipBlank = false;        // drop the empty line a removed mark leaves behind
+  for (const line of md.split('\n')) {
+    const start = line.match(/^\s*<!--wb:only ([a-z ]+)-->\s*$/);
+    if (start) {
+      open.push(start[1].split(' ').some(tag =>
+        AI_APP_IDS.has(tag) ? (app === 'all' || app === tag) : (backend === 'all' || backend === tag)));
+      skipBlank = true;
+      continue;
+    }
+    if (/^\s*<!--\/wb:only-->\s*$/.test(line)) { open.pop(); skipBlank = true; continue; }
+    if (skipBlank && line.trim() === '') { skipBlank = false; continue; }
+    skipBlank = false;
+    if (open.every(Boolean)) out.push(line);
+  }
+  return out.join('\n');
+}
+
 function addAiActions() {
   if (!IS_SPLIT || PAGE === 'home') return;
   const section = document.getElementById(PAGE);
@@ -8557,22 +8597,59 @@ function addAiActions() {
   if (!title) return;
   const mdPath = `/${PAGE}/index.md`;
   const mdUrl = `https://developer.wibechat.com${mdPath}`;
-  const ask = encodeURIComponent(`Read ${mdUrl} (the WibeChat docs for "${title.textContent.trim()}") and help me use it in my project. Keep WibeChat API keys on the server.`);
+  const pageTitle = title.textContent.trim();
   const icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const options = list => list.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
   const bar = document.createElement('div');
   bar.className = 'ai-actions';
   bar.innerHTML =
+    `<span class="ai-stack"><span class="ai-stack-label">Your stack</span>` +
+    `<select class="ai-select" data-ai-app aria-label="Your app">${options(AI_APPS)}</select>` +
+    `<span class="ai-stack-plus">+</span>` +
+    `<select class="ai-select" data-ai-backend aria-label="Your backend">${options(AI_BACKENDS)}</select></span>` +
     `<button type="button" class="ai-btn" data-ai-copy>${icon}<span>Copy for AI</span></button>` +
     `<a class="ai-btn" href="${mdPath}" target="_blank" rel="noopener">View as Markdown</a>` +
-    `<a class="ai-btn" href="https://chatgpt.com/?q=${ask}" target="_blank" rel="noopener">Open in ChatGPT</a>` +
-    `<a class="ai-btn" href="https://claude.ai/new?q=${ask}" target="_blank" rel="noopener">Open in Claude</a>`;
+    `<a class="ai-btn" data-ai-chatgpt target="_blank" rel="noopener">Open in ChatGPT</a>` +
+    `<a class="ai-btn" data-ai-claude target="_blank" rel="noopener">Open in Claude</a>`;
   const desc = section.querySelector('.section-desc');
   (desc || title).after(bar);
+
+  const appSelect = bar.querySelector('[data-ai-app]');
+  const backendSelect = bar.querySelector('[data-ai-backend]');
+  // Start from the last choice, or from the platform the reader has open.
+  appSelect.value = localStorage.getItem('wb-docs-ai-app') || (AI_APP_IDS.has(activePlatform) ? activePlatform : 'react');
+  backendSelect.value = localStorage.getItem('wb-docs-ai-backend') || (activePlatform === 'rest' ? 'rest' : 'python');
+  const nameOf = (list, id) => list.find(([value]) => value === id)[1];
+  const stackText = () => {
+    const app = appSelect.value, backend = backendSelect.value;
+    if (app === 'all' && backend === 'all') return '';
+    return `${app === 'all' ? 'any app' : nameOf(AI_APPS, app)} for the app and ${backend === 'all' ? 'any backend' : nameOf(AI_BACKENDS, backend)} for the backend`;
+  };
+  const refreshLinks = () => {
+    const stack = stackText();
+    const ask = encodeURIComponent(
+      `Read ${mdUrl} (the WibeChat docs for "${pageTitle}") and help me use it in my project.` +
+      (stack ? ` I use ${stack}: use only the parts for that stack.` : '') +
+      ' Keep WibeChat API keys on the server.');
+    bar.querySelector('[data-ai-chatgpt]').href = `https://chatgpt.com/?q=${ask}`;
+    bar.querySelector('[data-ai-claude]').href = `https://claude.ai/new?q=${ask}`;
+  };
+  refreshLinks();
+  appSelect.addEventListener('change', () => { localStorage.setItem('wb-docs-ai-app', appSelect.value); refreshLinks(); });
+  backendSelect.addEventListener('change', () => { localStorage.setItem('wb-docs-ai-backend', backendSelect.value); refreshLinks(); });
+
   const copyBtn = bar.querySelector('[data-ai-copy]');
   copyBtn.addEventListener('click', async () => {
     const label = copyBtn.querySelector('span');
     try {
-      const text = await (await fetch(mdPath)).text();
+      const whole = await (await fetch(mdPath)).text();
+      let text = markdownForStack(whole, appSelect.value, backendSelect.value);
+      const stack = stackText();
+      if (stack) {
+        const note = `> My stack: ${stack}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n`;
+        const firstBreak = text.indexOf('\n');
+        text = text.slice(0, firstBreak + 1) + note + '\n' + text.slice(firstBreak + 1).replace(/^\n+/, '');
+      }
       await navigator.clipboard.writeText(text);
       label.textContent = 'Copied';
     } catch (e) {

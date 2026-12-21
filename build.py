@@ -30,7 +30,7 @@ import re
 import shutil
 from pathlib import Path
 
-from markdown_export import section_markdown
+from markdown_export import section_markdown, strip_stack_marks
 
 ROOT = Path(__file__).parent
 SOURCE = ROOT / "src" / "index.html"
@@ -276,9 +276,13 @@ def main() -> None:
             if section["id"] == "ai":
                 assert "WBPROMPTPLACEHOLDER" in md, "the prompt builder box was not found in the ai section"
                 md = md.replace("WBPROMPTPLACEHOLDER", full_app_prompt_markdown(source, top="##").strip(), 1)
+        # The page's own index.md keeps the stack marks ("Copy for AI" filters on them);
+        # everything else gets the plain text.
+        marked = f"<!-- {SITE}/{section['id']}/ -->\n" + md
+        md = strip_stack_marks(md)
         pages_md[section["id"]] = md
         md = f"<!-- {SITE}/{section['id']}/ -->\n" + md
-        (OUT / section["id"] / "index.md").write_text(md, encoding="utf-8")
+        (OUT / section["id"] / "index.md").write_text(marked, encoding="utf-8")
         full.append(f"\n---\n\nPage: {SITE}/{section['id']}/\n\n" + md.split("\n", 1)[1])
     (OUT / "llms-full.txt").write_text("".join(full), encoding="utf-8")
 

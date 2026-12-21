@@ -3,9 +3,11 @@
 
 Complete reference for all SDK components, hooks, types, and methods.
 
+<!--wb:only react-->
+
 **React**
 
-`@wibechat/react` 2.2.0. It needs `@wibechat/core` 1.5.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+`@wibechat/react` 2.4.0. It needs `@wibechat/core` 1.7.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
 
 ## Components
 
@@ -306,7 +308,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -518,6 +520,10 @@ type ConnectionState =
 | `NetworkError` | — | Could not reach the server |
 | `TimeoutError` | — | Request timed out |
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 **Framework: Django**
@@ -528,9 +534,11 @@ In Django, call the SDK directly from a view, a service or a background task, us
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
 
-`wibechat` 0.15.0. Both clients are for your server.
+`wibechat` 0.17.0. Both clients are for your server.
 
 ## WibechatChat — Chat Client
+
+<!--wb:only python-->
 
 ```python
 from wibechat import WibechatChat
@@ -539,6 +547,8 @@ chat = WibechatChat(
     api_key: str,  # your wb_chat_ key, or WIBECHAT_CHAT_API_KEY env var
 )
 ```
+
+<!--/wb:only-->
 
 `user` is the email of one of your chat users (made with `create_user()`): the action is then done as that user. Where it is optional, leaving it out acts as your organization.
 
@@ -587,6 +597,8 @@ Only a member of a channel receives its messages live, so add your users to the 
 
 ## WibechatClient — Calling Client
 
+<!--wb:only python-->
+
 ```python
 from wibechat import WibechatClient
 
@@ -594,6 +606,8 @@ client = WibechatClient(
     api_key: str,  # your wb_call_ call key, or WIBECHAT_CALL_API_KEY env var
 )
 ```
+
+<!--/wb:only-->
 
 | Method | Parameters | Returns |
 |---|---|---|
@@ -609,6 +623,8 @@ client = WibechatClient(
 | `delete_recording()` | recording_id | None |
 
 ## Data Classes
+
+<!--wb:only python-->
 
 ```python
 @dataclass
@@ -637,15 +653,21 @@ class TokenResponse:
     issued_at: str
 ```
 
+<!--/wb:only-->
+
 ## Real-time Events
 
 `stream_events()` yields events as they happen and reconnects on its own if the connection drops.
+
+<!--wb:only python-->
 
 ```python
 for event in chat.stream_events(event_types=["message", "typing", "presence"]):
     if event["type"] == "message":
         print("New message:", event["payload"]["message"]["content"])
 ```
+
+<!--/wb:only-->
 
 ## Errors
 
@@ -655,6 +677,8 @@ Every failure raises `WibechatAPIError`, with the status code and the message.
 |---|---|---|
 | `WibechatAPIError(status_code, message, response=None)` | WibeChat answered with an error | `e.status_code`, `e.message` (the server's own message). It is a `requests.HTTPError`. The constructor is also what to raise from a mock in your tests |
 | `WibechatConnectionError` | WibeChat could not be reached, or did not answer in time | New in 0.15.0. It is a `WibechatAPIError` with `status_code` 503, so `except WibechatAPIError` covers it too. It is also a `requests.ConnectionError` and a `requests.Timeout`, so older handlers keep working |
+
+<!--wb:only python-->
 
 ```python
 from wibechat import WibechatAPIError, WibechatConnectionError
@@ -673,11 +697,19 @@ except WibechatAPIError as e:
 mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttled.")
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+
+<!--wb:only javascript node-->
 
 ```javascript
 // On your server
@@ -692,6 +724,8 @@ createUserClient(login, { baseUrl?, timeout? })   // login = { email, api_key } 
 new WibeChatClient({ userLogin: login })          // the same
 createUserEvents(login, { baseUrl? })             // only the live stream, as an EventClient
 ```
+
+<!--/wb:only-->
 
 Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 
@@ -888,6 +922,10 @@ type ConnectionState =
 | `ServerError` | 5xx | Server or gateway error |
 | `NetworkError` | — | Could not reach the server |
 | `TimeoutError` | — | Request timed out |
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 **Flutter**
 
@@ -947,6 +985,10 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `WibeChatCallToken(token, serverUrl)` | What the app needs to join one call |
 | `WibeChatTokenException` | Your backend could not or would not give a token. `statusCode` holds its HTTP status |
 
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 **REST API**
 
 The REST API is the foundation for all WibeChat integrations. Every SDK method maps directly to a REST endpoint.
@@ -998,3 +1040,5 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/events/stream/` | Real-time SSE stream |
 
 See the full [API Reference](https://developer.wibechat.com/api-reference/) for request/response schemas and parameters.
+
+<!--/wb:only-->

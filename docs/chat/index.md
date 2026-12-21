@@ -13,6 +13,8 @@ Channels are group conversations with a name. List, create, join and select chan
 
 For a group chat between a few people you do not need a channel: send a direct message to several emails. Everyone in it gets the messages live, with unread counts. See [Build a Chat App](https://developer.wibechat.com/chat/#chat-app).
 
+<!--wb:only react-->
+
 **React**
 
 `components/ChannelSidebar.tsx`:
@@ -52,6 +54,10 @@ function CustomChannelList() {
 }
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 **Framework: Django**
@@ -87,7 +93,13 @@ members = chat.get_channel_members("engineering")
 # [{"user_id": 9, "email": "alice@example.com", "full_name": "Alice"}]
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
+
+<!--wb:only javascript node-->
 
 ```javascript
 // On your server, with your chat key
@@ -104,6 +116,12 @@ const mine = await userClient.chat.getChannels();   // each has is_member: true 
 await userClient.chat.joinChannel('engineering');   // public channels
 await userClient.chat.leaveChannel('engineering');
 ```
+
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
 
 **REST API**
 
@@ -127,6 +145,8 @@ curl -X POST \
   https://gateway.wibechat.com/api/gateway/chat/channels/members/
 ```
 
+<!--/wb:only-->
+
 ## Messages
 
 Fetch message history with infinite scroll and send new messages using the `useMessages` hook.
@@ -141,6 +161,8 @@ What a message looks like:
 | `content` | Formatted HTML. Emoji are real characters (`👍`), so you can show the HTML as it is | The same |
 
 You **send** a 1-to-1 or group message with `type: "direct"`; the message you **receive** has `type: "private"`.
+
+<!--wb:only react-->
 
 **React**
 
@@ -193,6 +215,10 @@ function CustomMessages({ channel }) {
 
 For a 1-to-1 conversation give `with` (the other person's email) instead of `channel`; for a group give several emails: `useMessages({ with: ['bob@example.com', 'carol@example.com'] })`.
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 **Framework: Django**
@@ -228,7 +254,13 @@ for msg in messages:
     print(f"{msg.sender_name}: {msg.content}")  # content is rendered HTML
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
+
+<!--wb:only javascript node-->
 
 ```javascript
 // Send a message
@@ -245,6 +277,12 @@ const messages = await client.chat.getMessages({
 });
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 **REST API**
 
 ```bash
@@ -260,6 +298,8 @@ curl -X POST \
   https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
 
+<!--/wb:only-->
+
 ## Your App's Users
 
 Your backend creates each of your app's users in chat and gets the login their app needs, with only your chat key. Do this on your server: the chat key must never be in an app.
@@ -267,6 +307,8 @@ Your backend creates each of your app's users in chat and gets the login their a
 1. When someone signs up in your app, create them: `POST /api/gateway/chat/users/`.
 2. When they sign in, get their chat login: `POST /api/gateway/chat/users/token/` returns `email`, `api_key` and `server_url`.
 3. Pass `email` and `api_key` to the user's app. It signs in with them and uses chat as that user. `server_url` is the address of the chat server; the React, JavaScript and Flutter packages do not need it.
+
+<!--wb:only python-->
 
 *Python (wibechat 0.12.0 or later)*:
 
@@ -285,6 +327,10 @@ asha.send_message(to="general", topic="hello", content="Hi!")
 chat.deactivate_user("asha@example.com")  # when the user leaves
 ```
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
 *JavaScript / Node.js (@wibechat/core 1.2.0 or later)*:
 
 ```
@@ -298,6 +344,8 @@ const login = await client.chat.getUserLogin('asha@example.com');
 
 await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 ```
+
+<!--/wb:only-->
 
 Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
 
@@ -325,6 +373,8 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
+
+<!--wb:only node-->
 
 *JavaScript / Node.js (@wibechat/core 1.5.0 or later)*:
 
@@ -366,6 +416,10 @@ await chat.deleteMessage(id, { user: me });
 await chat.addChannelMembers('general', [me, other]);
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 *Python (wibechat 0.15.0 or later)*:
 
 ```
@@ -394,7 +448,11 @@ chat.delete_message(sent["id"], user=me)
 chat.add_channel_members("general", [me, other])  # only members get a channel's messages live
 ```
 
+<!--/wb:only-->
+
 **In the user's app**, open their own live updates with the login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post). This stream carries the user's 1-to-1 and group messages, which the organization stream does not, and the messages of the channels the user is a member of. The login is that user's own; your chat key is never in the app.
+
+<!--wb:only javascript node-->
 
 *JavaScript (the user's app)*:
 
@@ -416,6 +474,8 @@ events.onStateChange((state) => showConnection(state));             // 'connecte
 events.connect();
 ```
 
+<!--/wb:only-->
+
 Three things make the app feel right:
 
 - **Show a sent message at once.** Add it to the screen when the user presses Send, then replace it when `sendMessage` returns the `id`. Do not wait for the server first.
@@ -432,6 +492,8 @@ An app in a browser or on a phone must never hold your `wb_chat_` key. Instead i
 
 Add one endpoint for logged-in users that returns their chat login from [Get a user's chat login](https://developer.wibechat.com/api-reference/#ep-chat-users-token-post).
 
+<!--wb:only node-->
+
 *JavaScript / Node.js (your backend)*:
 
 ```
@@ -441,6 +503,10 @@ app.get('/chat/login', requireLogin, async (req, res) => {
   res.json({ email: login.email, api_key: login.api_key });
 });
 ```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
 
 *Python (your backend)*:
 
@@ -453,9 +519,15 @@ def chat_login(request):
     return Response({"email": login["email"], "api_key": login["api_key"]})
 ```
 
+<!--/wb:only-->
+
 ### The app signs in with it
 
-**React** (`@wibechat/react` 2.2.0 or later, with `@wibechat/core` 1.5.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+<!--wb:only react-->
+
+**React** (`@wibechat/react` 2.4.0 or later, with `@wibechat/core` 1.7.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+
+<!--wb:only react-->
 
 `React`:
 
@@ -472,7 +544,11 @@ export default function Chat({ login }) {      // login = the reply of GET /chat
 }
 ```
 
+<!--/wb:only-->
+
 For your own design use the hooks. Each one is described in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
+<!--wb:only react-->
 
 *React (your own screens)*:
 
@@ -494,6 +570,8 @@ await chat.editMessage(id, 'Hi Bob 👋');
 await chat.deleteMessage(id);
 ```
 
+<!--/wb:only-->
+
 - **Sent messages show at once.** `sendMessage` adds the message as `pending`; if it fails it becomes `failed` and `retry(localId)` sends it again. A message sent while the conversation is still loading is kept.
 - **Files show at once too.** `sendFile(file)` adds a `pending` message with `localFile` (`name`, `size`, `type`, `previewUrl` for images, `uploading`) while it uploads. If the upload or the send fails the message becomes `failed`, and `retry` works for it.
 - **Emoji are characters.** `content` is HTML with emoji as real characters. `renderEmoji(html)` is there for HTML from other places.
@@ -502,7 +580,13 @@ await chat.deleteMessage(id);
 - **Channels.** `useChannels()` gives `isMember` for each channel and `joinChannel(name)` / `leaveChannel(name)`. The user gets a channel's messages live only after joining.
 - **After reconnecting**, call `chat.refetch()`: it loads the newest page again and keeps messages that are still being sent.
 
-**Any JavaScript app** (`@wibechat/core` 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.
+<!--/wb:only-->
+
+<!--wb:only javascript-->
+
+**Any JavaScript app** (`@wibechat/core` 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.
+
+<!--wb:only javascript node-->
 
 *JavaScript (the browser)*:
 
@@ -535,6 +619,12 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
 **Flutter** (`wibechat_flutter: ^0.6.0`).
 
 ```dart
@@ -563,6 +653,8 @@ chat.connectionState.addListener(showConnection);
 // On logout: chat.dispose();
 ```
 
+<!--/wb:only-->
+
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
@@ -575,6 +667,8 @@ For the list of people on your app's chats screen, ask for the user's **contacts
 - [Pin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-post) and [unpin](https://developer.wibechat.com/api-reference/#ep-chat-contact-pin-delete) a person: `POST` / `DELETE /chat/contacts/{email}/pin/`.
 - Load the list when the screen opens and after reconnecting. While it is open, update it from live `message` and `read` events instead of asking again.
 - Contacts are 1-to-1 chats only. Group conversations are in [conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and channels in [channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get). To start a chat with someone new, let the user pick a person (from your own app's users, or [List users](https://developer.wibechat.com/api-reference/#ep-chat-users-get) once) and send the first message.
+
+<!--wb:only rest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -590,6 +684,10 @@ curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
 ```
 
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 *REST (your server, chat key)*:
 
 ```bash
@@ -597,7 +695,11 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com&search=bo"
 ```
 
+<!--/wb:only-->
+
 **With the packages:**
+
+<!--wb:only react-->
 
 *React (@wibechat/react 2.4.0 or later)*:
 
@@ -609,6 +711,10 @@ const { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ se
 // kept up to date from live updates; pin(email) / unpin(email) reorder the list
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript-->
+
 *JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
 
 ```
@@ -618,6 +724,10 @@ const contacts = await client.chat.getContacts();         // or getContacts({ se
 await client.chat.pinContact('bob@example.com');
 await client.chat.unpinContact('bob@example.com');
 ```
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 *Flutter (wibechat_flutter 0.5.0 or later)*:
 
@@ -630,6 +740,10 @@ await chat.pinContact('bob@example.com');
 await chat.unpinContact('bob@example.com');
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 *Python, your server (wibechat 0.17.0 or later)*:
 
 ```
@@ -638,6 +752,10 @@ chat.pin_contact("bob@example.com", user="alice@example.com")
 chat.unpin_contact("bob@example.com", user="alice@example.com")
 ```
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
 *JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
 
 ```
@@ -645,6 +763,8 @@ const contacts = await chat.getContacts({ user: 'alice@example.com' });
 await chat.pinContact('bob@example.com', { user: 'alice@example.com' });
 await chat.unpinContact('bob@example.com', { user: 'alice@example.com' });
 ```
+
+<!--/wb:only-->
 
 ## Delete for Me, Delete Several, Clear Chat
 
@@ -656,6 +776,8 @@ await chat.unpinContact('bob@example.com', { user: 'alice@example.com' });
 | Clear chat | [`POST /chat/conversations/clear/`](https://developer.wibechat.com/api-reference/#ep-chat-conversations-clear-post) with `with` | Only this user: every message of that 1-to-1 chat |
 
 "Delete for me" and "Clear chat" change only what this user sees, so the app removes those messages from its own screen when the request succeeds. The others are not told.
+
+<!--wb:only rest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -677,7 +799,11 @@ curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
 ```
 
+<!--/wb:only-->
+
 **With the packages:**
+
+<!--wb:only react-->
 
 *React (@wibechat/react 2.4.0 or later)*:
 
@@ -691,6 +817,10 @@ await client.chat.deleteMessages([12350, 12351]);
 await client.chat.clearConversation({ with: 'bob@example.com' });
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript-->
+
 *JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
 
 ```
@@ -699,6 +829,10 @@ await client.chat.deleteMessages([12350, 12351, 12352]);            // for every
 const cleared = await client.chat.clearConversation({ with: 'bob@example.com' });   // for me only
 ```
 
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
 *Flutter (wibechat_flutter 0.5.0 or later)*:
 
 ```
@@ -706,6 +840,10 @@ await chat.deleteMessage(id, forMe: true);                 // delete for me
 await chat.deleteMessages([id1, id2, id3]);                // for everyone, up to 100
 final cleared = await chat.clearConversation('bob@example.com');   // for me only
 ```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
 
 *Python, your server (wibechat 0.17.0 or later)*:
 
@@ -716,6 +854,8 @@ chat.delete_messages([12350, 12351, 12352], user=me)
 cleared = chat.clear_conversation(user=me, with_user="bob@example.com")
 ```
 
+<!--/wb:only-->
+
 ## Reply Threads
 
 Any message can have a thread of replies under it, with its own reactions. Show a "2 replies" link under the message and open the thread when it is tapped.
@@ -724,6 +864,8 @@ Any message can have a thread of replies under it, with its own reactions. Show 
 - [Reply](https://developer.wibechat.com/api-reference/#ep-chat-message-replies-post): `POST /chat/messages/{id}/replies/` with `content`. The answer has the new `reply` and the new `reply_count`.
 - [Delete a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-delete): `DELETE /chat/replies/{id}/`. Its writer, the sender of the message, or a workspace admin may.
 - [React to a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-post) and [remove the reaction](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-delete): `POST` / `DELETE /chat/replies/{id}/reactions/` with `emoji`.
+
+<!--wb:only rest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -751,9 +893,13 @@ curl -X DELETE -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/chat/replies/501/
 ```
 
+<!--/wb:only-->
+
 Replies do not arrive as live updates: load the thread when it is opened, and again after the user sends a reply or comes back to it.
 
 **With the packages:**
+
+<!--wb:only react-->
 
 *React (@wibechat/react 2.4.0 or later)*:
 
@@ -768,6 +914,10 @@ await thread.removeReaction(replyId, 'heart');
 await thread.deleteReply(replyId);
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript-->
+
 *JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
 
 ```
@@ -778,6 +928,10 @@ await client.chat.addReplyReaction(reply.id, 'heart');
 await client.chat.removeReplyReaction(reply.id, 'heart');
 await client.chat.deleteReply(reply.id);
 ```
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 *Flutter (wibechat_flutter 0.5.0 or later)*:
 
@@ -792,6 +946,10 @@ await chat.removeReplyReaction(reply.id, 'heart');
 await chat.deleteReply(reply.id);
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 *Python, your server (wibechat 0.17.0 or later)*:
 
 ```
@@ -803,6 +961,8 @@ chat.remove_reply_reaction(reply["id"], "heart", user=me)
 chat.delete_reply(reply["id"], user=me)
 ```
 
+<!--/wb:only-->
+
 ## Report a User
 
 Let your users report someone who harasses them or sends spam, and review the reports on your server.
@@ -810,6 +970,8 @@ Let your users report someone who harasses them or sends spam, and review the re
 1. **In the app:** a "Report" button sends [`POST /chat/users/{email}/report/`](https://developer.wibechat.com/api-reference/#ep-chat-user-report-post) with a `reason` (`harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`) and an optional `description`.
 2. **On your server only**, with the chat key: [list reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get) (filter by `status` or by the `reported` person), [open one](https://developer.wibechat.com/api-reference/#ep-chat-report-get), and [set its status](https://developer.wibechat.com/api-reference/#ep-chat-report-patch) to `reviewed`, `resolved` or `dismissed`. A user sign-in cannot read reports (`403`), so build the review screen into your own admin tools, never into the app.
 3. What happens to the reported person is your decision, for example a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) their chat user.
+
+<!--wb:only rest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -819,6 +981,10 @@ curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   -d '{"reason":"spam","description":"Sends the same link to everyone"}' \
   https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
 ```
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
 
 *REST (your server, chat key)*:
 
@@ -834,7 +1000,11 @@ curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/chat/reports/7/
 ```
 
+<!--/wb:only-->
+
 **With the packages:** in the app,
+
+<!--wb:only javascript react-->
 
 *JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)*:
 
@@ -843,6 +1013,10 @@ curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 await client.chat.reportUser('bob@example.com', { reason: 'spam', description: 'Sends the same link to everyone' });
 ```
 
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
 *Flutter (wibechat_flutter 0.5.0 or later)*:
 
 ```
@@ -850,7 +1024,11 @@ await chat.reportUser('bob@example.com', ChatReportReason.spam,
     description: 'Sends the same link to everyone');
 ```
 
+<!--/wb:only-->
+
 and on your server:
+
+<!--wb:only python-->
 
 *Python, your server (wibechat 0.17.0 or later)*:
 
@@ -861,6 +1039,10 @@ for report in chat.get_reports(status="pending"):          # or reported="bob@ex
     chat.update_report(report["id"], status="resolved")
 ```
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
 *JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
 
 ```
@@ -869,9 +1051,13 @@ const report = await chat.getReport(reports[0].id);
 await chat.updateReport(report.id, 'resolved');                 // pending | reviewed | resolved | dismissed
 ```
 
+<!--/wb:only-->
+
 ## Users & Presence
 
 Show online/idle/offline status for users in your organization.
+
+<!--wb:only react-->
 
 **React**
 
@@ -903,6 +1089,10 @@ function OnlineUsers() {
 }
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 **Framework: Django**
@@ -925,12 +1115,24 @@ for email, p in chat.get_presence().items():
     print(f"{email}: {p['aggregated']['status']}")
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
+
+<!--wb:only javascript node-->
 
 ```javascript
 const users = await client.chat.getUsers();
 const presence = await client.chat.getPresence();
 ```
+
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
 
 **REST API**
 
@@ -944,11 +1146,15 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/chat/presence/
 ```
 
+<!--/wb:only-->
+
 ## File Uploads
 
 Upload files and include them in messages. Each file can be up to **100 MB**; a larger file is refused with `413`.
 
 In React, `sendFile` of `useMessages()` uploads a file and sends it. The file shows in the list at once, marked as uploading; if it fails, the message is marked failed and `retry` sends it again.
+
+<!--wb:only react-->
 
 `components/FileUpload.tsx`:
 
@@ -966,5 +1172,7 @@ function FileUploader() {
   return <input type="file" onChange={e => handleUpload(e.target.files[0])} />;
 }
 ```
+
+<!--/wb:only-->
 
 The ready-made `<MessageInput>` has an attach button, and with `voiceMessages` a record button. Without React, upload first and then send the link as the message: `uploadFile(file, name)` returns `{ uri }`; send `[name](uri)`.

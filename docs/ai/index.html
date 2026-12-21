@@ -8,7 +8,7 @@
 <meta name="description" content="Use Claude, ChatGPT, Cursor, GitHub Copilot or any AI coding tool to add WibeChat to your project. Give it the docs or connect our MCP server, add our rules file, and start from a ready prompt.">
 <link rel="canonical" href="https://developer.wibechat.com/ai/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=76a6f19a93">
+<link rel="stylesheet" href="/assets/docs.css?v=a676da5c3a">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="ai">
@@ -351,7 +351,7 @@
     "Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
     "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).",
     "Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.",
-    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
+    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
     "Recording (only when I ask for it): add a Record button that POSTs {\"action\": \"start\", \"room\": ...} and later {\"action\": \"stop\", \"id\": ...} to my backend's POST /calls/recording, and show \"This call is being recorded\" while it runs.",
     "Never put a key in the front-end code or its build variables."
    ]
@@ -468,7 +468,7 @@
 <tr><td><a href="/openapi.json"><code>developer.wibechat.com/openapi.json</code></a></td><td>The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK.</td></tr>
 <tr><td><code>developer.wibechat.com/&lt;page&gt;/index.md</code></td><td>Any page as Markdown, for example <a href="/calling/index.md"><code>/calling/index.md</code></a>.</td></tr>
 </tbody></table></div>
-<p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title.</p>
+<p>Every page also has <b>Copy for AI</b>, <b>Open in ChatGPT</b> and <b>Open in Claude</b> buttons under its title. Pick <b>your stack</b> beside them first (your app and your backend): the copy then holds only the parts for that stack, so the AI is not given code for platforms you do not use.</p>
 
 <h3 class="section-subtitle" id="ai-connect-the-docs-to-your-ai-tool-mcp">Connect the docs to your AI tool (MCP)</h3>
 <p>The WibeChat docs are also an MCP server. Connect it once and your AI tool can search and read the docs itself whenever you ask a WibeChat question, so its answers come from the current docs. It is free, needs no key, and only reads the documentation.</p>
@@ -583,7 +583,7 @@ mkdir -p .github &amp;&amp; curl -o .github/copilot-instructions.md https://deve
 First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
 
 Backend:
-- Install `wibechat&gt;=0.15.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Install `wibechat&gt;=0.17.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
 - Create one WibechatClient(api_key=...) and reuse it.
 - Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {&quot;token&quot;: token.access_token, &quot;server_url&quot;: token.server_url}. Return 503 on WibechatAPIError (from 0.15.0 it also covers network failures).
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, &quot;down&quot;) to test the 503).
@@ -613,7 +613,7 @@ List the files you change and how to test it with two browser windows.</code></p
 <div class="code-header"><span class="code-lang">prompt</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
 
-- Install wibechat&gt;=0.15.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Install wibechat&gt;=0.17.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
 - Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
 - Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
 - Only a member of a channel gets its messages live: add each user to the channels they should follow with chat.add_channel_members(channel, [email]), or pass members=[...] to create_channel.
@@ -726,6 +726,6 @@ Read https://developer.wibechat.com/api-reference/index.md (Errors) and https://
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=76a6f19a93"></script>
+<script src="/assets/docs.js?v=a676da5c3a"></script>
 </body>
 </html>
