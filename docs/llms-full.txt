@@ -993,7 +993,7 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 | [`developer.wibechat.com/openapi.json`](https://developer.wibechat.com/openapi.json) | The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK. |
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
-Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title. Pick **your stack** beside them first (your app and your backend): the copy then holds only the parts for that stack, so the AI is not given code for platforms you do not use.
+Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title. Next to **Copy for AI** is your stack: open it and pick your app, your backend, or both (for example Flutter only, or Flutter + Python). The copy then holds only those parts, so the AI is not given code for platforms you do not use. With nothing picked it copies the whole page.
 
 ## Connect the docs to your AI tool (MCP)
 
