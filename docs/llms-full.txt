@@ -2919,6 +2919,8 @@ Your **backend** can record a running call and download it afterwards as an MP4 
 2. **Stop** when you want: `POST /api/gateway/calls/recordings/<id>/stop/`. A recording also ends by itself when everyone leaves the call.
 3. **Download**: `GET /api/gateway/calls/recordings/<id>/`. When `status` is `completed`, `download_url` is a link to the file. The file is usually ready a few seconds after the recording stops.
 
+**The three steps on their own.** This short example only shows start, stop and download, so you can try them from a script. It is not the code for your app: for that, add the backend route under [A Record button in your app](https://developer.wibechat.com/calling/#record-button) below.
+
 ```bash
 # 1. Start recording the room (type: "video" by default, or "audio")
 curl -X POST -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
@@ -2981,7 +2983,7 @@ Things to know:
 
 The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and a Record button in your app that calls it. Choose your backend and your app below.
 
-**1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Only logged-in users you allow should reach it.
+**1. Your backend route.** This is the code to add to your server; you need only the one for your framework. It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Only logged-in users you allow should reach it.
 
 `Django: calls/views.py`:
 
