@@ -1153,7 +1153,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   <thead><tr><th>Member</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>WibeChatChat({email, apiKey, baseUrl})</code></td><td>Signs in as the chat user this login belongs to</td></tr>
-    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getConversations({refresh})</code></td><td>1-to-1 and group conversations, newest first, with the last message and unread count. Load it once and keep it up to date from <code>events</code>. From 0.7.0 a call within 2 seconds of the last answer reuses it; <code>refresh: true</code> always asks the server</td></tr>
+    <tr><td><code>readRetries</code>, <code>listCacheFor</code>, <code>longestWait</code></td><td>Options of <code>WibeChatChat(...)</code>, 0.7.0+. How often a failed read is tried again (default 2), how long the lists are reused (default 2 seconds, <code>Duration.zero</code> turns it off), and the longest wait the package sleeps through after "too many requests" (default 30 seconds; longer fails at once)</td></tr>
+    <tr><td><code>WibeChatChatException</code></td><td>What every chat call throws: <code>message</code>, <code>statusCode</code>, and from 0.7.0 <code>isTemporary</code> (trying again later can work) and <code>retryAfter</code> (how long the server asked to wait)</td></tr>
     <tr><td><code>getContacts({search})</code></td><td>The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (<code>ChatContact</code>). 0.5.0+</td></tr>
     <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pins a person to the top of the chats screen, or unpins them. 0.5.0+</td></tr>
     <tr><td><code>getMessages({withUser, channel, topic, anchor, numBefore, numAfter})</code></td><td>Messages of a conversation or a channel</td></tr>

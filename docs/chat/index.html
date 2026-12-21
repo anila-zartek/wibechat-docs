@@ -765,7 +765,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.6.0</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.7.0</code>).</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -794,6 +794,15 @@ chat.connectionState.addListener(showConnection);
 </div>
 </div>
 </div>
+<h4 id="chat-loading-rules">Load once, and wait before trying again</h4>
+<p>Load the conversation list <strong>once</strong>, when chat opens, and keep it up to date from live updates. Do not reload it on a timer, on every screen build, or in a loop when a request fails. An app that reloads in a loop is slowed down for its own users: the answer becomes <code>429</code> (too many requests), and the chat list stays empty until the app stops.</p>
+<ul>
+<li><strong>One load at a time.</strong> Do not start a second load while the first is still running.</li>
+<li><strong>Wait before trying again.</strong> After a failed request wait 2 seconds, then 4, then 8, up to a minute. When the answer has a <code>Retry-After</code> header, wait at least that long.</li>
+<li><strong>Do not repeat a wrong request.</strong> A <code>400</code>, <code>401</code>, <code>403</code> or <code>404</code> will fail again; show the error.</li>
+<li><strong>Keep the sign-in.</strong> Ask your backend for the user's chat login once and reuse it; do not sign in again before every request.</li>
+</ul>
+<p>The <strong>Flutter package</strong> (0.7.0 and later) does this for you: loads made at the same moment share one request, the conversation, contact, user and channel lists are reused for 2 seconds (pass <code>refresh: true</code> for pull to refresh), a failed read is tried again up to 2 times with a growing wait, sending is never repeated, and after a <code>429</code> every request waits as long as the server asked. When a call still fails, <code>WibeChatChatException</code> has <code>isTemporary</code> (trying later can work) and <code>retryAfter</code>.</p>
 <p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="/api-reference/">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (<code>read-by</code>). See <a href="/api-reference/#rate-limits">Rate limits</a>.</p>
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="/api-reference/#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
 

@@ -938,7 +938,9 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | Member | Description |
 |---|---|
 | `WibeChatChat({email, apiKey, baseUrl})` | Signs in as the chat user this login belongs to |
-| `getConversations()` | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getConversations({refresh})` | 1-to-1 and group conversations, newest first, with the last message and unread count. Load it once and keep it up to date from `events`. From 0.7.0 a call within 2 seconds of the last answer reuses it; `refresh: true` always asks the server |
+| `readRetries`, `listCacheFor`, `longestWait` | Options of `WibeChatChat(...)`, 0.7.0+. How often a failed read is tried again (default 2), how long the lists are reused (default 2 seconds, `Duration.zero` turns it off), and the longest wait the package sleeps through after "too many requests" (default 30 seconds; longer fails at once) |
+| `WibeChatChatException` | What every chat call throws: `message`, `statusCode`, and from 0.7.0 `isTemporary` (trying again later can work) and `retryAfter` (how long the server asked to wait) |
 | `getContacts({search})` | The chats screen in one request: people with a 1-to-1 chat, pinned first, then newest first (`ChatContact`). 0.5.0+ |
 | `pinContact(email)`, `unpinContact(email)` | Pins a person to the top of the chats screen, or unpins them. 0.5.0+ |
 | `getMessages({withUser, channel, topic, anchor, numBefore, numAfter})` | Messages of a conversation or a channel |
