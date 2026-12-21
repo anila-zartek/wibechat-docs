@@ -26,27 +26,29 @@ const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
 // ============================================================
 // FOR AI TOOLS: copy the page as Markdown, or open it in ChatGPT / Claude
 // ============================================================
-// "Copy for AI" copies the page for one stack: the reader picks the app and the
-// backend, and the parts written for other platforms are left out. build.py marks
-// those parts in each page's index.md with <!--wb:only react--> ... <!--/wb:only-->.
+// "Copy for AI" copies the page for the reader's stack: an app, a backend, both, or
+// neither (the whole page). Parts written for other platforms are left out. build.py
+// marks those parts in each page's index.md with <!--wb:only react--> ... <!--/wb:only-->.
 const AI_APPS = [
-  ['react', 'React / Next.js'], ['javascript', 'JavaScript (Vue, Angular, plain)'],
-  ['flutter', 'Flutter'], ['all', 'All apps'],
+  ['react', 'React / Next.js', '#61DAFB'], ['javascript', 'JavaScript', '#F7DF1E'], ['flutter', 'Flutter', '#02569B'],
 ];
 const AI_BACKENDS = [
-  ['python', 'Python'], ['node', 'Node.js'], ['rest', 'Other language (REST API)'], ['all', 'All backends'],
+  ['python', 'Python', '#3776AB'], ['node', 'Node.js', '#3C873A'], ['rest', 'REST API', '#22C55E'],
 ];
-const AI_APP_IDS = new Set(['react', 'javascript', 'flutter']);
+const AI_APP_IDS = new Set(AI_APPS.map(([id]) => id));
+const AI_BACKEND_IDS = new Set(AI_BACKENDS.map(([id]) => id));
 
+// app and backend are an id or '' (not picked). Nothing picked keeps the whole page;
+// one picked keeps only that side; both picked keeps both.
 function markdownForStack(md, app, backend) {
+  const everything = !app && !backend;
   const out = [];
   const open = [];              // one true/false per open mark: keep its content?
   let skipBlank = false;        // drop the empty line a removed mark leaves behind
   for (const line of md.split('\n')) {
     const start = line.match(/^\s*<!--wb:only ([a-z ]+)-->\s*$/);
     if (start) {
-      open.push(start[1].split(' ').some(tag =>
-        AI_APP_IDS.has(tag) ? (app === 'all' || app === tag) : (backend === 'all' || backend === tag)));
+      open.push(everything || start[1].split(' ').some(tag => tag === app || tag === backend));
       skipBlank = true;
       continue;
     }
@@ -66,55 +68,95 @@ function addAiActions() {
   const mdPath = `/${PAGE}/index.md`;
   const mdUrl = `https://developer.wibechat.com${mdPath}`;
   const pageTitle = title.textContent.trim();
-  const icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  const options = list => list.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+  const copyIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const caret = '<svg class="ai-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const chips = (group, list) => list.map(([id, name, color]) =>
+    `<button type="button" class="ai-chip" data-ai-group="${group}" data-ai-value="${id}" aria-pressed="false">` +
+    `<span class="dot" style="background:${color}"></span>${name}</button>`).join('');
   const bar = document.createElement('div');
   bar.className = 'ai-actions';
   bar.innerHTML =
-    `<span class="ai-stack"><span class="ai-stack-label">Your stack</span>` +
-    `<select class="ai-select" data-ai-app aria-label="Your app">${options(AI_APPS)}</select>` +
-    `<span class="ai-stack-plus">+</span>` +
-    `<select class="ai-select" data-ai-backend aria-label="Your backend">${options(AI_BACKENDS)}</select></span>` +
-    `<button type="button" class="ai-btn" data-ai-copy>${icon}<span>Copy for AI</span></button>` +
+    `<span class="ai-split">` +
+      `<button type="button" class="ai-split-copy" data-ai-copy>${copyIcon}<span>Copy for AI</span></button>` +
+      `<button type="button" class="ai-split-stack" data-ai-toggle aria-haspopup="dialog" aria-expanded="false" title="Choose your stack">` +
+        `<span data-ai-summary></span>${caret}</button>` +
+      `<div class="ai-pop" data-ai-pop role="dialog" aria-label="Choose your stack" hidden>` +
+        `<p class="ai-pop-title">What are you building with?</p>` +
+        `<p class="ai-pop-hint">Pick your app, your backend, or both. The copy holds only those parts. Click a choice again to clear it.</p>` +
+        `<p class="ai-pop-group">App</p><div class="ai-chips">${chips('app', AI_APPS)}</div>` +
+        `<p class="ai-pop-group">Backend</p><div class="ai-chips">${chips('backend', AI_BACKENDS)}</div>` +
+        `<div class="ai-pop-foot"><button type="button" class="ai-pop-clear" data-ai-clear>Whole page</button>` +
+        `<button type="button" class="ai-pop-done" data-ai-done>Done</button></div>` +
+      `</div>` +
+    `</span>` +
     `<a class="ai-btn" href="${mdPath}" target="_blank" rel="noopener">View as Markdown</a>` +
     `<a class="ai-btn" data-ai-chatgpt target="_blank" rel="noopener">Open in ChatGPT</a>` +
     `<a class="ai-btn" data-ai-claude target="_blank" rel="noopener">Open in Claude</a>`;
   const desc = section.querySelector('.section-desc');
   (desc || title).after(bar);
 
-  const appSelect = bar.querySelector('[data-ai-app]');
-  const backendSelect = bar.querySelector('[data-ai-backend]');
   // Start from the last choice, or from the platform the reader has open.
-  appSelect.value = localStorage.getItem('wb-docs-ai-app') || (AI_APP_IDS.has(activePlatform) ? activePlatform : 'react');
-  backendSelect.value = localStorage.getItem('wb-docs-ai-backend') || (activePlatform === 'rest' ? 'rest' : 'python');
-  const nameOf = (list, id) => list.find(([value]) => value === id)[1];
-  const stackText = () => {
-    const app = appSelect.value, backend = backendSelect.value;
-    if (app === 'all' && backend === 'all') return '';
-    return `${app === 'all' ? 'any app' : nameOf(AI_APPS, app)} for the app and ${backend === 'all' ? 'any backend' : nameOf(AI_BACKENDS, backend)} for the backend`;
+  const saved = key => localStorage.getItem(key);
+  const pick = {
+    app: saved('wb-docs-ai-app') !== null ? saved('wb-docs-ai-app') : (AI_APP_IDS.has(activePlatform) ? activePlatform : ''),
+    backend: saved('wb-docs-ai-backend') !== null ? saved('wb-docs-ai-backend') : (activePlatform === 'python' ? 'python' : activePlatform === 'rest' ? 'rest' : ''),
   };
-  const refreshLinks = () => {
-    const stack = stackText();
+  if (!AI_APP_IDS.has(pick.app)) pick.app = '';             // also clears an older saved "all"
+  if (!AI_BACKEND_IDS.has(pick.backend)) pick.backend = '';
+
+  const nameOf = (list, id) => list.find(([value]) => value === id)[1];
+  const stackNames = () => [pick.app && nameOf(AI_APPS, pick.app), pick.backend && nameOf(AI_BACKENDS, pick.backend)].filter(Boolean);
+  const pop = bar.querySelector('[data-ai-pop]');
+  const toggle = bar.querySelector('[data-ai-toggle]');
+  const refresh = () => {
+    const names = stackNames();
+    bar.querySelector('[data-ai-summary]').textContent =
+      names.length === 2 ? names.join(' + ') : names.length === 1 ? `${names[0]} only` : 'Whole page';
+    bar.querySelectorAll('.ai-chip').forEach(chip => {
+      const on = pick[chip.dataset.aiGroup] === chip.dataset.aiValue;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const stack = names.length === 2 ? `${names[0]} for the app and ${names[1]} for the backend` : names[0];
     const ask = encodeURIComponent(
       `Read ${mdUrl} (the WibeChat docs for "${pageTitle}") and help me use it in my project.` +
-      (stack ? ` I use ${stack}: use only the parts for that stack.` : '') +
+      (stack ? ` I use ${stack}: use only the parts for that.` : '') +
       ' Keep WibeChat API keys on the server.');
     bar.querySelector('[data-ai-chatgpt]').href = `https://chatgpt.com/?q=${ask}`;
     bar.querySelector('[data-ai-claude]').href = `https://claude.ai/new?q=${ask}`;
   };
-  refreshLinks();
-  appSelect.addEventListener('change', () => { localStorage.setItem('wb-docs-ai-app', appSelect.value); refreshLinks(); });
-  backendSelect.addEventListener('change', () => { localStorage.setItem('wb-docs-ai-backend', backendSelect.value); refreshLinks(); });
+  const setPick = (group, value) => {
+    pick[group] = value;
+    localStorage.setItem(`wb-docs-ai-${group}`, value);
+    refresh();
+  };
+  refresh();
+
+  const openPop = open => {
+    pop.hidden = !open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.classList.toggle('open', open);
+  };
+  toggle.addEventListener('click', () => openPop(pop.hidden));
+  bar.querySelectorAll('.ai-chip').forEach(chip => chip.addEventListener('click', () => {
+    const group = chip.dataset.aiGroup, value = chip.dataset.aiValue;
+    setPick(group, pick[group] === value ? '' : value);
+  }));
+  bar.querySelector('[data-ai-clear]').addEventListener('click', () => { setPick('app', ''); setPick('backend', ''); });
+  bar.querySelector('[data-ai-done]').addEventListener('click', () => { openPop(false); toggle.focus(); });
+  document.addEventListener('click', event => { if (!pop.hidden && !event.target.closest('.ai-split')) openPop(false); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !pop.hidden) { openPop(false); toggle.focus(); } });
 
   const copyBtn = bar.querySelector('[data-ai-copy]');
   copyBtn.addEventListener('click', async () => {
     const label = copyBtn.querySelector('span');
     try {
       const whole = await (await fetch(mdPath)).text();
-      let text = markdownForStack(whole, appSelect.value, backendSelect.value);
-      const stack = stackText();
-      if (stack) {
-        const note = `> My stack: ${stack}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n`;
+      let text = markdownForStack(whole, pick.app, pick.backend);
+      const names = stackNames();
+      if (names.length) {
+        const mine = names.length === 2 ? `${names[0]} for the app and ${names[1]} for the backend` : `${names[0]} only`;
+        const note = `> My stack: ${mine}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n`;
         const firstBreak = text.indexOf('\n');
         text = text.slice(0, firstBreak + 1) + note + '\n' + text.slice(firstBreak + 1).replace(/^\n+/, '');
       }
