@@ -265,7 +265,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.2.0
+  wibechat_flutter: ^0.6.0
 ```
 
 ### Add the permissions
@@ -952,7 +952,7 @@ There is no ready-made button for these frameworks yet, so draw your own and cal
 `Flutter`:
 
 ```
-import 'package:wibechat_flutter/wibechat_flutter.dart';   // ^0.4.0
+import 'package:wibechat_flutter/wibechat_flutter.dart';   // 0.4.0 or later
 
 final recorder = WibeChatCallRecorder(
   Uri.parse('https://your-backend.example.com/calls/recording'),

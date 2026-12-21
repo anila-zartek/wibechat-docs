@@ -16,7 +16,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.5.0.
+Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.6.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -257,10 +257,11 @@ When you are done
 ### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.5.0.
+- Add wibechat_flutter ^0.6.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
 - Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.
-- Recording (only when I ask for it, needs wibechat_flutter ^0.4.0): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show "This call is being recorded" while it runs.
+- Call audio: join with call.join(room, video: isVideo, speakerphone: isVideo), so video calls start on the loudspeaker and voice calls on the earpiece. The Speaker button calls call.setSpeakerphoneEnabled(on, force: true); use force only for a tap on that button. On iPhone, when calls are answered on the system call screen (CallKit), call join only after the call's audio session is active.
+- Recording (only when I ask for it): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show "This call is being recorded" while it runs.
 ```

@@ -33,7 +33,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 
 - Send the key as `Authorization: Bearer <key>`. Use the chat key for `/chat/` and events endpoints and the call key for `/calls/` endpoints. One call key covers audio and video.
 - Environment variables: `WIBECHAT_CHAT_API_KEY` and `WIBECHAT_CALL_API_KEY`.
-- SDKs: React (`@wibechat/react` 2.2.0), JavaScript (`@wibechat/core` 1.5.0), Python (`pip install "wibechat>=0.15.0"`), Flutter (`wibechat_flutter` 0.3.0). Other platforms use the REST API.
+- SDKs (latest): React (`@wibechat/react` 2.4.0), JavaScript (`@wibechat/core` 1.7.0), Python (`pip install "wibechat>=0.17.0"`), Flutter (`wibechat_flutter: ^0.6.0`). Other platforms use the REST API.
 - Keep API keys on your server. Create call tokens on your backend and pass only the token to the app. For chat in an app, your backend gives each logged-in user their own chat login and the app signs in with it (`userLogin`).
 - Only a member of a channel receives its messages live: add users to channels (`chat/channels/members/`) or let them join. A group chat between a few people can also be a direct conversation with several emails.
 - For a chats screen use `GET chat/contacts/` (one request, pinned first, with unread counts and the last message), not the full user list or one lookup per email.
