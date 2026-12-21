@@ -148,7 +148,7 @@ section{padding-top:16px;margin-bottom:48px}
 .ai-caret{transition:transform .15s}
 .ai-split-stack.open .ai-caret{transform:rotate(180deg)}
 .ai-split-copy:focus-visible,.ai-split-stack:focus-visible,.ai-chip:focus-visible,.ai-pop-clear:focus-visible,.ai-pop-done:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.ai-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:390px;max-width:calc(100vw - 40px);padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--bg);box-shadow:0 12px 32px rgba(23,17,48,.16)}
+.ai-pop{position:absolute;top:calc(100% + 8px);left:0;z-index:60;width:430px;max-width:calc(100vw - 40px);padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--bg);box-shadow:0 12px 32px rgba(23,17,48,.16)}
 .ai-pop[hidden]{display:none}
 .ai-pop p{margin:0}
 .ai-pop .ai-pop-title{font:700 14px/1.3 Inter,sans-serif;color:var(--text)}
@@ -1833,6 +1833,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
             <button type="button" class="aib-chip" data-aib="backend" data-value="go" aria-pressed="false"><span class="aib-chip-name">Go</span><span class="aib-chip-sub">Go</span></button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="rails" aria-pressed="false"><span class="aib-chip-name">Ruby on Rails</span><span class="aib-chip-sub">Ruby</span></button>
             <button type="button" class="aib-chip" data-aib="backend" data-value="dotnet" aria-pressed="false"><span class="aib-chip-name">ASP.NET Core</span><span class="aib-chip-sub">C#</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="rust" aria-pressed="false"><span class="aib-chip-name">Rust</span><span class="aib-chip-sub">Axum / Actix</span></button>
+            <button type="button" class="aib-chip" data-aib="backend" data-value="kotlin" aria-pressed="false"><span class="aib-chip-name">Kotlin</span><span class="aib-chip-sub">Ktor / Spring</span></button>
             </div>
           </div>
           <div class="aib-row" role="group" aria-label="App">
@@ -1841,6 +1843,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
             <button type="button" class="aib-chip" data-aib="app" data-value="react" aria-pressed="true"><span class="aib-chip-name">React / Next.js</span><span class="aib-chip-sub">Web</span></button>
             <button type="button" class="aib-chip" data-aib="app" data-value="web" aria-pressed="false"><span class="aib-chip-name">Vue / Angular</span><span class="aib-chip-sub">Other web</span></button>
             <button type="button" class="aib-chip" data-aib="app" data-value="flutter" aria-pressed="false"><span class="aib-chip-name">Flutter</span><span class="aib-chip-sub">Android &amp; iOS</span></button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="swift" aria-pressed="false"><span class="aib-chip-name">Swift</span><span class="aib-chip-sub">iOS, chat only</span></button>
+            <button type="button" class="aib-chip" data-aib="app" data-value="kotlin" aria-pressed="false"><span class="aib-chip-name">Kotlin</span><span class="aib-chip-sub">Android, chat only</span></button>
             </div>
           </div>
         </div>
@@ -1991,6 +1995,34 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
     "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
    ]
+  },
+  "rust": {
+   "name": "Rust (Axum or Actix Web)",
+   "lines": [
+    "There is no WibeChat SDK for Rust yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "Put all WibeChat calls in one small client struct that uses reqwest with a timeout and serde for the JSON, kept in the app state and reused. Read the keys with std::env::var at start-up and stop with a clear error if one is missing.",
+    "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
+    "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
+    "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
+    "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
+    "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
+    "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
+   ]
+  },
+  "kotlin": {
+   "name": "Kotlin (Ktor or Spring Boot)",
+   "lines": [
+    "There is no WibeChat SDK for Kotlin yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.",
+    "Put all WibeChat calls in one small service class that uses the Ktor HttpClient (or Spring's RestClient) with timeouts and kotlinx.serialization for the JSON. Read the keys from the environment (System.getenv or application.conf), never from a file in git.",
+    "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
+    "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
+    "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
+    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
+    "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
+    "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
+    "Call tokens: POST calls/token/ with {\"room\": ..., \"identity\": ..., \"name\": ...} and the call key; the reply has \"token\". Return {\"token\": ..., \"server_url\": \"wss://call.wibechat.com\"}."
+   ]
   }
  },
  "apps": {
@@ -2028,6 +2060,30 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.",
     "Call audio: join with call.join(room, video: isVideo, speakerphone: isVideo), so video calls start on the loudspeaker and voice calls on the earpiece. The Speaker button calls call.setSpeakerphoneEnabled(on, force: true); use force only for a tap on that button. On iPhone, when calls are answered on the system call screen (CallKit), call join only after the call's audio session is active.",
     "Recording (only when I ask for it): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show \"This call is being recorded\" while it runs."
+   ]
+  },
+  "swift": {
+   "name": "Native iOS app in Swift (SwiftUI)",
+   "lines": [
+    "Chat: there is no WibeChat package for Swift yet, so the app calls the WibeChat REST API as the user. After login, fetch the chat login from my backend (GET /chat/login), keep it in the Keychain, and send every chat request to https://gateway.wibechat.com/api/gateway/ with the header Authorization: Bearer wbu_<base64url(\"email:api_key\"), no padding>. The endpoints that work with this sign-in are listed in https://developer.wibechat.com/ai/AGENTS.md; no \"user\" field is needed.",
+    "Chats screen: GET chat/contacts/?search=... (one request, pinned first); POST and DELETE chat/contacts/<email>/pin/ to pin and unpin. Messages: GET and POST chat/messages/, PATCH and DELETE chat/messages/<id>/, POST chat/messages/read/, reactions at chat/messages/<id>/reactions/, typing at chat/typing/, files at chat/files/. Take the exact fields from https://developer.wibechat.com/api-reference/.",
+    "Live updates: open GET events/stream/?email=<email>&user_key=<api_key> (server-sent events, each {\"type\", \"payload\"}) with URLSession (a bytes stream read line by line), and reconnect when it drops. Do not poll for new messages next to it.",
+    "Channels: GET chat/channels/ lists them; POST chat/channels/members/ with only {\"channel\": ...} joins a public channel as this user, DELETE leaves it.",
+    "Put all WibeChat requests in one small client class, so the sign-in header and the base URL are written once.",
+    "Calls: there is no WibeChat call package for Swift yet, and the call screen comes only with the React and Flutter packages. Do not build the call screens (steps 5 to 7) in this app. Build the backend's POST /calls/token so it is ready, leave the call buttons out, and tell me that calls in this app are waiting for the package.",
+    "Never put the chat key or the call key in the app or its build settings. Only the user's own chat login is kept in the app."
+   ]
+  },
+  "kotlin": {
+   "name": "Native Android app in Kotlin (Jetpack Compose)",
+   "lines": [
+    "Chat: there is no WibeChat package for Kotlin on Android yet, so the app calls the WibeChat REST API as the user. After login, fetch the chat login from my backend (GET /chat/login), keep it in EncryptedSharedPreferences, and send every chat request to https://gateway.wibechat.com/api/gateway/ with the header Authorization: Bearer wbu_<base64url(\"email:api_key\"), no padding>. The endpoints that work with this sign-in are listed in https://developer.wibechat.com/ai/AGENTS.md; no \"user\" field is needed.",
+    "Chats screen: GET chat/contacts/?search=... (one request, pinned first); POST and DELETE chat/contacts/<email>/pin/ to pin and unpin. Messages: GET and POST chat/messages/, PATCH and DELETE chat/messages/<id>/, POST chat/messages/read/, reactions at chat/messages/<id>/reactions/, typing at chat/typing/, files at chat/files/. Take the exact fields from https://developer.wibechat.com/api-reference/.",
+    "Live updates: open GET events/stream/?email=<email>&user_key=<api_key> (server-sent events, each {\"type\", \"payload\"}) with OkHttp (okhttp-sse), and reconnect when it drops. Do not poll for new messages next to it.",
+    "Channels: GET chat/channels/ lists them; POST chat/channels/members/ with only {\"channel\": ...} joins a public channel as this user, DELETE leaves it.",
+    "Put all WibeChat requests in one small client class, so the sign-in header and the base URL are written once.",
+    "Calls: there is no WibeChat call package for Kotlin on Android yet, and the call screen comes only with the React and Flutter packages. Do not build the call screens (steps 5 to 7) in this app. Build the backend's POST /calls/token so it is ready, leave the call buttons out, and tell me that calls in this app are waiting for the package.",
+    "Never put the chat key or the call key in the app or its build settings. Only the user's own chat login is kept in the app."
    ]
   }
  },
@@ -8582,17 +8638,34 @@ const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
 // "Copy for AI" copies the page for the reader's stack: an app, a backend, both, or
 // neither (the whole page). Parts written for other platforms are left out. build.py
 // marks those parts in each page's index.md with <!--wb:only react--> ... <!--/wb:only-->.
+// [id, name, colour, the mark it keeps, the page platform it opens, note for the AI].
+// A language without a WibeChat package keeps the REST API parts, and the note says so.
+const AI_NO_SDK = lang => `There is no WibeChat package for ${lang} yet: use the REST API parts and write them in ${lang}.`;
+const AI_NATIVE = lang => `There is no WibeChat package for ${lang} yet: for chat, use the REST examples marked "inside the user's app" and write them in ${lang}. Calls need the React or Flutter package, so leave the call screen out of this app.`;
 const AI_APPS = [
-  ['react', 'React / Next.js', '#61DAFB'], ['javascript', 'JavaScript', '#F7DF1E'], ['flutter', 'Flutter', '#02569B'],
+  ['react', 'React / Next.js', '#61DAFB', 'react', 'react', ''],
+  ['javascript', 'JavaScript', '#F7DF1E', 'javascript', 'javascript', ''],
+  ['flutter', 'Flutter', '#02569B', 'flutter', 'flutter', ''],
+  ['swift', 'Swift (iOS)', '#F05138', 'apprest', '', AI_NATIVE('Swift')],
+  ['kotlin', 'Kotlin (Android)', '#7F52FF', 'apprest', '', AI_NATIVE('Kotlin')],
 ];
 const AI_BACKENDS = [
-  ['python', 'Python', '#3776AB'], ['node', 'Node.js', '#3C873A'], ['rest', 'REST API', '#22C55E'],
+  ['python', 'Python', '#3776AB', 'python', 'python', ''],
+  ['node', 'Node.js', '#3C873A', 'node', 'javascript', ''],
+  ['php', 'PHP', '#777BB4', 'rest', 'rest', AI_NO_SDK('PHP')],
+  ['java', 'Java', '#E76F00', 'rest', 'rest', AI_NO_SDK('Java')],
+  ['go', 'Go', '#00ADD8', 'rest', 'rest', AI_NO_SDK('Go')],
+  ['ruby', 'Ruby', '#CC342D', 'rest', 'rest', AI_NO_SDK('Ruby')],
+  ['csharp', 'C# / .NET', '#512BD4', 'rest', 'rest', AI_NO_SDK('C#')],
+  ['rust', 'Rust', '#B7410E', 'rest', 'rest', AI_NO_SDK('Rust')],
+  ['kotlin-server', 'Kotlin', '#7F52FF', 'rest', 'rest', AI_NO_SDK('Kotlin')],
+  ['rest', 'REST API', '#22C55E', 'rest', 'rest', ''],
 ];
 const AI_APP_IDS = new Set(AI_APPS.map(([id]) => id));
 const AI_BACKEND_IDS = new Set(AI_BACKENDS.map(([id]) => id));
 
-// app and backend are an id or '' (not picked). Nothing picked keeps the whole page;
-// one picked keeps only that side; both picked keeps both.
+// app and backend are the marks to keep, or '' (not picked). Nothing picked keeps the
+// whole page; one picked keeps only that side; both picked keeps both.
 function markdownForStack(md, app, backend) {
   const everything = !app && !backend;
   const out = [];
@@ -8656,17 +8729,24 @@ function addAiActions() {
   };
   if (!AI_APP_IDS.has(pick.app)) pick.app = '';             // also clears an older saved "all"
   if (!AI_BACKEND_IDS.has(pick.backend)) pick.backend = '';
+
+  const entry = (list, id) => list.find(([value]) => value === id) || [];
+  const nameOf = (list, id) => entry(list, id)[1];
+  const marks = () => [entry(AI_APPS, pick.app)[3] || '', entry(AI_BACKENDS, pick.backend)[3] || ''];
+  const notes = () => [entry(AI_APPS, pick.app)[5], entry(AI_BACKENDS, pick.backend)[5]].filter(Boolean);
+  // The page platform that shows this stack: the app's when it has a package, else the
+  // backend's (Node.js is under JavaScript; a language without a package under REST API).
+  const platformOf = () => entry(AI_APPS, pick.app)[4] || entry(AI_BACKENDS, pick.backend)[4] || (pick.app ? 'rest' : '');
   // The stack and the page's platform tabs always agree: the platform that is open
   // is part of the stack, and picking a stack opens its platform.
   const followPlatform = platform => {
+    if (platform === platformOf()) return false;   // the page already shows this stack
     if (AI_APP_IDS.has(platform)) pick.app = platform;
     else if (AI_BACKEND_IDS.has(platform)) pick.backend = platform;
     else return false;
     return true;
   };
   if (pick.app || pick.backend) followPlatform(activePlatform);
-
-  const nameOf = (list, id) => list.find(([value]) => value === id)[1];
   const stackNames = () => [pick.app && nameOf(AI_APPS, pick.app), pick.backend && nameOf(AI_BACKENDS, pick.backend)].filter(Boolean);
   const pop = bar.querySelector('[data-ai-pop]');
   const toggle = bar.querySelector('[data-ai-toggle]');
@@ -8683,6 +8763,7 @@ function addAiActions() {
     const ask = encodeURIComponent(
       `Read ${mdUrl} (the WibeChat docs for "${pageTitle}") and help me use it in my project.` +
       (stack ? ` I use ${stack}: use only the parts for that.` : '') +
+      notes().map(note => ' ' + note).join('') +
       ' Keep WibeChat API keys on the server.');
     bar.querySelector('[data-ai-chatgpt]').href = `https://chatgpt.com/?q=${ask}`;
     bar.querySelector('[data-ai-claude]').href = `https://claude.ai/new?q=${ask}`;
@@ -8691,15 +8772,13 @@ function addAiActions() {
     localStorage.setItem('wb-docs-ai-app', pick.app);
     localStorage.setItem('wb-docs-ai-backend', pick.backend);
   };
-  // Node.js has no tab of its own: its code is under JavaScript.
-  const platformOf = () => pick.app || (pick.backend === 'node' ? 'javascript' : pick.backend);
   const setPick = (group, value) => {
     pick[group] = value;
     save();
     refresh();
     // Show the same platform on the page: the app when there is one, else the backend.
     const platform = platformOf();
-    const shown = group === 'backend' && pick.app ? null : platform;
+    const shown = group === 'backend' && entry(AI_APPS, pick.app)[4] ? null : platform;
     if (shown && shown !== activePlatform) { syncing = true; setGlobalPlatform(shown); syncing = false; }
   };
   let syncing = false;
@@ -8730,11 +8809,12 @@ function addAiActions() {
     const label = copyBtn.querySelector('span');
     try {
       const whole = await (await fetch(mdPath)).text();
-      let text = markdownForStack(whole, pick.app, pick.backend);
+      let text = markdownForStack(whole, ...marks());
       const names = stackNames();
       if (names.length) {
         const mine = names.length === 2 ? `${names[0]} for the app and ${names[1]} for the backend` : `${names[0]} only`;
-        const note = `> My stack: ${mine}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n`;
+        const note = `> My stack: ${mine}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n` +
+          notes().map(line => `> ${line}\n`).join('');
         const firstBreak = text.indexOf('\n');
         text = text.slice(0, firstBreak + 1) + note + '\n' + text.slice(firstBreak + 1).replace(/^\n+/, '');
       }

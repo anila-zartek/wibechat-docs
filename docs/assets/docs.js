@@ -29,17 +29,34 @@ const pageUrl = id => (id === 'hero' || id === 'home' ? '/' : `/${id}/`);
 // "Copy for AI" copies the page for the reader's stack: an app, a backend, both, or
 // neither (the whole page). Parts written for other platforms are left out. build.py
 // marks those parts in each page's index.md with <!--wb:only react--> ... <!--/wb:only-->.
+// [id, name, colour, the mark it keeps, the page platform it opens, note for the AI].
+// A language without a WibeChat package keeps the REST API parts, and the note says so.
+const AI_NO_SDK = lang => `There is no WibeChat package for ${lang} yet: use the REST API parts and write them in ${lang}.`;
+const AI_NATIVE = lang => `There is no WibeChat package for ${lang} yet: for chat, use the REST examples marked "inside the user's app" and write them in ${lang}. Calls need the React or Flutter package, so leave the call screen out of this app.`;
 const AI_APPS = [
-  ['react', 'React / Next.js', '#61DAFB'], ['javascript', 'JavaScript', '#F7DF1E'], ['flutter', 'Flutter', '#02569B'],
+  ['react', 'React / Next.js', '#61DAFB', 'react', 'react', ''],
+  ['javascript', 'JavaScript', '#F7DF1E', 'javascript', 'javascript', ''],
+  ['flutter', 'Flutter', '#02569B', 'flutter', 'flutter', ''],
+  ['swift', 'Swift (iOS)', '#F05138', 'apprest', '', AI_NATIVE('Swift')],
+  ['kotlin', 'Kotlin (Android)', '#7F52FF', 'apprest', '', AI_NATIVE('Kotlin')],
 ];
 const AI_BACKENDS = [
-  ['python', 'Python', '#3776AB'], ['node', 'Node.js', '#3C873A'], ['rest', 'REST API', '#22C55E'],
+  ['python', 'Python', '#3776AB', 'python', 'python', ''],
+  ['node', 'Node.js', '#3C873A', 'node', 'javascript', ''],
+  ['php', 'PHP', '#777BB4', 'rest', 'rest', AI_NO_SDK('PHP')],
+  ['java', 'Java', '#E76F00', 'rest', 'rest', AI_NO_SDK('Java')],
+  ['go', 'Go', '#00ADD8', 'rest', 'rest', AI_NO_SDK('Go')],
+  ['ruby', 'Ruby', '#CC342D', 'rest', 'rest', AI_NO_SDK('Ruby')],
+  ['csharp', 'C# / .NET', '#512BD4', 'rest', 'rest', AI_NO_SDK('C#')],
+  ['rust', 'Rust', '#B7410E', 'rest', 'rest', AI_NO_SDK('Rust')],
+  ['kotlin-server', 'Kotlin', '#7F52FF', 'rest', 'rest', AI_NO_SDK('Kotlin')],
+  ['rest', 'REST API', '#22C55E', 'rest', 'rest', ''],
 ];
 const AI_APP_IDS = new Set(AI_APPS.map(([id]) => id));
 const AI_BACKEND_IDS = new Set(AI_BACKENDS.map(([id]) => id));
 
-// app and backend are an id or '' (not picked). Nothing picked keeps the whole page;
-// one picked keeps only that side; both picked keeps both.
+// app and backend are the marks to keep, or '' (not picked). Nothing picked keeps the
+// whole page; one picked keeps only that side; both picked keeps both.
 function markdownForStack(md, app, backend) {
   const everything = !app && !backend;
   const out = [];
@@ -103,17 +120,24 @@ function addAiActions() {
   };
   if (!AI_APP_IDS.has(pick.app)) pick.app = '';             // also clears an older saved "all"
   if (!AI_BACKEND_IDS.has(pick.backend)) pick.backend = '';
+
+  const entry = (list, id) => list.find(([value]) => value === id) || [];
+  const nameOf = (list, id) => entry(list, id)[1];
+  const marks = () => [entry(AI_APPS, pick.app)[3] || '', entry(AI_BACKENDS, pick.backend)[3] || ''];
+  const notes = () => [entry(AI_APPS, pick.app)[5], entry(AI_BACKENDS, pick.backend)[5]].filter(Boolean);
+  // The page platform that shows this stack: the app's when it has a package, else the
+  // backend's (Node.js is under JavaScript; a language without a package under REST API).
+  const platformOf = () => entry(AI_APPS, pick.app)[4] || entry(AI_BACKENDS, pick.backend)[4] || (pick.app ? 'rest' : '');
   // The stack and the page's platform tabs always agree: the platform that is open
   // is part of the stack, and picking a stack opens its platform.
   const followPlatform = platform => {
+    if (platform === platformOf()) return false;   // the page already shows this stack
     if (AI_APP_IDS.has(platform)) pick.app = platform;
     else if (AI_BACKEND_IDS.has(platform)) pick.backend = platform;
     else return false;
     return true;
   };
   if (pick.app || pick.backend) followPlatform(activePlatform);
-
-  const nameOf = (list, id) => list.find(([value]) => value === id)[1];
   const stackNames = () => [pick.app && nameOf(AI_APPS, pick.app), pick.backend && nameOf(AI_BACKENDS, pick.backend)].filter(Boolean);
   const pop = bar.querySelector('[data-ai-pop]');
   const toggle = bar.querySelector('[data-ai-toggle]');
@@ -130,6 +154,7 @@ function addAiActions() {
     const ask = encodeURIComponent(
       `Read ${mdUrl} (the WibeChat docs for "${pageTitle}") and help me use it in my project.` +
       (stack ? ` I use ${stack}: use only the parts for that.` : '') +
+      notes().map(note => ' ' + note).join('') +
       ' Keep WibeChat API keys on the server.');
     bar.querySelector('[data-ai-chatgpt]').href = `https://chatgpt.com/?q=${ask}`;
     bar.querySelector('[data-ai-claude]').href = `https://claude.ai/new?q=${ask}`;
@@ -138,15 +163,13 @@ function addAiActions() {
     localStorage.setItem('wb-docs-ai-app', pick.app);
     localStorage.setItem('wb-docs-ai-backend', pick.backend);
   };
-  // Node.js has no tab of its own: its code is under JavaScript.
-  const platformOf = () => pick.app || (pick.backend === 'node' ? 'javascript' : pick.backend);
   const setPick = (group, value) => {
     pick[group] = value;
     save();
     refresh();
     // Show the same platform on the page: the app when there is one, else the backend.
     const platform = platformOf();
-    const shown = group === 'backend' && pick.app ? null : platform;
+    const shown = group === 'backend' && entry(AI_APPS, pick.app)[4] ? null : platform;
     if (shown && shown !== activePlatform) { syncing = true; setGlobalPlatform(shown); syncing = false; }
   };
   let syncing = false;
@@ -177,11 +200,12 @@ function addAiActions() {
     const label = copyBtn.querySelector('span');
     try {
       const whole = await (await fetch(mdPath)).text();
-      let text = markdownForStack(whole, pick.app, pick.backend);
+      let text = markdownForStack(whole, ...marks());
       const names = stackNames();
       if (names.length) {
         const mine = names.length === 2 ? `${names[0]} for the app and ${names[1]} for the backend` : `${names[0]} only`;
-        const note = `> My stack: ${mine}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n`;
+        const note = `> My stack: ${mine}. Parts of this page written for other platforms are left out; the whole page is at ${mdUrl}\n` +
+          notes().map(line => `> ${line}\n`).join('');
         const firstBreak = text.indexOf('\n');
         text = text.slice(0, firstBreak + 1) + note + '\n' + text.slice(firstBreak + 1).replace(/^\n+/, '');
       }
