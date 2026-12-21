@@ -668,7 +668,7 @@ For the list of people on your app's chats screen, ask for the user's **contacts
 - Load the list when the screen opens and after reconnecting. While it is open, update it from live `message` and `read` events instead of asking again.
 - Contacts are 1-to-1 chats only. Group conversations are in [conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and channels in [channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get). To start a chat with someone new, let the user pick a person (from your own app's users, or [List users](https://developer.wibechat.com/api-reference/#ep-chat-users-get) once) and send the first message.
 
-<!--wb:only rest-->
+<!--wb:only rest apprest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -777,7 +777,7 @@ await chat.unpinContact('bob@example.com', { user: 'alice@example.com' });
 
 "Delete for me" and "Clear chat" change only what this user sees, so the app removes those messages from its own screen when the request succeeds. The others are not told.
 
-<!--wb:only rest-->
+<!--wb:only rest apprest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -865,7 +865,7 @@ Any message can have a thread of replies under it, with its own reactions. Show 
 - [Delete a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-delete): `DELETE /chat/replies/{id}/`. Its writer, the sender of the message, or a workspace admin may.
 - [React to a reply](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-post) and [remove the reaction](https://developer.wibechat.com/api-reference/#ep-chat-reply-reactions-delete): `POST` / `DELETE /chat/replies/{id}/reactions/` with `emoji`.
 
-<!--wb:only rest-->
+<!--wb:only rest apprest-->
 
 *REST (inside the user's app, with their sign-in)*:
 
@@ -971,7 +971,7 @@ Let your users report someone who harasses them or sends spam, and review the re
 2. **On your server only**, with the chat key: [list reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get) (filter by `status` or by the `reported` person), [open one](https://developer.wibechat.com/api-reference/#ep-chat-report-get), and [set its status](https://developer.wibechat.com/api-reference/#ep-chat-report-patch) to `reviewed`, `resolved` or `dismissed`. A user sign-in cannot read reports (`403`), so build the review screen into your own admin tools, never into the app.
 3. What happens to the reported person is your decision, for example a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) their chat user.
 
-<!--wb:only rest-->
+<!--wb:only rest apprest-->
 
 *REST (inside the user's app, with their sign-in)*:
 

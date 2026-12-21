@@ -944,6 +944,34 @@ When you are done
 - Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
 ```
 
+#### Backend: Rust (Axum or Actix Web)
+
+```text
+- There is no WibeChat SDK for Rust yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small client struct that uses reqwest with a timeout and serde for the JSON, kept in the app state and reused. Read the keys with std::env::var at start-up and stop with a clear error if one is missing.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
+#### Backend: Kotlin (Ktor or Spring Boot)
+
+```text
+- There is no WibeChat SDK for Kotlin yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
+- Put all WibeChat calls in one small service class that uses the Ktor HttpClient (or Spring's RestClient) with timeouts and kotlinx.serialization for the JSON. Read the keys from the environment (System.getenv or application.conf), never from a file in git.
+- Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
+- Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {"status": "reviewed" | "resolved" | "dismissed"}, with the chat key. Only the backend may read reports; users make them from the app.
+- Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.
+- Recording (optional): POST calls/recordings/ with {"room": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is "completed", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {"action": "start", "room": ..., "type": ...} starts, {"action": "stop", "id": ...} stops, and it answers {"recording": <the recording>}. Show people a clear notice that the call is being recorded.
+- Call tokens: POST calls/token/ with {"room": ..., "identity": ..., "name": ...} and the call key; the reply has "token". Return {"token": ..., "server_url": "wss://call.wibechat.com"}.
+```
+
 ### App details, for each app
 
 #### App: React / Next.js web app
@@ -980,6 +1008,30 @@ When you are done
 - Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.
 - Call audio: join with call.join(room, video: isVideo, speakerphone: isVideo), so video calls start on the loudspeaker and voice calls on the earpiece. The Speaker button calls call.setSpeakerphoneEnabled(on, force: true); use force only for a tap on that button. On iPhone, when calls are answered on the system call screen (CallKit), call join only after the call's audio session is active.
 - Recording (only when I ask for it): WibeChatCallRecorder(Uri.parse(<my POST /calls/recording>), headers: ...) with recorder.start(room), recorder.stop(), recorder.isRecording and recorder.error; it is a ChangeNotifier. Show "This call is being recorded" while it runs.
+```
+
+#### App: Native iOS app in Swift (SwiftUI)
+
+```text
+- Chat: there is no WibeChat package for Swift yet, so the app calls the WibeChat REST API as the user. After login, fetch the chat login from my backend (GET /chat/login), keep it in the Keychain, and send every chat request to https://gateway.wibechat.com/api/gateway/ with the header Authorization: Bearer wbu_<base64url("email:api_key"), no padding>. The endpoints that work with this sign-in are listed in https://developer.wibechat.com/ai/AGENTS.md; no "user" field is needed.
+- Chats screen: GET chat/contacts/?search=... (one request, pinned first); POST and DELETE chat/contacts/<email>/pin/ to pin and unpin. Messages: GET and POST chat/messages/, PATCH and DELETE chat/messages/<id>/, POST chat/messages/read/, reactions at chat/messages/<id>/reactions/, typing at chat/typing/, files at chat/files/. Take the exact fields from https://developer.wibechat.com/api-reference/.
+- Live updates: open GET events/stream/?email=<email>&user_key=<api_key> (server-sent events, each {"type", "payload"}) with URLSession (a bytes stream read line by line), and reconnect when it drops. Do not poll for new messages next to it.
+- Channels: GET chat/channels/ lists them; POST chat/channels/members/ with only {"channel": ...} joins a public channel as this user, DELETE leaves it.
+- Put all WibeChat requests in one small client class, so the sign-in header and the base URL are written once.
+- Calls: there is no WibeChat call package for Swift yet, and the call screen comes only with the React and Flutter packages. Do not build the call screens (steps 5 to 7) in this app. Build the backend's POST /calls/token so it is ready, leave the call buttons out, and tell me that calls in this app are waiting for the package.
+- Never put the chat key or the call key in the app or its build settings. Only the user's own chat login is kept in the app.
+```
+
+#### App: Native Android app in Kotlin (Jetpack Compose)
+
+```text
+- Chat: there is no WibeChat package for Kotlin on Android yet, so the app calls the WibeChat REST API as the user. After login, fetch the chat login from my backend (GET /chat/login), keep it in EncryptedSharedPreferences, and send every chat request to https://gateway.wibechat.com/api/gateway/ with the header Authorization: Bearer wbu_<base64url("email:api_key"), no padding>. The endpoints that work with this sign-in are listed in https://developer.wibechat.com/ai/AGENTS.md; no "user" field is needed.
+- Chats screen: GET chat/contacts/?search=... (one request, pinned first); POST and DELETE chat/contacts/<email>/pin/ to pin and unpin. Messages: GET and POST chat/messages/, PATCH and DELETE chat/messages/<id>/, POST chat/messages/read/, reactions at chat/messages/<id>/reactions/, typing at chat/typing/, files at chat/files/. Take the exact fields from https://developer.wibechat.com/api-reference/.
+- Live updates: open GET events/stream/?email=<email>&user_key=<api_key> (server-sent events, each {"type", "payload"}) with OkHttp (okhttp-sse), and reconnect when it drops. Do not poll for new messages next to it.
+- Channels: GET chat/channels/ lists them; POST chat/channels/members/ with only {"channel": ...} joins a public channel as this user, DELETE leaves it.
+- Put all WibeChat requests in one small client class, so the sign-in header and the base URL are written once.
+- Calls: there is no WibeChat call package for Kotlin on Android yet, and the call screen comes only with the React and Flutter packages. Do not build the call screens (steps 5 to 7) in this app. Build the backend's POST /calls/token so it is ready, leave the call buttons out, and tell me that calls in this app are waiting for the package.
+- Never put the chat key or the call key in the app or its build settings. Only the user's own chat login is kept in the app.
 ```
 
 ## Give your AI the docs

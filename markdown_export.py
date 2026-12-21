@@ -35,6 +35,8 @@ def label_stack(label: str) -> str:
         return "flutter"
     if low.startswith("python"):
         return "python"
+    if low.startswith("rest (inside the user"):  # also what a native app without a package uses
+        return "rest apprest"
     if low.startswith("rest (") or low == "rest":
         return "rest"
     if low.startswith("javascript / node.js") or low.startswith("node.js"):
