@@ -535,7 +535,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter` 0.3.0 or later).
+**Flutter** (`wibechat_flutter: ^0.6.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
