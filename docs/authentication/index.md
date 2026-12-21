@@ -66,11 +66,13 @@ Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. 
 
 ## Python SDK
 
-The Python SDK (`pip install "wibechat>=0.15.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+The Python SDK (`pip install "wibechat>=0.17.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
 
 ## Using the API Key
 
 All requests to the WibeChat gateway require the API key in the `Authorization` header.
+
+<!--wb:only react-->
 
 **React**
 
@@ -100,6 +102,10 @@ const response = await fetch('https://gateway.wibechat.com/api/gateway/chat/chan
 });
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 **Python**
 
 **Framework: Django**
@@ -109,6 +115,8 @@ In Django, call the SDK directly from a view, a service or a background task, us
 **Framework: FastAPI**
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
+
+<!--wb:only python-->
 
 ```python
 from wibechat import WibechatChat, WibechatClient
@@ -124,7 +132,15 @@ chat = WibechatChat()
 client = WibechatClient()
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
+
+<!--wb:only javascript node-->
 
 ```javascript
 import { WibeChatClient } from '@wibechat/core';
@@ -140,6 +156,12 @@ const res = await fetch('https://gateway.wibechat.com/api/gateway/chat/channels/
 });
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 **REST API**
 
 ```bash
@@ -148,9 +170,13 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/org/
 ```
 
+<!--/wb:only-->
+
 ## Call Room Tokens
 
 Joining a call room requires a call token. Generate one using `client.calls.createToken()`.
+
+<!--wb:only javascript node-->
 
 ```typescript
 import { WibeChatClient } from '@wibechat/core';
@@ -167,5 +193,7 @@ const token = await client.calls.createToken({
 
 // Pass this token to the CallRoom component
 ```
+
+<!--/wb:only-->
 
 > **Token security:** Your `wb_chat_` and `wb_call_` keys are secrets: keep them on your backend and never put them in browser or mobile app code. The app gets only short-lived or per-user credentials from your backend: a call token for calls, and the logged-in user's own [chat login](https://developer.wibechat.com/chat/#chat-in-app) for chat.

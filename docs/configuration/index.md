@@ -34,6 +34,8 @@ In a user's app give `userLogin`: the logged-in user's own [chat login](https://
 
 Override the default theme by passing a `theme` object to `WibeChatProvider`, or override CSS custom properties directly.
 
+<!--wb:only react-->
+
 `app/layout.tsx`:
 
 ```tsx
@@ -55,6 +57,8 @@ Override the default theme by passing a `theme` object to `WibeChatProvider`, or
   {children}
 </WibeChatProvider>
 ```
+
+<!--/wb:only-->
 
 ## CSS Custom Properties
 

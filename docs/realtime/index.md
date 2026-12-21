@@ -12,6 +12,8 @@ There are two kinds of live stream. Use the user's own stream in an app, and the
 | A user's own stream | That user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): `userLogin`, `createUserClient(login)` or `?email=&user_key=` | In the user's app | The user's 1-to-1 and group messages, the messages of the channels they are a **member** of, typing, presence, reactions, edits, deletes and their own `read` updates |
 | The organization's stream | Your chat key: `new WibeChatClient({ apiKey })` or `?api_key=` | On your server only | Channel messages and events of your organization. It does not carry users' 1-to-1 messages |
 
+<!--wb:only react-->
+
 ```typescript
 // Option 1, in a React app: the provider connects on mount when it has userLogin.
 // `login` is the signed-in user's chat login, from your own backend.
@@ -28,6 +30,8 @@ client.connectRealTime();
 const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
 client.connectRealTime();
 ```
+
+<!--/wb:only-->
 
 The first event of every stream is `connected`. After that, events arrive as they happen, and a `heartbeat` about every 30 seconds keeps the stream open. Without an SDK, see [the event stream endpoint](https://developer.wibechat.com/api-reference/#ep-events-stream-get).
 
@@ -48,6 +52,8 @@ Subscribe to specific event types using `client.events.on()`. Each subscription 
 | `channel_deleted` | `{ channel: { stream_id, name, description } }` | Channel deleted |
 | `reaction` | `{ op: 'add'\|'remove', message_id, emoji_name, emoji_code, user_id }` | Reaction added/removed. It carries the `user_id` of who reacted, not their email |
 | `heartbeat` | `{}` | Keep-alive signal, about every 30 seconds |
+
+<!--wb:only react-->
 
 ```typescript
 import { useChat } from '@wibechat/react';
@@ -92,6 +98,8 @@ function RealtimeListener() {
 }
 ```
 
+<!--/wb:only-->
+
 > **Auto-reconnect:** The SSE connection automatically reconnects with exponential backoff (3s to 60s cap) if the connection drops. You don't need to handle reconnection logic manually.
 
 ## Webhooks
@@ -126,6 +134,8 @@ Headers: `X-WibeChat-Event` (the event name), `X-WibeChat-Delivery` (the event i
 
 `X-WibeChat-Signature` looks like `t=1764840000,v1=5f8e…`. `v1` is an HMAC-SHA256, in hex, of `<t>.<raw body>` made with the endpoint's signing secret (shown in the dashboard). Compare it with your own, and refuse requests older than 5 minutes:
 
+<!--wb:only python-->
+
 ```python
 import hashlib, hmac, time
 
@@ -137,5 +147,7 @@ def is_from_wibechat(raw_body: bytes, signature_header: str, secret: str) -> boo
     expected = hmac.new(secret.encode(), f"{timestamp}.".encode() + raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, parts["v1"])
 ```
+
+<!--/wb:only-->
 
 Answer with any `2xx` status within 8 seconds. Any other answer, or no answer, is retried after 1 minute, 5 minutes and 30 minutes (4 attempts in total). Redirects are not followed. Use **Send test event** in the dashboard to try your endpoint.

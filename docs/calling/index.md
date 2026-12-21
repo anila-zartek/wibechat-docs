@@ -7,6 +7,8 @@ Add voice and video calls. WibeChat issues call tokens, runs the call server and
 
 Your server creates a call token with the call key (`wb_call_`) for the logged-in user; the app receives only the token and the call server address and joins the call. The chat key cannot create call tokens.
 
+<!--wb:only react-->
+
 **React**
 
 Create the call token on your server with the call key, and give the page only the token. The page shows the call with `CallRoom`: a complete call screen with the other people's video, and microphone, camera, screen share, speaker and leave buttons.
@@ -111,6 +113,10 @@ Instead of your own button and `fetch`, you can use `CallButton`. Give it `token
 ```
 
 Use `CallButton` and `useCallToken` **only with `tokenEndpoint`** in a user's app. Without it they make the token with the provider's own key, which would mean your call key is in the browser.
+
+<!--/wb:only-->
+
+<!--wb:only python-->
 
 **Python**
 
@@ -235,7 +241,13 @@ room = await run_in_threadpool(calls.create_room, name="standup-room", max_parti
 rooms = await run_in_threadpool(calls.list_rooms)
 ```
 
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
 **JavaScript**
+
+<!--wb:only javascript node-->
 
 ```javascript
 const callClient = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY });
@@ -248,6 +260,12 @@ const token = await callClient.calls.createToken({
 });
 console.log(token); // call token (a JWT string)
 ```
+
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 **Flutter**
 
@@ -409,6 +427,10 @@ Remove the two `http` settings once your backend is on `https`.
 
 Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to `reconnecting` and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.
 
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 **REST API**
 
 ```bash
@@ -420,11 +442,15 @@ curl -X POST \
   https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
+<!--/wb:only-->
+
 ## Leave a call
 
 Leaving happens in the app. When a user leaves, the call ends for that user only: the others stay in the room. The room closes by itself after the last person has left, and WibeChat then sends `call.ended`.
 
 ### In the app
+
+<!--wb:only react-->
 
 `CallRoom` has its own Leave button. `onLeave` runs when the user leaves, and also when the connection is lost for good or the call server ends the connection, so close the call screen there. To leave from your own button, remove `CallRoom` from the page.
 
@@ -440,6 +466,10 @@ Leaving happens in the app. When a user leaves, the call ends for that user only
 // Your own Leave button: remove CallRoom from the page and the user leaves.
 <button onClick={() => setCall(null)}>Leave</button>
 ```
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 Call `leave()`. The status becomes `ended` and `endReason` is `left`.
 
@@ -457,9 +487,13 @@ void dispose() {
 }
 ```
 
+<!--/wb:only-->
+
 ### On your backend: a leave endpoint
 
 The app normally leaves by itself, as above. Add a leave endpoint to your backend for the cases the app cannot handle: the user logs out, closes the app in the middle of a call, or is in the call on another device. It takes the logged-in user out of the room with the call key. Like the call token endpoint, it takes the identity from the login, never from the request.
+
+<!--wb:only python-->
 
 **Framework: Django**
 
@@ -549,6 +583,12 @@ async def leave_call(body: LeaveCallRequest, user=Depends(current_user)):
 
 This uses `httpx` (`pip install httpx`) so the request does not block other requests.
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+<!--wb:only node-->
+
 `Node.js (Express): server.js`:
 
 ```javascript
@@ -568,6 +608,12 @@ app.post('/calls/leave', requireLogin, async (req, res) => {
 });
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 In any other backend, your leave route makes one HTTP request with the call key. Treat `204` and `404` (the user was not in the call any more) as success.
 
 *Any backend: the request*:
@@ -577,6 +623,8 @@ curl -X DELETE -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
   https://gateway.wibechat.com/api/gateway/calls/rooms/<room>/participants/<identity>/
 ```
 
+<!--/wb:only-->
+
 The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is `204` also when the user had already left, so it is safe to call more than once, for example on every logout.
 
 ## Know when someone left the call
@@ -585,7 +633,13 @@ The app calls `POST /calls/leave` with `{"room": "standup-room"}`. The answer is
 
 The call screen updates by itself: when someone leaves, their video tile disappears.
 
+<!--wb:only react-->
+
 `CallRoom` removes the tile by itself and this user stays in the room until they press Leave. To end a one-to-one call for this user too, act on the `call.participant_left` webhook below, or take them out from your backend: see [Remove someone from a call](https://developer.wibechat.com/calling/#remove-someone).
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
 
 When the last other person leaves, the status goes from `connected` back to `waiting`, and `remoteParticipantCount` tells you how many others are still there. In a one-to-one call, end the call for this user too:
 
@@ -612,6 +666,8 @@ call.addListener(() {
 });
 ```
 
+<!--/wb:only-->
+
 ### On your server: the `call.participant_left` webhook
 
 When anyone leaves a call, WibeChat sends `call.participant_left` to your webhook endpoint (add it in the dashboard under **Webhooks** and tick this event). `participant` is the identity you put in that user’s call token, so you know exactly who left. `call.participant_joined` has the same fields, and `call.ended` adds `duration_seconds`.
@@ -635,6 +691,8 @@ When anyone leaves a call, WibeChat sends `call.participant_left` to your webhoo
 ```
 
 `room` is the room name on the call server: your organization’s prefix (`acmetalk_` here) followed by the room name you used.
+
+<!--wb:only python-->
 
 **Framework: Django**
 
@@ -677,6 +735,12 @@ async def wibechat_webhook(request: Request):
     return Response(status_code=200)
 ```
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+<!--wb:only node-->
+
 *Node.js (Express)*:
 
 ```
@@ -691,7 +755,15 @@ app.post('/webhooks/wibechat', express.raw({ type: 'application/json' }), (req, 
 });
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 In any other backend: read the JSON body, check that `type` is `call.participant_left`, and use `data.participant`, `data.room` and `data.timestamp`. Answer `200` quickly.
+
+<!--/wb:only-->
 
 Always verify the signature first and ignore repeats with `X-WibeChat-Delivery`: see [Real-time Events → Webhooks](https://developer.wibechat.com/realtime/).
 
@@ -704,6 +776,8 @@ Your **backend** can record a running call and download it afterwards as an MP4 
 1. **Start** once the call is running: `POST /api/gateway/calls/recordings/` with the room name. Keep the `id` from the answer.
 2. **Stop** when you want: `POST /api/gateway/calls/recordings/<id>/stop/`. A recording also ends by itself when everyone leaves the call.
 3. **Download**: `GET /api/gateway/calls/recordings/<id>/`. When `status` is `completed`, `download_url` is a link to the file. The file is usually ready a few seconds after the recording stops.
+
+<!--wb:only rest-->
 
 ```bash
 # 1. Start recording the room (type: "video" by default, or "audio")
@@ -721,6 +795,12 @@ curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/calls/recordings/6354c21c-f34e-4275-9d07-5ba6351b4101/
 ```
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
+<!--wb:only python-->
+
 ```python
 from wibechat import WibechatClient
 
@@ -733,6 +813,14 @@ done = client.get_recording(recording["id"])
 if done["status"] == "completed":
     print(done["download_url"])                    # MP4 link, valid for 15 minutes
 ```
+
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+<!--wb:only node-->
 
 `Node.js`:
 
@@ -747,6 +835,10 @@ await client.calls.stopRecording(recording.id);
 const done = await client.calls.getRecording(recording.id);
 if (done.status === 'completed') console.log(done.download_url);  // MP4 link, valid for 15 minutes
 ```
+
+<!--/wb:only-->
+
+<!--/wb:only-->
 
 | Status | Meaning |
 |---|---|
@@ -768,6 +860,8 @@ Things to know:
 The app cannot record by itself, because the call key stays on your backend. So it takes two small parts: one route on your backend, and a Record button in your app that calls it. Choose your backend and your app below.
 
 **1. Your backend route.** It gets `{"action": "start", "room": "...", "type": "video"}` or `{"action": "stop", "id": "..."}` and answers `{"recording": {...}}`. Only logged-in users you allow should reach it.
+
+<!--wb:only python-->
 
 `Django: calls/views.py`:
 
@@ -794,6 +888,10 @@ class CallRecordingView(APIView):  # path("calls/recording", CallRecordingView.a
             return Response({"error": exc.message}, status=exc.status_code)
         return Response({"recording": recording})
 ```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
 
 `FastAPI: calls.py`:
 
@@ -830,6 +928,10 @@ async def call_recording(body: CallRecordingRequest, user=Depends(current_user))
 
 The SDK is synchronous. Calling it through `run_in_threadpool` keeps it from blocking other requests.
 
+<!--/wb:only-->
+
+<!--wb:only python-->
+
 `Flask: calls.py`:
 
 ```python
@@ -856,6 +958,12 @@ def call_recording():
     return jsonify({"recording": recording})
 ```
 
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+<!--wb:only node-->
+
 `Node.js (Express): server.js`:
 
 ```javascript
@@ -881,6 +989,12 @@ app.post('/calls/recording', requireLogin, async (req, res) => {
 });
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
 In Laravel, Spring Boot, Go, Rails, ASP.NET Core or any other backend there is no WibeChat package to install: your route makes one HTTP request with the call key. See [Start a recording](https://developer.wibechat.com/api-reference/#ep-calls-recordings-post) and [Stop a recording](https://developer.wibechat.com/api-reference/#ep-calls-recordings-stop-post) in the API reference.
 
 *Any backend: the two requests*:
@@ -900,7 +1014,13 @@ curl -X POST -H "Authorization: Bearer $WIBECHAT_CALL_API_KEY" \
   https://gateway.wibechat.com/api/gateway/calls/recordings/<id>/stop/
 ```
 
+<!--/wb:only-->
+
 **2. The button in your app.** Put it on the call screen. It starts and stops the recording, tells the user the call is being recorded, and shows the reason if your backend refuses.
+
+<!--wb:only react-->
+
+<!--wb:only react-->
 
 `React / Next.js`:
 
@@ -919,7 +1039,15 @@ import '@wibechat/react/styles.css';
 // const { isRecording, loading, error, start, stop } = useCallRecording({ room, recordingEndpoint: '/calls/recording' });
 ```
 
+<!--/wb:only-->
+
 `<RecordButton>` shows "Record", then "Stop recording" with the line "This call is being recorded". All its props are in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
+
+<!--/wb:only-->
+
+<!--wb:only javascript-->
+
+<!--wb:only javascript-->
 
 *Vue / Angular / JavaScript*:
 
@@ -947,7 +1075,15 @@ async function stopRecording() {
 }
 ```
 
+<!--/wb:only-->
+
 There is no ready-made button for these frameworks yet, so draw your own and call these two functions.
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
+<!--wb:only flutter-->
 
 `Flutter`:
 
@@ -971,7 +1107,11 @@ if (recorder.isRecording) const Text('This call is being recorded'),
 if (recorder.error != null) Text(recorder.error!),
 ```
 
+<!--/wb:only-->
+
 `WibeChatCallRecorder` is a `ChangeNotifier`. When your backend refuses, `start` throws a `WibeChatRecordingException` and `recorder.error` holds the reason.
+
+<!--/wb:only-->
 
 The notice shows only to the person who pressed the button: tell the other people in the call yourself.
 
@@ -982,6 +1122,8 @@ Your **backend** can remove a person from a running call, for example when a hos
 1. Optionally list who is in the room: `GET /api/gateway/calls/rooms/<room>/participants/`.
 2. Remove the person by the `identity` you put in their call token: `DELETE /api/gateway/calls/rooms/<room>/participants/<identity>/`. The answer is `204`, or `404` if they are not in the room.
 
+<!--wb:only rest-->
+
 ```bash
 # Who is in the room now
 curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
@@ -991,6 +1133,12 @@ curl -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
 curl -X DELETE -H "Authorization: Bearer wb_call_xxxxxxxxxxxx" \
   https://gateway.wibechat.com/api/gateway/calls/rooms/standup-room/participants/user-42/
 ```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
+
+<!--wb:only python-->
 
 ```python
 import os, requests
@@ -1009,6 +1157,14 @@ def remove_from_call(room: str, identity: str) -> bool:
     return True
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+<!--wb:only node-->
+
 `Node.js`:
 
 ```javascript
@@ -1024,6 +1180,10 @@ async function removeFromCall(room, identity) {
 }
 ```
 
+<!--/wb:only-->
+
+<!--/wb:only-->
+
 What happens next: the removed person’s app is disconnected at once. In Flutter the status becomes `ended` with `endReason` `endedByServer`; in React, `onLeave` runs. The others see them leave, and your server gets `call.participant_left`.
 
 > **Also stop giving them call tokens:** Removing ends their current connection only. A call token that has not expired yet lets them join again. Before removing someone, mark them in your own database as not allowed in that room, so your call token endpoint refuses them. Short token lifetimes (`ttl`) help too.
@@ -1031,6 +1191,8 @@ What happens next: the removed person’s app is disconnected at once. In Flutte
 ## useCallToken Hook
 
 `useCallToken` gets a call token from your own backend. Give it `tokenEndpoint`: the hook POSTs `{ room, identity, name, ttl }` as JSON there and expects `{ token }`. Other options: `headers` (extra headers, for example your app's own sign-in) and `credentials` (default `'same-origin'`). In a user's app always give `tokenEndpoint`; without it the token is made with the provider's key, which must not be in a browser.
+
+<!--wb:only react-->
 
 `hooks/useCall.ts`:
 
@@ -1066,9 +1228,13 @@ function CustomCallUI() {
 }
 ```
 
+<!--/wb:only-->
+
 ## Room Management
 
 Create and list call rooms with the core client, in your server code with your call key.
+
+<!--wb:only javascript node-->
 
 *lib/rooms.ts (server)*:
 
@@ -1094,3 +1260,5 @@ export async function listRooms() {
   );
 }
 ```
+
+<!--/wb:only-->

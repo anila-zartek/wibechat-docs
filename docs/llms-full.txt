@@ -20,7 +20,7 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.2.0 and `@wibechat/core` 1.5.0 or later.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.4.0 and `@wibechat/core` 1.7.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core
@@ -215,7 +215,7 @@ Choose your framework. The WibeChat SDK is the same in both; only the way you lo
 Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
 
 ```bash
-pip install "wibechat>=0.15.0" python-decouple
+pip install "wibechat>=0.17.0" python-decouple
 ```
 
 ### Set your API keys
@@ -319,7 +319,7 @@ class SendMessageView(APIView):
 Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
 
 ```bash
-pip install "wibechat>=0.15.0" pydantic-settings
+pip install "wibechat>=0.17.0" pydantic-settings
 ```
 
 ### Set your API keys
@@ -531,6 +531,7 @@ curl -X POST \
   https://gateway.wibechat.com/api/gateway/calls/token/
 ```
 
+
 ---
 
 Page: https://developer.wibechat.com/authentication/
@@ -602,7 +603,7 @@ Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. 
 
 ## Python SDK
 
-The Python SDK (`pip install "wibechat>=0.15.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+The Python SDK (`pip install "wibechat>=0.17.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
 
 ## Using the API Key
 
@@ -964,7 +965,7 @@ When you are done
 - Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
 - Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
-- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.2.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
 - Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
 - Never put a key in the front-end code or its build variables.
 ```
@@ -992,7 +993,7 @@ Paste one of these links into your AI tool, or tell it to read them before it wr
 | [`developer.wibechat.com/openapi.json`](https://developer.wibechat.com/openapi.json) | The REST API as an OpenAPI 3.1 file: every endpoint, field, reply and error. Ideal for generating code in languages without an SDK. |
 | `developer.wibechat.com/<page>/index.md` | Any page as Markdown, for example [`/calling/index.md`](https://developer.wibechat.com/calling/index.md). |
 
-Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title.
+Every page also has **Copy for AI**, **Open in ChatGPT** and **Open in Claude** buttons under its title. Pick **your stack** beside them first (your app and your backend): the copy then holds only the parts for that stack, so the AI is not given code for platforms you do not use.
 
 ## Connect the docs to your AI tool (MCP)
 
@@ -1116,7 +1117,7 @@ Add WibeChat audio and video calls to my project. My backend is Django (Django R
 First read https://developer.wibechat.com/calling/index.md and https://developer.wibechat.com/quickstart/index.md (Python tab, Django).
 
 Backend:
-- Install `wibechat>=0.15.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
+- Install `wibechat>=0.17.0`. Read the call key from the environment variable WIBECHAT_CALL_API_KEY (add it to .env and .env.example; never hard-code it).
 - Create one WibechatClient(api_key=...) and reuse it.
 - Add POST /calls/token for logged-in users only. Take the identity from request.user (never from the request body), check that the user may join the room, call get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}. Return 503 on WibechatAPIError (from 0.15.0 it also covers network failures).
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
@@ -1148,7 +1149,7 @@ List the files you change and how to test it with two browser windows.
 ```text
 Add WibeChat chat to my Python backend (tell me if you need Django or FastAPI details). Read https://developer.wibechat.com/chat/index.md and https://developer.wibechat.com/realtime/index.md first.
 
-- Install wibechat>=0.15.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
+- Install wibechat>=0.17.0 and read the chat key from WIBECHAT_CHAT_API_KEY (never hard-code it).
 - Create one WibechatChat(api_key=...) and reuse it. In FastAPI, call it through run_in_threadpool.
 - Add endpoints for logged-in users: list channels, list messages in a channel, and send a message.
 - Only a member of a channel gets its messages live: add each user to the channels they should follow with chat.add_channel_members(channel, [email]), or pass members=[...] to create_channel.
@@ -1642,7 +1643,7 @@ def chat_login(request):
 
 ### The app signs in with it
 
-**React** (`@wibechat/react` 2.2.0 or later, with `@wibechat/core` 1.5.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+**React** (`@wibechat/react` 2.4.0 or later, with `@wibechat/core` 1.7.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 `React`:
 
@@ -1689,7 +1690,7 @@ await chat.deleteMessage(id);
 - **Channels.** `useChannels()` gives `isMember` for each channel and `joinChannel(name)` / `leaveChannel(name)`. The user gets a channel's messages live only after joining.
 - **After reconnecting**, call `chat.refetch()`: it loads the newest page again and keeps messages that are still being sent.
 
-**Any JavaScript app** (`@wibechat/core` 1.5.0 or later): Vue, Angular, Svelte or plain JavaScript.
+**Any JavaScript app** (`@wibechat/core` 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 *JavaScript (the browser)*:
 
@@ -3255,6 +3256,7 @@ export async function listRooms() {
   );
 }
 ```
+
 
 ---
 
@@ -5086,7 +5088,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 
 **React**
 
-`@wibechat/react` 2.2.0. It needs `@wibechat/core` 1.5.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+`@wibechat/react` 2.4.0. It needs `@wibechat/core` 1.7.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
 
 ## Components
 
@@ -5387,7 +5389,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -5609,7 +5611,7 @@ In Django, call the SDK directly from a view, a service or a background task, us
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
 
-`wibechat` 0.15.0. Both clients are for your server.
+`wibechat` 0.17.0. Both clients are for your server.
 
 ## WibechatChat — Chat Client
 
@@ -5758,7 +5760,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.6.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```javascript
 // On your server
@@ -6079,6 +6081,7 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/events/stream/` | Real-time SSE stream |
 
 See the full [API Reference](https://developer.wibechat.com/api-reference/) for request/response schemas and parameters.
+
 
 ---
 

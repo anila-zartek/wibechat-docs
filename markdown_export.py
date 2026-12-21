@@ -15,6 +15,72 @@ PLATFORM_NAMES = {
     "ruby": "Ruby", "rest": "REST API",
 }
 FRAMEWORK_NAMES = {"django": "Django", "fastapi": "FastAPI"}
+# "Copy for AI" lets the reader pick a stack; these marks say which stack a block is for.
+# They are HTML comments, so the Markdown still reads normally with them in.
+ONLY_OPEN = "<!--wb:only {}-->"
+ONLY_CLOSE = "<!--/wb:only-->"
+ONLY_RE = __import__("re").compile(r"^[ \t]*<!--/?wb:only[^>]*-->[ \t]*\n(?:[ \t]*\n)?", __import__("re").M)
+
+TAB_STACK = {"react": "react", "javascript": "javascript node", "flutter": "flutter", "python": "python", "rest": "rest"}
+PICK_STACK = {
+    "node": "node", "express": "node", "python": "python", "django": "python", "fastapi": "python",
+    "flask": "python", "other": "rest", "rest": "rest", "react": "react", "flutter": "flutter", "web": "javascript",
+}
+
+
+def label_stack(label: str) -> str:
+    """Which stack a code block's label names; "" when it names none (a file name, "Response 200")."""
+    low = label.lower()
+    if low.startswith("flutter"):
+        return "flutter"
+    if low.startswith("python"):
+        return "python"
+    if low.startswith("rest (") or low == "rest":
+        return "rest"
+    if low.startswith("javascript / node.js") or low.startswith("node.js"):
+        return "node"
+    if low.startswith("javascript or react"):
+        return "javascript react"
+    if low.startswith("vue / angular"):
+        return "javascript"
+    if low.startswith("javascript, the user"):
+        return "javascript"
+    if low.startswith("javascript"):  # plain "JavaScript": the same client in an app and on a server
+        return "javascript node"
+    if low.startswith("react native"):
+        return ""
+    if low.startswith("react"):
+        return "react"
+    return ""
+
+
+def code_stack(code: str) -> str:
+    """Which stack a code sample is for, from what it imports. Used only outside tabs and pickers."""
+    if "package:wibechat_flutter" in code or "wibechat_flutter:" in code:
+        return "flutter"
+    if "@wibechat/react" in code or "<WibeChatProvider" in code:
+        return "react"
+    if "from wibechat import" in code or "pip install" in code and "wibechat" in code:
+        return "python"
+    if "@wibechat/core" in code:
+        return "javascript node"
+    return ""
+
+
+LEAD_STACK = {
+    "react": "react", "any javascript app": "javascript", "javascript": "javascript node", "flutter": "flutter",
+    "python": "python", "node.js": "node", "rest": "rest", "rest api": "rest",
+}
+
+
+def only(stack: str, blocks: list) -> list:
+    return [ONLY_OPEN.format(stack)] + blocks + [ONLY_CLOSE] if stack and blocks else blocks
+
+
+def strip_stack_marks(markdown: str) -> str:
+    return ONLY_RE.sub("", markdown)
+
+
 SKIP_CLASSES = {"breadcrumbs", "page-nav", "platform-tabs", "platform-tabs-wrapper", "fw-switch", "endpoint-chevron", "copy-btn"}
 LANG_BY_EXT = {
     "py": "python", "js": "javascript", "jsx": "jsx", "ts": "typescript", "tsx": "tsx", "dart": "dart",
@@ -81,6 +147,7 @@ def code_language(label: str) -> str:
 class Renderer:
     def __init__(self, link):
         self.link = link  # turns an href into an absolute URL
+        self.in_stack = 0  # above 0 while inside a part already marked for one stack
 
     # ---- inline ----------------------------------------------------------
     def inline(self, node) -> str:
@@ -113,6 +180,8 @@ class Renderer:
     def blocks(self, node, depth=0) -> list[str]:
         parts: list[str] = []
         inline_run: list = []
+        run = ""                  # the stack of the platform-led run we are in, if any
+        entered = self.in_stack   # in_stack is raised for a run; restored on the way out
 
         def flush():
             if inline_run:
@@ -128,9 +197,33 @@ class Renderer:
                 inline_run.append(c)
                 continue
             flush()
+            # Outside tabs, "<p><strong>Flutter</strong> (...)</p>" starts the part for that
+            # platform; it runs to the next such paragraph, the next heading or the end.
+            lead = "" if entered else self.lead_stack(c)
+            if run and (lead or c.tag in ("h2", "h3", "h4", "h5")):
+                parts.append(ONLY_CLOSE)
+                run = ""
+                self.in_stack = entered
+            if lead:
+                parts.append(ONLY_OPEN.format(lead))
+                run = lead
+                self.in_stack = entered + 1
+                parts.extend(self.block(c, depth))
+                continue
             parts.extend(self.block(c, depth))
         flush()
+        if run:
+            parts.append(ONLY_CLOSE)
+        self.in_stack = entered
         return [p for p in parts if p and p.strip()]
+
+    def lead_stack(self, c) -> str:
+        if c.tag != "p" or not c.children:
+            return ""
+        first = c.children[0]
+        if isinstance(first, str) or first.tag not in ("strong", "b"):
+            return ""
+        return LEAD_STACK.get(first.text().strip().lower(), "")
 
     def inline_nodes(self, nodes) -> str:
         holder = Node("span", [])
@@ -170,13 +263,21 @@ class Renderer:
             if not lang:
                 start = code.lstrip()[:1]
                 lang = "bash" if code.lstrip().startswith("curl") else "json" if start in "{[" and start else ""
-            return [x for x in (caption, self.fence(lang, code)) if x]
+            stack = label_stack(label) or ("" if self.in_stack else code_stack(code))
+            return only(stack, [x for x in (caption, self.fence(lang, code)) if x])
         if "tab-content" in cls and c.attrs.get("data-platform"):
             if next(c.find_all(lambda n: "coming-soon" in n.classes), None) and not next(c.find_all(lambda n: "code-block" in n.classes), None):
                 return []
+            self.in_stack += 1
             body = self.blocks(c, depth + 1)
+            self.in_stack -= 1
             name = PLATFORM_NAMES.get(c.attrs["data-platform"], c.attrs["data-platform"])
-            return [f"**{name}**"] + body if body else []
+            return only(TAB_STACK.get(c.attrs["data-platform"], ""), [f"**{name}**"] + body) if body else []
+        if "pick-content" in cls and c.attrs.get("data-pick"):
+            self.in_stack += 1
+            body = self.blocks(c, depth + 1)
+            self.in_stack -= 1
+            return only(PICK_STACK.get(c.attrs["data-pick"], ""), body)
         if "fw-content" in cls and c.attrs.get("data-framework"):
             body = self.blocks(c, depth + 1)
             name = FRAMEWORK_NAMES.get(c.attrs["data-framework"], c.attrs["data-framework"])
