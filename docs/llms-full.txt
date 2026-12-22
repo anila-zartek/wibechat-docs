@@ -732,7 +732,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.7.0.
+Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.7.1.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -1001,7 +1001,7 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.7.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.7.1 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
@@ -1175,7 +1175,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.7.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.7.1 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -1808,7 +1808,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter: ^0.7.0`).
+**Flutter** (`wibechat_flutter: ^0.7.1`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -2523,7 +2523,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.0
+  wibechat_flutter: ^0.7.1
 ```
 
 ### Add the permissions
@@ -6336,6 +6336,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.7.1` | 22 Dec 2026 | Calling: two microphone fixes for the end of a call. The microphone is always released when a call ends, also on a poor network (on Android an open microphone silenced recordings in other apps). On iPhone, a call that ended while muted no longer leaves later calls silent. No change is needed in your code. |
 | `0.7.0` | 21 Dec 2026 | Chat: the package protects the server from an app that asks too often. Loads at the same moment share one request; the conversation, contact, user and channel lists are reused for 2 seconds (`refresh: true` always asks); a failed read is tried again up to 2 times with a growing wait, sending never; after "too many requests" every request waits as the server asked. `WibeChatChatException` has `isTemporary` and `retryAfter`. No change needed in your code |
 | `0.6.0` | 20 Dec 2026 | Calling on iPhone, for calls answered on the system call screen (CallKit): `setSpeakerphoneEnabled(enabled, force: true)` for a Speaker button, `join(room, speakerphone: …)` to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working. |
 | `0.5.0` | 19 Dec 2026 | Chat: `getContacts()` for the chats screen, `pinContact()` / `unpinContact()`, `reportUser()`, `deleteMessage(id, forMe: true)`, `deleteMessages()`, `clearConversation()`, and reply threads (`getReplies()`, `addReply()`, `deleteReply()`, `addReplyReaction()`, `removeReplyReaction()`). See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
