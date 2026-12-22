@@ -283,7 +283,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.1
+  wibechat_flutter: ^0.7.2
 ```
 
 ### Add the permissions

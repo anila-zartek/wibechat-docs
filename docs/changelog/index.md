@@ -57,6 +57,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.7.2` | 22 Dec 2026 | Calling on iPhone: the mute fix of 0.7.1 now also works on the first call after the app opens (before, only from the second call on). Android and chat are unchanged. No change is needed in your code. |
 | `0.7.1` | 22 Dec 2026 | Calling: two microphone fixes for the end of a call. The microphone is always released when a call ends, also on a poor network (on Android an open microphone silenced recordings in other apps). On iPhone, a call that ended while muted no longer leaves later calls silent. No change is needed in your code. |
 | `0.7.0` | 21 Dec 2026 | Chat: the package protects the server from an app that asks too often. Loads at the same moment share one request; the conversation, contact, user and channel lists are reused for 2 seconds (`refresh: true` always asks); a failed read is tried again up to 2 times with a growing wait, sending never; after "too many requests" every request waits as the server asked. `WibeChatChatException` has `isTemporary` and `retryAfter`. No change needed in your code |
 | `0.6.0` | 20 Dec 2026 | Calling on iPhone, for calls answered on the system call screen (CallKit): `setSpeakerphoneEnabled(enabled, force: true)` for a Speaker button, `join(room, speakerphone: …)` to start on the right output, and the microphone now starts together with the connection. No action needed: existing code keeps working. |
