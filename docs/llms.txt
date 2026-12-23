@@ -23,6 +23,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 - [Migration Guides](https://developer.wibechat.com/migration/index.md): moving from Agora, Stream, Sendbird, CometChat or another provider: concept tables, the steps of a migration, what works differently, a checklist
 - [Webhooks Guide](https://developer.wibechat.com/webhooks-guide/index.md): call and invoice events sent to your server: set-up, sample data for every event, signature check, FastAPI and Express examples, retries, troubleshooting
 - [Developer FAQ](https://developer.wibechat.com/faq/index.md): short answers about API keys, SDKs, login, webhooks and errors
+- [System Status](https://developer.wibechat.com/status/): live status of the API, chat, calls, real-time events, dashboard and docs, with 90 days of history (live page; JSON at https://gateway.wibechat.com/api/public/status/)
 - [Real-time Events](https://developer.wibechat.com/realtime/index.md): live events over Server-Sent Events, for one user or for the organization
 - [Webhooks](https://developer.wibechat.com/realtime/index.md#webhooks): signed POST requests to your server for call and invoice events
 

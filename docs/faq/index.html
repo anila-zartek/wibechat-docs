@@ -8,7 +8,7 @@
 <meta name="description" content="Short answers to the questions developers ask most: API keys, SDKs, login, webhooks and errors.">
 <link rel="canonical" href="https://developer.wibechat.com/faq/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=22c566a8d1">
+<link rel="stylesheet" href="/assets/docs.css?v=85b1443eaf">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="faq">
@@ -113,6 +113,7 @@
           <a href="/migration/" data-nav>Migration Guides</a>
           <a href="/webhooks-guide/" data-nav>Webhooks Guide</a>
           <a href="/faq/" data-nav>Developer FAQ</a>
+          <a href="/status/" data-nav>System Status</a>
         </div>
       </div>
 
@@ -262,6 +263,8 @@
 <p>You signed up a moment ago. Chat is ready within about a minute; retry then. <code>GET /api/gateway/org/</code> shows <code>"chat_ready": true</code> when it is.</p>
 <h4 class="faq-q" id="faq-my-file-upload-fails-with-413">My file upload fails with 413.</h4>
 <p>The file is larger than 100 MB. Send a smaller file.</p>
+<h4 class="faq-q" id="faq-is-wibechat-down">Is WibeChat down?</h4>
+<p>Check <a href="/status/">System Status</a>: it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.</p>
 <h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
 <p>The <a href="/api-reference/#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
 
@@ -270,9 +273,9 @@
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Webhooks Guide</span>
   </a>
-  <a href="/api-reference/" class="page-nav-btn next">
+  <a href="/status/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
-    <span class="page-nav-title">API Reference</span>
+    <span class="page-nav-title">System Status</span>
   </a>
 </div>
 </section>
@@ -340,6 +343,6 @@
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=22c566a8d1"></script>
+<script src="/assets/docs.js?v=85b1443eaf"></script>
 </body>
 </html>

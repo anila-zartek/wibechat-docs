@@ -1651,3 +1651,105 @@ window.addEventListener('scroll', () => {
   root.querySelectorAll('.demo-tab').forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.demo)));
   show('chat');
 })();
+// ============ SYSTEM STATUS (live, from the public status endpoint) ============
+(function () {
+  const app = document.getElementById('statusApp');
+  if (!app) return;
+  const STATUS_URL = 'https://gateway.wibechat.com/api/public/status/';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const when = (iso) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const day = (date) => new Date(date + 'T00:00:00Z').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const lasted = (minutes) => minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+  const percent = (value) => (value === 100 ? '100' : value.toFixed(2)) + '%';
+
+  const BANNERS = {
+    operational: ['ok', 'All systems are working'],
+    partial_outage: ['partial', 'Some services have a problem'],
+    major_outage: ['down', 'WibeChat services are down'],
+    unknown: ['', 'Status is not known right now'],
+  };
+
+  function banner(kind, title, sub) {
+    $('stBanner').className = 'st-banner' + (kind ? ' ' + kind : '');
+    $('stTitle').textContent = title;
+    $('stSub').textContent = sub;
+  }
+
+  function serviceRow(service) {
+    const row = el('div', 'st-row');
+    const head = el('div', 'st-row-head');
+    head.appendChild(el('span', 'st-name', service.name));
+    head.appendChild(el('span', 'st-desc', service.description));
+    const label = { operational: 'Working', down: 'Down', unknown: 'Not known' }[service.status] || 'Not known';
+    const cls = service.status === 'operational' ? 'ok' : service.status === 'down' ? 'down' : 'unknown';
+    const since = service.status === 'down' && service.since ? ' since ' + when(service.since) : '';
+    head.appendChild(el('span', 'st-state ' + cls, label + since));
+    row.appendChild(head);
+
+    const bars = el('div', 'st-bars');
+    service.days.forEach((item) => {
+      const level = item.uptime == null ? '' : item.uptime >= 99.9 ? ' ok' : item.uptime >= 99 ? ' minor' : ' major';
+      const bar = el('span', 'st-bar' + level);
+      bar.title = day(item.date) + ': ' + (item.uptime == null ? 'no data' : percent(item.uptime) + ' working');
+      bars.appendChild(bar);
+    });
+    row.appendChild(bars);
+
+    const foot = el('div', 'st-foot');
+    foot.appendChild(el('span', '', service.days.length + ' days ago'));
+    foot.appendChild(el('span', '', service.uptime_90d == null ? 'No data yet' : percent(service.uptime_90d) + ' working'));
+    foot.appendChild(el('span', '', 'Today'));
+    row.appendChild(foot);
+    return row;
+  }
+
+  function show(data) {
+    const [kind, title] = BANNERS[data.status] || BANNERS.unknown;
+    const checked = data.checked_at ? 'Last checked ' + when(data.checked_at) + '.' : 'No checks have been made yet.';
+    banner(kind, title, data.status === 'unknown' && data.checked_at ? 'The checks have stopped. ' + checked : checked);
+
+    const list = $('stList');
+    list.textContent = '';
+    data.services.forEach((service) => list.appendChild(serviceRow(service)));
+    list.hidden = false;
+    $('stLegend').hidden = false;
+
+    const box = $('stIncidents');
+    box.textContent = '';
+    if (!data.incidents.length) {
+      box.appendChild(el('p', 'st-empty', 'No problems in the last ' + data.history_days + ' days.'));
+      return;
+    }
+    data.incidents.forEach((incident) => {
+      const line = el('div', 'st-incident' + (incident.ended_at ? '' : ' open'));
+      line.appendChild(el('b', '', incident.service + (incident.ended_at ? ' was down' : ' is down')));
+      line.appendChild(document.createTextNode(incident.ended_at
+        ? ' for ' + lasted(incident.minutes) + ', from ' + when(incident.started_at) + ' to ' + when(incident.ended_at) + '.'
+        : ' since ' + when(incident.started_at) + ' (' + lasted(incident.minutes) + ' so far).'));
+      box.appendChild(line);
+    });
+  }
+
+  async function load() {
+    try {
+      const response = await fetch(STATUS_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      show(await response.json());
+    } catch (error) {
+      banner('down', 'The WibeChat API cannot be reached from your browser',
+        'Either the API is down or your connection is. This page tries again every minute.');
+      if ($('stList').hidden) {
+        $('stIncidents').textContent = '';
+        $('stIncidents').appendChild(el('p', 'st-empty', 'Not available while the API cannot be reached.'));
+      }
+    }
+  }
+  load();
+  setInterval(load, 60000);
+})();
