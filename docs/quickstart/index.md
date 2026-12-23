@@ -13,7 +13,7 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.4.0 and `@wibechat/core` 1.7.0 or later.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.5.0 and `@wibechat/core` 1.8.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core

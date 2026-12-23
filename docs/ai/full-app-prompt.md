@@ -16,7 +16,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.7.2.
+Minimum versions: @wibechat/react 2.5.0, @wibechat/core 1.8.0, wibechat (Python) 0.17.0, wibechat_flutter 0.8.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -71,7 +71,7 @@ Backend details
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 
 App details
-- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.5.0 or later) and @wibechat/core (1.8.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
@@ -135,7 +135,7 @@ When you are done
 ### Backend: Node.js (Express, or Next.js route handlers if my app is Next.js)
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
+- Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
@@ -148,7 +148,7 @@ When you are done
 ### Backend: NestJS
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
+- Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
@@ -261,7 +261,7 @@ When you are done
 ### App: React / Next.js web app
 
 ```text
-- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.5.0 or later) and @wibechat/core (1.8.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
@@ -274,10 +274,10 @@ When you are done
 ### App: Web app built with Vue, Angular, Svelte or plain JavaScript
 
 ```text
-- Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
+- Chat: install @wibechat/core (1.8.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
 - Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
-- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.5.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
 - Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
 - Never put a key in the front-end code or its build variables.
 ```
@@ -285,7 +285,7 @@ When you are done
 ### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.7.2 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.8.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).

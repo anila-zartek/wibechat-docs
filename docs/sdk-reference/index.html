@@ -193,7 +193,7 @@
 
 <!-- React SDK -->
 <div class="tab-content active" data-platform="react" data-group="sdk-ref">
-<p><code>@wibechat/react</code> 2.4.0. It needs <code>@wibechat/core</code> 1.7.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
+<p><code>@wibechat/react</code> 2.5.0. It needs <code>@wibechat/core</code> 1.8.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
 
 <h3 class="section-subtitle" id="sdk-reference-components">Components</h3>
 <div class="table-wrap">
@@ -377,6 +377,7 @@
     <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
     <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
     <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>reportErrors</code></td><td><code>true</code></td><td>Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well</td></tr>
     <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
   </tbody>
 </table>
@@ -527,7 +528,7 @@
 </div>
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -932,7 +933,7 @@ mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(42
 <div class="tab-content" data-platform="javascript" data-group="sdk-ref">
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core-2">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -1206,7 +1207,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Member</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost</td></tr>
+    <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost, reportErrors})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost. <code>reportErrors</code> (default <code>true</code>) tells WibeChat when the call goes wrong, for the dashboard Error Logs</td></tr>
     <tr><td><code>join(roomName, {video, speakerphone})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. <code>speakerphone</code> picks the loudspeaker (<code>true</code>) or the earpiece (<code>false</code>) from the first sound; left out, the last <code>setSpeakerphoneEnabled</code> choice is used. Throws if the token or the connection fails</td></tr>
     <tr><td><code>leave()</code></td><td>Leaves the call. Safe to call more than once</td></tr>
     <tr><td><code>setMicrophoneEnabled(bool)</code></td><td>Mutes or unmutes the microphone</td></tr>

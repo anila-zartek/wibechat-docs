@@ -7,7 +7,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 
 **React**
 
-`@wibechat/react` 2.4.0. It needs `@wibechat/core` 1.7.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+`@wibechat/react` 2.5.0. It needs `@wibechat/core` 1.8.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
 
 ## Components
 
@@ -165,6 +165,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
 | `onLeave` |  | Called when the user leaves or the call ends |
 | `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `reportErrors` | `true` | Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well |
 | `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
 
 ## Hooks
@@ -308,7 +309,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -707,7 +708,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 <!--wb:only javascript node-->
 
@@ -963,7 +964,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 
 | Member | Description |
 |---|---|
-| `WibeChatCall({tokenProvider, rejoinWhenConnectionLost})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost |
+| `WibeChatCall({tokenProvider, rejoinWhenConnectionLost, reportErrors})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost. `reportErrors` (default `true`) tells WibeChat when the call goes wrong, for the dashboard Error Logs |
 | `join(roomName, {video, speakerphone})` | Joins the room with the microphone on, and the camera on when `video` is `true`. `speakerphone` picks the loudspeaker (`true`) or the earpiece (`false`) from the first sound; left out, the last `setSpeakerphoneEnabled` choice is used. Throws if the token or the connection fails |
 | `leave()` | Leaves the call. Safe to call more than once |
 | `setMicrophoneEnabled(bool)` | Mutes or unmutes the microphone |

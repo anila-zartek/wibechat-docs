@@ -5,7 +5,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.7.2 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.8.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -17,6 +17,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 | `WibeChatChat` | Everything a chat screen needs, as the signed-in user: conversations and contacts, 1-to-1 and channel messages, read ticks, typing, reactions, replies, files and voice notes, and live updates |
 | `WibeChatCall` | One audio or video call: join, mute, camera on and off, switch camera, speaker, leave, the call status, and a ready widget showing the other person's video |
 | `backendTokenProvider` | Asks your backend for the call token, so the call key never reaches the app |
+| Call errors in the dashboard | When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with `reportErrors: false` |
 | Built in | The call is restored when the network changes. Chat requests are shared, reused for 2 seconds and tried again carefully, so a rebuilding screen cannot overload your users |
 
 The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Flutter tab).
@@ -33,7 +34,7 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.2
+  wibechat_flutter: ^0.8.0
 ```
 
 <!--/wb:only-->

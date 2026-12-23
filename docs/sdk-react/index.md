@@ -5,7 +5,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.4.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.7.0 |
+| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.5.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.8.0 |
 | Works with | React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way. |
 | Language | TypeScript types included |
 | Features | Chat, audio calls, video calls, screen share, call recording |
@@ -18,6 +18,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 | `<ChatWindow>` | A complete chat screen: 1-to-1 conversations, channels, unread counts, read ticks, typing, reactions, files and voice messages |
 | `<CallRoom>` | A complete call screen: microphone, camera, screen share, speaker and leave |
 | `<CallButton>`, `<RecordButton>` | Start a call, and record one |
+| Call errors in the dashboard | When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with `reportErrors={false}` |
 | Smaller components | `<ConversationList>`, `<ChannelList>`, `<MessageList>`, `<MessageInput>` and others, to build your own layout |
 | Hooks | `useMessages`, `useConversations`, `useContacts`, `useTyping`, `usePresence`, `useCallToken` and others, for a fully custom design |
 

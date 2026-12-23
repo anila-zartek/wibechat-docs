@@ -20,7 +20,7 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.4.0 and `@wibechat/core` 1.7.0 or later.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.5.0 and `@wibechat/core` 1.8.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core
@@ -732,7 +732,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.7.2.
+Minimum versions: @wibechat/react 2.5.0, @wibechat/core 1.8.0, wibechat (Python) 0.17.0, wibechat_flutter 0.8.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -787,7 +787,7 @@ Backend details
 - Call tokens: client.get_token(room_name=..., user_identity=..., user_name=...) and return {"token": token.access_token, "server_url": token.server_url}.
 
 App details
-- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.5.0 or later) and @wibechat/core (1.8.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
@@ -851,7 +851,7 @@ When you are done
 #### Backend: Node.js (Express, or Next.js route handlers if my app is Next.js)
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
+- Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
@@ -864,7 +864,7 @@ When you are done
 #### Backend: NestJS
 
 ```text
-- Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
+- Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
 - Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
@@ -977,7 +977,7 @@ When you are done
 #### App: React / Next.js web app
 
 ```text
-- Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import "@wibechat/react/styles.css".
+- Install @wibechat/react (2.5.0 or later) and @wibechat/core (1.8.0 or later) and import "@wibechat/react/styles.css".
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.
 - Ready-made screen: <ChatWindow height="100vh" />. It already has 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a "Reconnecting..." bar. Use it unless I ask for my own design.
 - My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.
@@ -990,10 +990,10 @@ When you are done
 #### App: Web app built with Vue, Angular, Svelte or plain JavaScript
 
 ```text
-- Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
+- Chat: install @wibechat/core (1.8.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.
 - Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).
 - Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.
-- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
+- Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.5.0 or later), import "@wibechat/react/styles.css", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.
 - Recording (only when I ask for it): add a Record button that POSTs {"action": "start", "room": ...} and later {"action": "stop", "id": ...} to my backend's POST /calls/recording, and show "This call is being recorded" while it runs.
 - Never put a key in the front-end code or its build variables.
 ```
@@ -1001,7 +1001,7 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.7.2 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.8.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
@@ -1175,7 +1175,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.7.2 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.8.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -1207,7 +1207,7 @@ Before you start, remind me: recording is off by default. I must switch on "Call
 Backend:
 - Recording is started with the call key, so it happens on the backend only. Read the key from WIBECHAT_CALL_API_KEY; never put it in the app.
 - Python: install "wibechat>=0.17.0" and reuse one WibechatClient. Use client.start_recording(room, recording_type="video" or "audio"), client.stop_recording(id), client.get_recording(id), client.list_recordings(room=...) and client.delete_recording(id). In FastAPI, call them through run_in_threadpool.
-- Node.js: @wibechat/core 1.7.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
+- Node.js: @wibechat/core 1.8.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
 - Any other language: POST calls/recordings/ with {"room": ...}, POST calls/recordings/<id>/stop/, GET calls/recordings/<id>/, with Authorization: Bearer <call key>, under https://gateway.wibechat.com/api/gateway/.
 - Add POST /calls/recording for logged-in users only. It takes {"action": "start", "room": "...", "type": "video"} or {"action": "stop", "id": "..."} and answers {"recording": {...}}. Check that this user may record this room (for example, only the host).
 - Pass WibeChat's refusals to the app with the same status and a clear message: 403 recording is switched off, 404 no call is running in that room, 409 the room is already being recorded.
@@ -1728,7 +1728,7 @@ def chat_login(request):
 
 ### The app signs in with it
 
-**React** (`@wibechat/react` 2.4.0 or later, with `@wibechat/core` 1.7.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+**React** (`@wibechat/react` 2.5.0 or later, with `@wibechat/core` 1.8.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 `React`:
 
@@ -1775,7 +1775,7 @@ await chat.deleteMessage(id);
 - **Channels.** `useChannels()` gives `isMember` for each channel and `joinChannel(name)` / `leaveChannel(name)`. The user gets a channel's messages live only after joining.
 - **After reconnecting**, call `chat.refetch()`: it loads the newest page again and keeps messages that are still being sent.
 
-**Any JavaScript app** (`@wibechat/core` 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.
+**Any JavaScript app** (`@wibechat/core` 1.8.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 *JavaScript (the browser)*:
 
@@ -1808,7 +1808,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter: ^0.7.2`).
+**Flutter** (`wibechat_flutter: ^0.8.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -1883,7 +1883,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 **With the packages:**
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 import { useContacts } from '@wibechat/react';
@@ -1893,7 +1893,7 @@ const { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ se
 // kept up to date from live updates; pin(email) / unpin(email) reorder the list
 ```
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 const client = createUserClient(login);                  // login from your backend
@@ -1922,7 +1922,7 @@ chat.pin_contact("bob@example.com", user="alice@example.com")
 chat.unpin_contact("bob@example.com", user="alice@example.com")
 ```
 
-*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+*JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)*:
 
 ```
 const contacts = await chat.getContacts({ user: 'alice@example.com' });
@@ -1963,7 +1963,7 @@ curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
 
 **With the packages:**
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 const chat = useMessages({ with: 'bob@example.com' });
@@ -1975,7 +1975,7 @@ await client.chat.deleteMessages([12350, 12351]);
 await client.chat.clearConversation({ with: 'bob@example.com' });
 ```
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 await client.chat.deleteMessage(12350, { forMe: true });            // delete for me
@@ -2039,7 +2039,7 @@ Replies do not arrive as live updates: load the thread when it is opened, and ag
 
 **With the packages:**
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 import { useReplies } from '@wibechat/react';
@@ -2052,7 +2052,7 @@ await thread.removeReaction(replyId, 'heart');
 await thread.deleteReply(replyId);
 ```
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 const page = await client.chat.getReplies(12350);          // { replies, reply_count, found_oldest, found_newest }
@@ -2120,7 +2120,7 @@ curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 **With the packages:** in the app,
 
-*JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 // React: const { client } = useWibeChat();
@@ -2145,7 +2145,7 @@ for report in chat.get_reports(status="pending"):          # or reported="bob@ex
     chat.update_report(report["id"], status="resolved")
 ```
 
-*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+*JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)*:
 
 ```
 const reports = await chat.getReports({ status: 'pending' });   // or { reported: 'bob@example.com' }
@@ -2351,6 +2351,7 @@ export default function Call({ room }: { room: string }) {
 | `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
 | `onLeave` |  | Called when the user leaves or the call ends |
 | `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `reportErrors` | `true` | Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well |
 | `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
 
 The "Speaker" button turns the other people's sound off and on for this user only; the call stays connected. It is always shown.
@@ -2523,7 +2524,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.2
+  wibechat_flutter: ^0.8.0
 ```
 
 ### Add the permissions
@@ -2664,6 +2665,8 @@ Remove the two `http` settings once your backend is on `https`.
 - **The other person leaving.** The status goes back to `waiting`. In a one-to-one call, call `leave()` then.
 - **Refused permissions.** The first time the microphone or camera is turned on, the system asks the user. If they refuse, `join` or `setCameraEnabled` can throw: catch it, show a message and offer a way to open the app settings.
 - **Real devices.** Test on real phones. The iOS simulator has no camera.
+
+**Call errors in the dashboard.** When a call goes wrong inside the app (it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good), the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation of what happened and what to do. Sent with it: the error text, audio or video, the package version and the platform. No key is in the app, nothing is sent for a call that goes well, and a report never delays a call. To send nothing, use `WibeChatCall(tokenProvider: ..., reportErrors: false)`.
 
 Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to `reconnecting` and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.
 
@@ -3515,7 +3518,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.4.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.7.0 |
+| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.5.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.8.0 |
 | Works with | React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way. |
 | Language | TypeScript types included |
 | Features | Chat, audio calls, video calls, screen share, call recording |
@@ -3528,6 +3531,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 | `<ChatWindow>` | A complete chat screen: 1-to-1 conversations, channels, unread counts, read ticks, typing, reactions, files and voice messages |
 | `<CallRoom>` | A complete call screen: microphone, camera, screen share, speaker and leave |
 | `<CallButton>`, `<RecordButton>` | Start a call, and record one |
+| Call errors in the dashboard | When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with `reportErrors={false}` |
 | Smaller components | `<ConversationList>`, `<ChannelList>`, `<MessageList>`, `<MessageInput>` and others, to build your own layout |
 | Hooks | `useMessages`, `useConversations`, `useContacts`, `useTyping`, `usePresence`, `useCallToken` and others, for a fully custom design |
 
@@ -3697,7 +3701,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.7.2 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.8.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -3709,6 +3713,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 | `WibeChatChat` | Everything a chat screen needs, as the signed-in user: conversations and contacts, 1-to-1 and channel messages, read ticks, typing, reactions, replies, files and voice notes, and live updates |
 | `WibeChatCall` | One audio or video call: join, mute, camera on and off, switch camera, speaker, leave, the call status, and a ready widget showing the other person's video |
 | `backendTokenProvider` | Asks your backend for the call token, so the call key never reaches the app |
+| Call errors in the dashboard | When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with `reportErrors: false` |
 | Built in | The call is restored when the network changes. Chat requests are shared, reused for 2 seconds and tried again carefully, so a rebuilding screen cannot overload your users |
 
 The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Flutter tab).
@@ -3723,7 +3728,7 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.2
+  wibechat_flutter: ^0.8.0
 ```
 
 ### Add the permissions
@@ -4552,6 +4557,10 @@ The file is larger than 100 MB. Send a smaller file.
 ### Is WibeChat down?
 
 Check [System Status](https://developer.wibechat.com/status/): it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.
+
+### Where can I see why a call failed?
+
+In the [dashboard](https://dashboard.wibechat.com): Usage, then Audio or Video, then Error Logs. It lists each time a person was disconnected for a reason other than hanging up, and each problem the app itself reported: the call could not connect, the microphone or camera was not allowed, the connection was lost. Every row has a plain explanation and what to do. The app-side problems need `@wibechat/react` 2.5.0, `@wibechat/core` 1.8.0 or `wibechat_flutter` 0.8.0 or later. With your own call screen in JavaScript, call `reportCallError(token, { code, message })` from `@wibechat/core`.
 
 ### My error is not in this list.
 
@@ -6253,7 +6262,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 
 **React**
 
-`@wibechat/react` 2.4.0. It needs `@wibechat/core` 1.7.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+`@wibechat/react` 2.5.0. It needs `@wibechat/core` 1.8.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
 
 ## Components
 
@@ -6411,6 +6420,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
 | `onLeave` |  | Called when the user leaves or the call ends |
 | `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `reportErrors` | `true` | Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well |
 | `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
 
 ## Hooks
@@ -6554,7 +6564,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -6925,7 +6935,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```javascript
 // On your server
@@ -7173,7 +7183,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 
 | Member | Description |
 |---|---|
-| `WibeChatCall({tokenProvider, rejoinWhenConnectionLost})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost |
+| `WibeChatCall({tokenProvider, rejoinWhenConnectionLost, reportErrors})` | One call. `tokenProvider` gets a token from your backend. `rejoinWhenConnectionLost` (default `true`) joins once more with a fresh token if the connection is lost. `reportErrors` (default `true`) tells WibeChat when the call goes wrong, for the dashboard Error Logs |
 | `join(roomName, {video, speakerphone})` | Joins the room with the microphone on, and the camera on when `video` is `true`. `speakerphone` picks the loudspeaker (`true`) or the earpiece (`false`) from the first sound; left out, the last `setSpeakerphoneEnabled` choice is used. Throws if the token or the connection fails |
 | `leave()` | Leaves the call. Safe to call more than once |
 | `setMicrophoneEnabled(bool)` | Mutes or unmutes the microphone |
@@ -7351,6 +7361,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Change | Date | What changed |
 |---|---|---|
+| Call errors from the app | 24 Dec 2026 | New: `POST /calls/errors/`. The WibeChat packages use it to report a call that went wrong inside the app (could not connect, microphone refused, connection lost). No key: the request carries the call token. The reports show in the dashboard under Usage, Audio or Video, Error Logs. A call token that is refused is listed there too. |
 | Contacts, replies, reports | 19 Dec 2026 | New chat endpoints: [contacts and pins](https://developer.wibechat.com/chat/#chat-contacts) for the chats screen, [delete for me, delete several and clear chat](https://developer.wibechat.com/chat/#chat-delete-clear) (`DELETE /chat/messages/{id}/` takes `for_me=true`), [reply threads](https://developer.wibechat.com/chat/#chat-replies) with reactions, and [reports](https://developer.wibechat.com/chat/#chat-reports) (reviewed with the organization key only). Existing endpoints work as before. |
 
 ## Python: wibechat
@@ -7375,6 +7386,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.5.0` | 24 Dec 2026 | Needs `@wibechat/core` 1.8.0. `<CallRoom>` tells WibeChat when a call goes wrong in the browser: it cannot connect, the microphone, camera or screen share is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well. `onError` is unchanged. Turn it off with `reportErrors={false}`. No change is needed in your code. |
 | `2.4.0` | 19 Dec 2026 | Needs `@wibechat/core` 1.7.0. `useContacts()`: the chats screen in one request, with `pin` and `unpin`. `useReplies(messageId)`: reply threads with `sendReply`, `deleteReply`, `loadOlder` and reactions. `useMessages().deleteMessage(id, { forMe: true })` hides a message only for this user. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `2.3.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
@@ -7387,6 +7399,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.8.0` | 24 Dec 2026 | `reportCallError(token, { code, message, callType })` reports a call problem from your own call screen to the dashboard Error Logs. No key: the call token says which call it is. It never throws. `isPermissionError(error)` tells a refused permission from other errors. |
 | `1.7.0` | 19 Dec 2026 | Contacts: `chat.getContacts()`, `chat.pinContact()`, `chat.unpinContact()`. `chat.deleteMessage(id, { forMe: true })`, `chat.deleteMessages()` and `chat.clearConversation()`. Replies: `chat.getReplies()`, `chat.addReply()`, `chat.deleteReply()`, `chat.addReplyReaction()`, `chat.removeReplyReaction()`. Reports: `chat.reportUser()`; on your server `chat.getReports()`, `chat.getReport()`, `chat.updateReport()`. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `1.6.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `1.6.0` | 15 Dec 2026 | Call recording: `calls.startRecording()`, `calls.stopRecording()`, `calls.getRecording()` (gives a download link), `calls.listRecordings()` and `calls.deleteRecording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
@@ -7401,6 +7414,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.8.0` | 24 Dec 2026 | Calling: `WibeChatCall` tells WibeChat when a call goes wrong inside the app: it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well, and a report never delays a call. Turn it off with `reportErrors: false`. Chat is unchanged. No change is needed in your code. |
 | `0.7.2` | 22 Dec 2026 | Calling on iPhone: the mute fix of 0.7.1 now also works on the first call after the app opens (before, only from the second call on). Android and chat are unchanged. No change is needed in your code. |
 | `0.7.1` | 22 Dec 2026 | Calling: two microphone fixes for the end of a call. The microphone is always released when a call ends, also on a poor network (on Android an open microphone silenced recordings in other apps). On iPhone, a call that ended while muted no longer leaves later calls silent. No change is needed in your code. |
 | `0.7.0` | 21 Dec 2026 | Chat: the package protects the server from an app that asks too often. Loads at the same moment share one request; the conversation, contact, user and channel lists are reused for 2 seconds (`refresh: true` always asks); a failed read is tried again up to 2 times with a growing wait, sending never; after "too many requests" every request waits as the server asked. `WibeChatChatException` has `isTemporary` and `retryAfter`. No change needed in your code |

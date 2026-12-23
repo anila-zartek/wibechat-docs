@@ -525,7 +525,7 @@ def chat_login(request):
 
 <!--wb:only react-->
 
-**React** (`@wibechat/react` 2.4.0 or later, with `@wibechat/core` 1.7.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+**React** (`@wibechat/react` 2.5.0 or later, with `@wibechat/core` 1.8.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 <!--wb:only react-->
 
@@ -584,7 +584,7 @@ await chat.deleteMessage(id);
 
 <!--wb:only javascript-->
 
-**Any JavaScript app** (`@wibechat/core` 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.
+**Any JavaScript app** (`@wibechat/core` 1.8.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 <!--wb:only javascript node-->
 
@@ -625,7 +625,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.7.2`).
+**Flutter** (`wibechat_flutter: ^0.8.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -712,7 +712,7 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 <!--wb:only react-->
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 import { useContacts } from '@wibechat/react';
@@ -726,7 +726,7 @@ const { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ se
 
 <!--wb:only javascript-->
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 const client = createUserClient(login);                  // login from your backend
@@ -767,7 +767,7 @@ chat.unpin_contact("bob@example.com", user="alice@example.com")
 
 <!--wb:only node-->
 
-*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+*JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)*:
 
 ```
 const contacts = await chat.getContacts({ user: 'alice@example.com' });
@@ -816,7 +816,7 @@ curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
 
 <!--wb:only react-->
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 const chat = useMessages({ with: 'bob@example.com' });
@@ -832,7 +832,7 @@ await client.chat.clearConversation({ with: 'bob@example.com' });
 
 <!--wb:only javascript-->
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 await client.chat.deleteMessage(12350, { forMe: true });            // delete for me
@@ -912,7 +912,7 @@ Replies do not arrive as live updates: load the thread when it is opened, and ag
 
 <!--wb:only react-->
 
-*React (@wibechat/react 2.4.0 or later)*:
+*React (@wibechat/react 2.5.0 or later)*:
 
 ```
 import { useReplies } from '@wibechat/react';
@@ -929,7 +929,7 @@ await thread.deleteReply(replyId);
 
 <!--wb:only javascript-->
 
-*JavaScript, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 const page = await client.chat.getReplies(12350);          // { replies, reply_count, found_oldest, found_newest }
@@ -1017,7 +1017,7 @@ curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 
 <!--wb:only javascript react-->
 
-*JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)*:
+*JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)*:
 
 ```
 // React: const { client } = useWibeChat();
@@ -1054,7 +1054,7 @@ for report in chat.get_reports(status="pending"):          # or reported="bob@ex
 
 <!--wb:only node-->
 
-*JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)*:
+*JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)*:
 
 ```
 const reports = await chat.getReports({ status: 'pending' });   // or { reported: 'bob@example.com' }

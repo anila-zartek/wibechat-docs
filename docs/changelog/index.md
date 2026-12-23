@@ -7,6 +7,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Change | Date | What changed |
 |---|---|---|
+| Call errors from the app | 24 Dec 2026 | New: `POST /calls/errors/`. The WibeChat packages use it to report a call that went wrong inside the app (could not connect, microphone refused, connection lost). No key: the request carries the call token. The reports show in the dashboard under Usage, Audio or Video, Error Logs. A call token that is refused is listed there too. |
 | Contacts, replies, reports | 19 Dec 2026 | New chat endpoints: [contacts and pins](https://developer.wibechat.com/chat/#chat-contacts) for the chats screen, [delete for me, delete several and clear chat](https://developer.wibechat.com/chat/#chat-delete-clear) (`DELETE /chat/messages/{id}/` takes `for_me=true`), [reply threads](https://developer.wibechat.com/chat/#chat-replies) with reactions, and [reports](https://developer.wibechat.com/chat/#chat-reports) (reviewed with the organization key only). Existing endpoints work as before. |
 
 ## Python: wibechat
@@ -31,6 +32,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.5.0` | 24 Dec 2026 | Needs `@wibechat/core` 1.8.0. `<CallRoom>` tells WibeChat when a call goes wrong in the browser: it cannot connect, the microphone, camera or screen share is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well. `onError` is unchanged. Turn it off with `reportErrors={false}`. No change is needed in your code. |
 | `2.4.0` | 19 Dec 2026 | Needs `@wibechat/core` 1.7.0. `useContacts()`: the chats screen in one request, with `pin` and `unpin`. `useReplies(messageId)`: reply threads with `sendReply`, `deleteReply`, `loadOlder` and reactions. `useMessages().deleteMessage(id, { forMe: true })` hides a message only for this user. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `2.3.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `2.3.0` | 15 Dec 2026 | `<RecordButton>` and `useCallRecording`: a Record button for the call screen, working through your own backend. See [A Record button in your app](https://developer.wibechat.com/calling/#record-button). |
@@ -43,6 +45,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `1.8.0` | 24 Dec 2026 | `reportCallError(token, { code, message, callType })` reports a call problem from your own call screen to the dashboard Error Logs. No key: the call token says which call it is. It never throws. `isPermissionError(error)` tells a refused permission from other errors. |
 | `1.7.0` | 19 Dec 2026 | Contacts: `chat.getContacts()`, `chat.pinContact()`, `chat.unpinContact()`. `chat.deleteMessage(id, { forMe: true })`, `chat.deleteMessages()` and `chat.clearConversation()`. Replies: `chat.getReplies()`, `chat.addReply()`, `chat.deleteReply()`, `chat.addReplyReaction()`, `chat.removeReplyReaction()`. Reports: `chat.reportUser()`; on your server `chat.getReports()`, `chat.getReport()`, `chat.updateReport()`. See [Chats screen](https://developer.wibechat.com/chat/#chat-contacts). |
 | `1.6.1` | 15 Dec 2026 | The default API address is now `https://gateway.wibechat.com`. The earlier address keeps working. |
 | `1.6.0` | 15 Dec 2026 | Call recording: `calls.startRecording()`, `calls.stopRecording()`, `calls.getRecording()` (gives a download link), `calls.listRecordings()` and `calls.deleteRecording()`. See [Record a call](https://developer.wibechat.com/calling/#record-a-call). |
@@ -57,6 +60,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.8.0` | 24 Dec 2026 | Calling: `WibeChatCall` tells WibeChat when a call goes wrong inside the app: it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well, and a report never delays a call. Turn it off with `reportErrors: false`. Chat is unchanged. No change is needed in your code. |
 | `0.7.2` | 22 Dec 2026 | Calling on iPhone: the mute fix of 0.7.1 now also works on the first call after the app opens (before, only from the second call on). Android and chat are unchanged. No change is needed in your code. |
 | `0.7.1` | 22 Dec 2026 | Calling: two microphone fixes for the end of a call. The microphone is always released when a call ends, also on a poor network (on Android an open microphone silenced recordings in other apps). On iPhone, a call that ended while muted no longer leaves later calls silent. No change is needed in your code. |
 | `0.7.0` | 21 Dec 2026 | Chat: the package protects the server from an app that asks too often. Loads at the same moment share one request; the conversation, contact, user and channel lists are reused for 2 seconds (`refresh: true` always asks); a failed read is tried again up to 2 times with a growing wait, sending never; after "too many requests" every request waits as the server asked. `WibeChatChatException` has `isTemporary` and `retryAfter`. No change needed in your code |

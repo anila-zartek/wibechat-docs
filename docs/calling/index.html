@@ -274,6 +274,7 @@
     <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
     <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
     <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>reportErrors</code></td><td><code>true</code></td><td>Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well</td></tr>
     <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
   </tbody>
 </table>
@@ -452,7 +453,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.7.2</code></pre>
+  wibechat_flutter: ^0.8.0</code></pre>
 </div>
 </div>
 <div class="step">
@@ -589,6 +590,7 @@ Widget build(BuildContext context) {
   <li><b>Refused permissions.</b> The first time the microphone or camera is turned on, the system asks the user. If they refuse, <code>join</code> or <code>setCameraEnabled</code> can throw: catch it, show a message and offer a way to open the app settings.</li>
   <li><b>Real devices.</b> Test on real phones. The iOS simulator has no camera.</li>
 </ul>
+<p><strong>Call errors in the dashboard.</strong> When a call goes wrong inside the app (it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good), the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation of what happened and what to do. Sent with it: the error text, audio or video, the package version and the platform. No key is in the app, nothing is sent for a call that goes well, and a report never delays a call. To send nothing, use <code>WibeChatCall(tokenProvider: ..., reportErrors: false)</code>.</p>
 <p>Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to <code>reconnecting</code> and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.</p>
 </div>
 </div>
