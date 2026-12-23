@@ -651,6 +651,43 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 }
 .faq-q{font-size:15.5px;font-weight:600;color:var(--text);margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--border)}
 .section-subtitle + .faq-q{border-top:none;padding-top:0;margin-top:10px}
+/* System status page */
+.st-banner{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--bg-alt);margin:8px 0 6px}
+.st-banner-dot{width:14px;height:14px;border-radius:50%;background:#9A93AE;flex:none}
+.st-banner-title{font-size:17px;font-weight:600;color:var(--text)}
+.st-banner-sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+.st-banner.ok{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.35)}
+.st-banner.ok .st-banner-dot{background:#22C55E}
+.st-banner.partial{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.4)}
+.st-banner.partial .st-banner-dot{background:#F59E0B}
+.st-banner.down{background:rgba(229,72,77,.09);border-color:rgba(229,72,77,.4)}
+.st-banner.down .st-banner-dot{background:#E5484D}
+.st-list{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:14px}
+.st-row{padding:16px 18px;border-bottom:1px solid var(--border)}
+.st-row:last-child{border-bottom:none}
+.st-row-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.st-name{font-size:15px;font-weight:600;color:var(--text)}
+.st-desc{font-size:13px;color:var(--text-muted)}
+.st-state{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.st-state.ok{color:#15803D}
+.st-state.down{color:#E5484D}
+.st-state.unknown{color:var(--text-muted)}
+[data-theme="dark"] .st-state.ok{color:#4ADE80}
+.st-bars{display:flex;gap:2px;height:30px;margin-top:12px}
+.st-bar{flex:1;min-width:0;border-radius:2px;background:var(--bg-subtle)}
+.st-bar.ok{background:#22C55E}
+.st-bar.minor{background:#F59E0B}
+.st-bar.major{background:#E5484D}
+.st-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:6px}
+.st-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--text-muted);margin-top:12px}
+.st-legend span{display:inline-flex;align-items:center;gap:6px}
+.st-legend i{width:10px;height:10px;border-radius:2px;background:var(--bg-subtle);display:inline-block}
+.st-incident{padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-secondary)}
+.st-incident:last-child{border-bottom:none}
+.st-incident b{color:var(--text);font-weight:600}
+.st-incident.open b{color:#E5484D}
+.st-empty{font-size:14px;color:var(--text-muted)}
+@media(max-width:760px){.st-bars{height:24px;gap:1px}.st-state{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -755,6 +792,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
           <a href="#migration" data-nav>Migration Guides</a>
           <a href="#webhooks-guide" data-nav>Webhooks Guide</a>
           <a href="#faq" data-nav>Developer FAQ</a>
+          <a href="#status" data-nav>System Status</a>
         </div>
       </div>
 
@@ -6059,6 +6097,8 @@ app.listen(3000);</code></pre>
 <p>You signed up a moment ago. Chat is ready within about a minute; retry then. <code>GET /api/gateway/org/</code> shows <code>"chat_ready": true</code> when it is.</p>
 <h4 class="faq-q" id="faq-my-file-upload-fails-with-413">My file upload fails with 413.</h4>
 <p>The file is larger than 100 MB. Send a smaller file.</p>
+<h4 class="faq-q" id="faq-is-wibechat-down">Is WibeChat down?</h4>
+<p>Check <a href="#status">System Status</a>: it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.</p>
 <h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
 <p>The <a href="#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
 
@@ -6066,6 +6106,58 @@ app.listen(3000);</code></pre>
   <a href="#webhooks-guide" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Webhooks Guide</span>
+  </a>
+  <a href="#status" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">System Status</span>
+  </a>
+</div>
+</section>
+
+<!-- ============ SYSTEM STATUS ============ -->
+<section id="status">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Guides</span><span class="sep"> / </span>
+  <span>System Status</span>
+</div>
+<h2 class="section-title">System Status</h2>
+<p class="section-desc">Whether chat, calls, the API and the other WibeChat services are working right now, and how they have done over the last 90 days.</p>
+
+<div id="statusApp" aria-live="polite">
+  <div class="st-banner" id="stBanner">
+    <span class="st-banner-dot"></span>
+    <div>
+      <div class="st-banner-title" id="stTitle">Checking…</div>
+      <div class="st-banner-sub" id="stSub">Loading the latest checks.</div>
+    </div>
+  </div>
+  <div class="st-list" id="stList" hidden></div>
+  <div class="st-legend" id="stLegend" hidden>
+    <span><i style="background:#22C55E"></i>No problems</span>
+    <span><i style="background:#F59E0B"></i>Short problems</span>
+    <span><i style="background:#E5484D"></i>Down for longer</span>
+    <span><i></i>No data</span>
+  </div>
+</div>
+
+<h3 class="section-subtitle" id="status-incidents">Past problems</h3>
+<p>Every time a service was down in the last 90 days, newest first. Times are in your own time zone.</p>
+<div id="stIncidents"><p class="st-empty">Loading…</p></div>
+
+<h3 class="section-subtitle" id="status-how">How this page works</h3>
+<ul>
+  <li>WibeChat checks each service once a minute. This page reloads the result every minute by itself.</li>
+  <li>A service is shown as down after two failed checks in a row, so one lost request does not count as a problem.</li>
+  <li>Each bar is one day. The percentage is the share of checks that passed in the last 90 days.</li>
+  <li>The checks are made from WibeChat's own servers. A problem between your network and WibeChat may not show here.</li>
+</ul>
+<p>If something does not work for you while this page shows no problem, see the <a href="#faq">Developer FAQ</a>, or write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>.</p>
+
+<div class="page-nav">
+  <a href="#faq" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Developer FAQ</span>
   </a>
   <a href="#api-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -8177,9 +8269,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="#realtime">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="#faq" class="page-nav-btn prev">
+  <a href="#status" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Developer FAQ</span>
+    <span class="page-nav-title">System Status</span>
   </a>
   <a href="#sdk-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -11458,6 +11550,108 @@ window.addEventListener('scroll', () => {
   }
   root.querySelectorAll('.demo-tab').forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.demo)));
   show('chat');
+})();
+// ============ SYSTEM STATUS (live, from the public status endpoint) ============
+(function () {
+  const app = document.getElementById('statusApp');
+  if (!app) return;
+  const STATUS_URL = 'https://gateway.wibechat.com/api/public/status/';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const when = (iso) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const day = (date) => new Date(date + 'T00:00:00Z').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const lasted = (minutes) => minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+  const percent = (value) => (value === 100 ? '100' : value.toFixed(2)) + '%';
+
+  const BANNERS = {
+    operational: ['ok', 'All systems are working'],
+    partial_outage: ['partial', 'Some services have a problem'],
+    major_outage: ['down', 'WibeChat services are down'],
+    unknown: ['', 'Status is not known right now'],
+  };
+
+  function banner(kind, title, sub) {
+    $('stBanner').className = 'st-banner' + (kind ? ' ' + kind : '');
+    $('stTitle').textContent = title;
+    $('stSub').textContent = sub;
+  }
+
+  function serviceRow(service) {
+    const row = el('div', 'st-row');
+    const head = el('div', 'st-row-head');
+    head.appendChild(el('span', 'st-name', service.name));
+    head.appendChild(el('span', 'st-desc', service.description));
+    const label = { operational: 'Working', down: 'Down', unknown: 'Not known' }[service.status] || 'Not known';
+    const cls = service.status === 'operational' ? 'ok' : service.status === 'down' ? 'down' : 'unknown';
+    const since = service.status === 'down' && service.since ? ' since ' + when(service.since) : '';
+    head.appendChild(el('span', 'st-state ' + cls, label + since));
+    row.appendChild(head);
+
+    const bars = el('div', 'st-bars');
+    service.days.forEach((item) => {
+      const level = item.uptime == null ? '' : item.uptime >= 99.9 ? ' ok' : item.uptime >= 99 ? ' minor' : ' major';
+      const bar = el('span', 'st-bar' + level);
+      bar.title = day(item.date) + ': ' + (item.uptime == null ? 'no data' : percent(item.uptime) + ' working');
+      bars.appendChild(bar);
+    });
+    row.appendChild(bars);
+
+    const foot = el('div', 'st-foot');
+    foot.appendChild(el('span', '', service.days.length + ' days ago'));
+    foot.appendChild(el('span', '', service.uptime_90d == null ? 'No data yet' : percent(service.uptime_90d) + ' working'));
+    foot.appendChild(el('span', '', 'Today'));
+    row.appendChild(foot);
+    return row;
+  }
+
+  function show(data) {
+    const [kind, title] = BANNERS[data.status] || BANNERS.unknown;
+    const checked = data.checked_at ? 'Last checked ' + when(data.checked_at) + '.' : 'No checks have been made yet.';
+    banner(kind, title, data.status === 'unknown' && data.checked_at ? 'The checks have stopped. ' + checked : checked);
+
+    const list = $('stList');
+    list.textContent = '';
+    data.services.forEach((service) => list.appendChild(serviceRow(service)));
+    list.hidden = false;
+    $('stLegend').hidden = false;
+
+    const box = $('stIncidents');
+    box.textContent = '';
+    if (!data.incidents.length) {
+      box.appendChild(el('p', 'st-empty', 'No problems in the last ' + data.history_days + ' days.'));
+      return;
+    }
+    data.incidents.forEach((incident) => {
+      const line = el('div', 'st-incident' + (incident.ended_at ? '' : ' open'));
+      line.appendChild(el('b', '', incident.service + (incident.ended_at ? ' was down' : ' is down')));
+      line.appendChild(document.createTextNode(incident.ended_at
+        ? ' for ' + lasted(incident.minutes) + ', from ' + when(incident.started_at) + ' to ' + when(incident.ended_at) + '.'
+        : ' since ' + when(incident.started_at) + ' (' + lasted(incident.minutes) + ' so far).'));
+      box.appendChild(line);
+    });
+  }
+
+  async function load() {
+    try {
+      const response = await fetch(STATUS_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      show(await response.json());
+    } catch (error) {
+      banner('down', 'The WibeChat API cannot be reached from your browser',
+        'Either the API is down or your connection is. This page tries again every minute.');
+      if ($('stList').hidden) {
+        $('stIncidents').textContent = '';
+        $('stIncidents').appendChild(el('p', 'st-empty', 'Not available while the API cannot be reached.'));
+      }
+    }
+  }
+  load();
+  setInterval(load, 60000);
 })();
 </script>
 </body>

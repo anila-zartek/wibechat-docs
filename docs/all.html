@@ -4974,6 +4974,8 @@ app.listen(3000);</code></pre>
 <p>You signed up a moment ago. Chat is ready within about a minute; retry then. <code>GET /api/gateway/org/</code> shows <code>"chat_ready": true</code> when it is.</p>
 <h4 class="faq-q" id="faq-my-file-upload-fails-with-413">My file upload fails with 413.</h4>
 <p>The file is larger than 100 MB. Send a smaller file.</p>
+<h4 class="faq-q" id="faq-is-wibechat-down">Is WibeChat down?</h4>
+<p>Check <a href="#status">System Status</a>: it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.</p>
 <h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
 <p>The <a href="#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
 
@@ -4981,6 +4983,56 @@ app.listen(3000);</code></pre>
   <a href="#webhooks-guide" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Webhooks Guide</span>
+  </a>
+  <a href="#status" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">System Status</span>
+  </a>
+</div>
+</section>
+<section id="status">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Guides</span><span class="sep"> / </span>
+  <span>System Status</span>
+</div>
+<h2 class="section-title">System Status</h2>
+<p class="section-desc">Whether chat, calls, the API and the other WibeChat services are working right now, and how they have done over the last 90 days.</p>
+
+<div id="statusApp" aria-live="polite">
+  <div class="st-banner" id="stBanner">
+    <span class="st-banner-dot"></span>
+    <div>
+      <div class="st-banner-title" id="stTitle">Checking…</div>
+      <div class="st-banner-sub" id="stSub">Loading the latest checks.</div>
+    </div>
+  </div>
+  <div class="st-list" id="stList" hidden></div>
+  <div class="st-legend" id="stLegend" hidden>
+    <span><i style="background:#22C55E"></i>No problems</span>
+    <span><i style="background:#F59E0B"></i>Short problems</span>
+    <span><i style="background:#E5484D"></i>Down for longer</span>
+    <span><i></i>No data</span>
+  </div>
+</div>
+
+<h3 class="section-subtitle" id="status-incidents">Past problems</h3>
+<p>Every time a service was down in the last 90 days, newest first. Times are in your own time zone.</p>
+<div id="stIncidents"><p class="st-empty">Loading…</p></div>
+
+<h3 class="section-subtitle" id="status-how">How this page works</h3>
+<ul>
+  <li>WibeChat checks each service once a minute. This page reloads the result every minute by itself.</li>
+  <li>A service is shown as down after two failed checks in a row, so one lost request does not count as a problem.</li>
+  <li>Each bar is one day. The percentage is the share of checks that passed in the last 90 days.</li>
+  <li>The checks are made from WibeChat's own servers. A problem between your network and WibeChat may not show here.</li>
+</ul>
+<p>If something does not work for you while this page shows no problem, see the <a href="#faq">Developer FAQ</a>, or write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>.</p>
+
+<div class="page-nav">
+  <a href="#faq" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Developer FAQ</span>
   </a>
   <a href="#api-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -7090,9 +7142,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="#realtime">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="#faq" class="page-nav-btn prev">
+  <a href="#status" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Developer FAQ</span>
+    <span class="page-nav-title">System Status</span>
   </a>
   <a href="#sdk-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>

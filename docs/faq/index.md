@@ -184,6 +184,10 @@ You signed up a moment ago. Chat is ready within about a minute; retry then. `GE
 
 The file is larger than 100 MB. Send a smaller file.
 
+### Is WibeChat down?
+
+Check [System Status](https://developer.wibechat.com/status/): it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.
+
 ### My error is not in this list.
 
 The [Errors](https://developer.wibechat.com/api-reference/#errors) table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the [dashboard](https://dashboard.wibechat.com), with the request you sent and the full answer you got. Leave your key out of the message.
