@@ -7784,6 +7784,82 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
   </a>
 </div>
 </section>
+<section id="demos">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Demo</span><span class="sep"> / </span>
+  <span>Demo Apps</span>
+</div>
+<h2 class="section-title">Demo Apps</h2>
+<p class="section-desc">Try chat, a call and a conference right here, before you sign up. These are simulated: the other people are scripted, and nothing leaves your browser.</p>
+
+<div class="demo-apps" id="demoApps" data-clarity-mask="True">
+  <div class="demo-tabs" role="tablist" aria-label="Demo apps">
+    <button class="demo-tab active" role="tab" aria-selected="true" data-demo="chat">Chat</button>
+    <button class="demo-tab" role="tab" aria-selected="false" data-demo="audio">Audio call</button>
+    <button class="demo-tab" role="tab" aria-selected="false" data-demo="video">Video call</button>
+    <button class="demo-tab" role="tab" aria-selected="false" data-demo="conference">Conference</button>
+  </div>
+  <div class="demo-note"><b>Simulated</b><span id="demoHint">Send a message: the other person reads it, types and replies.</span></div>
+
+  <div class="demo-panel" data-panel="chat">
+    <div class="demo-chat">
+      <div class="demo-people" id="demoPeople"></div>
+      <div class="demo-thread">
+        <div class="demo-thread-head">
+          <div>
+            <div class="demo-thread-name" id="demoThreadName"></div>
+            <div class="demo-thread-sub" id="demoThreadSub"></div>
+          </div>
+        </div>
+        <div class="demo-msgs" id="demoMsgs" aria-live="polite"></div>
+        <div class="demo-typing" id="demoTyping"></div>
+        <form class="demo-compose" id="demoCompose">
+          <input id="demoInput" maxlength="300" placeholder="Type a message..." autocomplete="off" aria-label="Message">
+          <button class="demo-btn" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-panel" data-panel="call" hidden>
+    <div class="demo-stage" id="demoCall"></div>
+  </div>
+
+  <div class="demo-panel" data-panel="conference" hidden>
+    <div class="demo-stage" id="demoConf"></div>
+  </div>
+</div>
+
+<h3 class="section-subtitle" id="demos-build">Build the real thing</h3>
+<p>Each demo above matches a part of WibeChat you can add to your own app.</p>
+<div class="demo-built">
+  <div class="demo-built-card">
+    <h4>Chat</h4>
+    <p>1-to-1 and group conversations, channels, unread counts, read ticks, typing and files. See <a href="#chat">Chat Integration</a>.</p>
+  </div>
+  <div class="demo-built-card">
+    <h4>Audio and video calls</h4>
+    <p>Your server creates a call token and the app joins the room. The call is restored when the network changes. See <a href="#calling">Calling Integration</a>.</p>
+  </div>
+  <div class="demo-built-card">
+    <h4>Conferences</h4>
+    <p>A conference is a call room with more people in it: the same token and the same call screen. See <a href="#calling">Calling Integration</a>.</p>
+  </div>
+</div>
+<p style="margin-top:18px">Start with the <a href="#sdk-react">React SDK</a> or the <a href="#sdk-flutter">Flutter SDK</a>, or <a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">create a free account</a> to get your keys.</p>
+
+<div class="page-nav">
+  <a href="#changelog" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Changelog</span>
+  </a>
+  <a href="#playground" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Interactive Playground</span>
+  </a>
+</div>
+</section>
 <section id="playground">
 <div class="breadcrumbs">
   <a href="#hero">Home</a><span class="sep"> / </span>
@@ -7861,9 +7937,9 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 </div>
 
 <div class="page-nav">
-  <a href="#configuration" class="page-nav-btn prev">
+  <a href="#demos" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Configuration</span>
+    <span class="page-nav-title">Demo Apps</span>
   </a>
   <a href="#playground" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>

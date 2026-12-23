@@ -1360,3 +1360,294 @@ window.addEventListener('scroll', () => {
 
   render();
 })();
+
+// ============ DEMO APPS (simulated chat, call and conference) ============
+(function () {
+  const root = document.getElementById('demoApps');
+  if (!root) return;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const initials = (name) => name.replace('# ', '').split(/[\s-]+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const mmss = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  let timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const every = (fn, ms) => { const t = setInterval(fn, ms); timers.push(t); return t; };
+  const stopAll = () => { timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = []; };
+
+  // ---- Chat ----
+  const people = [
+    { id: 'asha', name: 'Asha Menon', color: '#7A5CE0', online: true, unread: 0,
+      msgs: [{ from: 'Asha Menon', text: 'Hi! Did you get a chance to try the new build?' }],
+      replies: ['Nice, that was quick!', 'Sounds good. I will check it now.', 'Perfect. Shall we get on a call later?', 'Got it, thanks!'] },
+    { id: 'ravi', name: 'Ravi Kumar', color: '#1F7A8C', online: false, unread: 1,
+      msgs: [{ from: 'Ravi Kumar', text: 'The invoice is ready. Sending it over.' }],
+      replies: ['Thanks, received.', 'Sure, give me a minute.', 'Done.'] },
+    { id: 'team', name: '# product-team', color: '#C2410C', group: true, unread: 0,
+      msgs: [{ from: 'Meera', text: 'Standup in 10 minutes.' }, { from: 'Arjun', text: 'Joining from my phone today.' }],
+      replies: ['Meera: Noted!', 'Arjun: +1', 'Meera: Let us talk about it in the standup.'] },
+  ];
+  let open = people[0];
+  let replyIndex = 0;
+
+  function renderPeople() {
+    const box = $('demoPeople');
+    box.textContent = '';
+    people.forEach((person) => {
+      const row = el('button', 'demo-person' + (person === open ? ' active' : ''));
+      row.type = 'button';
+      const avatar = el('span', 'demo-avatar', initials(person.name));
+      avatar.style.background = person.color;
+      if (person.online) avatar.appendChild(el('span', 'on'));
+      const text = el('span', 'demo-person-text');
+      text.appendChild(el('span', 'demo-person-name', person.name));
+      const last = person.msgs[person.msgs.length - 1];
+      text.appendChild(el('span', 'demo-person-last', last ? (last.own ? 'You: ' : '') + last.text : ''));
+      row.append(avatar, text);
+      if (person.unread) row.appendChild(el('span', 'demo-unread', String(person.unread)));
+      row.addEventListener('click', () => { open = person; person.unread = 0; renderChat(); });
+      box.appendChild(row);
+    });
+  }
+
+  function renderThread() {
+    $('demoThreadName').textContent = open.name;
+    $('demoThreadSub').textContent = open.group ? '3 members' : open.online ? 'Online' : 'Last seen recently';
+    const box = $('demoMsgs');
+    box.textContent = '';
+    open.msgs.forEach((msg) => {
+      const bubble = el('div', 'demo-msg' + (msg.own ? ' own' : ''));
+      if (open.group && !msg.own) bubble.appendChild(el('span', 'demo-msg-from', msg.from));
+      bubble.appendChild(document.createTextNode(msg.text));
+      const meta = el('span', 'demo-msg-meta', msg.time || '');
+      if (msg.own) {
+        const tick = el('span', 'tick' + (msg.status === 'read' ? ' read' : ''), msg.status === 'sent' ? ' ✓' : ' ✓✓');
+        tick.title = msg.status === 'read' ? 'Read' : msg.status === 'sent' ? 'Sent' : 'Delivered';
+        meta.appendChild(tick);
+      }
+      bubble.appendChild(meta);
+      box.appendChild(bubble);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderChat() { renderPeople(); renderThread(); $('demoTyping').textContent = ''; }
+
+  function sendChat(text) {
+    const person = open;
+    const mine = { own: true, text, time: clock(), status: 'sent' };
+    person.msgs.push(mine);
+    renderChat();
+    later(() => { mine.status = 'delivered'; if (open === person) renderThread(); }, 600);
+    later(() => {
+      mine.status = 'read';
+      if (open === person) { renderThread(); $('demoTyping').textContent = (person.group ? 'Meera' : person.name.split(' ')[0]) + ' is typing…'; }
+    }, 1300);
+    later(() => {
+      const line = person.replies[replyIndex++ % person.replies.length];
+      const parts = person.group ? line.split(': ') : [person.name, line];
+      person.msgs.push({ from: parts[0], text: parts.slice(1).join(': '), time: clock() });
+      if (open === person) renderChat(); else { person.unread += 1; renderPeople(); }
+    }, 2700);
+  }
+
+  $('demoCompose').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = $('demoInput').value.trim();
+    if (!text) return;
+    $('demoInput').value = '';
+    sendChat(text);
+  });
+
+  function startChat() {
+    renderChat();
+    // A message arrives in another conversation, to show the unread count.
+    later(() => {
+      const ravi = people[1];
+      ravi.msgs.push({ from: ravi.name, text: 'Are you free for a quick call?', time: clock() });
+      if (open === ravi) renderChat(); else { ravi.unread += 1; renderPeople(); }
+    }, 9000);
+  }
+
+  // ---- Call (audio or video) ----
+  function control(label, onClick, cls) {
+    const button = el('button', 'demo-ctl' + (cls ? ' ' + cls : ''), label);
+    button.type = 'button';
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function startCallDemo(video) {
+    const stage = $('demoCall');
+    const state = { phase: 'idle', seconds: 0, muted: false, camera: video, speaker: true };
+
+    function draw() {
+      stage.textContent = '';
+      const connected = state.phase === 'connected' || state.phase === 'reconnecting';
+      if (video && connected) {
+        const remote = el('div', 'demo-video');
+        remote.appendChild(el('div', 'demo-ring', 'AM'));
+        stage.appendChild(remote);
+        stage.appendChild(el('div', 'demo-self' + (state.camera ? '' : ' off'), state.camera ? 'You' : 'Camera off'));
+        stage.appendChild(el('div', 'demo-top', state.phase === 'reconnecting' ? 'Reconnecting…' : 'Asha Menon · ' + mmss(state.seconds)));
+      } else {
+        stage.appendChild(el('div', 'demo-ring' + (state.phase === 'ringing' || state.phase === 'connected' ? ' pulse' : ''), 'AM'));
+        stage.appendChild(el('div', 'demo-stage-name', 'Asha Menon'));
+        const status = {
+          idle: video ? 'Video call' : 'Audio call',
+          ringing: 'Ringing…',
+          connected: mmss(state.seconds),
+          reconnecting: 'Reconnecting…',
+          ended: 'Call ended · ' + mmss(state.seconds),
+        }[state.phase];
+        stage.appendChild(el('div', 'demo-stage-status', status));
+      }
+      if (state.phase === 'idle' || state.phase === 'ended') {
+        const start = el('button', 'demo-start', state.phase === 'ended' ? 'Call again' : 'Start ' + (video ? 'video' : 'audio') + ' call');
+        start.type = 'button';
+        start.addEventListener('click', ring);
+        stage.appendChild(start);
+        return;
+      }
+      const bar = el('div', 'demo-controls');
+      bar.appendChild(control(state.muted ? 'Unmute' : 'Mute', () => { state.muted = !state.muted; draw(); }, state.muted ? 'off' : ''));
+      if (video) bar.appendChild(control(state.camera ? 'Camera off' : 'Camera on', () => { state.camera = !state.camera; draw(); }, state.camera ? '' : 'off'));
+      bar.appendChild(control(state.speaker ? 'Speaker on' : 'Speaker off', () => { state.speaker = !state.speaker; draw(); }, state.speaker ? '' : 'off'));
+      if (connected) bar.appendChild(control('Weak network', dropNetwork));
+      bar.appendChild(control('End', end, 'end'));
+      stage.appendChild(bar);
+    }
+
+    function ring() {
+      stopAll();
+      Object.assign(state, { phase: 'ringing', seconds: 0, muted: false, camera: video });
+      draw();
+      later(() => {
+        state.phase = 'connected';
+        draw();
+        every(() => { if (state.phase === 'connected') { state.seconds += 1; draw(); } }, 1000);
+      }, 2400);
+    }
+    function dropNetwork() {
+      if (state.phase !== 'connected') return;
+      state.phase = 'reconnecting';
+      draw();
+      later(() => { if (state.phase === 'reconnecting') { state.phase = 'connected'; draw(); } }, 2600);
+    }
+    function end() { stopAll(); state.phase = 'ended'; draw(); }
+    draw();
+  }
+
+  // ---- Conference ----
+  const CAST = [
+    ['Asha Menon', '#7A5CE0', '#3B2A86'], ['Ravi Kumar', '#1F7A8C', '#134E5E'], ['Meera Nair', '#C2410C', '#7C2D12'],
+    ['Arjun Das', '#15803D', '#14532D'], ['Sara Thomas', '#BE185D', '#831843'], ['Kiran Rao', '#1D4ED8', '#1E3A8A'],
+  ];
+
+  function startConferenceDemo() {
+    const stage = $('demoConf');
+    const state = { joined: false, muted: false, camera: true, sharing: false, hand: false, seconds: 0, speaking: null, present: [0, 1, 2, 3], toast: '' };
+
+    function tile(name, colors, opts) {
+      const box = el('div', 'demo-tile' + (opts.video ? ' video' : '') + (opts.speaking ? ' speaking' : ''));
+      box.style.setProperty('--c1', colors[0]);
+      box.style.setProperty('--c2', colors[1]);
+      box.appendChild(el('div', 'demo-tile-avatar', initials(name)));
+      box.appendChild(el('div', 'demo-tile-name', name));
+      if (opts.flag) box.appendChild(el('div', 'demo-tile-flag', opts.flag));
+      return box;
+    }
+
+    function draw() {
+      stage.textContent = '';
+      if (!state.joined) {
+        stage.appendChild(el('div', 'demo-ring', String(state.present.length)));
+        stage.appendChild(el('div', 'demo-stage-name', 'Weekly standup'));
+        stage.appendChild(el('div', 'demo-stage-status', state.seconds ? 'You left · ' + mmss(state.seconds) : state.present.length + ' people are in the room'));
+        const join = el('button', 'demo-start', state.seconds ? 'Join again' : 'Join conference');
+        join.type = 'button';
+        join.addEventListener('click', joinRoom);
+        stage.appendChild(join);
+        return;
+      }
+      stage.appendChild(el('div', 'demo-top', 'Weekly standup · ' + (state.present.length + 1) + ' people · ' + mmss(state.seconds)));
+      const grid = el('div', 'demo-grid');
+      if (state.sharing) grid.appendChild(el('div', 'demo-tile share', 'You are sharing your screen'));
+      grid.appendChild(tile('You', ['#5B3FBF', '#2D1B69'], {
+        video: state.camera,
+        flag: [state.muted ? 'Muted' : '', state.hand ? 'Hand up' : ''].filter(Boolean).join(' · '),
+      }));
+      state.present.forEach((index) => {
+        const [name, c1, c2] = CAST[index];
+        grid.appendChild(tile(name, [c1, c2], { video: index % 3 !== 2, speaking: state.speaking === index, flag: index % 3 === 2 ? 'Camera off' : '' }));
+      });
+      stage.appendChild(grid);
+      const toast = el('div', 'demo-toast' + (state.toast ? ' show' : ''), state.toast);
+      stage.appendChild(toast);
+      const bar = el('div', 'demo-controls');
+      bar.appendChild(control(state.muted ? 'Unmute' : 'Mute', () => { state.muted = !state.muted; draw(); }, state.muted ? 'off' : ''));
+      bar.appendChild(control(state.camera ? 'Camera off' : 'Camera on', () => { state.camera = !state.camera; draw(); }, state.camera ? '' : 'off'));
+      bar.appendChild(control(state.sharing ? 'Stop sharing' : 'Share screen', () => { state.sharing = !state.sharing; draw(); }, state.sharing ? 'off' : ''));
+      bar.appendChild(control(state.hand ? 'Lower hand' : 'Raise hand', () => { state.hand = !state.hand; draw(); }, state.hand ? 'off' : ''));
+      bar.appendChild(control('Leave', leave, 'end'));
+      stage.appendChild(bar);
+    }
+
+    function say(text) {
+      state.toast = text;
+      draw();
+      later(() => { if (state.toast === text) { state.toast = ''; draw(); } }, 2200);
+    }
+
+    function joinRoom() {
+      stopAll();
+      Object.assign(state, { joined: true, seconds: 0, speaking: null, present: [0, 1, 2, 3], sharing: false, hand: false, toast: '' });
+      draw();
+      every(() => { state.seconds += 1; draw(); }, 1000);
+      every(() => { state.speaking = state.present[Math.floor(Math.random() * state.present.length)]; draw(); }, 2300);
+      every(() => {
+        const away = CAST.map((_, index) => index).filter((index) => !state.present.includes(index));
+        if (away.length && (state.present.length < 4 || Math.random() < 0.6)) {
+          const index = away[Math.floor(Math.random() * away.length)];
+          state.present.push(index);
+          say(CAST[index][0] + ' joined');
+        } else if (state.present.length > 2) {
+          const index = state.present.splice(Math.floor(Math.random() * state.present.length), 1)[0];
+          if (state.speaking === index) state.speaking = null;
+          say(CAST[index][0] + ' left');
+        }
+      }, 7000);
+    }
+    function leave() { stopAll(); state.joined = false; draw(); }
+    draw();
+  }
+
+  // ---- Tabs ----
+  const HINTS = {
+    chat: 'Send a message: the other person reads it, types and replies.',
+    audio: 'Start the call, then try Mute, Speaker and "Weak network".',
+    video: 'Start the call, then try the camera and "Weak network".',
+    conference: 'Join the room: people speak, join and leave. Try Share screen and Raise hand.',
+  };
+  function show(demo) {
+    stopAll();
+    root.querySelectorAll('.demo-tab').forEach((tab) => {
+      const active = tab.dataset.demo === demo;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    const panel = demo === 'audio' || demo === 'video' ? 'call' : demo;
+    root.querySelectorAll('.demo-panel').forEach((node) => { node.hidden = node.dataset.panel !== panel; });
+    $('demoHint').textContent = HINTS[demo];
+    if (demo === 'chat') startChat();
+    else if (demo === 'conference') startConferenceDemo();
+    else startCallDemo(demo === 'video');
+  }
+  root.querySelectorAll('.demo-tab').forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.demo)));
+  show('chat');
+})();

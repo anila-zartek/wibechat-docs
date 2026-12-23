@@ -45,4 +45,5 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 
 ## Optional
 
+- [Demo Apps](https://developer.wibechat.com/demos/): simulated chat, audio call, video call and conference to try in a browser before signing up (interactive, open in a browser)
 - [Interactive Playground](https://developer.wibechat.com/playground/): try the API in the browser
