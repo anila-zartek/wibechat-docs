@@ -266,6 +266,10 @@ def main() -> None:
         if section["id"] == "playground":  # an interactive page: nothing an AI can read
             md = (f"# {section['title']}\n\n{section['description']}\n\n"
                   f"Open it in a browser: {SITE}/playground/. For the endpoints themselves, see {SITE}/api-reference/index.md\n")
+        elif section["id"] == "demos":  # simulated demo apps: nothing an AI can read
+            md = (f"# {section['title']}\n\n{section['description']}\n\n"
+                  f"Open it in a browser: {SITE}/demos/. To build the real thing, see {SITE}/chat/index.md "
+                  f"and {SITE}/calling/index.md\n")
         else:
             body = section["html"]
             if section["id"] == "ai":  # the prompt builder is interactive: write its text out instead
