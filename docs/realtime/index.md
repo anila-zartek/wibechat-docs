@@ -151,3 +151,5 @@ def is_from_wibechat(raw_body: bytes, signature_header: str, secret: str) -> boo
 <!--/wb:only-->
 
 Answer with any `2xx` status within 8 seconds. Any other answer, or no answer, is retried after 1 minute, 5 minutes and 30 minutes (4 attempts in total). Redirects are not followed. Use **Send test event** in the dashboard to try your endpoint.
+
+For sample data of every event and complete endpoint examples, see the [Webhooks Guide](https://developer.wibechat.com/webhooks-guide/).
