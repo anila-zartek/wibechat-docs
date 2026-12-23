@@ -63,7 +63,7 @@ Agora is mostly used for voice and video. Your server builds a token from the Ap
 | Join a channel with the token | `<CallRoom>` in React, `WibeChatCall.join(room)` in Flutter |
 | Mute audio, enable or disable video | Mute and camera controls of the call screen, or `setMicrophoneEnabled` / `setCameraEnabled` in Flutter |
 | Cloud Recording | [Record a call](https://developer.wibechat.com/calling/#record-a-call): started and stopped from your server |
-| Notifications about channel events | [Webhooks](https://developer.wibechat.com/realtime/#webhooks) for participants joining, leaving and the call ending |
+| Notifications about channel events | [Webhooks](https://developer.wibechat.com/webhooks-guide/) for participants joining, leaving and the call ending |
 | Agora Chat or Signaling for messages | WibeChat chat: see the Stream and Sendbird tables below for how chat concepts map |
 
 ## From Stream
@@ -131,7 +131,7 @@ Most chat and call services are built from the same parts. Find each of these in
 | Rooms that many people join | [Channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-post) |
 | Listeners for new messages | [Real-time Events](https://developer.wibechat.com/realtime/) |
 | The call or video room | A call room |
-| Server notifications | [Webhooks](https://developer.wibechat.com/realtime/#webhooks) |
+| Server notifications | [Webhooks](https://developer.wibechat.com/webhooks-guide/) |
 
 ## Before you switch everyone
 
@@ -141,7 +141,7 @@ Most chat and call services are built from the same parts. Find each of these in
 - Incoming calls ring through your own push notification.
 - Unread counts, read ticks and typing work between two accounts.
 - Files and voice notes open on both sides.
-- Your server receives the [webhooks](https://developer.wibechat.com/realtime/#webhooks) it needs, for example to record how long a call lasted.
+- Your server receives the [webhooks](https://developer.wibechat.com/webhooks-guide/) it needs, for example to record how long a call lasted.
 - The old provider is still running for app versions that have not updated.
 
 To try a call and a chat screen before you start, open the [Demo Apps](https://developer.wibechat.com/demos/). For help planning a migration, write to us from the Support page of the [dashboard](https://dashboard.wibechat.com).
