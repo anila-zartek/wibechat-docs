@@ -20,6 +20,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 - [Calling Integration](https://developer.wibechat.com/calling/index.md): call tokens, rooms, audio and video calls
 - [React SDK](https://developer.wibechat.com/sdk-react/index.md): what `@wibechat/react` includes, requirements, and chat and calls set up in 5 steps
 - [Flutter SDK](https://developer.wibechat.com/sdk-flutter/index.md): what `wibechat_flutter` includes, requirements, permissions, and chat and calls set up in 5 steps
+- [Migration Guides](https://developer.wibechat.com/migration/index.md): moving from Agora, Stream, Sendbird, CometChat or another provider: concept tables, the steps of a migration, what works differently, a checklist
 - [Real-time Events](https://developer.wibechat.com/realtime/index.md): live events over Server-Sent Events, for one user or for the organization
 - [Webhooks](https://developer.wibechat.com/realtime/index.md#webhooks): signed POST requests to your server for call and invoice events
 
