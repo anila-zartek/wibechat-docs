@@ -79,7 +79,7 @@ A full prompt for building a chat and calling app, for every backend and app: ht
 - Channel members (chat key, backend): `GET chat/channels/members/?channel=<name>`, `POST` / `DELETE chat/channels/members/` with `{"channel": "<name>", "emails": ["..."]}` (204). `POST chat/channels/` accepts `"members": ["..."]`.
 - Live updates for one user: `GET events/stream/?email=<email>&user_key=<api_key>` (server-sent events, each `{"type", "payload"}`: `connected` first, then message, typing, presence, reaction, update_message, delete_message, read, channel_created, channel_deleted, and a heartbeat about every 30 seconds). The form `?api_key=<chat key>` is the organization's stream, for a backend only.
 - Limit: 1,000 requests an hour per key, and per signed-in user; `read-by` has its own separate 1,000 an hour. Past a limit the answer is HTTP 429. The hour is a sliding window (the last 60 minutes), so a 429 can last up to an hour: the seconds in the message are only when the next single request is allowed. Use real-time events instead of polling.
-- Errors are JSON, usually `{"detail": "..."}` (sometimes `{"error": "..."}`, or per-field messages on 400). 401 = missing/wrong key, 403 = wrong key for the service (chat key on a call endpoint or the reverse). Full table: https://developer.wibechat.com/api-reference/#errors
+- Errors are JSON, usually `{"detail": "..."}` (sometimes `{"error": "..."}`, or per-field messages on 400). 401 = missing/wrong key, 402 = an invoice is unpaid past its due date and the keys are paused (show the message; do not retry), 403 = wrong key for the service (chat key on a call endpoint or the reverse). Full table: https://developer.wibechat.com/api-reference/#errors
 
 ## When unsure
 

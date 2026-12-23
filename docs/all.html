@@ -4870,6 +4870,118 @@ app.listen(3000);</code></pre>
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Migration Guides</span>
   </a>
+  <a href="#faq" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Developer FAQ</span>
+  </a>
+</div>
+</section>
+<section id="faq">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Guides</span><span class="sep"> / </span>
+  <span>Developer FAQ</span>
+</div>
+<h2 class="section-title">Developer FAQ</h2>
+<p class="section-desc">Short answers to the questions developers ask most: API keys, SDKs, login, webhooks and errors.</p>
+
+<h3 class="section-subtitle" id="faq-keys">API keys</h3>
+<h4 class="faq-q" id="faq-where-do-i-find-my-api-keys">Where do I find my API keys?</h4>
+<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, under <strong>Profile → API Credentials</strong>. They are also shown once at the end of sign-up, with a <strong>Download keys</strong> button.</p>
+<h4 class="faq-q" id="faq-what-is-the-difference-between-the-chat-key-and">What is the difference between the chat key and the call key?</h4>
+<p>The chat key starts with <code>wb_chat_</code> and works on the chat and events endpoints. The call key starts with <code>wb_call_</code> and works on the calls endpoints, for audio and video. You get a key only for the services your organization has. A key used on the other service answers <code>403</code>. See <a href="#authentication">Authentication</a>.</p>
+<h4 class="faq-q" id="faq-can-i-put-a-key-in-my-mobile-app-or-website-code">Can I put a key in my mobile app or website code?</h4>
+<p>No. Both keys are secrets and stay on your server. The app gets only what it needs for one person: that user's own chat login, and a call token for one room. Anything in an app or in browser code can be read by its users.</p>
+<h4 class="faq-q" id="faq-what-should-i-name-the-keys-in-my-server-s-envir">What should I name the keys in my server's environment?</h4>
+<p>This documentation and the packages use <code>WIBECHAT_CHAT_API_KEY</code> and <code>WIBECHAT_CALL_API_KEY</code>. <strong>Download keys</strong> gives you a file with these two lines.</p>
+<h4 class="faq-q" id="faq-what-happens-when-i-regenerate-a-key">What happens when I regenerate a key?</h4>
+<p>The old key stops working at once and answers <code>401</code> "Invalid or inactive API key." Put the new key on your server straight away. Regenerate a key when it may have leaked. You do this under <strong>Profile → API Credentials</strong>.</p>
+<h4 class="faq-q" id="faq-can-i-switch-a-key-off-without-changing-it">Can I switch a key off without changing it?</h4>
+<p>Yes. Under <strong>Profile → API Credentials</strong>, <strong>Disable</strong> blocks a key and <strong>Enable</strong> turns the same key back on. While it is disabled, requests answer <code>401</code>.</p>
+<h4 class="faq-q" id="faq-i-lost-my-key-can-i-get-it-back">I lost my key. Can I get it back?</h4>
+<p>Yes. Your current keys are always shown in the dashboard under <strong>Profile → API Credentials</strong>.</p>
+<h4 class="faq-q" id="faq-is-there-a-separate-test-key">Is there a separate test key?</h4>
+<p>No, there is no test mode: every key is a real key. To keep testing apart from your live app, create a second project with <strong>New project</strong> in the project menu at the top of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>. Each project has its own keys, users and usage.</p>
+<h4 class="faq-q" id="faq-i-have-older-keys-that-start-with-wb-audio-or-wb">I have older keys that start with wb_audio_ or wb_video_. Do they still work?</h4>
+<p>Yes, they keep working on the calls endpoints. New work should use the <code>wb_call_</code> key.</p>
+
+<h3 class="section-subtitle" id="faq-sdks">SDKs</h3>
+<h4 class="faq-q" id="faq-which-packages-are-there">Which packages are there?</h4>
+<ul><li><b>React and Next.js:</b> <code>@wibechat/react</code>. See the <a href="#sdk-react">React SDK</a> page.</li><li><b>JavaScript and TypeScript,</b> in the browser or on a Node.js server: <code>@wibechat/core</code>.</li><li><b>Flutter:</b> <code>wibechat_flutter</code>. See the <a href="#sdk-flutter">Flutter SDK</a> page.</li><li><b>Python servers:</b> <code>wibechat</code>.</li></ul><p>Every method is listed in the <a href="#sdk-reference">SDK Reference</a>.</p>
+<h4 class="faq-q" id="faq-is-there-a-package-for-react-native-swift-or-kot">Is there a package for React Native, Swift or Kotlin?</h4>
+<p>Not yet. On these platforms, call the <a href="#api-reference">REST API</a>: the app signs in with the user's own chat login, and your server creates call tokens in the same way.</p>
+<h4 class="faq-q" id="faq-my-server-is-written-in-php-java-go-ruby-or-c-ca">My server is written in PHP, Java, Go, Ruby or C#. Can I use WibeChat?</h4>
+<p>Yes. Everything the packages do is a plain HTTPS request with your key in the <code>Authorization: Bearer</code> header. Use the <a href="#api-reference">REST API</a> from any language.</p>
+<h4 class="faq-q" id="faq-do-i-need-a-server-of-my-own">Do I need a server of my own?</h4>
+<p>Yes, a small one. Your keys must stay on a server, so you need at least two routes: one that returns the logged-in user's chat login, and one that returns a call token. The <a href="#quickstart">Quick Start</a> has both. In Next.js, route handlers are enough.</p>
+<h4 class="faq-q" id="faq-which-version-should-i-use">Which version should I use?</h4>
+<p>The latest. The current version numbers are on the <a href="#sdk-react">React SDK</a> and <a href="#sdk-flutter">Flutter SDK</a> pages, and every release is listed in the <a href="#changelog">Changelog</a>.</p>
+<h4 class="faq-q" id="faq-the-python-package-is-not-async-how-do-i-use-it">The Python package is not async. How do I use it in FastAPI?</h4>
+<p>The Python package is synchronous. Inside an <code>async def</code> endpoint, run each call through <code>run_in_threadpool</code>, for example <code>await run_in_threadpool(chat.get_streams)</code>.</p>
+<h4 class="faq-q" id="faq-can-an-ai-coding-tool-do-the-integration-for-me">Can an AI coding tool do the integration for me?</h4>
+<p>Yes. <a href="#ai">Integrate with AI</a> builds a prompt for your stack that you paste into your AI tool.</p>
+<h4 class="faq-q" id="faq-can-i-try-it-before-writing-code">Can I try it before writing code?</h4>
+<p>Yes. The <a href="#demos">Demo Apps</a> are simulated chat and calls you can click through, and the <a href="#playground">Interactive Playground</a> sends real requests with your own keys.</p>
+
+<h3 class="section-subtitle" id="faq-login">Login</h3>
+<h4 class="faq-q" id="faq-how-do-my-app-s-users-log-in-to-chat">How do my app's users log in to chat?</h4>
+<p>They do not log in to WibeChat themselves. Your app keeps its own login. Then:</p><ol><li>When someone signs up in your app, your server calls <a href="#ep-chat-users-post">Create a chat user</a> once.</li><li>When they open the app, your server calls <a href="#ep-chat-users-token-post">Get a user's chat login</a> and passes the result to the app.</li><li>The app signs in to chat with it.</li></ol><p>See <a href="#chat-in-app">Chat Inside Your App</a>.</p>
+<h4 class="faq-q" id="faq-do-my-users-need-a-wibechat-account-or-password">Do my users need a WibeChat account or password?</h4>
+<p>No. Only you, the developer, have a WibeChat dashboard account. Your users are chat users of your organization, created by your server. If you leave out <code>password</code> when you create a user, WibeChat makes one and the login needs only the email.</p>
+<h4 class="faq-q" id="faq-how-does-a-user-join-a-call">How does a user join a call?</h4>
+<p>Your server asks for a <a href="#ep-calls-token-post">call token</a> for that user and room, and the app joins with it. No chat login is needed for a call.</p>
+<h4 class="faq-q" id="faq-how-long-does-a-call-token-last">How long does a call token last?</h4>
+<p>One hour by default. Set <code>ttl</code>, in seconds, from 60 to 86400 (24 hours). The token is only needed to join: use a short one, and create a new one each time a user joins.</p>
+<h4 class="faq-q" id="faq-a-user-deleted-their-account-in-my-app-what-do-i">A user deleted their account in my app. What do I do?</h4>
+<p>Call <a href="#ep-chat-users-delete">Deactivate a chat user</a> from your server, and stop giving them call tokens.</p>
+<h4 class="faq-q" id="faq-i-forgot-my-dashboard-password">I forgot my dashboard password.</h4>
+<p>Click <strong>Forgot Password?</strong> on the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">login page</a> and follow the email. If you signed up with Google, sign in with Google instead.</p>
+<h4 class="faq-q" id="faq-the-dashboard-says-my-session-has-expired">The dashboard says my session has expired.</h4>
+<p>Dashboard sessions end after a while, for safety. Sign in again; nothing is lost. This does not affect your API keys or your app.</p>
+<h4 class="faq-q" id="faq-how-do-i-give-someone-else-access-to-one-project">How do I give someone else access to one project?</h4>
+<p>In the project menu at the top of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, use <strong>Add owner login</strong> on that project and give the person an email and a password. They see only that project.</p>
+
+<h3 class="section-subtitle" id="faq-webhooks">Webhooks</h3>
+<h4 class="faq-q" id="faq-which-events-can-i-receive">Which events can I receive?</h4>
+<p>Five today: <code>call.participant_joined</code>, <code>call.participant_left</code>, <code>call.ended</code>, <code>invoice.created</code> and <code>invoice.paid</code>. See the <a href="#webhooks-guide">Webhooks Guide</a> for sample data.</p>
+<h4 class="faq-q" id="faq-is-there-a-webhook-for-new-chat-messages">Is there a webhook for new chat messages?</h4>
+<p>Not yet. To follow new messages from your server, use the organization's <a href="#ep-events-stream-get">live event stream</a>. In an app, use <a href="#realtime">Real-time Events</a>.</p>
+<h4 class="faq-q" id="faq-my-signature-check-fails-why">My signature check fails. Why?</h4>
+<p>Almost always because the body was changed before signing. Sign the <strong>raw body</strong>, the exact bytes received, not a body that was parsed and written out again. Also check that the secret belongs to this endpoint (each endpoint has its own, starting with <code>whsec_</code>), and that your server's clock is right: requests older than 5 minutes should be refused.</p>
+<h4 class="faq-q" id="faq-can-i-test-webhooks-on-my-own-computer">Can I test webhooks on my own computer?</h4>
+<p>The address must be a public <code>https://</code> one, so <code>localhost</code> is refused. Use a tunnel that gives your computer a public <code>https://</code> address, add that address as an endpoint, and click <strong>Send test event</strong>.</p>
+<h4 class="faq-q" id="faq-what-happens-when-my-server-is-down">What happens when my server is down?</h4>
+<p>The event is sent again after 1 minute, 5 minutes and 30 minutes: 4 attempts in total. After that it is marked failed and not sent again. <strong>Recent deliveries</strong> in the dashboard shows what was sent.</p>
+<h4 class="faq-q" id="faq-i-received-the-same-event-twice">I received the same event twice.</h4>
+<p>That is a retry: your server did not answer with a <code>2xx</code> status within 8 seconds the first time. The <code>X-WibeChat-Delivery</code> header is the same on every retry, so store the ids you have handled and skip a repeat.</p>
+<h4 class="faq-q" id="faq-how-many-endpoints-can-i-have">How many endpoints can I have?</h4>
+<p>Up to 5 for each organization, each with its own events and its own signing secret.</p>
+
+<h3 class="section-subtitle" id="faq-errors">Errors</h3>
+<h4 class="faq-q" id="faq-i-get-401-authentication-credentials-were-not-pr">I get 401 "Authentication credentials were not provided."</h4>
+<p>No key reached the API. Send the header <code>Authorization: Bearer wb_chat_…</code> or <code>wb_call_…</code>, with the word <code>Bearer</code> and one space before the key.</p>
+<h4 class="faq-q" id="faq-i-get-401-invalid-or-inactive-api-key">I get 401 "Invalid or inactive API key."</h4>
+<p>The key is wrong, was regenerated, or is disabled. Copy the current key from <strong>Profile → API Credentials</strong> and check that it is enabled. Check for a missing character or a space at the end.</p>
+<h4 class="faq-q" id="faq-i-get-402-and-calls-and-chat-have-stopped">I get 402 and calls and chat have stopped.</h4>
+<p>An invoice is unpaid past its due date, so the keys are paused. Pay it on the Billing page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>; the keys are turned back on after the payment.</p>
+<h4 class="faq-q" id="faq-i-get-403-you-do-not-have-permission-to-perform">I get 403 "You do not have permission to perform this action."</h4>
+<p>The key is for the other service: a chat key on a calls endpoint, or a call key on a chat endpoint. It can also mean the service is not switched on for your organization.</p>
+<h4 class="faq-q" id="faq-i-get-409-when-i-create-a-chat-user">I get 409 when I create a chat user.</h4>
+<p>That email already has a chat user, and nothing was changed. Treat it as success and carry on.</p>
+<h4 class="faq-q" id="faq-i-get-429-request-was-throttled">I get 429 "Request was throttled."</h4>
+<p>The key, or the signed-in user, made more than 1,000 requests in the last hour. Wait and retry. This usually means the app asks for the same list again and again: use <a href="#realtime">Real-time Events</a> instead. See <a href="#rate-limits">Rate limits</a>.</p>
+<h4 class="faq-q" id="faq-i-get-503-your-chat-workspace-is-still-being-set">I get 503 "Your chat workspace is still being set up."</h4>
+<p>You signed up a moment ago. Chat is ready within about a minute; retry then. <code>GET /api/gateway/org/</code> shows <code>"chat_ready": true</code> when it is.</p>
+<h4 class="faq-q" id="faq-my-file-upload-fails-with-413">My file upload fails with 413.</h4>
+<p>The file is larger than 100 MB. Send a smaller file.</p>
+<h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
+<p>The <a href="#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
+
+<div class="page-nav">
+  <a href="#webhooks-guide" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Webhooks Guide</span>
+  </a>
   <a href="#api-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
     <span class="page-nav-title">API Reference</span>
@@ -6940,6 +7052,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
   <tbody>
     <tr><td><code>401</code></td><td><code>{"detail": "Authentication credentials were not provided."}</code></td><td>No key was sent, or the header is not in the right form.</td><td>Send <code>Authorization: Bearer wb_chat_...</code> or <code>wb_call_...</code>. The key must start with <code>wb_</code>.</td></tr>
     <tr><td><code>401</code></td><td><code>{"detail": "Invalid or inactive API key."}</code></td><td>The key is wrong, was regenerated, is disabled, or your organization is inactive.</td><td>Copy the current key from <strong>Profile → API Credentials</strong> in the <a href="https://dashboard.wibechat.com">dashboard</a> and check it is enabled.</td></tr>
+    <tr><td><code>402</code></td><td><code>{"detail": "An invoice is unpaid past its due date, so calls and chat are paused. Pay it at https://dashboard.wibechat.com to turn them back on."}</code></td><td>An invoice of your organization is unpaid past its due date, so its keys are paused.</td><td>Pay the invoice on the Billing page of the <a href="https://dashboard.wibechat.com">dashboard</a>. The keys are turned back on after the payment.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "You do not have permission to perform this action."}</code></td><td>The key is for the other service (a chat key on <code>/calls/</code>, or a call key on <code>/chat/</code>), or that service is not switched on for your organization.</td><td>Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Calling is not available for this organization."}</code></td><td>Calls are not switched on for your organization.</td><td>Contact the WibeChat team to enable calls.</td></tr>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
@@ -6977,9 +7090,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="#realtime">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="#webhooks-guide" class="page-nav-btn prev">
+  <a href="#faq" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Webhooks Guide</span>
+    <span class="page-nav-title">Developer FAQ</span>
   </a>
   <a href="#sdk-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
