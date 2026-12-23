@@ -8,7 +8,7 @@
 <meta name="description" content="REST API endpoints for direct integration. Base URL: https://gateway.wibechat.com">
 <link rel="canonical" href="https://developer.wibechat.com/api-reference/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=d22d1294e2">
+<link rel="stylesheet" href="/assets/docs.css?v=22c566a8d1">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="api-reference">
@@ -112,6 +112,7 @@
         <div class="nav-group-links">
           <a href="/migration/" data-nav>Migration Guides</a>
           <a href="/webhooks-guide/" data-nav>Webhooks Guide</a>
+          <a href="/faq/" data-nav>Developer FAQ</a>
         </div>
       </div>
 
@@ -2227,6 +2228,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
   <tbody>
     <tr><td><code>401</code></td><td><code>{"detail": "Authentication credentials were not provided."}</code></td><td>No key was sent, or the header is not in the right form.</td><td>Send <code>Authorization: Bearer wb_chat_...</code> or <code>wb_call_...</code>. The key must start with <code>wb_</code>.</td></tr>
     <tr><td><code>401</code></td><td><code>{"detail": "Invalid or inactive API key."}</code></td><td>The key is wrong, was regenerated, is disabled, or your organization is inactive.</td><td>Copy the current key from <strong>Profile → API Credentials</strong> in the <a href="https://dashboard.wibechat.com">dashboard</a> and check it is enabled.</td></tr>
+    <tr><td><code>402</code></td><td><code>{"detail": "An invoice is unpaid past its due date, so calls and chat are paused. Pay it at https://dashboard.wibechat.com to turn them back on."}</code></td><td>An invoice of your organization is unpaid past its due date, so its keys are paused.</td><td>Pay the invoice on the Billing page of the <a href="https://dashboard.wibechat.com">dashboard</a>. The keys are turned back on after the payment.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "You do not have permission to perform this action."}</code></td><td>The key is for the other service (a chat key on <code>/calls/</code>, or a call key on <code>/chat/</code>), or that service is not switched on for your organization.</td><td>Use the chat key for chat and events, and the call key for calls. If you did not tick Chat when you signed up, ask the WibeChat team to switch it on.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Calling is not available for this organization."}</code></td><td>Calls are not switched on for your organization.</td><td>Contact the WibeChat team to enable calls.</td></tr>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
@@ -2264,9 +2266,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="/realtime/">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="/webhooks-guide/" class="page-nav-btn prev">
+  <a href="/faq/" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Webhooks Guide</span>
+    <span class="page-nav-title">Developer FAQ</span>
   </a>
   <a href="/sdk-reference/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -2338,6 +2340,6 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=d22d1294e2"></script>
+<script src="/assets/docs.js?v=22c566a8d1"></script>
 </body>
 </html>
