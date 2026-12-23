@@ -744,6 +744,16 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
         </div>
       </div>
 
+      <div class="nav-group" id="ng-guides">
+        <span class="nav-group-label" onclick="toggleNavGroup('ng-guides')">
+          Guides
+          <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+        <div class="nav-group-links">
+          <a href="#migration" data-nav>Migration Guides</a>
+        </div>
+      </div>
+
       <div class="nav-group" id="ng-ref">
         <span class="nav-group-label" onclick="toggleNavGroup('ng-ref')">
           Reference
@@ -5350,6 +5360,197 @@ chat.connectionState.addListener(showConnection);
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">React SDK</span>
   </a>
+  <a href="#migration" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Migration Guides</span>
+  </a>
+</div>
+</section>
+
+<!-- ============ MIGRATION GUIDES ============ -->
+<section id="migration">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>Guides</span><span class="sep"> / </span>
+  <span>Migration Guides</span>
+</div>
+<h2 class="section-title">Migration Guides</h2>
+<p class="section-desc">Move your app's chat and calls to WibeChat from Agora, Stream, Sendbird, CometChat or another provider: what each of their concepts becomes here, and the order to do the work in.</p>
+
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">About the other products</span>
+    <p>The tables below map concepts, not exact method names. Other providers change their products, so check their current documentation for the names in the version you use. Their product names belong to their owners.</p>
+  </div>
+</div>
+
+<h3 class="section-subtitle" id="migration-steps">The steps of a migration</h3>
+<p>The order is the same whichever provider you come from. Your users keep working on the old provider until the last step.</p>
+<div class="steps">
+<div class="step">
+<h4>Create your WibeChat account</h4>
+<p><a href="https://dashboard.wibechat.com/signup" target="_blank" rel="noopener">Sign up</a> and copy the chat key and the call key from the dashboard (Profile → API Credentials). Put them in your server's environment as <code>WIBECHAT_CHAT_API_KEY</code> and <code>WIBECHAT_CALL_API_KEY</code>. See <a href="#authentication">Authentication</a>.</p>
+</div>
+<div class="step">
+<h4>Move the server side</h4>
+<p>Your server already has a place where it creates tokens for your current provider. Add the WibeChat versions beside them: one endpoint that returns the logged-in user's <a href="#ep-chat-users-token-post">chat login</a>, and one that returns a <a href="#ep-calls-token-post">call token</a>. The <a href="#quickstart">Quick Start</a> has both, for Python and JavaScript; any other language can use the <a href="#api-reference">REST API</a>.</p>
+</div>
+<div class="step">
+<h4>Create your users</h4>
+<p>Call <a href="#ep-chat-users-post">Create a chat user</a> once for each existing user, from a script on your server, and from then on whenever someone signs up. An email that already exists answers 409 and changes nothing, so the script can be run again safely. Create the <a href="#ep-chat-channels-post">channels</a> you need and <a href="#ep-chat-channels-members-post">add their members</a>.</p>
+</div>
+<div class="step">
+<h4>Move the app, one screen at a time</h4>
+<p>Replace the provider's package with WibeChat's: the <a href="#sdk-react">React SDK</a>, the <a href="#sdk-flutter">Flutter SDK</a>, the JavaScript client, or REST on other platforms. Do calls and chat separately. Calls are usually the quicker one: the app asks your server for a token and joins the room.</p>
+</div>
+<div class="step">
+<h4>Decide about old messages</h4>
+<p>WibeChat has no import tool for another provider's message history. You have three choices:</p>
+<ul>
+  <li><b>Start fresh.</b> New conversations begin in WibeChat. This is the simplest, and what most apps do for calls-first or short-lived chats.</li>
+  <li><b>Keep the old history readable.</b> Export it from your current provider into your own database and show it in the app as an archive above the new messages.</li>
+  <li><b>Replay it.</b> Your server can <a href="#ep-chat-messages-post">send a message</a> as any of your users, so a script can post the exported messages again in order. They get the time of the import, not their original time, so put the original date in the text if it matters.</li>
+</ul>
+</div>
+<div class="step">
+<h4>Run both, then switch</h4>
+<p>Release the new version to a small group first, behind a switch on your server. When it works, switch everyone, then cancel the old provider after the app versions that still use it are no longer in use.</p>
+</div>
+</div>
+
+<h3 class="section-subtitle" id="migration-differences">What works differently in WibeChat</h3>
+<p>Check these before you plan the work. They apply whichever provider you come from.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Topic</th><th>How WibeChat works</th></tr></thead>
+  <tbody>
+    <tr><td>Who a chat user is</td><td>Chat users are identified by <strong>email</strong>. If your current provider uses your own ids, keep a table of id to email on your server, or use an address you make up per user, such as <code>user-123@users.yourapp.com</code></td></tr>
+    <tr><td>Keys</td><td>Both keys stay on your server. The app only receives a chat login for one user and a call token for one room</td></tr>
+    <tr><td>Ringing and incoming calls</td><td>WibeChat does not ring the other phone. Your server sends a push notification and the app shows the incoming call screen</td></tr>
+    <tr><td>Push notifications for messages</td><td>Sent by your own server, with your push service. Your server can follow new messages on the organization's <a href="#ep-events-stream-get">live event stream</a></td></tr>
+    <tr><td>Packages</td><td>React, JavaScript, Flutter and Python. Other platforms use the <a href="#api-reference">REST API</a></td></tr>
+    <tr><td>Old messages</td><td>There is no import tool. See step 5 above for what is possible</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-agora">From Agora</h3>
+<p>Agora is mostly used for voice and video. Your server builds a token from the App ID and App Certificate, and the app joins a channel with it. WibeChat works the same way, with the token created by WibeChat when your server asks.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>In Agora</th><th>In WibeChat</th></tr></thead>
+  <tbody>
+    <tr><td>App ID and App Certificate</td><td>The call key (<code>wb_call_</code>). It stays on your server and is never placed in the app</td></tr>
+    <tr><td>RTC token built on your server</td><td>A <a href="#ep-calls-token-post">call token</a> your server asks WibeChat for, for one user and one room</td></tr>
+    <tr><td>Channel name</td><td>Room name</td></tr>
+    <tr><td>User ID (uid)</td><td><code>identity</code>: your own user id, as text, plus a display <code>name</code></td></tr>
+    <tr><td>Join a channel with the token</td><td><code>&lt;CallRoom&gt;</code> in React, <code>WibeChatCall.join(room)</code> in Flutter</td></tr>
+    <tr><td>Mute audio, enable or disable video</td><td>Mute and camera controls of the call screen, or <code>setMicrophoneEnabled</code> / <code>setCameraEnabled</code> in Flutter</td></tr>
+    <tr><td>Cloud Recording</td><td><a href="#record-a-call">Record a call</a>: started and stopped from your server</td></tr>
+    <tr><td>Notifications about channel events</td><td><a href="#webhooks">Webhooks</a> for participants joining, leaving and the call ending</td></tr>
+    <tr><td>Agora Chat or Signaling for messages</td><td>WibeChat chat: see the Stream and Sendbird tables below for how chat concepts map</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-stream">From Stream</h3>
+<p>Stream Chat has users, channel types and channels, and your server creates a token for each user. In WibeChat the two kinds of channel are separate things: conversations between people, and channels that people join.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>In Stream</th><th>In WibeChat</th></tr></thead>
+  <tbody>
+    <tr><td>API key and API secret</td><td>The chat key (<code>wb_chat_</code>) and the call key (<code>wb_call_</code>), both on your server only</td></tr>
+    <tr><td>User token created on your server</td><td>A <a href="#ep-chat-users-token-post">chat login</a> for one user, handed to the app after your own login</td></tr>
+    <tr><td>Upsert users</td><td><code>createUser</code> (<a href="#ep-chat-users-post">Create a chat user</a>), once when the user signs up</td></tr>
+    <tr><td>User id</td><td>The user's <strong>email</strong>. WibeChat identifies chat users by email</td></tr>
+    <tr><td>Connect the user in the app</td><td><code>&lt;WibeChatProvider userLogin&gt;</code> in React, <code>WibeChatChat(email, apiKey)</code> in Flutter</td></tr>
+    <tr><td>A 1-to-1 messaging channel</td><td>A 1-to-1 conversation. There is nothing to create: send a direct message to the other person's email</td></tr>
+    <tr><td>A messaging channel with several members</td><td>A group conversation: a direct message to several emails</td></tr>
+    <tr><td>A team or livestream channel</td><td>A <a href="#ep-chat-channels-post">channel</a>, public or private, that users join</td></tr>
+    <tr><td>Watching a channel for new events</td><td>Live updates for the signed-in user: see <a href="#realtime">Real-time Events</a></td></tr>
+    <tr><td>Read state, typing, reactions, threads</td><td>Read ticks, typing, reactions and replies: see <a href="#chat-in-app">Chat Inside Your App</a></td></tr>
+    <tr><td>Stream Video calls</td><td>A call room and a <a href="#ep-calls-token-post">call token</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-sendbird">From Sendbird</h3>
+<p>Sendbird has group channels and open channels for chat, and direct calls and rooms for calls.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>In Sendbird</th><th>In WibeChat</th></tr></thead>
+  <tbody>
+    <tr><td>Application ID and API token</td><td>The chat key (<code>wb_chat_</code>) and the call key (<code>wb_call_</code>), both on your server only</td></tr>
+    <tr><td>User ID</td><td>The user's <strong>email</strong>. WibeChat identifies chat users by email</td></tr>
+    <tr><td>Access token or session token for a user</td><td>A <a href="#ep-chat-users-token-post">chat login</a> for one user, handed to the app after your own login</td></tr>
+    <tr><td>Create a user with the Platform API</td><td><code>createUser</code> (<a href="#ep-chat-users-post">Create a chat user</a>)</td></tr>
+    <tr><td>A distinct 1-to-1 group channel</td><td>A 1-to-1 conversation: send a direct message to the other person's email</td></tr>
+    <tr><td>A group channel with several members</td><td>A group conversation: a direct message to several emails</td></tr>
+    <tr><td>An open channel</td><td>A public <a href="#ep-chat-channels-post">channel</a></td></tr>
+    <tr><td>Channel event handlers</td><td>Live updates for the signed-in user: see <a href="#realtime">Real-time Events</a></td></tr>
+    <tr><td>Unread counts, read receipts, typing</td><td>Unread counts, read ticks and typing: see <a href="#chat-in-app">Chat Inside Your App</a></td></tr>
+    <tr><td>A direct call (dial and ring)</td><td>A call room and a <a href="#ep-calls-token-post">call token</a>. Ringing the other phone is done by your app, with a push notification</td></tr>
+    <tr><td>A group call room</td><td>A call room with more people in it: the same token and call screen</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-cometchat">From CometChat</h3>
+<p>CometChat has users, groups and conversations, and call sessions.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>In CometChat</th><th>In WibeChat</th></tr></thead>
+  <tbody>
+    <tr><td>App ID, region and REST API key</td><td>The chat key (<code>wb_chat_</code>) and the call key (<code>wb_call_</code>), both on your server only</td></tr>
+    <tr><td>Auth key used inside the app</td><td>Nothing: no key is placed in the app</td></tr>
+    <tr><td>UID</td><td>The user's <strong>email</strong>. WibeChat identifies chat users by email</td></tr>
+    <tr><td>Auth token for a user, created on your server</td><td>A <a href="#ep-chat-users-token-post">chat login</a> for one user, handed to the app after your own login</td></tr>
+    <tr><td>A 1-to-1 conversation</td><td>A 1-to-1 conversation: send a direct message to the other person's email</td></tr>
+    <tr><td>A public group</td><td>A public <a href="#ep-chat-channels-post">channel</a></td></tr>
+    <tr><td>A private group</td><td>A private channel, or a group conversation between chosen people</td></tr>
+    <tr><td>Message, typing and receipt listeners</td><td>Live updates for the signed-in user: see <a href="#realtime">Real-time Events</a></td></tr>
+    <tr><td>A call session</td><td>A call room and a <a href="#ep-calls-token-post">call token</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-other">From another provider</h3>
+<p>Most chat and call services are built from the same parts. Find each of these in what you use today:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Find this in your current provider</th><th>Move it to</th></tr></thead>
+  <tbody>
+    <tr><td>The secret your server uses</td><td>The chat key and the call key, in your server's environment</td></tr>
+    <tr><td>How a user gets a token for the app</td><td>A <a href="#ep-chat-users-token-post">chat login</a> for chat, a <a href="#ep-calls-token-post">call token</a> for a call</td></tr>
+    <tr><td>How users are created</td><td><code>createUser</code>, with the user's email</td></tr>
+    <tr><td>1-to-1 and group chats</td><td>Direct messages to one or several emails</td></tr>
+    <tr><td>Rooms that many people join</td><td><a href="#ep-chat-channels-post">Channels</a></td></tr>
+    <tr><td>Listeners for new messages</td><td><a href="#realtime">Real-time Events</a></td></tr>
+    <tr><td>The call or video room</td><td>A call room</td></tr>
+    <tr><td>Server notifications</td><td><a href="#webhooks">Webhooks</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-subtitle" id="migration-checklist">Before you switch everyone</h3>
+<ul>
+  <li>Every existing user has a chat user in WibeChat, and new sign-ups create one.</li>
+  <li>No WibeChat key is in the app or in browser code.</li>
+  <li>A call works between two real phones, on Wi-Fi and on mobile data.</li>
+  <li>Incoming calls ring through your own push notification.</li>
+  <li>Unread counts, read ticks and typing work between two accounts.</li>
+  <li>Files and voice notes open on both sides.</li>
+  <li>Your server receives the <a href="#webhooks">webhooks</a> it needs, for example to record how long a call lasted.</li>
+  <li>The old provider is still running for app versions that have not updated.</li>
+</ul>
+<p>To try a call and a chat screen before you start, open the <a href="#demos">Demo Apps</a>. For help planning a migration, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>.</p>
+
+<div class="page-nav">
+  <a href="#sdk-flutter" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Flutter SDK</span>
+  </a>
   <a href="#api-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
     <span class="page-nav-title">API Reference</span>
@@ -7459,9 +7660,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="#realtime">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="#sdk-flutter" class="page-nav-btn prev">
+  <a href="#migration" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Flutter SDK</span>
+    <span class="page-nav-title">Migration Guides</span>
   </a>
   <a href="#sdk-reference" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>

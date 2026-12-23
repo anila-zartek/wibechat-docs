@@ -104,6 +104,16 @@
         </div>
       </div>
 
+      <div class="nav-group" id="ng-guides">
+        <span class="nav-group-label" onclick="toggleNavGroup('ng-guides')">
+          Guides
+          <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+        <div class="nav-group-links">
+          <a href="/migration/" data-nav>Migration Guides</a>
+        </div>
+      </div>
+
       <div class="nav-group" id="ng-ref">
         <span class="nav-group-label" onclick="toggleNavGroup('ng-ref')">
           Reference
@@ -2253,9 +2263,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 <p>To stay well inside the limits: use <a href="/realtime/">live updates</a> instead of asking again and again for new messages, ask for read status only for the newest own message of the open conversation and slow down while it stays unread (10 seconds for the first minute, then 30 seconds, then 60 seconds; stop once it is read), and set presence about once a minute.</p>
 
 <div class="page-nav">
-  <a href="/sdk-flutter/" class="page-nav-btn prev">
+  <a href="/migration/" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Flutter SDK</span>
+    <span class="page-nav-title">Migration Guides</span>
   </a>
   <a href="/sdk-reference/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
