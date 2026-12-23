@@ -265,6 +265,8 @@
 <p>The file is larger than 100 MB. Send a smaller file.</p>
 <h4 class="faq-q" id="faq-is-wibechat-down">Is WibeChat down?</h4>
 <p>Check <a href="/status/">System Status</a>: it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.</p>
+<h4 class="faq-q" id="faq-where-can-i-see-why-a-call-failed">Where can I see why a call failed?</h4>
+<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>: Usage, then Audio or Video, then Error Logs. It lists each time a person was disconnected for a reason other than hanging up, and each problem the app itself reported: the call could not connect, the microphone or camera was not allowed, the connection was lost. Every row has a plain explanation and what to do. The app-side problems need <code>@wibechat/react</code> 2.5.0, <code>@wibechat/core</code> 1.8.0 or <code>wibechat_flutter</code> 0.8.0 or later. With your own call screen in JavaScript, call <code>reportCallError(token, { code, message })</code> from <code>@wibechat/core</code>.</p>
 <h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
 <p>The <a href="/api-reference/#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
 

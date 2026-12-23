@@ -1152,7 +1152,7 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 
 <div class="step">
 <h4>Install the SDK</h4>
-<p>Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs <code>@wibechat/react</code> 2.4.0 and <code>@wibechat/core</code> 1.7.0 or later.</p>
+<p>Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs <code>@wibechat/react</code> 2.5.0 and <code>@wibechat/core</code> 1.8.0 or later.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>npm install @wibechat/react @wibechat/core</code></pre>
@@ -2066,7 +2066,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "node": {
    "name": "Node.js (Express, or Next.js route handlers if my app is Next.js)",
    "lines": [
-    "Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.",
+    "Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.",
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
@@ -2079,7 +2079,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "nestjs": {
    "name": "NestJS",
    "lines": [
-    "Install the JavaScript SDK: npm install @wibechat/core (1.7.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.",
+    "Install the JavaScript SDK: npm install @wibechat/core (1.8.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.",
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
@@ -2192,7 +2192,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "react": {
    "name": "React / Next.js web app",
    "lines": [
-    "Install @wibechat/react (2.4.0 or later) and @wibechat/core (1.7.0 or later) and import \"@wibechat/react/styles.css\".",
+    "Install @wibechat/react (2.5.0 or later) and @wibechat/core (1.8.0 or later) and import \"@wibechat/react/styles.css\".",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.",
     "Ready-made screen: <ChatWindow height=\"100vh\" />. It already has 1-to-1 conversations with unread counts, \"New chat\", channels with a \"Join\" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a \"Reconnecting...\" bar. Use it unless I ask for my own design.",
     "My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.",
@@ -2205,10 +2205,10 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "web": {
    "name": "Web app built with Vue, Angular, Svelte or plain JavaScript",
    "lines": [
-    "Chat: install @wibechat/core (1.7.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
+    "Chat: install @wibechat/core (1.8.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
     "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).",
     "Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.",
-    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.4.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
+    "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.5.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
     "Recording (only when I ask for it): add a Record button that POSTs {\"action\": \"start\", \"room\": ...} and later {\"action\": \"stop\", \"id\": ...} to my backend's POST /calls/recording, and show \"This call is being recorded\" while it runs.",
     "Never put a key in the front-end code or its build variables."
    ]
@@ -2216,7 +2216,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "flutter": {
    "name": "Flutter app for Android and iOS",
    "lines": [
-    "Add wibechat_flutter ^0.7.2 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
+    "Add wibechat_flutter ^0.8.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.",
     "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).",
     "Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).",
@@ -2261,7 +2261,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)",
   "- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)",
   "Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.",
-  "Minimum versions: @wibechat/react 2.4.0, @wibechat/core 1.7.0, wibechat (Python) 0.17.0, wibechat_flutter 0.7.2.",
+  "Minimum versions: @wibechat/react 2.5.0, @wibechat/core 1.8.0, wibechat (Python) 0.17.0, wibechat_flutter 0.8.0.",
   "",
   "Keys",
   "- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).",
@@ -2470,7 +2470,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, &quot;down&quot;) to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.7.2 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.8.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -2500,7 +2500,7 @@ Before you start, remind me: recording is off by default. I must switch on &quot
 Backend:
 - Recording is started with the call key, so it happens on the backend only. Read the key from WIBECHAT_CALL_API_KEY; never put it in the app.
 - Python: install &quot;wibechat&gt;=0.17.0&quot; and reuse one WibechatClient. Use client.start_recording(room, recording_type=&quot;video&quot; or &quot;audio&quot;), client.stop_recording(id), client.get_recording(id), client.list_recordings(room=...) and client.delete_recording(id). In FastAPI, call them through run_in_threadpool.
-- Node.js: @wibechat/core 1.7.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
+- Node.js: @wibechat/core 1.8.0 or later, with client.calls.startRecording(room, type), client.calls.stopRecording(id) and client.calls.getRecording(id).
 - Any other language: POST calls/recordings/ with {&quot;room&quot;: ...}, POST calls/recordings/&lt;id&gt;/stop/, GET calls/recordings/&lt;id&gt;/, with Authorization: Bearer &lt;call key&gt;, under https://gateway.wibechat.com/api/gateway/.
 - Add POST /calls/recording for logged-in users only. It takes {&quot;action&quot;: &quot;start&quot;, &quot;room&quot;: &quot;...&quot;, &quot;type&quot;: &quot;video&quot;} or {&quot;action&quot;: &quot;stop&quot;, &quot;id&quot;: &quot;...&quot;} and answers {&quot;recording&quot;: {...}}. Check that this user may record this room (for example, only the host).
 - Pass WibeChat&#x27;s refusals to the app with the same status and a clear message: 403 recording is switched off, 404 no call is running in that room, 409 the room is already being recorded.
@@ -3130,7 +3130,7 @@ def chat_login(request):
 </div>
 <div class="step">
 <h4>The app signs in with it</h4>
-<p><strong>React</strong> (<code>@wibechat/react</code> 2.4.0 or later, with <code>@wibechat/core</code> 1.7.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.5.0 or later, with <code>@wibechat/core</code> 1.8.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
@@ -3172,7 +3172,7 @@ def chat_login(request):
 <li><strong>Channels.</strong> <code>useChannels()</code> gives <code>isMember</code> for each channel and <code>joinChannel(name)</code> / <code>leaveChannel(name)</code>. The user gets a channel's messages live only after joining.</li>
 <li><strong>After reconnecting</strong>, call <code>chat.refetch()</code>: it loads the newest page again and keeps messages that are still being sent.</li>
 </ul>
-<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.7.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.8.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -3202,7 +3202,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.7.2</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.8.0</code>).</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -3270,7 +3270,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</sp
 </div>
 <p><strong>With the packages:</strong></p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { useContacts } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
 <span class="kw">const</span> { contacts, totalUnread, loading, pin, unpin, refetch } = useContacts({ search });
@@ -3278,7 +3278,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</sp
 <span class="cm">// kept up to date from live updates; pin(email) / unpin(email) reorder the list</span></code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">const</span> client = createUserClient(login);                  <span class="cm">// login from your backend</span>
 
 <span class="kw">const</span> contacts = <span class="kw">await</span> client.chat.getContacts();         <span class="cm">// or getContacts({ search: 'bo' })</span>
@@ -3301,7 +3301,7 @@ chat.pin_contact(<span class="str">"bob@example.com"</span>, user=<span class="s
 chat.unpin_contact(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>)</code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">const</span> contacts = <span class="kw">await</span> chat.getContacts({ user: <span class="str">'alice@example.com'</span> });
 <span class="kw">await</span> chat.pinContact(<span class="str">'bob@example.com'</span>, { user: <span class="str">'alice@example.com'</span> });
 <span class="kw">await</span> chat.unpinContact(<span class="str">'bob@example.com'</span>, { user: <span class="str">'alice@example.com'</span> });</code></pre>
@@ -3340,7 +3340,7 @@ curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span
 </div>
 <p><strong>With the packages:</strong></p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">const</span> chat = useMessages({ with: <span class="str">'bob@example.com'</span> });
 <span class="kw">await</span> chat.deleteMessage(id);                    <span class="cm">// for everyone</span>
 <span class="kw">await</span> chat.deleteMessage(id, { forMe: true });   <span class="cm">// hidden only for this user</span>
@@ -3350,7 +3350,7 @@ curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span
 <span class="kw">await</span> client.chat.clearConversation({ with: <span class="str">'bob@example.com'</span> });</code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">await</span> client.chat.deleteMessage(12350, { forMe: true });            <span class="cm">// delete for me</span>
 <span class="kw">await</span> client.chat.deleteMessages([12350, 12351, 12352]);            <span class="cm">// for everyone, up to 100</span>
 <span class="kw">const</span> cleared = <span class="kw">await</span> client.chat.clearConversation({ with: <span class="str">'bob@example.com'</span> });   <span class="cm">// for me only</span></code></pre>
@@ -3404,7 +3404,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</sp
 <p>Replies do not arrive as live updates: load the thread when it is opened, and again after the user sends a reply or comes back to it.</p>
 <p><strong>With the packages:</strong></p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">React (@wibechat/react 2.4.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { useReplies } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
 
 <span class="kw">const</span> thread = useReplies(messageId);
@@ -3415,7 +3415,7 @@ curl -X DELETE -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</sp
 <span class="kw">await</span> thread.deleteReply(replyId);</code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">const</span> page = <span class="kw">await</span> client.chat.getReplies(12350);          <span class="cm">// { replies, reply_count, found_oldest, found_newest }</span>
 <span class="kw">const</span> older = <span class="kw">await</span> client.chat.getReplies(12350, { before_id: page.replies[0].id });
 <span class="kw">const</span> { reply } = <span class="kw">await</span> client.chat.addReply(12350, <span class="str">'Agreed, 5 works'</span>);
@@ -3472,7 +3472,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 </div>
 <p><strong>With the packages:</strong> in the app,</p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript or React, the user's app (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// React: const { client } = useWibeChat();</span>
 <span class="kw">await</span> client.chat.reportUser(<span class="str">'bob@example.com'</span>, { reason: <span class="str">'spam'</span>, description: <span class="str">'Sends the same link to everyone'</span> });</code></pre>
 </div>
@@ -3490,7 +3490,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
     chat.update_report(report[<span class="str">"id"</span>], status=<span class="str">"resolved"</span>)</code></pre>
 </div>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">const</span> reports = <span class="kw">await</span> chat.getReports({ status: <span class="str">'pending'</span> });   <span class="cm">// or { reported: 'bob@example.com' }</span>
 <span class="kw">const</span> report = <span class="kw">await</span> chat.getReport(reports[0].id);
 <span class="kw">await</span> chat.updateReport(report.id, <span class="str">'resolved'</span>);                 <span class="cm">// pending | reviewed | resolved | dismissed</span></code></pre>
@@ -3763,6 +3763,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
     <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
     <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>reportErrors</code></td><td><code>true</code></td><td>Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well</td></tr>
     <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
   </tbody>
 </table>
@@ -3941,7 +3942,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.7.2</code></pre>
+  wibechat_flutter: ^0.8.0</code></pre>
 </div>
 </div>
 <div class="step">
@@ -4078,6 +4079,7 @@ Widget build(BuildContext context) {
   <li><b>Refused permissions.</b> The first time the microphone or camera is turned on, the system asks the user. If they refuse, <code>join</code> or <code>setCameraEnabled</code> can throw: catch it, show a message and offer a way to open the app settings.</li>
   <li><b>Real devices.</b> Test on real phones. The iOS simulator has no camera.</li>
 </ul>
+<p><strong>Call errors in the dashboard.</strong> When a call goes wrong inside the app (it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good), the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation of what happened and what to do. Sent with it: the error text, audio or video, the package version and the platform. No key is in the app, nothing is sent for a call that goes well, and a report never delays a call. To send nothing, use <code>WibeChatCall(tokenProvider: ..., reportErrors: false)</code>.</p>
 <p>Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to <code>reconnecting</code> and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.</p>
 </div>
 </div>
@@ -5042,7 +5044,7 @@ client.connectRealTime();</code></pre>
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/react" target="_blank" rel="noopener"><code>@wibechat/react</code></a> 2.4.0, with <a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 1.7.0</td></tr>
+    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/react" target="_blank" rel="noopener"><code>@wibechat/react</code></a> 2.5.0, with <a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 1.8.0</td></tr>
     <tr><td>Works with</td><td>React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way.</td></tr>
     <tr><td>Language</td><td>TypeScript types included</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls, screen share, call recording</td></tr>
@@ -5059,6 +5061,7 @@ client.connectRealTime();</code></pre>
     <tr><td><code>&lt;ChatWindow&gt;</code></td><td>A complete chat screen: 1-to-1 conversations, channels, unread counts, read ticks, typing, reactions, files and voice messages</td></tr>
     <tr><td><code>&lt;CallRoom&gt;</code></td><td>A complete call screen: microphone, camera, screen share, speaker and leave</td></tr>
     <tr><td><code>&lt;CallButton&gt;</code>, <code>&lt;RecordButton&gt;</code></td><td>Start a call, and record one</td></tr>
+    <tr><td>Call errors in the dashboard</td><td>When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with <code>reportErrors={false}</code></td></tr>
     <tr><td>Smaller components</td><td><code>&lt;ConversationList&gt;</code>, <code>&lt;ChannelList&gt;</code>, <code>&lt;MessageList&gt;</code>, <code>&lt;MessageInput&gt;</code> and others, to build your own layout</td></tr>
     <tr><td>Hooks</td><td><code>useMessages</code>, <code>useConversations</code>, <code>useContacts</code>, <code>useTyping</code>, <code>usePresence</code>, <code>useCallToken</code> and others, for a fully custom design</td></tr>
   </tbody>
@@ -5242,7 +5245,7 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.7.2 on pub.dev</td></tr>
+    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.8.0 on pub.dev</td></tr>
     <tr><td>Works with</td><td>Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web.</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, and a backend of your own in any language</td></tr>
@@ -5258,6 +5261,7 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
     <tr><td><code>WibeChatChat</code></td><td>Everything a chat screen needs, as the signed-in user: conversations and contacts, 1-to-1 and channel messages, read ticks, typing, reactions, replies, files and voice notes, and live updates</td></tr>
     <tr><td><code>WibeChatCall</code></td><td>One audio or video call: join, mute, camera on and off, switch camera, speaker, leave, the call status, and a ready widget showing the other person's video</td></tr>
     <tr><td><code>backendTokenProvider</code></td><td>Asks your backend for the call token, so the call key never reaches the app</td></tr>
+    <tr><td>Call errors in the dashboard</td><td>When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with <code>reportErrors: false</code></td></tr>
     <tr><td>Built in</td><td>The call is restored when the network changes. Chat requests are shared, reused for 2 seconds and tried again carefully, so a rebuilding screen cannot overload your users</td></tr>
   </tbody>
 </table>
@@ -5278,7 +5282,7 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.7.2</code></pre>
+  wibechat_flutter: ^0.8.0</code></pre>
 </div>
 </div>
 <div class="step">
@@ -6099,6 +6103,8 @@ app.listen(3000);</code></pre>
 <p>The file is larger than 100 MB. Send a smaller file.</p>
 <h4 class="faq-q" id="faq-is-wibechat-down">Is WibeChat down?</h4>
 <p>Check <a href="#status">System Status</a>: it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.</p>
+<h4 class="faq-q" id="faq-where-can-i-see-why-a-call-failed">Where can I see why a call failed?</h4>
+<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>: Usage, then Audio or Video, then Error Logs. It lists each time a person was disconnected for a reason other than hanging up, and each problem the app itself reported: the call could not connect, the microphone or camera was not allowed, the connection was lost. Every row has a plain explanation and what to do. The app-side problems need <code>@wibechat/react</code> 2.5.0, <code>@wibechat/core</code> 1.8.0 or <code>wibechat_flutter</code> 0.8.0 or later. With your own call screen in JavaScript, call <code>reportCallError(token, { code, message })</code> from <code>@wibechat/core</code>.</p>
 <h4 class="faq-q" id="faq-my-error-is-not-in-this-list">My error is not in this list.</h4>
 <p>The <a href="#errors">Errors</a> table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, with the request you sent and the full answer you got. Leave your key out of the message.</p>
 
@@ -8309,7 +8315,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 
 <!-- React SDK -->
 <div class="tab-content active" data-platform="react" data-group="sdk-ref">
-<p><code>@wibechat/react</code> 2.4.0. It needs <code>@wibechat/core</code> 1.7.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
+<p><code>@wibechat/react</code> 2.5.0. It needs <code>@wibechat/core</code> 1.8.0 or later. Import <code>@wibechat/react/styles.css</code> once for the ready-made components. Everything here is used inside <code>&lt;WibeChatProvider&gt;</code>.</p>
 
 <h3 class="section-subtitle">Components</h3>
 <div class="table-wrap">
@@ -8493,6 +8499,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>showChat</code></td><td><code>false</code></td><td>Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved</td></tr>
     <tr><td><code>onLeave</code></td><td></td><td>Called when the user leaves or the call ends</td></tr>
     <tr><td><code>onError</code></td><td></td><td><code>(error: Error) =&gt; void</code>: the call could not connect, or the microphone, camera or screen share could not be used</td></tr>
+    <tr><td><code>reportErrors</code></td><td><code>true</code></td><td>Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well</td></tr>
     <tr><td><code>style</code>, <code>className</code></td><td></td><td>Give the room a height, for example <code>{ height: '100vh' }</code></td></tr>
   </tbody>
 </table>
@@ -8643,7 +8650,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
 </div>
 
 <h3 class="section-subtitle">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -9048,7 +9055,7 @@ mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(42
 <div class="tab-content" data-platform="javascript" data-group="sdk-ref">
 
 <h3 class="section-subtitle">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.7.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -9322,7 +9329,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Member</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost</td></tr>
+    <tr><td><code>WibeChatCall({tokenProvider, rejoinWhenConnectionLost, reportErrors})</code></td><td>One call. <code>tokenProvider</code> gets a token from your backend. <code>rejoinWhenConnectionLost</code> (default <code>true</code>) joins once more with a fresh token if the connection is lost. <code>reportErrors</code> (default <code>true</code>) tells WibeChat when the call goes wrong, for the dashboard Error Logs</td></tr>
     <tr><td><code>join(roomName, {video, speakerphone})</code></td><td>Joins the room with the microphone on, and the camera on when <code>video</code> is <code>true</code>. <code>speakerphone</code> picks the loudspeaker (<code>true</code>) or the earpiece (<code>false</code>) from the first sound; left out, the last <code>setSpeakerphoneEnabled</code> choice is used. Throws if the token or the connection fails</td></tr>
     <tr><td><code>leave()</code></td><td>Leaves the call. Safe to call more than once</td></tr>
     <tr><td><code>setMicrophoneEnabled(bool)</code></td><td>Mutes or unmutes the microphone</td></tr>
@@ -9575,6 +9582,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Change</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td>Call errors from the app</td><td style="white-space:nowrap">24 Dec 2026</td><td>New: <code>POST /calls/errors/</code>. The WibeChat packages use it to report a call that went wrong inside the app (could not connect, microphone refused, connection lost). No key: the request carries the call token. The reports show in the dashboard under Usage, Audio or Video, Error Logs. A call token that is refused is listed there too.</td></tr>
 <tr><td>Contacts, replies, reports</td><td style="white-space:nowrap">19 Dec 2026</td><td>New chat endpoints: <a href="#chat-contacts">contacts and pins</a> for the chats screen, <a href="#chat-delete-clear">delete for me, delete several and clear chat</a> (<code>DELETE /chat/messages/{id}/</code> takes <code>for_me=true</code>), <a href="#chat-replies">reply threads</a> with reactions, and <a href="#chat-reports">reports</a> (reviewed with the organization key only). Existing endpoints work as before.</td></tr>
   </tbody>
 </table>
@@ -9607,6 +9615,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.5.0</code></td><td style="white-space:nowrap">24 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.8.0. <code>&lt;CallRoom&gt;</code> tells WibeChat when a call goes wrong in the browser: it cannot connect, the microphone, camera or screen share is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well. <code>onError</code> is unchanged. Turn it off with <code>reportErrors={false}</code>. No change is needed in your code.</td></tr>
 <tr><td><code>2.4.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.7.0. <code>useContacts()</code>: the chats screen in one request, with <code>pin</code> and <code>unpin</code>. <code>useReplies(messageId)</code>: reply threads with <code>sendReply</code>, <code>deleteReply</code>, <code>loadOlder</code> and reactions. <code>useMessages().deleteMessage(id, { forMe: true })</code> hides a message only for this user. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>2.3.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>2.3.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td><code>&lt;RecordButton&gt;</code> and <code>useCallRecording</code>: a Record button for the call screen, working through your own backend. See <a href="#record-button">A Record button in your app</a>.</td></tr>
@@ -9623,6 +9632,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>1.8.0</code></td><td style="white-space:nowrap">24 Dec 2026</td><td><code>reportCallError(token, { code, message, callType })</code> reports a call problem from your own call screen to the dashboard Error Logs. No key: the call token says which call it is. It never throws. <code>isPermissionError(error)</code> tells a refused permission from other errors.</td></tr>
 <tr><td><code>1.7.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Contacts: <code>chat.getContacts()</code>, <code>chat.pinContact()</code>, <code>chat.unpinContact()</code>. <code>chat.deleteMessage(id, { forMe: true })</code>, <code>chat.deleteMessages()</code> and <code>chat.clearConversation()</code>. Replies: <code>chat.getReplies()</code>, <code>chat.addReply()</code>, <code>chat.deleteReply()</code>, <code>chat.addReplyReaction()</code>, <code>chat.removeReplyReaction()</code>. Reports: <code>chat.reportUser()</code>; on your server <code>chat.getReports()</code>, <code>chat.getReport()</code>, <code>chat.updateReport()</code>. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>1.6.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>1.6.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>Call recording: <code>calls.startRecording()</code>, <code>calls.stopRecording()</code>, <code>calls.getRecording()</code> (gives a download link), <code>calls.listRecordings()</code> and <code>calls.deleteRecording()</code>. See <a href="#record-a-call">Record a call</a>.</td></tr>
@@ -9641,6 +9651,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.8.0</code></td><td style="white-space:nowrap">24 Dec 2026</td><td>Calling: <code>WibeChatCall</code> tells WibeChat when a call goes wrong inside the app: it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well, and a report never delays a call. Turn it off with <code>reportErrors: false</code>. Chat is unchanged. No change is needed in your code.</td></tr>
 <tr><td><code>0.7.2</code></td><td style="white-space:nowrap">22 Dec 2026</td><td>Calling on iPhone: the mute fix of 0.7.1 now also works on the first call after the app opens (before, only from the second call on). Android and chat are unchanged. No change is needed in your code.</td></tr>
 <tr><td><code>0.7.1</code></td><td style="white-space:nowrap">22 Dec 2026</td><td>Calling: two microphone fixes for the end of a call. The microphone is always released when a call ends, also on a poor network (on Android an open microphone silenced recordings in other apps). On iPhone, a call that ended while muted no longer leaves later calls silent. No change is needed in your code.</td></tr>
 <tr><td><code>0.7.0</code></td><td style="white-space:nowrap">21 Dec 2026</td><td>Chat: the package protects the server from an app that asks too often. Loads at the same moment share one request; the conversation, contact, user and channel lists are reused for 2 seconds (<code>refresh: true</code> always asks); a failed read is tried again up to 2 times with a growing wait, sending never; after "too many requests" every request waits as the server asked. <code>WibeChatChatException</code> has <code>isTemporary</code> and <code>retryAfter</code>. No change needed in your code</td></tr>

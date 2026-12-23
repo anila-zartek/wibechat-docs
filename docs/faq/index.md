@@ -188,6 +188,10 @@ The file is larger than 100 MB. Send a smaller file.
 
 Check [System Status](https://developer.wibechat.com/status/): it shows whether chat, calls and the API are working right now, and every problem in the last 90 days.
 
+### Where can I see why a call failed?
+
+In the [dashboard](https://dashboard.wibechat.com): Usage, then Audio or Video, then Error Logs. It lists each time a person was disconnected for a reason other than hanging up, and each problem the app itself reported: the call could not connect, the microphone or camera was not allowed, the connection was lost. Every row has a plain explanation and what to do. The app-side problems need `@wibechat/react` 2.5.0, `@wibechat/core` 1.8.0 or `wibechat_flutter` 0.8.0 or later. With your own call screen in JavaScript, call `reportCallError(token, { code, message })` from `@wibechat/core`.
+
 ### My error is not in this list.
 
 The [Errors](https://developer.wibechat.com/api-reference/#errors) table lists every message the API returns, with what to do. If you are still stuck, write to us from the Support page of the [dashboard](https://dashboard.wibechat.com), with the request you sent and the full answer you got. Leave your key out of the message.

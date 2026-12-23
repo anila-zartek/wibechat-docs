@@ -178,7 +178,7 @@
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/react" target="_blank" rel="noopener"><code>@wibechat/react</code></a> 2.4.0, with <a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 1.7.0</td></tr>
+    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/react" target="_blank" rel="noopener"><code>@wibechat/react</code></a> 2.5.0, with <a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 1.8.0</td></tr>
     <tr><td>Works with</td><td>React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way.</td></tr>
     <tr><td>Language</td><td>TypeScript types included</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls, screen share, call recording</td></tr>
@@ -195,6 +195,7 @@
     <tr><td><code>&lt;ChatWindow&gt;</code></td><td>A complete chat screen: 1-to-1 conversations, channels, unread counts, read ticks, typing, reactions, files and voice messages</td></tr>
     <tr><td><code>&lt;CallRoom&gt;</code></td><td>A complete call screen: microphone, camera, screen share, speaker and leave</td></tr>
     <tr><td><code>&lt;CallButton&gt;</code>, <code>&lt;RecordButton&gt;</code></td><td>Start a call, and record one</td></tr>
+    <tr><td>Call errors in the dashboard</td><td>When a call cannot connect, the microphone or camera is refused, or the connection is lost, the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well; switch it off with <code>reportErrors={false}</code></td></tr>
     <tr><td>Smaller components</td><td><code>&lt;ConversationList&gt;</code>, <code>&lt;ChannelList&gt;</code>, <code>&lt;MessageList&gt;</code>, <code>&lt;MessageInput&gt;</code> and others, to build your own layout</td></tr>
     <tr><td>Hooks</td><td><code>useMessages</code>, <code>useConversations</code>, <code>useContacts</code>, <code>useTyping</code>, <code>usePresence</code>, <code>useCallToken</code> and others, for a fully custom design</td></tr>
   </tbody>

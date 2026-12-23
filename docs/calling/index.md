@@ -95,6 +95,7 @@ export default function Call({ room }: { room: string }) {
 | `showChat` | `false` | Show the in-call "Chat" button. That chat exists only inside the call: it is not WibeChat chat and nothing is saved |
 | `onLeave` |  | Called when the user leaves or the call ends |
 | `onError` |  | `(error: Error) => void`: the call could not connect, or the microphone, camera or screen share could not be used |
+| `reportErrors` | `true` | Tell WibeChat when the call goes wrong, so it shows in the dashboard under Usage, Error Logs. Nothing is sent for a call that goes well |
 | `style`, `className` |  | Give the room a height, for example `{ height: '100vh' }` |
 
 The "Speaker" button turns the other people's sound off and on for this user only; the call stays connected. It is always shown.
@@ -283,7 +284,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.7.2
+  wibechat_flutter: ^0.8.0
 ```
 
 ### Add the permissions
@@ -424,6 +425,8 @@ Remove the two `http` settings once your backend is on `https`.
 - **The other person leaving.** The status goes back to `waiting`. In a one-to-one call, call `leave()` then.
 - **Refused permissions.** The first time the microphone or camera is turned on, the system asks the user. If they refuse, `join` or `setCameraEnabled` can throw: catch it, show a message and offer a way to open the app settings.
 - **Real devices.** Test on real phones. The iOS simulator has no camera.
+
+**Call errors in the dashboard.** When a call goes wrong inside the app (it cannot connect, the microphone or camera is refused or cannot start, or the connection is lost for good), the package tells WibeChat. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation of what happened and what to do. Sent with it: the error text, audio or video, the package version and the platform. No key is in the app, nothing is sent for a call that goes well, and a report never delays a call. To send nothing, use `WibeChatCall(tokenProvider: ..., reportErrors: false)`.
 
 Network changes are handled for you. When the phone moves between Wi-Fi and mobile data the status goes to `reconnecting` and back, and if the connection is lost for good the package gets a fresh token from your backend and joins once more before ending the call.
 
