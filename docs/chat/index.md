@@ -625,7 +625,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.8.0`).
+**Flutter** (`wibechat_flutter: ^0.8.1`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
