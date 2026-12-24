@@ -5,7 +5,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.8.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.8.1 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -34,7 +34,7 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.8.0
+  wibechat_flutter: ^0.8.1
 ```
 
 <!--/wb:only-->
