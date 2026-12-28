@@ -212,7 +212,7 @@ Choose your framework. The WibeChat SDK is the same in both; only the way you lo
 Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
 
 ```bash
-pip install "wibechat>=0.18.0" python-decouple
+pip install "wibechat>=0.19.0" python-decouple
 ```
 
 ### Set your API keys
@@ -316,7 +316,7 @@ class SendMessageView(APIView):
 Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
 
 ```bash
-pip install "wibechat>=0.18.0" pydantic-settings
+pip install "wibechat>=0.19.0" pydantic-settings
 ```
 
 ### Set your API keys

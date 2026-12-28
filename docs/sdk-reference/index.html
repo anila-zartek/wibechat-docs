@@ -396,6 +396,7 @@
     <tr><td><code>useContacts(opts?)</code></td><td><code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code></td><td>The chats screen in one request, pinned first (2.4.0+)</td></tr>
     <tr><td><code>useReplies(messageId, opts?)</code></td><td><code>{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }</code></td><td>The replies under one message (2.4.0+)</td></tr>
     <tr><td><code>useModerationStatus(opts?)</code></td><td><code>{ canSend, restriction, warnings, loading, error, refresh }</code></td><td>Whether the signed-in user can send now, the mute or ban in force and their warnings. <code>canSend</code> is <code>true</code> until the status is known. 2.6.0+. See <a href="/chat/#chat-moderation">Moderation</a></td></tr>
+    <tr><td><code>useBlockedUsers(opts?)</code></td><td><code>{ blocked, isBlocked(email), block(email), unblock(email), loading, error, refetch }</code></td><td>The people this user has blocked. <code>isBlocked()</code> changes at once after <code>block()</code> or <code>unblock()</code>. 2.7.0+</td></tr>
     <tr><td><code>useTyping(opts)</code></td><td><code>{ typingUsers, notifyTyping, stopTyping }</code></td><td>Typing indicator, both ways</td></tr>
     <tr><td><code>useReadBy(messageId, opts?)</code></td><td><code>{ readBy, isRead, refetch }</code></td><td>Read ticks for a message the user sent</td></tr>
     <tr><td><code>usePresence()</code></td><td><code>{ presences, loading, error, refetch }</code></td><td>User presence (online/idle/offline)</td></tr>
@@ -529,7 +530,7 @@
 </div>
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.10.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -595,7 +596,14 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
-    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>getUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;ChatUserProfile&gt;</code>. 1.10.0+</td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only. Any user of your chat except its administrators and bots</td></tr>
+    <tr><td><code>reactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;ChatUserProfile&gt;</code>. Key only. 1.10.0+</td></tr>
+    <tr><td><code>deleteUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only. Deletes the user and their messages for good; waits up to 150 seconds. 1.10.0+</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>—</td><td><code>Promise&lt;void&gt;</code>. User sign-in only: the user's own account. 1.10.0+</td></tr>
+    <tr><td><code>setAvatar(file, opts?)</code>, <code>removeAvatar(opts?)</code></td><td><code>File | Blob</code>, <code>{ user?, filename? }</code></td><td><code>Promise&lt;string&gt;</code>: the picture's address. 1.10.0+</td></tr>
+    <tr><td><code>blockUser(email, opts?)</code>, <code>unblockUser(email, opts?)</code></td><td><code>string</code>, <code>{ user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.10.0+</td></tr>
+    <tr><td><code>getBlockedUsers(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;BlockedUser[]&gt;</code>: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code>. 1.10.0+</td></tr>
     <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
     <tr><td><code>moderationStatus(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;ModerationStatus&gt;</code>: <code>can_send</code>, <code>restriction</code>, <code>warnings</code>. With a user sign-in no option is needed. 1.9.0+. See <a href="/chat/#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
@@ -774,7 +782,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <div class="fw-content" data-framework="fastapi">
 <p>The SDK is synchronous. Inside an <code>async def</code> endpoint, run each call through <code>run_in_threadpool</code>, for example <code>await run_in_threadpool(chat.get_streams)</code>.</p>
 </div>
-<p><code>wibechat</code> 0.18.0. Both clients are for your server.</p>
+<p><code>wibechat</code> 0.19.0. Both clients are for your server.</p>
 <h3 class="section-subtitle" id="sdk-reference-wibechatchat-chat-client">WibechatChat — Chat Client</h3>
 
 <div class="code-block standalone">
@@ -816,11 +824,17 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>add_channel_members()</code></td><td>channel, emails</td><td>None. <code>emails</code>: one email or a list</td></tr>
     <tr><td><code>remove_channel_members()</code></td><td>channel, emails</td><td>None</td></tr>
     <tr><td><code>get_channel_members()</code></td><td>channel</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code></td></tr>
-    <tr><td><code>get_users()</code></td><td>—</td><td><code>list[dict]</code></td></tr>
+    <tr><td><code>get_users()</code></td><td>search?, emails?</td><td><code>list[dict]</code>. Filters from 0.19.0</td></tr>
     <tr><td><code>create_user()</code></td><td>email, full_name, password?</td><td>dict: <code>user_id</code>, <code>email</code>, <code>full_name</code>. Once per user, at sign-up</td></tr>
     <tr><td><code>get_user_login()</code></td><td>email, password?</td><td>dict: <code>email</code>, <code>api_key</code>, <code>server_url</code>. Give <code>email</code> and <code>api_key</code> to the user's app. <code>password</code> only for users not made with <code>create_user()</code></td></tr>
     <tr><td><code>as_user()</code></td><td>email, password?</td><td>A <code>WibechatChat</code> that acts as this user</td></tr>
-    <tr><td><code>deactivate_user()</code></td><td>email</td><td>None</td></tr>
+    <tr><td><code>get_user()</code></td><td>email</td><td>dict: the user's profile (0.19.0+)</td></tr>
+    <tr><td><code>deactivate_user()</code></td><td>email</td><td>None. Any user of your chat except its administrators and bots</td></tr>
+    <tr><td><code>reactivate_user()</code></td><td>email</td><td>dict: the user's profile (0.19.0+)</td></tr>
+    <tr><td><code>delete_user()</code></td><td>email</td><td>None. Deletes the user and their messages for good; waits up to 150 seconds (0.19.0+)</td></tr>
+    <tr><td><code>set_avatar()</code>, <code>remove_avatar()</code></td><td>file, user, filename? / user</td><td>str: the picture's address (0.19.0+)</td></tr>
+    <tr><td><code>block_user()</code>, <code>unblock_user()</code></td><td>email, user</td><td>None (0.19.0+)</td></tr>
+    <tr><td><code>get_blocked_users()</code></td><td>user</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code> (0.19.0+)</td></tr>
     <tr><td><code>report_user()</code></td><td>email, user, reason, description?</td><td>dict: the new report (0.17.0+)</td></tr>
     <tr><td><code>get_reports()</code>, <code>get_report()</code></td><td>status?, reported? / report_id</td><td>list of dict / dict (0.17.0+)</td></tr>
     <tr><td><code>update_report()</code></td><td>report_id, status</td><td>dict: <code>id</code>, <code>status</code>, <code>resolved_by_id</code> (0.17.0+)</td></tr>
@@ -945,7 +959,7 @@ mock_chat.send_message.side_effect = <span class="ty">WibechatAPIError</span>(42
 <div class="tab-content" data-platform="javascript" data-group="sdk-ref">
 
 <h3 class="section-subtitle" id="sdk-reference-core-client-wibechat-core-2">Core Client (<code>@wibechat/core</code>)</h3>
-<p><code>@wibechat/core</code> 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
+<p><code>@wibechat/core</code> 1.10.0. On your server, make the client with a key. In a user's app, make it with that user's <a href="/chat/#chat-in-app">chat login</a>: every chat method then acts as that user and <code>user</code> is not needed.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="cm">// On your server</span>
@@ -1011,7 +1025,14 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getMe()</code></td><td>user sign-in only</td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code></td></tr>
     <tr><td><code>createUser(opts)</code></td><td><code>{ email, full_name, password? }</code></td><td><code>Promise&lt;{ user_id, email, full_name }&gt;</code>. Key only</td></tr>
     <tr><td><code>getUserLogin(email, password?)</code></td><td><code>string, string?</code></td><td><code>Promise&lt;{ email, api_key, server_url }&gt;</code>. Key only. Give <code>email</code> and <code>api_key</code> to the user's app; <code>server_url</code> is the chat server address and the packages do not need it</td></tr>
-    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only</td></tr>
+    <tr><td><code>getUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;ChatUserProfile&gt;</code>. 1.10.0+</td></tr>
+    <tr><td><code>deactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only. Any user of your chat except its administrators and bots</td></tr>
+    <tr><td><code>reactivateUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;ChatUserProfile&gt;</code>. Key only. 1.10.0+</td></tr>
+    <tr><td><code>deleteUser(email)</code></td><td><code>string</code></td><td><code>Promise&lt;void&gt;</code>. Key only. Deletes the user and their messages for good; waits up to 150 seconds. 1.10.0+</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>—</td><td><code>Promise&lt;void&gt;</code>. User sign-in only: the user's own account. 1.10.0+</td></tr>
+    <tr><td><code>setAvatar(file, opts?)</code>, <code>removeAvatar(opts?)</code></td><td><code>File | Blob</code>, <code>{ user?, filename? }</code></td><td><code>Promise&lt;string&gt;</code>: the picture's address. 1.10.0+</td></tr>
+    <tr><td><code>blockUser(email, opts?)</code>, <code>unblockUser(email, opts?)</code></td><td><code>string</code>, <code>{ user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.10.0+</td></tr>
+    <tr><td><code>getBlockedUsers(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;BlockedUser[]&gt;</code>: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code>. 1.10.0+</td></tr>
     <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
     <tr><td><code>moderationStatus(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;ModerationStatus&gt;</code>: <code>can_send</code>, <code>restriction</code>, <code>warnings</code>. With a user sign-in no option is needed. 1.9.0+. See <a href="/chat/#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
@@ -1208,6 +1229,10 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getReplies(id, {afterId, beforeId, limit})</code>, <code>addReply(id, content)</code>, <code>deleteReply(replyId)</code>, <code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Reply threads under a message (<code>ChatReplies</code>, <code>ChatReply</code>). 0.5.0+</td></tr>
     <tr><td><code>reportUser(email, reason, {description})</code></td><td>Reports a person to your organization (<code>ChatReportReason</code>); returns a <code>ChatReport</code>. 0.5.0+</td></tr>
     <tr><td><code>moderationStatus()</code></td><td>Whether this user can send now (<code>canSend</code>), the mute or ban in force (<code>restriction</code>) and their <code>warnings</code>; returns a <code>ChatModerationStatus</code>. Sending or editing a refused message throws <code>MessageBlockedException</code> or <code>SendingRestrictedException</code>. 0.9.0+. See <a href="/chat/#chat-moderation">Moderation</a></td></tr>
+    <tr><td><code>getUser(email)</code></td><td>One user's profile; returns a <code>ChatUserProfile</code>. <code>getUsers()</code> also takes <code>search</code> and <code>emails</code>. 0.10.0+</td></tr>
+    <tr><td><code>setAvatar(bytes, filename)</code>, <code>removeAvatar()</code></td><td>The user's profile picture; returns its address. 0.10.0+</td></tr>
+    <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>Block and unblock a person; the list is <code>List&lt;ChatBlockedUser&gt;</code>. 0.10.0+</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>The user closes, or deletes for good, their own account. Call <code>dispose()</code> afterwards. 0.10.0+</td></tr>
     <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Emoji reactions, for example <code>thumbs_up</code></td></tr>
     <tr><td><code>markRead({messageIds | withUser | channel})</code></td><td>Marks messages read</td></tr>
     <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
@@ -1299,7 +1324,13 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/users/</code></td><td>List users</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/</code></td><td>Create a chat user</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/token/</code></td><td>Get a user's chat login</td></tr>
-    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/users/{email}/</code></td><td>Deactivate a chat user</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/users/{email}/</code></td><td>A user's profile</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/users/{email}/</code></td><td>Deactivate a chat user; <code>?permanent=true</code> deletes for good (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/{email}/reactivate/</code></td><td>Reactivate a chat user (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/me/</code></td><td>The signed-in user closes their own account; <code>?permanent=true</code> deletes it</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/me/avatar/</code></td><td>Set a profile picture (DELETE to remove)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/blocked/</code></td><td>People a user has blocked</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/blocked/{email}/</code></td><td>Block a person (DELETE to unblock)</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Get user presence</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/presence/</code></td><td>Set a user online</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/conversations/</code></td><td>List a user's conversations</td></tr>

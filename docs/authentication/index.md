@@ -66,7 +66,7 @@ Older `wb_audio_` and `wb_video_` keys keep working on the `/calls/` endpoints. 
 
 ## Python SDK
 
-The Python SDK (`pip install "wibechat>=0.18.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
+The Python SDK (`pip install "wibechat>=0.19.0"`) uses the same dashboard keys: your chat key for `WibechatChat` and your call key for `WibechatClient`. Versions before 0.5.0 used a chat account's email and API key and an `lk_` calling license key; those still work if you already have them.
 
 ## Using the API Key
 

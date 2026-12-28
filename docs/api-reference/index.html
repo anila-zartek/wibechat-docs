@@ -1288,7 +1288,16 @@ curl -X DELETE \
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Returns all users in the organization. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>.</p>
+    <p>Returns the users in the organization: all of them, or only those that match. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>. For the chats screen use <a href="/chat/#chat-contacts">contacts</a> instead: it is one small request.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>search</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only people whose name or email contains this text</td></tr>
+        <tr><td><code>emails</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only these people: up to 100 emails separated by commas</td></tr>
+      </tbody>
+    </table>
+    </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
@@ -1388,21 +1397,293 @@ curl -X DELETE \
   </div>
 </div>
 
-<div class="endpoint" id="ep-chat-users-delete">
+<div class="endpoint" id="ep-chat-user-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-method get">GET</span>
     <span class="endpoint-path">/api/gateway/chat/users/{email}/</span>
-    <span class="endpoint-desc">Deactivate a chat user</span>
+    <span class="endpoint-desc">A user's profile</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Deactivates a user that was created with <code>POST /chat/users/</code>, for example when they delete their account in your app. Other chat accounts cannot be deactivated here (<code>404</code>).</p>
+    <p>One chat user. For a deactivated user <code>is_active</code> is <code>false</code> and only the id, email and name are filled in. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>. <code>role</code> is <code>owner</code>, <code>admin</code>, <code>member</code> or <code>guest</code>. Answers <code>404</code> when there is no such user.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user_id"</span>: <span class="num">42</span>,
+  <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"full_name"</span>: <span class="str">"Alice"</span>,
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>,
+  <span class="prop">"is_active"</span>: <span class="kw">true</span>,
+  <span class="prop">"is_bot"</span>: <span class="kw">false</span>,
+  <span class="prop">"role"</span>: <span class="str">"member"</span>,
+  <span class="prop">"date_joined"</span>: <span class="str">"2026-12-01T10:00:00Z"</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-users-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/</span>
+    <span class="endpoint-desc">Deactivate or delete a chat user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Without a parameter the user is <strong>deactivated</strong>: they cannot use chat, their messages stay, and you can <a href="#ep-chat-user-reactivate-post">reactivate</a> them. With <code>permanent=true</code> the user is <strong>deleted for good</strong> with every message they sent and the 1-to-1 messages they received; this cannot be undone and can take a minute or two. Works for any user of your chat except its administrators and bots (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>permanent</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> deletes the account and its messages for good. Default <code>false</code>: deactivate</td></tr>
+      </tbody>
+    </table>
+    </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>curl -X DELETE \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/</code></pre>
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/?permanent=true"</code></pre>
+    </div>
+    <p>Returns <code>204 No Content</code>. <code>404</code> when there is no such user.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-user-reactivate-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/reactivate/</span>
+    <span class="endpoint-desc">Reactivate a chat user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Lets a deactivated user use chat again, with their messages as they were. A deleted user cannot be brought back. Works for users created with <a href="#ep-chat-users-post">the chat key</a>; for any other account it answers <code>409</code>. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/reactivate/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user_id"</span>: <span class="num">42</span>,
+  <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"full_name"</span>: <span class="str">"Alice"</span>,
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>,
+  <span class="prop">"is_active"</span>: <span class="kw">true</span>,
+  <span class="prop">"is_bot"</span>: <span class="kw">false</span>,
+  <span class="prop">"role"</span>: <span class="str">"member"</span>,
+  <span class="prop">"date_joined"</span>: <span class="str">"2026-12-01T10:00:00Z"</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-me-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/me/</span>
+    <span class="endpoint-desc">Close the user's own account</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>For "deactivate my account" and "delete my account" in your app. <strong>User sign-in only</strong>: it always acts on the signed-in user. Without a parameter the account is deactivated (your server can <a href="#ep-chat-user-reactivate-post">reactivate</a> it). With <code>permanent=true</code> it is deleted for good with the user's messages. After either, the sign-in stops working (<code>401</code>). With the organization key use <a href="#ep-chat-users-delete"><code>DELETE /chat/users/{email}/</code></a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>permanent</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> deletes the account and its messages for good. Default <code>false</code>: deactivate</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/?permanent=true"</code></pre>
+    </div>
+    <p>Returns <code>204 No Content</code>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-me-avatar-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/me/avatar/</span>
+    <span class="endpoint-desc">Set a profile picture</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Upload a picture as <code>multipart/form-data</code>. With a <a href="/chat/#chat-in-app">user sign-in</a> it acts as that user. With the organization key, send <code>user</code>: a user created with <a href="#ep-chat-users-post">the chat key</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>file</code></td><td><code>file</code></td><td><span class="badge-required">Required</span></td><td>PNG, JPEG, GIF or WebP, up to 5 MB</td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -F <span class="str">"file=@photo.jpg"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-me-avatar-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/me/avatar/</span>
+    <span class="endpoint-desc">Remove a profile picture</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Goes back to the default picture and answers with its address. With a <a href="/chat/#chat-in-app">user sign-in</a> it acts as that user. With the organization key, send <code>user</code>: a user created with <a href="#ep-chat-users-post">the chat key</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/default.png"</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-blocked-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/blocked/</span>
+    <span class="endpoint-desc">List blocked people</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The people a user has blocked, newest first. <code>blocked_at</code> is in Unix seconds. With a <a href="/chat/#chat-in-app">user sign-in</a> it acts as that user. With the organization key, send <code>user</code>: a user created with <a href="#ep-chat-users-post">the chat key</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"blocked"</span>: [
+    {
+      <span class="prop">"user_id"</span>: <span class="num">43</span>,
+      <span class="prop">"email"</span>: <span class="str">"bob@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Bob"</span>,
+      <span class="prop">"blocked_at"</span>: <span class="num">1798400000</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-blocked-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/blocked/{email}/</span>
+    <span class="endpoint-desc">Block a person</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>New direct messages from <code>{email}</code> no longer notify the user and arrive already marked as read; they are still delivered. Blocking someone twice is fine. With a <a href="/chat/#chat-in-app">user sign-in</a> it acts as that user. With the organization key, send <code>user</code>: a user created with <a href="#ep-chat-users-post">the chat key</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"</code></pre>
+    </div>
+    <p>Returns <code>204 No Content</code>. <code>404</code> when there is no such user, <code>400</code> for the user's own email.</p>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-blocked-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/blocked/{email}/</span>
+    <span class="endpoint-desc">Unblock a person</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Unblocking someone who is not blocked is fine. With a <a href="/chat/#chat-in-app">user sign-in</a> it acts as that user. With the organization key, send <code>user</code>: a user created with <a href="#ep-chat-users-post">the chat key</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"</code></pre>
     </div>
     <p>Returns <code>204 No Content</code>.</p>
     </div>

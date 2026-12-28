@@ -886,7 +886,12 @@ curl -X POST \
 
 ### GET `/api/gateway/chat/users/` — List users
 
-Returns all users in the organization. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+Returns the users in the organization: all of them, or only those that match. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app). For the chats screen use [contacts](https://developer.wibechat.com/chat/#chat-contacts) instead: it is one small request.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `search` | `string` | Optional | Only people whose name or email contains this text |
+| `emails` | `string` | Optional | Only these people: up to 100 emails separated by commas |
 
 *Example Request*:
 
@@ -968,16 +973,209 @@ curl -X POST \
 
 Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key and no password sent.
 
-### DELETE `/api/gateway/chat/users/{email}/` — Deactivate a chat user
+### GET `/api/gateway/chat/users/{email}/` — A user's profile
 
-Deactivates a user that was created with `POST /chat/users/`, for example when they delete their account in your app. Other chat accounts cannot be deactivated here (`404`).
+One chat user. For a deactivated user `is_active` is `false` and only the id, email and name are filled in. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app). `role` is `owner`, `admin`, `member` or `guest`. Answers `404` when there is no such user.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"
+```
+
+*Response 200*:
+
+```json
+{
+  "user_id": 42,
+  "email": "alice@example.com",
+  "full_name": "Alice",
+  "avatar_url": "https://example.com/avatars/alice.png",
+  "is_active": true,
+  "is_bot": false,
+  "role": "member",
+  "date_joined": "2026-12-01T10:00:00Z"
+}
+```
+
+### DELETE `/api/gateway/chat/users/{email}/` — Deactivate or delete a chat user
+
+Without a parameter the user is **deactivated**: they cannot use chat, their messages stay, and you can [reactivate](https://developer.wibechat.com/api-reference/#ep-chat-user-reactivate-post) them. With `permanent=true` the user is **deleted for good** with every message they sent and the 1-to-1 messages they received; this cannot be undone and can take a minute or two. Works for any user of your chat except its administrators and bots (`400`). **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `permanent` | `boolean` | Optional | `true` deletes the account and its messages for good. Default `false`: deactivate |
 
 *Example Request*:
 
 ```bash
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://gateway.wibechat.com/api/gateway/chat/users/asha@example.com/
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/?permanent=true"
+```
+
+Returns `204 No Content`. `404` when there is no such user.
+
+### POST `/api/gateway/chat/users/{email}/reactivate/` — Reactivate a chat user
+
+Lets a deactivated user use chat again, with their messages as they were. A deleted user cannot be brought back. Works for users created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post); for any other account it answers `409`. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/reactivate/"
+```
+
+*Response 200*:
+
+```json
+{
+  "user_id": 42,
+  "email": "alice@example.com",
+  "full_name": "Alice",
+  "avatar_url": "https://example.com/avatars/alice.png",
+  "is_active": true,
+  "is_bot": false,
+  "role": "member",
+  "date_joined": "2026-12-01T10:00:00Z"
+}
+```
+
+### DELETE `/api/gateway/chat/me/` — Close the user's own account
+
+For "deactivate my account" and "delete my account" in your app. **User sign-in only**: it always acts on the signed-in user. Without a parameter the account is deactivated (your server can [reactivate](https://developer.wibechat.com/api-reference/#ep-chat-user-reactivate-post) it). With `permanent=true` it is deleted for good with the user's messages. After either, the sign-in stops working (`401`). With the organization key use [`DELETE /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-users-delete).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `permanent` | `boolean` | Optional | `true` deletes the account and its messages for good. Default `false`: deactivate |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/?permanent=true"
+```
+
+Returns `204 No Content`.
+
+### POST `/api/gateway/chat/me/avatar/` — Set a profile picture
+
+Upload a picture as `multipart/form-data`. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) it acts as that user. With the organization key, send `user`: a user created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `file` | `file` | Required | PNG, JPEG, GIF or WebP, up to 5 MB |
+| `user` | `string` | Optional | Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -F "file=@photo.jpg" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"
+```
+
+*Response 200*:
+
+```json
+{
+  "avatar_url": "https://example.com/avatars/alice.png"
+}
+```
+
+### DELETE `/api/gateway/chat/me/avatar/` — Remove a profile picture
+
+Goes back to the default picture and answers with its address. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) it acts as that user. With the organization key, send `user`: a user created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"
+```
+
+*Response 200*:
+
+```json
+{
+  "avatar_url": "https://example.com/avatars/default.png"
+}
+```
+
+### GET `/api/gateway/chat/blocked/` — List blocked people
+
+The people a user has blocked, newest first. `blocked_at` is in Unix seconds. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) it acts as that user. With the organization key, send `user`: a user created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/"
+```
+
+*Response 200*:
+
+```json
+{
+  "blocked": [
+    {
+      "user_id": 43,
+      "email": "bob@example.com",
+      "full_name": "Bob",
+      "blocked_at": 1798400000
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/blocked/{email}/` — Block a person
+
+New direct messages from `{email}` no longer notify the user and arrive already marked as read; they are still delivered. Blocking someone twice is fine. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) it acts as that user. With the organization key, send `user`: a user created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"
+```
+
+Returns `204 No Content`. `404` when there is no such user, `400` for the user's own email.
+
+### DELETE `/api/gateway/chat/blocked/{email}/` — Unblock a person
+
+Unblocking someone who is not blocked is fine. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) it acts as that user. With the organization key, send `user`: a user created with [the chat key](https://developer.wibechat.com/api-reference/#ep-chat-users-post).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user to act as. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"
 ```
 
 Returns `204 No Content`.

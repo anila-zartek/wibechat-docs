@@ -654,7 +654,27 @@
           "502": {
             "$ref": "#/components/responses/ChatError"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only people whose name or email contains this text."
+          },
+          {
+            "name": "emails",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only these people: up to 100 emails separated by commas."
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1247,9 +1267,9 @@
         "tags": [
           "Chat"
         ],
-        "operationId": "deactivateChatUser",
-        "summary": "Deactivate a chat user",
-        "description": "Deactivates a user created with POST /chat/users/. Other chat accounts cannot be deactivated here.",
+        "operationId": "deactivateOrDeleteUser",
+        "summary": "Deactivate or delete a chat user",
+        "description": "Without a parameter the user is deactivated: their messages stay and they can be reactivated. With permanent=true the user is deleted for good with every message they sent and the 1-to-1 messages they received; it cannot be undone and can take a minute or two. Administrators of the chat and bots are refused (400). Organization key only: a user sign-in gets 403.",
         "parameters": [
           {
             "name": "email",
@@ -1258,24 +1278,64 @@
             "schema": {
               "type": "string",
               "format": "email"
-            }
+            },
+            "description": "Email of the chat user."
+          },
+          {
+            "name": "permanent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true deletes the account and its messages for good. Default false: deactivate."
           }
         ],
         "responses": {
           "204": {
-            "description": "Deactivated"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "description": "Not a user created with the chat key"
-          },
-          "502": {
-            "$ref": "#/components/responses/ChatError"
+            "description": "Deactivate or delete a chat user"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getUser",
+        "summary": "A user's profile",
+        "description": "One chat user. Also accepts a user sign-in (wbu_). 404 when there is no such user.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Email of the chat user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A user's profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "user_id": 42,
+                  "email": "alice@example.com",
+                  "full_name": "Alice",
+                  "avatar_url": "https://example.com/avatars/alice.png",
+                  "is_active": true,
+                  "is_bot": false,
+                  "role": "member",
+                  "date_joined": "2026-12-01T10:00:00Z"
+                }
+              }
+            }
           }
         }
       }
@@ -2133,6 +2193,30 @@
           },
           "502": {
             "$ref": "#/components/responses/ChatError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "closeOwnAccount",
+        "summary": "Close the user's own account",
+        "description": "User sign-in (wbu_) only. Deactivates the signed-in user's account, or with permanent=true deletes it for good with their messages. The sign-in stops working afterwards.",
+        "parameters": [
+          {
+            "name": "permanent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true deletes the account and its messages for good. Default false: deactivate."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Close the user's own account"
           }
         }
       }
@@ -4231,6 +4315,249 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/chat/users/{email}/reactivate/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "reactivateUser",
+        "summary": "Reactivate a chat user",
+        "description": "Lets a deactivated user use chat again. Organization key only: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Email of the chat user."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reactivate a chat user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "user_id": 42,
+                  "email": "alice@example.com",
+                  "full_name": "Alice",
+                  "avatar_url": "https://example.com/avatars/alice.png",
+                  "is_active": true,
+                  "is_bot": false,
+                  "role": "member",
+                  "date_joined": "2026-12-01T10:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/me/avatar/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "setAvatar",
+        "summary": "Set a profile picture",
+        "description": "multipart/form-data with `file` (PNG, JPEG, GIF or WebP, up to 5 MB). Acts as the signed-in user, or as `user` with the organization key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "user": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set a profile picture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "avatar_url": "https://example.com/avatars/alice.png"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "removeAvatar",
+        "summary": "Remove a profile picture",
+        "description": "Goes back to the default picture. Acts as the signed-in user, or as `user` with the organization key.",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Chat user to act as. Needed with the organization key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Remove a profile picture",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "avatar_url": "https://example.com/avatars/default.png"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/blocked/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getBlockedUsers",
+        "summary": "List blocked people",
+        "description": "The people a user has blocked, newest first. blocked_at is Unix seconds.",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Chat user to act as. Needed with the organization key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List blocked people",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "blocked": [
+                    {
+                      "user_id": 43,
+                      "email": "bob@example.com",
+                      "full_name": "Bob",
+                      "blocked_at": 1798400000
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/blocked/{email}/": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "blockUser",
+        "summary": "Block a person",
+        "description": "New direct messages from this person no longer notify the user and arrive already marked as read; they are still delivered.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Email of the chat user."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Chat user to act as. Needed with the organization key."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Block a person"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "unblockUser",
+        "summary": "Unblock a person",
+        "description": "Unblocking someone who is not blocked is fine.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Email of the chat user."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Chat user to act as. Needed with the organization key."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unblock a person"
           }
         }
       }

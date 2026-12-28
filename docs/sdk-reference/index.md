@@ -180,6 +180,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useContacts(opts?)` | `{ contacts, totalUnread, loading, error, refetch, pin, unpin }` | The chats screen in one request, pinned first (2.4.0+) |
 | `useReplies(messageId, opts?)` | `{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }` | The replies under one message (2.4.0+) |
 | `useModerationStatus(opts?)` | `{ canSend, restriction, warnings, loading, error, refresh }` | Whether the signed-in user can send now, the mute or ban in force and their warnings. `canSend` is `true` until the status is known. 2.6.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `useBlockedUsers(opts?)` | `{ blocked, isBlocked(email), block(email), unblock(email), loading, error, refetch }` | The people this user has blocked. `isBlocked()` changes at once after `block()` or `unblock()`. 2.7.0+ |
 | `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
 | `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
 | `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
@@ -310,7 +311,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.10.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -375,7 +376,14 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
-| `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `getUser(email)` | `string` | `Promise<ChatUserProfile>`. 1.10.0+ |
+| `deactivateUser(email)` | `string` | `Promise<void>`. Key only. Any user of your chat except its administrators and bots |
+| `reactivateUser(email)` | `string` | `Promise<ChatUserProfile>`. Key only. 1.10.0+ |
+| `deleteUser(email)` | `string` | `Promise<void>`. Key only. Deletes the user and their messages for good; waits up to 150 seconds. 1.10.0+ |
+| `deactivateAccount()`, `deleteAccount()` | — | `Promise<void>`. User sign-in only: the user's own account. 1.10.0+ |
+| `setAvatar(file, opts?)`, `removeAvatar(opts?)` | `File \| Blob`, `{ user?, filename? }` | `Promise<string>`: the picture's address. 1.10.0+ |
+| `blockUser(email, opts?)`, `unblockUser(email, opts?)` | `string`, `{ user? }` | `Promise<void>`. 1.10.0+ |
+| `getBlockedUsers(opts?)` | `{ user? }` | `Promise<BlockedUser[]>`: `user_id`, `email`, `full_name`, `blocked_at`. 1.10.0+ |
 | `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
 | `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
@@ -541,7 +549,7 @@ In Django, call the SDK directly from a view, a service or a background task, us
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
 
-`wibechat` 0.18.0. Both clients are for your server.
+`wibechat` 0.19.0. Both clients are for your server.
 
 ## WibechatChat — Chat Client
 
@@ -587,11 +595,17 @@ chat = WibechatChat(
 | `add_channel_members()` | channel, emails | None. `emails`: one email or a list |
 | `remove_channel_members()` | channel, emails | None |
 | `get_channel_members()` | channel | list of dict: `user_id`, `email`, `full_name` |
-| `get_users()` | — | `list[dict]` |
+| `get_users()` | search?, emails? | `list[dict]`. Filters from 0.19.0 |
 | `create_user()` | email, full_name, password? | dict: `user_id`, `email`, `full_name`. Once per user, at sign-up |
 | `get_user_login()` | email, password? | dict: `email`, `api_key`, `server_url`. Give `email` and `api_key` to the user's app. `password` only for users not made with `create_user()` |
 | `as_user()` | email, password? | A `WibechatChat` that acts as this user |
-| `deactivate_user()` | email | None |
+| `get_user()` | email | dict: the user's profile (0.19.0+) |
+| `deactivate_user()` | email | None. Any user of your chat except its administrators and bots |
+| `reactivate_user()` | email | dict: the user's profile (0.19.0+) |
+| `delete_user()` | email | None. Deletes the user and their messages for good; waits up to 150 seconds (0.19.0+) |
+| `set_avatar()`, `remove_avatar()` | file, user, filename? / user | str: the picture's address (0.19.0+) |
+| `block_user()`, `unblock_user()` | email, user | None (0.19.0+) |
+| `get_blocked_users()` | user | list of dict: `user_id`, `email`, `full_name`, `blocked_at` (0.19.0+) |
 | `report_user()` | email, user, reason, description? | dict: the new report (0.17.0+) |
 | `get_reports()`, `get_report()` | status?, reported? / report_id | list of dict / dict (0.17.0+) |
 | `update_report()` | report_id, status | dict: `id`, `status`, `resolved_by_id` (0.17.0+) |
@@ -720,7 +734,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.10.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 <!--wb:only javascript node-->
 
@@ -789,7 +803,14 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getMe()` | user sign-in only | `Promise<{ user_id, email, full_name }>` |
 | `createUser(opts)` | `{ email, full_name, password? }` | `Promise<{ user_id, email, full_name }>`. Key only |
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
-| `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
+| `getUser(email)` | `string` | `Promise<ChatUserProfile>`. 1.10.0+ |
+| `deactivateUser(email)` | `string` | `Promise<void>`. Key only. Any user of your chat except its administrators and bots |
+| `reactivateUser(email)` | `string` | `Promise<ChatUserProfile>`. Key only. 1.10.0+ |
+| `deleteUser(email)` | `string` | `Promise<void>`. Key only. Deletes the user and their messages for good; waits up to 150 seconds. 1.10.0+ |
+| `deactivateAccount()`, `deleteAccount()` | — | `Promise<void>`. User sign-in only: the user's own account. 1.10.0+ |
+| `setAvatar(file, opts?)`, `removeAvatar(opts?)` | `File \| Blob`, `{ user?, filename? }` | `Promise<string>`: the picture's address. 1.10.0+ |
+| `blockUser(email, opts?)`, `unblockUser(email, opts?)` | `string`, `{ user? }` | `Promise<void>`. 1.10.0+ |
+| `getBlockedUsers(opts?)` | `{ user? }` | `Promise<BlockedUser[]>`: `user_id`, `email`, `full_name`, `blocked_at`. 1.10.0+ |
 | `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
 | `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
@@ -968,6 +989,10 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `getReplies(id, {afterId, beforeId, limit})`, `addReply(id, content)`, `deleteReply(replyId)`, `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Reply threads under a message (`ChatReplies`, `ChatReply`). 0.5.0+ |
 | `reportUser(email, reason, {description})` | Reports a person to your organization (`ChatReportReason`); returns a `ChatReport`. 0.5.0+ |
 | `moderationStatus()` | Whether this user can send now (`canSend`), the mute or ban in force (`restriction`) and their `warnings`; returns a `ChatModerationStatus`. Sending or editing a refused message throws `MessageBlockedException` or `SendingRestrictedException`. 0.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `getUser(email)` | One user's profile; returns a `ChatUserProfile`. `getUsers()` also takes `search` and `emails`. 0.10.0+ |
+| `setAvatar(bytes, filename)`, `removeAvatar()` | The user's profile picture; returns its address. 0.10.0+ |
+| `blockUser(email)`, `unblockUser(email)`, `getBlockedUsers()` | Block and unblock a person; the list is `List<ChatBlockedUser>`. 0.10.0+ |
+| `deactivateAccount()`, `deleteAccount()` | The user closes, or deletes for good, their own account. Call `dispose()` afterwards. 0.10.0+ |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
 | `markRead({messageIds \| withUser \| channel})` | Marks messages read |
 | `getReadBy(id)` | Who has read a message (read ticks) |
@@ -1034,7 +1059,13 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/chat/users/` | List users |
 | POST | `/api/gateway/chat/users/` | Create a chat user |
 | POST | `/api/gateway/chat/users/token/` | Get a user's chat login |
-| DELETE | `/api/gateway/chat/users/{email}/` | Deactivate a chat user |
+| GET | `/api/gateway/chat/users/{email}/` | A user's profile |
+| DELETE | `/api/gateway/chat/users/{email}/` | Deactivate a chat user; `?permanent=true` deletes for good (organization key only) |
+| POST | `/api/gateway/chat/users/{email}/reactivate/` | Reactivate a chat user (organization key only) |
+| DELETE | `/api/gateway/chat/me/` | The signed-in user closes their own account; `?permanent=true` deletes it |
+| POST | `/api/gateway/chat/me/avatar/` | Set a profile picture (DELETE to remove) |
+| GET | `/api/gateway/chat/blocked/` | People a user has blocked |
+| POST | `/api/gateway/chat/blocked/{email}/` | Block a person (DELETE to unblock) |
 | GET | `/api/gateway/chat/presence/` | Get user presence |
 | POST | `/api/gateway/chat/presence/` | Set a user online |
 | GET | `/api/gateway/chat/conversations/` | List a user's conversations |

@@ -347,7 +347,7 @@ await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 
 <!--/wb:only-->
 
-Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. These endpoints never change or deactivate those accounts.
+Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
 
 ## Build a Chat App (1-to-1, Ticks, Typing)
 
@@ -371,6 +371,7 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
 | Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
 | Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
+| Profile picture, block a person, delete my account | [Manage users](https://developer.wibechat.com/chat/#chat-user-management) |
 | Blocked words, contact details filter, mute and ban | [Moderation](https://developer.wibechat.com/chat/#chat-moderation): rules you switch on, and two errors your app shows |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
@@ -626,7 +627,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.9.0`).
+**Flutter** (`wibechat_flutter: ^0.10.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -1250,6 +1251,161 @@ await client.chat.liftRestriction(mute.id);
 <!--/wb:only-->
 
 > **Caught messages keep their original text:** The review list holds what the sender wrote, including direct messages, so that a person can judge it. Keep it inside your admin tools, and say in your own privacy policy that messages are checked.
+
+## Manage Users: Profile, Picture, Block, Delete
+
+Everything you need to look after your chat users. What an app may do for its own user, and what only your server may do, are kept apart: your chat key never goes into the app.
+
+| What you want | In the app (user sign-in) | On your server (chat key) |
+|---|---|---|
+| Find people by name or email | [`GET /chat/users/?search=`](https://developer.wibechat.com/api-reference/#ep-chat-users-get), or only some people with `emails=` |  |
+| One person's profile | [`GET /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-get) |  |
+| Profile picture | [`POST /chat/me/avatar/`](https://developer.wibechat.com/api-reference/#ep-chat-me-avatar-post), [`DELETE`](https://developer.wibechat.com/api-reference/#ep-chat-me-avatar-delete) to remove | The same, with `user` |
+| Block and unblock a person | [`POST`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-post) / [`DELETE /chat/blocked/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-delete), list with [`GET /chat/blocked/`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-get) | The same, with `user` |
+| Deactivate a user (can be undone) | [`DELETE /chat/me/`](https://developer.wibechat.com/api-reference/#ep-chat-me-delete): their own account only | [`DELETE /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-users-delete), and [reactivate](https://developer.wibechat.com/api-reference/#ep-chat-user-reactivate-post) |
+| Delete a user for good | [`DELETE /chat/me/?permanent=true`](https://developer.wibechat.com/api-reference/#ep-chat-me-delete): their own account only | [`DELETE /chat/users/{email}/?permanent=true`](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) |
+
+> **Deleting for good cannot be undone:** It removes the account, every message the user sent, and the 1-to-1 messages they received, so the people they chatted with lose those conversations too. Group conversations keep the other people's messages. Use it for "delete my account and data" requests. For someone who simply leaves, or whom you remove, deactivate instead: their messages stay and you can reactivate them. A delete can take a minute or two in a busy chat: give the request 150 seconds.
+
+> **What blocking does:** New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the [blocked list](https://developer.wibechat.com/api-reference/#ep-chat-blocked-get) and leave those people out of your chats screen and message list. To stop someone sending at all, [mute or ban](https://developer.wibechat.com/chat/#chat-moderation-server) them from your server.
+
+<!--wb:only rest apprest-->
+
+*REST (inside the user's app, with their sign-in)*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -F "file=@photo.jpg" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"
+
+curl -X POST \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"
+
+curl -X DELETE \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/?permanent=true"
+```
+
+<!--/wb:only-->
+
+<!--wb:only rest-->
+
+*REST (your server, chat key)*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/?search=ali"
+
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"
+
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/reactivate/"
+
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/?permanent=true"
+```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
+
+*Python, your server (wibechat 0.19.0 or later)*:
+
+```
+people = chat.get_users(search="ali")            # or emails=[...]
+profile = chat.get_user("alice@example.com")     # user_id, full_name, avatar_url, is_active, role…
+
+chat.deactivate_user("alice@example.com")        # messages stay
+chat.reactivate_user("alice@example.com")
+chat.delete_user("alice@example.com")            # for good, with their messages; can take a minute or two
+
+# For one of your users (user = the person acting)
+url = chat.set_avatar("photo.jpg", user="alice@example.com")
+chat.block_user("bob@example.com", user="alice@example.com")
+chat.unblock_user("bob@example.com", user="alice@example.com")
+blocked = chat.get_blocked_users(user="alice@example.com")
+```
+
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
+*JavaScript, in the app (@wibechat/core 1.10.0 or later)*:
+
+```
+// In the user's app (user sign-in)
+const people = await client.chat.getUsers({ search: 'ali' });
+const profile = await client.chat.getUser('bob@example.com');
+
+const avatarUrl = await client.chat.setAvatar(file);       // a File from an <input type="file">
+await client.chat.blockUser('bob@example.com');
+await client.chat.unblockUser('bob@example.com');
+const blocked = await client.chat.getBlockedUsers();
+
+await client.chat.deactivateAccount();   // close my account; your server can reactivate it
+await client.chat.deleteAccount();       // delete my account and messages for good
+```
+
+<!--/wb:only-->
+
+<!--wb:only react-->
+
+*React (@wibechat/react 2.7.0 or later)*:
+
+```
+import { useBlockedUsers } from '@wibechat/react';
+
+function BlockButton({ email }) {
+  const { isBlocked, block, unblock } = useBlockedUsers();
+  return isBlocked(email)
+    ? <button onClick={() => unblock(email)}>Unblock</button>
+    : <button onClick={() => block(email)}>Block</button>;
+}
+```
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+*Node.js, your server (@wibechat/core 1.10.0 or later)*:
+
+```
+// On your server (chat key)
+await client.chat.deactivateUser('alice@example.com');   // messages stay
+await client.chat.reactivateUser('alice@example.com');
+await client.chat.deleteUser('alice@example.com');       // for good, with their messages
+```
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
+*Flutter (wibechat_flutter 0.10.0 or later)*:
+
+```
+final people = await chat.getUsers(search: 'ali');
+final profile = await chat.getUser('bob@example.com');   // ChatUserProfile
+
+final avatarUrl = await chat.setAvatar(bytes, 'photo.jpg');
+await chat.blockUser('bob@example.com');
+await chat.unblockUser('bob@example.com');
+final blocked = await chat.getBlockedUsers();              // List<ChatBlockedUser>
+
+await chat.deactivateAccount();   // close my account; your server can reactivate it
+await chat.deleteAccount();       // delete my account and messages for good
+chat.dispose();                        // after either, sign the user out
+```
+
+<!--/wb:only-->
+
+An administrator of your chat (your organization's own chat account is one) and bots cannot be deactivated or deleted with these endpoints (`400`).
 
 ## Users & Presence
 
