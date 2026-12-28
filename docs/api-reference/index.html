@@ -1591,6 +1591,492 @@ curl -X DELETE \
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-moderation-status-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/status/</span>
+    <span class="endpoint-desc">Moderation status of a user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Whether a chat user can send messages now, and the warnings they were given. Made for the app: call it with the user's own <a href="/chat/#chat-in-app">sign-in</a> and no parameter. With the organization key, send <code>user</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user. Needed with the organization key; not needed with a user sign-in</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/status/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"can_send"</span>: <span class="kw">false</span>,
+  <span class="prop">"restriction"</span>: {
+    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
+    <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>
+  },
+  <span class="prop">"warnings"</span>: [
+    {
+      <span class="prop">"reason"</span>: <span class="str">"Please be polite"</span>,
+      <span class="prop">"created_at"</span>: <span class="str">"2026-12-27T19:33:20Z"</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/</span>
+    <span class="endpoint-desc">Moderation rules</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The moderation rules of your organization's chat. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"policy"</span>: {
+    <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+    <span class="prop">"rules"</span>: {
+      <span class="prop">"words"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"block"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>,
+        <span class="prop">"words"</span>: [<span class="str">"badword"</span>, <span class="str">"another phrase"</span>]
+      },
+      <span class="prop">"phone"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"mask"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"direct"</span>
+      },
+      <span class="prop">"email"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">false</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>
+      },
+      <span class="prop">"link"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>,
+        <span class="prop">"allowed_domains"</span>: [<span class="str">"yourapp.com"</span>]
+      },
+      <span class="prop">"handle"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">false</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>
+      }
+    }
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/</span>
+    <span class="endpoint-desc">Change moderation rules</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Changes only the settings that are sent; everything else stays as it is. Answers with the whole policy. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td>Switch moderation on or off for the whole chat</td></tr>
+        <tr><td><code>rules</code></td><td><code>object</code></td><td><span class="badge-optional">Optional</span></td><td>One entry per rule to change: <code>words</code>, <code>phone</code>, <code>email</code>, <code>link</code>, <code>handle</code></td></tr>
+        <tr><td><code>rules.*.enabled</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td>Switch this rule on or off</td></tr>
+        <tr><td><code>rules.*.action</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>flag</code>, <code>mask</code> or <code>block</code></td></tr>
+        <tr><td><code>rules.*.scope</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>all</code>, <code>direct</code> or <code>channel</code></td></tr>
+        <tr><td><code>rules.words.words</code></td><td><code>string[]</code></td><td><span class="badge-optional">Optional</span></td><td>The whole list of blocked words and phrases: up to 2,000, each up to 100 characters. It replaces the list that was there</td></tr>
+        <tr><td><code>rules.link.allowed_domains</code></td><td><code>string[]</code></td><td><span class="badge-optional">Optional</span></td><td>Sites that are always allowed, up to 200. It replaces the list that was there</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+  <span class="prop">"rules"</span>: {
+    <span class="prop">"words"</span>: {
+      <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+      <span class="prop">"action"</span>: <span class="str">"block"</span>,
+      <span class="prop">"words"</span>: [<span class="str">"badword"</span>, <span class="str">"another phrase"</span>]
+    },
+    <span class="prop">"phone"</span>: {
+      <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+      <span class="prop">"action"</span>: <span class="str">"mask"</span>,
+      <span class="prop">"scope"</span>: <span class="str">"direct"</span>
+    }
+  }
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"enabled": true, "rules": {"words": {"enabled": true, "action": "block", "words": ["badword", "another phrase"]}, "phone": {"enabled": true, "action": "mask", "scope": "direct"}}}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"policy"</span>: {
+    <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+    <span class="prop">"rules"</span>: {
+      <span class="prop">"words"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"block"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>,
+        <span class="prop">"words"</span>: [<span class="str">"badword"</span>, <span class="str">"another phrase"</span>]
+      },
+      <span class="prop">"phone"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"mask"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"direct"</span>
+      },
+      <span class="prop">"email"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">false</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>
+      },
+      <span class="prop">"link"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">true</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>,
+        <span class="prop">"allowed_domains"</span>: [<span class="str">"yourapp.com"</span>]
+      },
+      <span class="prop">"handle"</span>: {
+        <span class="prop">"enabled"</span>: <span class="kw">false</span>,
+        <span class="prop">"action"</span>: <span class="str">"flag"</span>,
+        <span class="prop">"scope"</span>: <span class="str">"all"</span>
+      }
+    }
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-events-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/events/</span>
+    <span class="endpoint-desc">List caught messages</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The messages a rule caught, newest first, each with the original text. A blocked message has no <code>message_id</code>, because it was never saved. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>pending</code>, <code>reviewed</code> or <code>dismissed</code></td></tr>
+        <tr><td><code>action</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>block</code>, <code>mask</code> or <code>flag</code></td></tr>
+        <tr><td><code>rule</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>words</code>, <code>phone</code>, <code>email</code>, <code>link</code> or <code>handle</code></td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only messages from the chat user with this email</td></tr>
+        <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td><code>next_before</code> of the page before, to get the next, older page</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>1 to 100. Default 50</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/events/?status=pending"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"events"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">31</span>,
+      <span class="prop">"user"</span>: {
+        <span class="prop">"id"</span>: <span class="num">11</span>,
+        <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
+        <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
+      },
+      <span class="prop">"message_id"</span>: <span class="num">12360</span>,
+      <span class="prop">"edited"</span>: <span class="kw">false</span>,
+      <span class="prop">"place"</span>: <span class="str">"direct"</span>,
+      <span class="prop">"action"</span>: <span class="str">"mask"</span>,
+      <span class="prop">"rules"</span>: [<span class="str">"phone"</span>],
+      <span class="prop">"rule_labels"</span>: [<span class="str">"Phone numbers"</span>],
+      <span class="prop">"matches"</span>: [
+        {
+          <span class="prop">"rule"</span>: <span class="str">"phone"</span>,
+          <span class="prop">"text"</span>: <span class="str">"98765 43210"</span>
+        }
+      ],
+      <span class="prop">"content"</span>: <span class="str">"call me on 98765 43210"</span>,
+      <span class="prop">"status"</span>: <span class="str">"pending"</span>,
+      <span class="prop">"reviewed_by"</span>: <span class="kw">null</span>,
+      <span class="prop">"created_at"</span>: <span class="str">"2026-12-28T07:10:00Z"</span>
+    }
+  ],
+  <span class="prop">"has_more"</span>: <span class="kw">false</span>,
+  <span class="prop">"next_before"</span>: <span class="kw">null</span>,
+  <span class="prop">"pending_count"</span>: <span class="num">1</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-event-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/events/{id}/</span>
+    <span class="endpoint-desc">Mark a caught message</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Sets the status of a caught message once a person has looked at it. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>reviewed</code>, <code>dismissed</code> or <code>pending</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"status"</span>: <span class="str">"reviewed"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"status": "reviewed"}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/events/31/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"event"</span>: {
+    <span class="prop">"id"</span>: <span class="num">31</span>,
+    <span class="prop">"user"</span>: {
+      <span class="prop">"id"</span>: <span class="num">11</span>,
+      <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
+      <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
+    },
+    <span class="prop">"message_id"</span>: <span class="num">12360</span>,
+    <span class="prop">"edited"</span>: <span class="kw">false</span>,
+    <span class="prop">"place"</span>: <span class="str">"direct"</span>,
+    <span class="prop">"action"</span>: <span class="str">"mask"</span>,
+    <span class="prop">"rules"</span>: [<span class="str">"phone"</span>],
+    <span class="prop">"rule_labels"</span>: [<span class="str">"Phone numbers"</span>],
+    <span class="prop">"matches"</span>: [
+      {
+        <span class="prop">"rule"</span>: <span class="str">"phone"</span>,
+        <span class="prop">"text"</span>: <span class="str">"98765 43210"</span>
+      }
+    ],
+    <span class="prop">"content"</span>: <span class="str">"call me on 98765 43210"</span>,
+    <span class="prop">"status"</span>: <span class="str">"reviewed"</span>,
+    <span class="prop">"reviewed_by"</span>: <span class="str">"Your Server"</span>,
+    <span class="prop">"created_at"</span>: <span class="str">"2026-12-28T07:10:00Z"</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-restrictions-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
+    <span class="endpoint-desc">List warnings, mutes and bans</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Newest first. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>active</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> for only the mutes and bans in force now</td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only the chat user with this email</td></tr>
+        <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td><code>next_before</code> of the page before</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>1 to 100. Default 50</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/?active=true"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"restrictions"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">4</span>,
+      <span class="prop">"user"</span>: {
+        <span class="prop">"id"</span>: <span class="num">11</span>,
+        <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
+        <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
+      },
+      <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+      <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
+      <span class="prop">"active"</span>: <span class="kw">true</span>,
+      <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
+      <span class="prop">"created_at"</span>: <span class="str">"2026-12-28T07:15:00Z"</span>,
+      <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>,
+      <span class="prop">"lifted_at"</span>: <span class="kw">null</span>,
+      <span class="prop">"lifted_by"</span>: <span class="kw">null</span>
+    }
+  ],
+  <span class="prop">"has_more"</span>: <span class="kw">false</span>,
+  <span class="prop">"next_before"</span>: <span class="kw">null</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-restrictions-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
+    <span class="endpoint-desc">Warn, mute or ban a user</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A warning is recorded and shown to the user; they can still send. A mute or ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new mute or ban replaces the one in force. An administrator of the chat cannot be restricted (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user</td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Up to 500 characters. Shown to the user. Required for a warning</td></tr>
+        <tr><td><code>duration_minutes</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How long it lasts. Required for a mute. A ban without it has no end</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+  <span class="prop">"duration_minutes"</span>: <span class="num">1440</span>,
+  <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>
+}</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"restriction"</span>: {
+    <span class="prop">"id"</span>: <span class="num">4</span>,
+    <span class="prop">"user"</span>: {
+      <span class="prop">"id"</span>: <span class="num">11</span>,
+      <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
+      <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
+    },
+    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
+    <span class="prop">"active"</span>: <span class="kw">true</span>,
+    <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
+    <span class="prop">"created_at"</span>: <span class="str">"2026-12-28T07:15:00Z"</span>,
+    <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>,
+    <span class="prop">"lifted_at"</span>: <span class="kw">null</span>,
+    <span class="prop">"lifted_by"</span>: <span class="kw">null</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-moderation-restriction-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/{id}/</span>
+    <span class="endpoint-desc">Lift a mute or ban</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The user can send messages again at once. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/4/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"restriction"</span>: {
+    <span class="prop">"id"</span>: <span class="num">4</span>,
+    <span class="prop">"user"</span>: {
+      <span class="prop">"id"</span>: <span class="num">11</span>,
+      <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
+      <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
+    },
+    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
+    <span class="prop">"active"</span>: <span class="kw">false</span>,
+    <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
+    <span class="prop">"created_at"</span>: <span class="str">"2026-12-28T07:15:00Z"</span>,
+    <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>,
+    <span class="prop">"lifted_at"</span>: <span class="str">"2026-12-28T09:00:00Z"</span>,
+    <span class="prop">"lifted_by"</span>: <span class="str">"Your Server"</span>
+  }
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-presence-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -2236,6 +2722,8 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-reports-get">List reports</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
+    <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A <a href="/chat/#chat-moderation">moderation</a> rule of your organization blocked the message. It was not saved.</td><td>Show the user the <code>error</code> text and let them change the message.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned by your organization.</td><td>Show the text, and the end time when there is one. Read the <a href="#ep-chat-moderation-status-get">moderation status</a> for the reason.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "A user sign-in can only act as that user."}</code></td><td>A user sign-in sent <code>user</code> with someone else's email.</td><td>Leave out <code>user</code> in the app: it is filled in from the sign-in.</td></tr>
     <tr><td><code>400</code></td><td><code>{"non_field_errors": ["for_me needs a user."]}</code></td><td>Delete for me was called with the organization key and no <code>user</code>.</td><td>Send <code>user</code>: the message is hidden for that user.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>

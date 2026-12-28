@@ -3637,6 +3637,603 @@
           }
         }
       }
+    },
+    "/chat/moderation/status/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getModerationStatus",
+        "summary": "Moderation status of a user",
+        "description": "Whether a chat user can send messages now, and the warnings they were given. Call it with the user's own sign-in (wbu_) and no parameter, or with the organization key and `user`.",
+        "parameters": [
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Email of the chat user. Needed with the organization key."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Moderation status of a user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "can_send": false,
+                  "restriction": {
+                    "kind": "mute",
+                    "reason": "Sending the same link to everyone",
+                    "expires_at": "2026-12-29T07:15:00Z"
+                  },
+                  "warnings": [
+                    {
+                      "reason": "Please be polite",
+                      "created_at": "2026-12-27T19:33:20Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/moderation/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "getModerationPolicy",
+        "summary": "Moderation rules",
+        "description": "The moderation rules of your organization's chat. Organization key only, from your server: a user sign-in gets 403.",
+        "responses": {
+          "200": {
+            "description": "Moderation rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "policy": {
+                    "enabled": true,
+                    "rules": {
+                      "words": {
+                        "enabled": true,
+                        "action": "block",
+                        "scope": "all",
+                        "words": [
+                          "badword",
+                          "another phrase"
+                        ]
+                      },
+                      "phone": {
+                        "enabled": true,
+                        "action": "mask",
+                        "scope": "direct"
+                      },
+                      "email": {
+                        "enabled": false,
+                        "action": "flag",
+                        "scope": "all"
+                      },
+                      "link": {
+                        "enabled": true,
+                        "action": "flag",
+                        "scope": "all",
+                        "allowed_domains": [
+                          "yourapp.com"
+                        ]
+                      },
+                      "handle": {
+                        "enabled": false,
+                        "action": "flag",
+                        "scope": "all"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "updateModerationPolicy",
+        "summary": "Change moderation rules",
+        "description": "Changes only the settings that are sent. action: flag, mask or block. scope: all, direct or channel. `rules.words.words` (up to 2,000) and `rules.link.allowed_domains` (up to 200) replace the list that was there. Organization key only, from your server: a user sign-in gets 403.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "enabled": true,
+                "rules": {
+                  "phone": {
+                    "enabled": true,
+                    "action": "mask",
+                    "scope": "direct"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change moderation rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "policy": {
+                    "enabled": true,
+                    "rules": {
+                      "words": {
+                        "enabled": true,
+                        "action": "block",
+                        "scope": "all",
+                        "words": [
+                          "badword",
+                          "another phrase"
+                        ]
+                      },
+                      "phone": {
+                        "enabled": true,
+                        "action": "mask",
+                        "scope": "direct"
+                      },
+                      "email": {
+                        "enabled": false,
+                        "action": "flag",
+                        "scope": "all"
+                      },
+                      "link": {
+                        "enabled": true,
+                        "action": "flag",
+                        "scope": "all",
+                        "allowed_domains": [
+                          "yourapp.com"
+                        ]
+                      },
+                      "handle": {
+                        "enabled": false,
+                        "action": "flag",
+                        "scope": "all"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/moderation/events/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listModerationEvents",
+        "summary": "List caught messages",
+        "description": "The messages a rule caught, newest first, with the original text. A blocked message has no message_id. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "reviewed",
+                "dismissed"
+              ]
+            },
+            "description": "Only this status."
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "block",
+                "mask",
+                "flag"
+              ]
+            },
+            "description": "Only this outcome."
+          },
+          {
+            "name": "rule",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "words",
+                "phone",
+                "email",
+                "link",
+                "handle"
+              ]
+            },
+            "description": "Only this rule."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Only messages from this chat user."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "next_before of the page before."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "1 to 100. Default 50."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List caught messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "events": [
+                    {
+                      "id": 31,
+                      "user": {
+                        "id": 11,
+                        "name": "Alice",
+                        "email": "alice@example.com"
+                      },
+                      "message_id": 12360,
+                      "edited": false,
+                      "place": "direct",
+                      "action": "mask",
+                      "rules": [
+                        "phone"
+                      ],
+                      "rule_labels": [
+                        "Phone numbers"
+                      ],
+                      "matches": [
+                        {
+                          "rule": "phone",
+                          "text": "98765 43210"
+                        }
+                      ],
+                      "content": "call me on 98765 43210",
+                      "status": "pending",
+                      "reviewed_by": null,
+                      "created_at": "2026-12-28T07:10:00Z"
+                    }
+                  ],
+                  "has_more": false,
+                  "next_before": null,
+                  "pending_count": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/moderation/events/{id}/": {
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "updateModerationEvent",
+        "summary": "Mark a caught message",
+        "description": "Sets the status of a caught message: reviewed, dismissed or pending. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Id of the caught message."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "status": "reviewed"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mark a caught message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "event": {
+                    "id": 31,
+                    "user": {
+                      "id": 11,
+                      "name": "Alice",
+                      "email": "alice@example.com"
+                    },
+                    "message_id": 12360,
+                    "edited": false,
+                    "place": "direct",
+                    "action": "mask",
+                    "rules": [
+                      "phone"
+                    ],
+                    "rule_labels": [
+                      "Phone numbers"
+                    ],
+                    "matches": [
+                      {
+                        "rule": "phone",
+                        "text": "98765 43210"
+                      }
+                    ],
+                    "content": "call me on 98765 43210",
+                    "status": "reviewed",
+                    "reviewed_by": "Your Server",
+                    "created_at": "2026-12-28T07:10:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/moderation/restrictions/": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "listRestrictions",
+        "summary": "List warnings, mutes and bans",
+        "description": "Newest first. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Only the mutes and bans in force now."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "warn",
+                "mute",
+                "ban"
+              ]
+            },
+            "description": "Only this kind."
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "description": "Only this chat user."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "next_before of the page before."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "1 to 100. Default 50."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List warnings, mutes and bans",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "restrictions": [
+                    {
+                      "id": 4,
+                      "user": {
+                        "id": 11,
+                        "name": "Alice",
+                        "email": "alice@example.com"
+                      },
+                      "kind": "mute",
+                      "reason": "Sending the same link to everyone",
+                      "active": true,
+                      "created_by": "Your Server",
+                      "created_at": "2026-12-28T07:15:00Z",
+                      "expires_at": "2026-12-29T07:15:00Z",
+                      "lifted_at": null,
+                      "lifted_by": null
+                    }
+                  ],
+                  "has_more": false,
+                  "next_before": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "restrictUser",
+        "summary": "Warn, mute or ban a user",
+        "description": "A warning is recorded and shown to the user. A mute or ban stops them sending and editing messages; their account and history stay. A mute needs duration_minutes; a warning needs reason; a ban without duration_minutes has no end. Organization key only, from your server: a user sign-in gets 403.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "user": "alice@example.com",
+                "kind": "mute",
+                "duration_minutes": 1440,
+                "reason": "Sending the same link to everyone"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Warn, mute or ban a user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "restriction": {
+                    "id": 4,
+                    "user": {
+                      "id": 11,
+                      "name": "Alice",
+                      "email": "alice@example.com"
+                    },
+                    "kind": "mute",
+                    "reason": "Sending the same link to everyone",
+                    "active": true,
+                    "created_by": "Your Server",
+                    "created_at": "2026-12-28T07:15:00Z",
+                    "expires_at": "2026-12-29T07:15:00Z",
+                    "lifted_at": null,
+                    "lifted_by": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat/moderation/restrictions/{id}/": {
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "operationId": "liftRestriction",
+        "summary": "Lift a mute or ban",
+        "description": "The user can send messages again at once. Organization key only, from your server: a user sign-in gets 403.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Id of the restriction."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lift a mute or ban",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "restriction": {
+                    "id": 4,
+                    "user": {
+                      "id": 11,
+                      "name": "Alice",
+                      "email": "alice@example.com"
+                    },
+                    "kind": "mute",
+                    "reason": "Sending the same link to everyone",
+                    "active": false,
+                    "created_by": "Your Server",
+                    "created_at": "2026-12-28T07:15:00Z",
+                    "expires_at": "2026-12-29T07:15:00Z",
+                    "lifted_at": "2026-12-28T09:00:00Z",
+                    "lifted_by": "Your Server"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

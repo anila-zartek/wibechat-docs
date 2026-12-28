@@ -371,6 +371,7 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
 | Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
 | Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
+| Blocked words, contact details filter, mute and ban | [Moderation](https://developer.wibechat.com/chat/#chat-moderation): rules you switch on, and two errors your app shows |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
@@ -525,7 +526,7 @@ def chat_login(request):
 
 <!--wb:only react-->
 
-**React** (`@wibechat/react` 2.5.0 or later, with `@wibechat/core` 1.8.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
+**React** (`@wibechat/react` 2.6.0 or later, with `@wibechat/core` 1.9.0 or later). The provider connects live updates and keeps the user online. `ChatWindow` is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.
 
 <!--wb:only react-->
 
@@ -584,7 +585,7 @@ await chat.deleteMessage(id);
 
 <!--wb:only javascript-->
 
-**Any JavaScript app** (`@wibechat/core` 1.8.0 or later): Vue, Angular, Svelte or plain JavaScript.
+**Any JavaScript app** (`@wibechat/core` 1.9.0 or later): Vue, Angular, Svelte or plain JavaScript.
 
 <!--wb:only javascript node-->
 
@@ -625,7 +626,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.8.1`).
+**Flutter** (`wibechat_flutter: ^0.9.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -1063,6 +1064,192 @@ await chat.updateReport(report.id, 'resolved');                 // pending | rev
 ```
 
 <!--/wb:only-->
+
+## Moderation
+
+Moderation checks every message when it is sent or edited, before anyone else sees it. It is off until you switch it on, in the [dashboard](https://dashboard.wibechat.com) under **Moderation** or from your server with the endpoints below. Nothing changes in your app until then.
+
+| Rule | What it catches |
+|---|---|
+| `words` | Your own list of words and phrases (up to 2,000), in any language. A word matches only as a whole word. |
+| `phone` | Phone numbers of 8 to 15 digits, with or without spaces, dashes or a country code. |
+| `email` | Email addresses. |
+| `link` | Web links and site names. Sites in `allowed_domains` are let through. Files and pictures sent in chat are never counted. |
+| `handle` | Names written as `@name`. Mentions inside chat are not counted. |
+
+Each rule has an `action` and a `scope`:
+
+| Setting | Value | What happens |
+|---|---|---|
+| `action` | `flag` | The message is delivered unchanged and listed for review. This is the default. |
+| `mask` | The message is delivered with the matching part shown as `***`, and listed for review. |  |
+| `block` | The message is refused. The sender gets the `message_blocked` error below. |  |
+| `scope` | `all` | Every message. |
+| `direct` | 1-to-1 and group direct messages only. |  |
+| `channel` | Channel messages only. |  |
+
+> **Who is not checked:** Messages your server sends with the chat key and no `user` are sent as your organization, which is an administrator of its chat, and administrators are never checked. Messages sent as a user (with `user`, or with a user sign-in) are checked.
+
+### What your app must handle
+
+When moderation refuses a message, [sending](https://developer.wibechat.com/api-reference/#ep-chat-messages-post) or [editing](https://developer.wibechat.com/api-reference/#ep-chat-message-patch) it answers with one of these two errors. Show the user the `error` text; it does not say which word matched, so people cannot learn their way around your list.
+
+| Status | Response | What it means |
+|---|---|---|
+| `422` | `{"error": "This message can't be sent.", "code": "message_blocked"}` | A rule with the `block` action matched. The message was not saved. |
+| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is muted or banned. `restriction` is `mute` or `ban`; `restricted_until` is `null` for a ban with no end. |
+
+A masked message is a normal success: the message is saved and delivered with `***` in place of the match, also for the sender. To show a user why they cannot send, or the warnings they were given, read their [moderation status](https://developer.wibechat.com/api-reference/#ep-chat-moderation-status-get) with their own sign-in.
+
+The WibeChat packages turn the two errors into their own error types, and read the status for you:
+
+<!--wb:only react-->
+
+*React (@wibechat/react 2.6.0 or later)*:
+
+```
+import { useMessages, useModerationStatus, MessageBlockedError, SendingRestrictedError } from '@wibechat/react';
+
+const { sendMessage } = useMessages({ with: 'bob@example.com' });
+const { canSend, restriction, warnings, refresh } = useModerationStatus();
+
+async function send(text) {
+  try {
+    await sendMessage(text);
+  } catch (err) {
+    if (err instanceof MessageBlockedError) showNotice(err.message);          // This message can't be sent.
+    else if (err instanceof SendingRestrictedError) {
+      showNotice(err.message, err.restrictedUntil);                          // ISO time, or null for no end
+      refresh();
+    } else throw err;
+  }
+}
+// canSend === false: switch off the message box and show restriction.reason
+```
+
+<!--/wb:only-->
+
+<!--wb:only javascript node-->
+
+*JavaScript in the browser (@wibechat/core 1.9.0 or later)*:
+
+```
+import { createUserClient, MessageBlockedError, SendingRestrictedError } from '@wibechat/core';
+
+const client = createUserClient(login);
+const status = await client.chat.moderationStatus();   // { can_send, restriction, warnings }
+
+try {
+  await client.chat.sendMessage({ type: 'direct', to: 'bob@example.com', content: text });
+} catch (err) {
+  if (err instanceof MessageBlockedError) showNotice(err.message);
+  else if (err instanceof SendingRestrictedError) showNotice(err.message, err.restrictedUntil);
+  else throw err;
+}
+```
+
+<!--/wb:only-->
+
+<!--wb:only flutter-->
+
+*Flutter (wibechat_flutter 0.9.0 or later)*:
+
+```
+final status = await chat.moderationStatus();   // canSend, restriction, warnings
+
+try {
+  await chat.sendDirectMessage(to: 'bob@example.com', content: text);
+} on MessageBlockedException catch (e) {
+  showNotice(e.message);                              // This message can't be sent.
+} on SendingRestrictedException catch (e) {
+  showNotice(e.message, until: e.restrictedUntil);    // DateTime, or null for no end
+}
+```
+
+<!--/wb:only-->
+
+### Rules, review and restrictions from your server
+
+Everything on the dashboard's Moderation page is also available to your server with the chat key, so you can build moderation into your own admin tools:
+
+1. **Rules:** [read](https://developer.wibechat.com/api-reference/#ep-chat-moderation-get) and [change](https://developer.wibechat.com/api-reference/#ep-chat-moderation-patch) them. A change sends only the settings that change.
+2. **Caught messages:** [list](https://developer.wibechat.com/api-reference/#ep-chat-moderation-events-get) what the rules caught, with the original text, and [mark](https://developer.wibechat.com/api-reference/#ep-chat-moderation-event-patch) each as `reviewed` or `dismissed`.
+3. **Warn, mute, ban:** [restrict](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-post) a user, [list](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-get) restrictions and [lift](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restriction-delete) one. A warning is recorded and shown to the user. A mute or ban stops the user sending and editing messages; their account and history stay.
+
+<!--wb:only rest-->
+
+*REST (your server, chat key)*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": true, "rules": {"phone": {"enabled": true, "action": "mask", "scope": "direct"}}}' \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"
+
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"
+```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
+
+*Python, your server (wibechat 0.18.0 or later)*:
+
+```
+from wibechat import WibechatChat, MessageBlockedError, SendingRestrictedError
+
+chat = WibechatChat(api_key=settings.WIBECHAT_CHAT_API_KEY)
+
+chat.update_moderation_policy(enabled=True, rules={
+    "words": {"enabled": True, "action": "block", "words": ["badword"]},
+    "phone": {"enabled": True, "action": "mask", "scope": "direct"},
+})
+page = chat.list_moderation_events(status="pending")        # events, has_more, next_before, pending_count
+chat.update_moderation_event(page["events"][0]["id"], "reviewed")
+
+chat.warn_user("alice@example.com", "Please be polite")
+mute = chat.mute_user("alice@example.com", 1440, reason="Sending the same link to everyone")
+chat.ban_user("alice@example.com", reason="Repeated spam")    # no minutes = no end
+chat.lift_restriction(mute["id"])
+status = chat.moderation_status("alice@example.com")
+
+try:
+    chat.send_direct_message(to=["bob@example.com"], content=text, user="alice@example.com")
+except MessageBlockedError as e:
+    ...  # answer your app with 422 and str(e)
+except SendingRestrictedError as e:
+    ...  # answer with 403, e.restriction and e.restricted_until
+```
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+*JavaScript / Node.js, your server (@wibechat/core 1.9.0 or later)*:
+
+```
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
+
+await client.chat.updateModerationPolicy({ enabled: true, rules: { phone: { enabled: true, action: 'mask', scope: 'direct' } } });
+const page = await client.chat.listModerationEvents({ status: 'pending' });
+await client.chat.updateModerationEvent(page.events[0].id, 'reviewed');
+
+await client.chat.warnUser('alice@example.com', 'Please be polite');
+const mute = await client.chat.muteUser('alice@example.com', { duration_minutes: 1440, reason: 'Sending the same link to everyone' });
+await client.chat.banUser('alice@example.com', { reason: 'Repeated spam' });
+await client.chat.liftRestriction(mute.id);
+```
+
+<!--/wb:only-->
+
+> **Caught messages keep their original text:** The review list holds what the sender wrote, including direct messages, so that a person can judge it. Keep it inside your admin tools, and say in your own privacy policy that messages are checked.
 
 ## Users & Presence
 

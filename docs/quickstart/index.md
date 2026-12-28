@@ -13,7 +13,7 @@ Get up and running with WibeChat in a few steps. Choose your platform to see tai
 
 ### Install the SDK
 
-Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.5.0 and `@wibechat/core` 1.8.0 or later.
+Install the WibeChat React SDK and the core client. The core client is also what your server uses. This guide needs `@wibechat/react` 2.6.0 and `@wibechat/core` 1.9.0 or later.
 
 ```bash
 npm install @wibechat/react @wibechat/core
@@ -212,7 +212,7 @@ Choose your framework. The WibeChat SDK is the same in both; only the way you lo
 Install the WibeChat Python SDK. This guide reads the keys with `python-decouple`; use whatever your project already uses for settings.
 
 ```bash
-pip install "wibechat>=0.17.0" python-decouple
+pip install "wibechat>=0.18.0" python-decouple
 ```
 
 ### Set your API keys
@@ -316,7 +316,7 @@ class SendMessageView(APIView):
 Install the WibeChat Python SDK with `pydantic-settings`, which reads your keys from `.env`.
 
 ```bash
-pip install "wibechat>=0.17.0" pydantic-settings
+pip install "wibechat>=0.18.0" pydantic-settings
 ```
 
 ### Set your API keys

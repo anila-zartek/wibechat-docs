@@ -7,7 +7,7 @@ Complete reference for all SDK components, hooks, types, and methods.
 
 **React**
 
-`@wibechat/react` 2.5.0. It needs `@wibechat/core` 1.8.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
+`@wibechat/react` 2.6.0. It needs `@wibechat/core` 1.9.0 or later. Import `@wibechat/react/styles.css` once for the ready-made components. Everything here is used inside `<WibeChatProvider>`.
 
 ## Components
 
@@ -179,6 +179,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useConversations(opts?)` | `{ conversations, totalUnread, loading, error, refetch }` | The signed-in user's inbox |
 | `useContacts(opts?)` | `{ contacts, totalUnread, loading, error, refetch, pin, unpin }` | The chats screen in one request, pinned first (2.4.0+) |
 | `useReplies(messageId, opts?)` | `{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }` | The replies under one message (2.4.0+) |
+| `useModerationStatus(opts?)` | `{ canSend, restriction, warnings, loading, error, refresh }` | Whether the signed-in user can send now, the mute or ban in force and their warnings. `canSend` is `true` until the status is known. 2.6.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
 | `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
 | `usePresence()` | `{ presences, loading, error, refetch }` | User presence (online/idle/offline) |
@@ -309,7 +310,7 @@ Who is in a call room. It needs a client made with your call key, so it is for s
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 ```typescript
 // On your server
@@ -376,6 +377,11 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
 | `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
+| `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
+| `warnUser(email, reason)`, `muteUser(email, opts)`, `banUser(email, opts?)` | `{ duration_minutes, reason? }` | `Promise<Restriction>`. A mute needs `duration_minutes`; a ban without it has no end. Organization key only. 1.9.0+ |
+| `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
 | `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
 | `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
@@ -535,7 +541,7 @@ In Django, call the SDK directly from a view, a service or a background task, us
 
 The SDK is synchronous. Inside an `async def` endpoint, run each call through `run_in_threadpool`, for example `await run_in_threadpool(chat.get_streams)`.
 
-`wibechat` 0.17.0. Both clients are for your server.
+`wibechat` 0.18.0. Both clients are for your server.
 
 ## WibechatChat — Chat Client
 
@@ -589,6 +595,12 @@ chat = WibechatChat(
 | `report_user()` | email, user, reason, description? | dict: the new report (0.17.0+) |
 | `get_reports()`, `get_report()` | status?, reported? / report_id | list of dict / dict (0.17.0+) |
 | `update_report()` | report_id, status | dict: `id`, `status`, `resolved_by_id` (0.17.0+) |
+| `get_moderation_policy()`, `update_moderation_policy()` | enabled?, rules? | dict: the policy (0.18.0+). See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `list_moderation_events()` | status?, action?, rule?, user?, before?, limit? | dict: `events`, `has_more`, `next_before`, `pending_count` (0.18.0+) |
+| `update_moderation_event()` | event_id, status | dict: the caught message (0.18.0+) |
+| `warn_user()`, `mute_user()`, `ban_user()` | email, reason / email, minutes, reason? / email, reason?, minutes? | dict: the restriction (0.18.0+) |
+| `list_restrictions()`, `lift_restriction()` | active?, kind?, user?, before?, limit? / restriction_id | dict: a page of restrictions / the lifted one (0.18.0+) |
+| `moderation_status()` | user | dict: `can_send`, `restriction`, `warnings` (0.18.0+) |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
 | `get_file_url()` | uri, user? | str (valid about a minute) |
 | `get_org()` | — | dict: organization and enabled services |
@@ -708,7 +720,7 @@ mock_chat.send_message.side_effect = WibechatAPIError(429, "Request was throttle
 
 ## Core Client (`@wibechat/core`)
 
-`@wibechat/core` 1.8.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
+`@wibechat/core` 1.9.0. On your server, make the client with a key. In a user's app, make it with that user's [chat login](https://developer.wibechat.com/chat/#chat-in-app): every chat method then acts as that user and `user` is not needed.
 
 <!--wb:only javascript node-->
 
@@ -779,6 +791,11 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getUserLogin(email, password?)` | `string, string?` | `Promise<{ email, api_key, server_url }>`. Key only. Give `email` and `api_key` to the user's app; `server_url` is the chat server address and the packages do not need it |
 | `deactivateUser(email)` | `string` | `Promise<void>`. Key only |
 | `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
+| `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
+| `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
+| `warnUser(email, reason)`, `muteUser(email, opts)`, `banUser(email, opts?)` | `{ duration_minutes, reason? }` | `Promise<Restriction>`. A mute needs `duration_minutes`; a ban without it has no end. Organization key only. 1.9.0+ |
+| `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
 | `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
 | `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
@@ -950,6 +967,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `deleteMessages(ids)`, `clearConversation(email)` | Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+ |
 | `getReplies(id, {afterId, beforeId, limit})`, `addReply(id, content)`, `deleteReply(replyId)`, `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Reply threads under a message (`ChatReplies`, `ChatReply`). 0.5.0+ |
 | `reportUser(email, reason, {description})` | Reports a person to your organization (`ChatReportReason`); returns a `ChatReport`. 0.5.0+ |
+| `moderationStatus()` | Whether this user can send now (`canSend`), the mute or ban in force (`restriction`) and their `warnings`; returns a `ChatModerationStatus`. Sending or editing a refused message throws `MessageBlockedException` or `SendingRestrictedException`. 0.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Emoji reactions, for example `thumbs_up` |
 | `markRead({messageIds \| withUser \| channel})` | Marks messages read |
 | `getReadBy(id)` | Who has read a message (read ticks) |
@@ -1037,6 +1055,12 @@ https://gateway.wibechat.com
 | POST | `/api/gateway/chat/users/{email}/report/` | Report a user |
 | GET | `/api/gateway/chat/reports/` | List reports (organization key only) |
 | PATCH | `/api/gateway/chat/reports/{id}/` | Update a report's status (organization key only) |
+| GET | `/api/gateway/chat/moderation/status/` | A user's moderation status: can they send, and their warnings |
+| GET | `/api/gateway/chat/moderation/` | Moderation rules (PATCH to change; organization key only) |
+| GET | `/api/gateway/chat/moderation/events/` | Messages a rule caught (organization key only) |
+| PATCH | `/api/gateway/chat/moderation/events/{id}/` | Mark a caught message reviewed or dismissed (organization key only) |
+| POST | `/api/gateway/chat/moderation/restrictions/` | Warn, mute or ban a user (GET to list; organization key only) |
+| DELETE | `/api/gateway/chat/moderation/restrictions/{id}/` | Lift a mute or ban (organization key only) |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |
 | POST | `/api/gateway/calls/rooms/` | Create a call room |
