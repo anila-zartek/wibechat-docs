@@ -572,7 +572,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 
 <span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
 </div>
-<p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. These endpoints never change or deactivate those accounts.</p>
+<p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see <a href="#chat-user-management">Manage users</a>.</p>
 
 <h3 class="section-subtitle" id="chat-app">Build a Chat App (1-to-1, Ticks, Typing)</h3>
 <p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="/api-reference/#ep-chat-users-post">Create a chat user</a>. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>
@@ -596,6 +596,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
     <tr><td>Report a user</td><td><a href="#chat-reports">Reports</a>; your server reviews them</td></tr>
+    <tr><td>Profile picture, block a person, delete my account</td><td><a href="#chat-user-management">Manage users</a></td></tr>
     <tr><td>Blocked words, contact details filter, mute and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
@@ -791,7 +792,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.9.0</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.10.0</code>).</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -1250,6 +1251,131 @@ status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
     <p>The review list holds what the sender wrote, including direct messages, so that a person can judge it. Keep it inside your admin tools, and say in your own privacy policy that messages are checked.</p>
   </div>
 </div>
+
+<h3 class="section-subtitle" id="chat-user-management">Manage Users: Profile, Picture, Block, Delete</h3>
+<p>Everything you need to look after your chat users. What an app may do for its own user, and what only your server may do, are kept apart: your chat key never goes into the app.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>What you want</th><th>In the app (user sign-in)</th><th>On your server (chat key)</th></tr></thead>
+  <tbody>
+    <tr><td>Find people by name or email</td><td colspan="2"><a href="/api-reference/#ep-chat-users-get"><code>GET /chat/users/?search=</code></a>, or only some people with <code>emails=</code></td></tr>
+    <tr><td>One person's profile</td><td colspan="2"><a href="/api-reference/#ep-chat-user-get"><code>GET /chat/users/{email}/</code></a></td></tr>
+    <tr><td>Profile picture</td><td><a href="/api-reference/#ep-chat-me-avatar-post"><code>POST /chat/me/avatar/</code></a>, <a href="/api-reference/#ep-chat-me-avatar-delete"><code>DELETE</code></a> to remove</td><td>The same, with <code>user</code></td></tr>
+    <tr><td>Block and unblock a person</td><td><a href="/api-reference/#ep-chat-blocked-post"><code>POST</code></a> / <a href="/api-reference/#ep-chat-blocked-delete"><code>DELETE /chat/blocked/{email}/</code></a>, list with <a href="/api-reference/#ep-chat-blocked-get"><code>GET /chat/blocked/</code></a></td><td>The same, with <code>user</code></td></tr>
+    <tr><td>Deactivate a user (can be undone)</td><td><a href="/api-reference/#ep-chat-me-delete"><code>DELETE /chat/me/</code></a>: their own account only</td><td><a href="/api-reference/#ep-chat-users-delete"><code>DELETE /chat/users/{email}/</code></a>, and <a href="/api-reference/#ep-chat-user-reactivate-post">reactivate</a></td></tr>
+    <tr><td>Delete a user for good</td><td><a href="/api-reference/#ep-chat-me-delete"><code>DELETE /chat/me/?permanent=true</code></a>: their own account only</td><td><a href="/api-reference/#ep-chat-users-delete"><code>DELETE /chat/users/{email}/?permanent=true</code></a></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Deleting for good cannot be undone</span>
+    <p>It removes the account, every message the user sent, and the 1-to-1 messages they received, so the people they chatted with lose those conversations too. Group conversations keep the other people's messages. Use it for "delete my account and data" requests. For someone who simply leaves, or whom you remove, deactivate instead: their messages stay and you can reactivate them. A delete can take a minute or two in a busy chat: give the request 150 seconds.</p>
+  </div>
+</div>
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">What blocking does</span>
+    <p>New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the <a href="/api-reference/#ep-chat-blocked-get">blocked list</a> and leave those people out of your chats screen and message list. To stop someone sending at all, <a href="#chat-moderation-server">mute or ban</a> them from your server.</p>
+  </div>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -F <span class="str">"file=@photo.jpg"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/avatar/"
+
+curl -X POST \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"
+
+curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/?permanent=true"</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X GET \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/?search=ali"
+
+curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"
+
+curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/reactivate/"
+
+curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/?permanent=true"</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.19.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>people = chat.<span class="fn">get_users</span>(search=<span class="str">"ali"</span>)            <span class="cm"># or emails=[...]</span>
+profile = chat.<span class="fn">get_user</span>(<span class="str">"alice@example.com"</span>)     <span class="cm"># user_id, full_name, avatar_url, is_active, role…</span>
+
+chat.<span class="fn">deactivate_user</span>(<span class="str">"alice@example.com"</span>)        <span class="cm"># messages stay</span>
+chat.<span class="fn">reactivate_user</span>(<span class="str">"alice@example.com"</span>)
+chat.<span class="fn">delete_user</span>(<span class="str">"alice@example.com"</span>)            <span class="cm"># for good, with their messages; can take a minute or two</span>
+
+<span class="cm"># For one of your users (user = the person acting)</span>
+url = chat.<span class="fn">set_avatar</span>(<span class="str">"photo.jpg"</span>, user=<span class="str">"alice@example.com"</span>)
+chat.<span class="fn">block_user</span>(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>)
+chat.<span class="fn">unblock_user</span>(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>)
+blocked = chat.<span class="fn">get_blocked_users</span>(user=<span class="str">"alice@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app (@wibechat/core 1.10.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// In the user's app (user sign-in)</span>
+<span class="kw">const</span> people = <span class="kw">await</span> client.chat.<span class="fn">getUsers</span>({ search: <span class="str">'ali'</span> });
+<span class="kw">const</span> profile = <span class="kw">await</span> client.chat.<span class="fn">getUser</span>(<span class="str">'bob@example.com'</span>);
+
+<span class="kw">const</span> avatarUrl = <span class="kw">await</span> client.chat.<span class="fn">setAvatar</span>(file);       <span class="cm">// a File from an &lt;input type="file"&gt;</span>
+<span class="kw">await</span> client.chat.<span class="fn">blockUser</span>(<span class="str">'bob@example.com'</span>);
+<span class="kw">await</span> client.chat.<span class="fn">unblockUser</span>(<span class="str">'bob@example.com'</span>);
+<span class="kw">const</span> blocked = <span class="kw">await</span> client.chat.<span class="fn">getBlockedUsers</span>();
+
+<span class="kw">await</span> client.chat.<span class="fn">deactivateAccount</span>();   <span class="cm">// close my account; your server can reactivate it</span>
+<span class="kw">await</span> client.chat.<span class="fn">deleteAccount</span>();       <span class="cm">// delete my account and messages for good</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.7.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { useBlockedUsers } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+
+<span class="kw">function</span> <span class="fn">BlockButton</span>({ email }) {
+  <span class="kw">const</span> { isBlocked, block, unblock } = <span class="fn">useBlockedUsers</span>();
+  <span class="kw">return</span> isBlocked(email)
+    ? &lt;button onClick={() =&gt; unblock(email)}&gt;Unblock&lt;/button&gt;
+    : &lt;button onClick={() =&gt; block(email)}&gt;Block&lt;/button&gt;;
+}</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js, your server (@wibechat/core 1.10.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// On your server (chat key)</span>
+<span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'alice@example.com'</span>);   <span class="cm">// messages stay</span>
+<span class="kw">await</span> client.chat.<span class="fn">reactivateUser</span>(<span class="str">'alice@example.com'</span>);
+<span class="kw">await</span> client.chat.<span class="fn">deleteUser</span>(<span class="str">'alice@example.com'</span>);       <span class="cm">// for good, with their messages</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.10.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> people = <span class="kw">await</span> chat.<span class="fn">getUsers</span>(search: <span class="str">'ali'</span>);
+<span class="kw">final</span> profile = <span class="kw">await</span> chat.<span class="fn">getUser</span>(<span class="str">'bob@example.com'</span>);   <span class="cm">// ChatUserProfile</span>
+
+<span class="kw">final</span> avatarUrl = <span class="kw">await</span> chat.<span class="fn">setAvatar</span>(bytes, <span class="str">'photo.jpg'</span>);
+<span class="kw">await</span> chat.<span class="fn">blockUser</span>(<span class="str">'bob@example.com'</span>);
+<span class="kw">await</span> chat.<span class="fn">unblockUser</span>(<span class="str">'bob@example.com'</span>);
+<span class="kw">final</span> blocked = <span class="kw">await</span> chat.<span class="fn">getBlockedUsers</span>();              <span class="cm">// List&lt;ChatBlockedUser&gt;</span>
+
+<span class="kw">await</span> chat.<span class="fn">deactivateAccount</span>();   <span class="cm">// close my account; your server can reactivate it</span>
+<span class="kw">await</span> chat.<span class="fn">deleteAccount</span>();       <span class="cm">// delete my account and messages for good</span>
+chat.<span class="fn">dispose</span>();                        <span class="cm">// after either, sign the user out</span></code></pre>
+</div>
+<p>An administrator of your chat (your organization's own chat account is one) and bots cannot be deactivated or deleted with these endpoints (<code>400</code>).</p>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
