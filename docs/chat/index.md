@@ -1256,6 +1256,8 @@ await client.chat.liftRestriction(mute.id);
 
 Everything you need to look after your chat users. What an app may do for its own user, and what only your server may do, are kept apart: your chat key never goes into the app.
 
+No code needed for a one-off: the **Users** page of your [dashboard](https://dashboard.wibechat.com/dashboard/users) lists the people in your chat, with search, and lets you deactivate, reactivate or delete a user.
+
 | What you want | In the app (user sign-in) | On your server (chat key) |
 |---|---|---|
 | Find people by name or email | [`GET /chat/users/?search=`](https://developer.wibechat.com/api-reference/#ep-chat-users-get), or only some people with `emails=` |  |
