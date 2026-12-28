@@ -596,6 +596,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
     <tr><td>Report a user</td><td><a href="#chat-reports">Reports</a>; your server reviews them</td></tr>
+    <tr><td>Blocked words, contact details filter, mute and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
 </div>
@@ -718,7 +719,7 @@ def chat_login(request):
 </div>
 <div class="step">
 <h4>The app signs in with it</h4>
-<p><strong>React</strong> (<code>@wibechat/react</code> 2.5.0 or later, with <code>@wibechat/core</code> 1.8.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
+<p><strong>React</strong> (<code>@wibechat/react</code> 2.6.0 or later, with <code>@wibechat/core</code> 1.9.0 or later). The provider connects live updates and keeps the user online. <code>ChatWindow</code> is a complete screen: 1-to-1 conversations with unread counts, "New chat", channels with a "Join" button, own messages on the right, sent and read ticks, "typing…", reactions, edit and delete, photos, files and recorded voice messages, online status and a "Reconnecting…" bar. It opens at the newest message and stays there as messages arrive, unless the user has scrolled up.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">React</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { WibeChatProvider, ChatWindow } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
@@ -760,7 +761,7 @@ def chat_login(request):
 <li><strong>Channels.</strong> <code>useChannels()</code> gives <code>isMember</code> for each channel and <code>joinChannel(name)</code> / <code>leaveChannel(name)</code>. The user gets a channel's messages live only after joining.</li>
 <li><strong>After reconnecting</strong>, call <code>chat.refetch()</code>: it loads the newest page again and keeps messages that are still being sent.</li>
 </ul>
-<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.8.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
+<p><strong>Any JavaScript app</strong> (<code>@wibechat/core</code> 1.9.0 or later): Vue, Angular, Svelte or plain JavaScript.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">JavaScript (the browser)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
@@ -790,7 +791,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.8.1</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.9.0</code>).</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -1082,6 +1083,172 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 <pre><code><span class="kw">const</span> reports = <span class="kw">await</span> chat.getReports({ status: <span class="str">'pending'</span> });   <span class="cm">// or { reported: 'bob@example.com' }</span>
 <span class="kw">const</span> report = <span class="kw">await</span> chat.getReport(reports[0].id);
 <span class="kw">await</span> chat.updateReport(report.id, <span class="str">'resolved'</span>);                 <span class="cm">// pending | reviewed | resolved | dismissed</span></code></pre>
+</div>
+
+<h3 class="section-subtitle" id="chat-moderation">Moderation</h3>
+<p>Moderation checks every message when it is sent or edited, before anyone else sees it. It is off until you switch it on, in the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a> under <strong>Moderation</strong> or from your server with the endpoints below. Nothing changes in your app until then.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Rule</th><th>What it catches</th></tr></thead>
+  <tbody>
+    <tr><td><code>words</code></td><td>Your own list of words and phrases (up to 2,000), in any language. A word matches only as a whole word.</td></tr>
+    <tr><td><code>phone</code></td><td>Phone numbers of 8 to 15 digits, with or without spaces, dashes or a country code.</td></tr>
+    <tr><td><code>email</code></td><td>Email addresses.</td></tr>
+    <tr><td><code>link</code></td><td>Web links and site names. Sites in <code>allowed_domains</code> are let through. Files and pictures sent in chat are never counted.</td></tr>
+    <tr><td><code>handle</code></td><td>Names written as <code>@name</code>. Mentions inside chat are not counted.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Each rule has an <code>action</code> and a <code>scope</code>:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Setting</th><th>Value</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="3"><code>action</code></td><td><code>flag</code></td><td>The message is delivered unchanged and listed for review. This is the default.</td></tr>
+    <tr><td><code>mask</code></td><td>The message is delivered with the matching part shown as <code>***</code>, and listed for review.</td></tr>
+    <tr><td><code>block</code></td><td>The message is refused. The sender gets the <code>message_blocked</code> error below.</td></tr>
+    <tr><td rowspan="3"><code>scope</code></td><td><code>all</code></td><td>Every message.</td></tr>
+    <tr><td><code>direct</code></td><td>1-to-1 and group direct messages only.</td></tr>
+    <tr><td><code>channel</code></td><td>Channel messages only.</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout note">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Who is not checked</span>
+    <p>Messages your server sends with the chat key and no <code>user</code> are sent as your organization, which is an administrator of its chat, and administrators are never checked. Messages sent as a user (with <code>user</code>, or with a user sign-in) are checked.</p>
+  </div>
+</div>
+
+<h4 id="chat-moderation-errors">What your app must handle</h4>
+<p>When moderation refuses a message, <a href="/api-reference/#ep-chat-messages-post">sending</a> or <a href="/api-reference/#ep-chat-message-patch">editing</a> it answers with one of these two errors. Show the user the <code>error</code> text; it does not say which word matched, so people cannot learn their way around your list.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Status</th><th>Response</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A rule with the <code>block</code> action matched. The message was not saved.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned. <code>restriction</code> is <code>mute</code> or <code>ban</code>; <code>restricted_until</code> is <code>null</code> for a ban with no end.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A masked message is a normal success: the message is saved and delivered with <code>***</code> in place of the match, also for the sender. To show a user why they cannot send, or the warnings they were given, read their <a href="/api-reference/#ep-chat-moderation-status-get">moderation status</a> with their own sign-in.</p>
+<p>The WibeChat packages turn the two errors into their own error types, and read the status for you:</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">React (@wibechat/react 2.6.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { useMessages, useModerationStatus, MessageBlockedError, SendingRestrictedError } <span class="kw">from</span> <span class="str">'@wibechat/react'</span>;
+
+<span class="kw">const</span> { sendMessage } = useMessages({ with: <span class="str">'bob@example.com'</span> });
+<span class="kw">const</span> { canSend, restriction, warnings, refresh } = useModerationStatus();
+
+<span class="kw">async function</span> send(text) {
+  <span class="kw">try</span> {
+    <span class="kw">await</span> sendMessage(text);
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">if</span> (err <span class="kw">instanceof</span> MessageBlockedError) showNotice(err.message);          <span class="cm">// This message can't be sent.</span>
+    <span class="kw">else if</span> (err <span class="kw">instanceof</span> SendingRestrictedError) {
+      showNotice(err.message, err.restrictedUntil);                          <span class="cm">// ISO time, or null for no end</span>
+      refresh();
+    } <span class="kw">else throw</span> err;
+  }
+}
+<span class="cm">// canSend === false: switch off the message box and show restriction.reason</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript in the browser (@wibechat/core 1.9.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { createUserClient, MessageBlockedError, SendingRestrictedError } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = createUserClient(login);
+<span class="kw">const</span> status = <span class="kw">await</span> client.chat.moderationStatus();   <span class="cm">// { can_send, restriction, warnings }</span>
+
+<span class="kw">try</span> {
+  <span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'bob@example.com'</span>, content: text });
+} <span class="kw">catch</span> (err) {
+  <span class="kw">if</span> (err <span class="kw">instanceof</span> MessageBlockedError) showNotice(err.message);
+  <span class="kw">else if</span> (err <span class="kw">instanceof</span> SendingRestrictedError) showNotice(err.message, err.restrictedUntil);
+  <span class="kw">else throw</span> err;
+}</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.9.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> status = <span class="kw">await</span> chat.moderationStatus();   <span class="cm">// canSend, restriction, warnings</span>
+
+<span class="kw">try</span> {
+  <span class="kw">await</span> chat.sendDirectMessage(to: <span class="str">'bob@example.com'</span>, content: text);
+} <span class="kw">on</span> MessageBlockedException <span class="kw">catch</span> (e) {
+  showNotice(e.message);                              <span class="cm">// This message can't be sent.</span>
+} <span class="kw">on</span> SendingRestrictedException <span class="kw">catch</span> (e) {
+  showNotice(e.message, until: e.restrictedUntil);    <span class="cm">// DateTime, or null for no end</span>
+}</code></pre>
+</div>
+<h4 id="chat-moderation-server">Rules, review and restrictions from your server</h4>
+<p>Everything on the dashboard's Moderation page is also available to your server with the chat key, so you can build moderation into your own admin tools:</p>
+<ol>
+<li><strong>Rules:</strong> <a href="/api-reference/#ep-chat-moderation-get">read</a> and <a href="/api-reference/#ep-chat-moderation-patch">change</a> them. A change sends only the settings that change.</li>
+<li><strong>Caught messages:</strong> <a href="/api-reference/#ep-chat-moderation-events-get">list</a> what the rules caught, with the original text, and <a href="/api-reference/#ep-chat-moderation-event-patch">mark</a> each as <code>reviewed</code> or <code>dismissed</code>.</li>
+<li><strong>Warn, mute, ban:</strong> <a href="/api-reference/#ep-chat-moderation-restrictions-post">restrict</a> a user, <a href="/api-reference/#ep-chat-moderation-restrictions-get">list</a> restrictions and <a href="/api-reference/#ep-chat-moderation-restriction-delete">lift</a> one. A warning is recorded and shown to the user. A mute or ban stops the user sending and editing messages; their account and history stay.</li>
+</ol>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"enabled": true, "rules": {"phone": {"enabled": true, "action": "mask", "scope": "direct"}}}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"
+
+curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.18.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat, MessageBlockedError, SendingRestrictedError
+
+chat = WibechatChat(api_key=settings.WIBECHAT_CHAT_API_KEY)
+
+chat.update_moderation_policy(enabled=<span class="kw">True</span>, rules={
+    <span class="str">"words"</span>: {<span class="str">"enabled"</span>: <span class="kw">True</span>, <span class="str">"action"</span>: <span class="str">"block"</span>, <span class="str">"words"</span>: [<span class="str">"badword"</span>]},
+    <span class="str">"phone"</span>: {<span class="str">"enabled"</span>: <span class="kw">True</span>, <span class="str">"action"</span>: <span class="str">"mask"</span>, <span class="str">"scope"</span>: <span class="str">"direct"</span>},
+})
+page = chat.list_moderation_events(status=<span class="str">"pending"</span>)        <span class="cm"># events, has_more, next_before, pending_count</span>
+chat.update_moderation_event(page[<span class="str">"events"</span>][0][<span class="str">"id"</span>], <span class="str">"reviewed"</span>)
+
+chat.warn_user(<span class="str">"alice@example.com"</span>, <span class="str">"Please be polite"</span>)
+mute = chat.mute_user(<span class="str">"alice@example.com"</span>, 1440, reason=<span class="str">"Sending the same link to everyone"</span>)
+chat.ban_user(<span class="str">"alice@example.com"</span>, reason=<span class="str">"Repeated spam"</span>)    <span class="cm"># no minutes = no end</span>
+chat.lift_restriction(mute[<span class="str">"id"</span>])
+status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
+
+<span class="kw">try</span>:
+    chat.send_direct_message(to=[<span class="str">"bob@example.com"</span>], content=text, user=<span class="str">"alice@example.com"</span>)
+<span class="kw">except</span> MessageBlockedError <span class="kw">as</span> e:
+    ...  <span class="cm"># answer your app with 422 and str(e)</span>
+<span class="kw">except</span> SendingRestrictedError <span class="kw">as</span> e:
+    ...  <span class="cm"># answer with 403, e.restriction and e.restricted_until</span></code></pre>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.9.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY });
+
+<span class="kw">await</span> client.chat.updateModerationPolicy({ enabled: <span class="kw">true</span>, rules: { phone: { enabled: <span class="kw">true</span>, action: <span class="str">'mask'</span>, scope: <span class="str">'direct'</span> } } });
+<span class="kw">const</span> page = <span class="kw">await</span> client.chat.listModerationEvents({ status: <span class="str">'pending'</span> });
+<span class="kw">await</span> client.chat.updateModerationEvent(page.events[0].id, <span class="str">'reviewed'</span>);
+
+<span class="kw">await</span> client.chat.warnUser(<span class="str">'alice@example.com'</span>, <span class="str">'Please be polite'</span>);
+<span class="kw">const</span> mute = <span class="kw">await</span> client.chat.muteUser(<span class="str">'alice@example.com'</span>, { duration_minutes: 1440, reason: <span class="str">'Sending the same link to everyone'</span> });
+<span class="kw">await</span> client.chat.banUser(<span class="str">'alice@example.com'</span>, { reason: <span class="str">'Repeated spam'</span> });
+<span class="kw">await</span> client.chat.liftRestriction(mute.id);</code></pre>
+</div>
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Caught messages keep their original text</span>
+    <p>The review list holds what the sender wrote, including direct messages, so that a person can judge it. Keep it inside your admin tools, and say in your own privacy policy that messages are checked.</p>
+  </div>
 </div>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>

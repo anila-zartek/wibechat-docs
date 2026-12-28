@@ -1132,6 +1132,426 @@ curl -X PATCH \
 }
 ```
 
+### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
+
+Whether a chat user can send messages now, and the warnings they were given. Made for the app: call it with the user's own [sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no parameter. With the organization key, send `user`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user. Needed with the organization key; not needed with a user sign-in |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/status/"
+```
+
+*Response 200*:
+
+```json
+{
+  "can_send": false,
+  "restriction": {
+    "kind": "mute",
+    "reason": "Sending the same link to everyone",
+    "expires_at": "2026-12-29T07:15:00Z"
+  },
+  "warnings": [
+    {
+      "reason": "Please be polite",
+      "created_at": "2026-12-27T19:33:20Z"
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/moderation/` — Moderation rules
+
+The moderation rules of your organization's chat. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"
+```
+
+*Response 200*:
+
+```json
+{
+  "policy": {
+    "enabled": true,
+    "rules": {
+      "words": {
+        "enabled": true,
+        "action": "block",
+        "scope": "all",
+        "words": ["badword", "another phrase"]
+      },
+      "phone": {
+        "enabled": true,
+        "action": "mask",
+        "scope": "direct"
+      },
+      "email": {
+        "enabled": false,
+        "action": "flag",
+        "scope": "all"
+      },
+      "link": {
+        "enabled": true,
+        "action": "flag",
+        "scope": "all",
+        "allowed_domains": ["yourapp.com"]
+      },
+      "handle": {
+        "enabled": false,
+        "action": "flag",
+        "scope": "all"
+      }
+    }
+  }
+}
+```
+
+### PATCH `/api/gateway/chat/moderation/` — Change moderation rules
+
+Changes only the settings that are sent; everything else stays as it is. Answers with the whole policy. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | `boolean` | Optional | Switch moderation on or off for the whole chat |
+| `rules` | `object` | Optional | One entry per rule to change: `words`, `phone`, `email`, `link`, `handle` |
+| `rules.*.enabled` | `boolean` | Optional | Switch this rule on or off |
+| `rules.*.action` | `string` | Optional | `flag`, `mask` or `block` |
+| `rules.*.scope` | `string` | Optional | `all`, `direct` or `channel` |
+| `rules.words.words` | `string[]` | Optional | The whole list of blocked words and phrases: up to 2,000, each up to 100 characters. It replaces the list that was there |
+| `rules.link.allowed_domains` | `string[]` | Optional | Sites that are always allowed, up to 200. It replaces the list that was there |
+
+*Request Body*:
+
+```json
+{
+  "enabled": true,
+  "rules": {
+    "words": {
+      "enabled": true,
+      "action": "block",
+      "words": ["badword", "another phrase"]
+    },
+    "phone": {
+      "enabled": true,
+      "action": "mask",
+      "scope": "direct"
+    }
+  }
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": true, "rules": {"words": {"enabled": true, "action": "block", "words": ["badword", "another phrase"]}, "phone": {"enabled": true, "action": "mask", "scope": "direct"}}}' \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/"
+```
+
+*Response 200*:
+
+```json
+{
+  "policy": {
+    "enabled": true,
+    "rules": {
+      "words": {
+        "enabled": true,
+        "action": "block",
+        "scope": "all",
+        "words": ["badword", "another phrase"]
+      },
+      "phone": {
+        "enabled": true,
+        "action": "mask",
+        "scope": "direct"
+      },
+      "email": {
+        "enabled": false,
+        "action": "flag",
+        "scope": "all"
+      },
+      "link": {
+        "enabled": true,
+        "action": "flag",
+        "scope": "all",
+        "allowed_domains": ["yourapp.com"]
+      },
+      "handle": {
+        "enabled": false,
+        "action": "flag",
+        "scope": "all"
+      }
+    }
+  }
+}
+```
+
+### GET `/api/gateway/chat/moderation/events/` — List caught messages
+
+The messages a rule caught, newest first, each with the original text. A blocked message has no `message_id`, because it was never saved. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `status` | `string` | Optional | `pending`, `reviewed` or `dismissed` |
+| `action` | `string` | Optional | `block`, `mask` or `flag` |
+| `rule` | `string` | Optional | `words`, `phone`, `email`, `link` or `handle` |
+| `user` | `string` | Optional | Only messages from the chat user with this email |
+| `before` | `integer` | Optional | `next_before` of the page before, to get the next, older page |
+| `limit` | `integer` | Optional | 1 to 100. Default 50 |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/events/?status=pending"
+```
+
+*Response 200*:
+
+```json
+{
+  "events": [
+    {
+      "id": 31,
+      "user": {
+        "id": 11,
+        "name": "Alice",
+        "email": "alice@example.com"
+      },
+      "message_id": 12360,
+      "edited": false,
+      "place": "direct",
+      "action": "mask",
+      "rules": ["phone"],
+      "rule_labels": ["Phone numbers"],
+      "matches": [
+        {
+          "rule": "phone",
+          "text": "98765 43210"
+        }
+      ],
+      "content": "call me on 98765 43210",
+      "status": "pending",
+      "reviewed_by": null,
+      "created_at": "2026-12-28T07:10:00Z"
+    }
+  ],
+  "has_more": false,
+  "next_before": null,
+  "pending_count": 1
+}
+```
+
+### PATCH `/api/gateway/chat/moderation/events/{id}/` — Mark a caught message
+
+Sets the status of a caught message once a person has looked at it. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `status` | `string` | Required | `reviewed`, `dismissed` or `pending` |
+
+*Request Body*:
+
+```json
+{
+  "status": "reviewed"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "reviewed"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/events/31/"
+```
+
+*Response 200*:
+
+```json
+{
+  "event": {
+    "id": 31,
+    "user": {
+      "id": 11,
+      "name": "Alice",
+      "email": "alice@example.com"
+    },
+    "message_id": 12360,
+    "edited": false,
+    "place": "direct",
+    "action": "mask",
+    "rules": ["phone"],
+    "rule_labels": ["Phone numbers"],
+    "matches": [
+      {
+        "rule": "phone",
+        "text": "98765 43210"
+      }
+    ],
+    "content": "call me on 98765 43210",
+    "status": "reviewed",
+    "reviewed_by": "Your Server",
+    "created_at": "2026-12-28T07:10:00Z"
+  }
+}
+```
+
+### GET `/api/gateway/chat/moderation/restrictions/` — List warnings, mutes and bans
+
+Newest first. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `active` | `boolean` | Optional | `true` for only the mutes and bans in force now |
+| `kind` | `string` | Optional | `warn`, `mute` or `ban` |
+| `user` | `string` | Optional | Only the chat user with this email |
+| `before` | `integer` | Optional | `next_before` of the page before |
+| `limit` | `integer` | Optional | 1 to 100. Default 50 |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/?active=true"
+```
+
+*Response 200*:
+
+```json
+{
+  "restrictions": [
+    {
+      "id": 4,
+      "user": {
+        "id": 11,
+        "name": "Alice",
+        "email": "alice@example.com"
+      },
+      "kind": "mute",
+      "reason": "Sending the same link to everyone",
+      "active": true,
+      "created_by": "Your Server",
+      "created_at": "2026-12-28T07:15:00Z",
+      "expires_at": "2026-12-29T07:15:00Z",
+      "lifted_at": null,
+      "lifted_by": null
+    }
+  ],
+  "has_more": false,
+  "next_before": null
+}
+```
+
+### POST `/api/gateway/chat/moderation/restrictions/` — Warn, mute or ban a user
+
+A warning is recorded and shown to the user; they can still send. A mute or ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new mute or ban replaces the one in force. An administrator of the chat cannot be restricted (`400`). **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user |
+| `kind` | `string` | Required | `warn`, `mute` or `ban` |
+| `reason` | `string` | Optional | Up to 500 characters. Shown to the user. Required for a warning |
+| `duration_minutes` | `integer` | Optional | How long it lasts. Required for a mute. A ban without it has no end |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "kind": "mute",
+  "duration_minutes": 1440,
+  "reason": "Sending the same link to everyone"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"
+```
+
+*Response 201*:
+
+```json
+{
+  "restriction": {
+    "id": 4,
+    "user": {
+      "id": 11,
+      "name": "Alice",
+      "email": "alice@example.com"
+    },
+    "kind": "mute",
+    "reason": "Sending the same link to everyone",
+    "active": true,
+    "created_by": "Your Server",
+    "created_at": "2026-12-28T07:15:00Z",
+    "expires_at": "2026-12-29T07:15:00Z",
+    "lifted_at": null,
+    "lifted_by": null
+  }
+}
+```
+
+### DELETE `/api/gateway/chat/moderation/restrictions/{id}/` — Lift a mute or ban
+
+The user can send messages again at once. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/4/"
+```
+
+*Response 200*:
+
+```json
+{
+  "restriction": {
+    "id": 4,
+    "user": {
+      "id": 11,
+      "name": "Alice",
+      "email": "alice@example.com"
+    },
+    "kind": "mute",
+    "reason": "Sending the same link to everyone",
+    "active": false,
+    "created_by": "Your Server",
+    "created_at": "2026-12-28T07:15:00Z",
+    "expires_at": "2026-12-29T07:15:00Z",
+    "lifted_at": "2026-12-28T09:00:00Z",
+    "lifted_by": "Your Server"
+  }
+}
+```
+
 ### GET `/api/gateway/chat/presence/` — Get user presence
 
 Returns presence status for all users (active, idle, or offline). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
@@ -1645,6 +2065,8 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `400` | `{"error": "Give the emails of the users to add or remove."}` | Channel members was called with the organization's key and no `emails`. | Send `emails`. Only a user sign-in may leave it out (that user then joins or leaves). |
 | `403` | `{"detail": "Adding or removing other users needs your organization's key, from your server."}` | A user sign-in sent `emails` to channel members. | From an app, leave out `emails` (the user joins or leaves). Add other people from your server with the chat key. |
 | `403` | `{"detail": "This needs your organization's key, from your server."}` | A user sign-in called an endpoint that only your server may use, for example [List reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get). | Call it from your server with the `wb_chat_` key. |
+| `422` | `{"error": "This message can't be sent.", "code": "message_blocked"}` | A [moderation](https://developer.wibechat.com/chat/#chat-moderation) rule of your organization blocked the message. It was not saved. | Show the user the `error` text and let them change the message. |
+| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is muted or banned by your organization. | Show the text, and the end time when there is one. Read the [moderation status](https://developer.wibechat.com/api-reference/#ep-chat-moderation-status-get) for the reason. |
 | `403` | `{"detail": "A user sign-in can only act as that user."}` | A user sign-in sent `user` with someone else's email. | Leave out `user` in the app: it is filled in from the sign-in. |
 | `400` | `{"non_field_errors": ["for_me needs a user."]}` | Delete for me was called with the organization key and no `user`. | Send `user`: the message is hidden for that user. |
 | `403` | `{"error": "Could not add to the channel engineering: ..."}` | The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel. | Add the user from your server with the chat key. |
