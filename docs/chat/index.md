@@ -719,7 +719,12 @@ The **Flutter package** (0.7.0 and later) does this for you: loads made at the s
 
 ### Notifications while the app is closed (Android)
 
-The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it.
+The live connection only runs while the app is open. For a notification when the app is closed, WibeChat sends it through **your own Firebase project**. There are two things to do, once each:
+
+1. **Connect your Firebase project (dashboard, once per project).** In the [Firebase console](https://console.firebase.google.com) open your project, then Project settings, Service accounts, and choose *Generate new private key*. That downloads a `.json` file. In the WibeChat dashboard open **Profile**, find **Push notifications**, and upload the file. The card then shows "Connected to Firebase project ...". Use the same Firebase project your Android app is built with, or the notifications are refused.
+2. **Register each phone (app, after sign-in).** Give WibeChat the phone's Firebase Cloud Messaging token, as below.
+
+Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it. Until a key is uploaded, phones can be registered but no notification is sent. Keep the key file private: upload it only in the dashboard and never put it in an app.
 
 <!--wb:only flutter-->
 
