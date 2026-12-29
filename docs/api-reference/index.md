@@ -1250,156 +1250,6 @@ curl -X DELETE \
 
 Returns `204 No Content`.
 
-### POST `/api/gateway/chat/users/{email}/report/` — Report a user
-
-A chat user reports another user, for a "Report" button in your app. `{email}` is the person being reported. Your organization reviews reports with [List reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
-| `reason` | `string` | Required | One of `harassment`, `spam`, `inappropriate_content`, `impersonation`, `other` |
-| `description` | `string` | Optional | What happened, in the user's words (up to 2,000 characters) |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "reason": "spam",
-  "description": "Sends the same link to everyone"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}' \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
-```
-
-*Response 201*:
-
-```json
-{
-  "report": {
-    "id": 7,
-    "reported_user_id": 12,
-    "reason": "spam",
-    "description": "Sends the same link to everyone",
-    "status": "pending",
-    "created_at": 1797675300
-  }
-}
-```
-
-### GET `/api/gateway/chat/reports/` — List reports
-
-The reports your users have made, for your own moderation screen. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `status` | `string` | Optional | Only reports with this status: `pending`, `reviewed`, `resolved` or `dismissed` |
-| `reported` | `string` | Optional | Only reports about the chat user with this email |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"
-```
-
-*Response 200*:
-
-```json
-{
-  "reports": [
-    {
-      "id": 7,
-      "reporter_id": 11,
-      "reporter_name": "Alice",
-      "reported_user_id": 12,
-      "reported_user_name": "Bob",
-      "reason": "spam",
-      "description": "Sends the same link to everyone",
-      "status": "pending",
-      "created_at": 1797675300,
-      "resolved_by_id": null,
-      "resolved_by_name": null
-    }
-  ]
-}
-```
-
-### GET `/api/gateway/chat/reports/{id}/` — Get a report
-
-One report, with the same fields as in the list. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/
-```
-
-*Response 200*:
-
-```json
-{
-  "report": {
-    "id": 7,
-    "reporter_id": 11,
-    "reporter_name": "Alice",
-    "reported_user_id": 12,
-    "reported_user_name": "Bob",
-    "reason": "spam",
-    "description": "Sends the same link to everyone",
-    "status": "pending",
-    "created_at": 1797675300,
-    "resolved_by_id": null,
-    "resolved_by_name": null
-  }
-}
-```
-
-### PATCH `/api/gateway/chat/reports/{id}/` — Update a report's status
-
-Record what you decided about a report. What happens to the reported user (a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) them) is up to you. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `status` | `string` | Required | `pending`, `reviewed`, `resolved` or `dismissed` |
-
-*Request Body*:
-
-```json
-{
-  "status": "resolved"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X PATCH \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"status":"resolved"}' \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/
-```
-
-*Response 200*:
-
-```json
-{
-  "report": { "id": 7, "status": "resolved", "resolved_by_id": 3 }
-}
-```
-
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 
 Whether a chat user can send messages now, and the warnings they were given. Made for the app: call it with the user's own [sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no parameter. With the organization key, send `user`.
@@ -1422,7 +1272,7 @@ curl -X GET \
 {
   "can_send": false,
   "restriction": {
-    "kind": "mute",
+    "kind": "ban",
     "reason": "Sending the same link to everyone",
     "expires_at": "2026-12-29T07:15:00Z"
   },
@@ -1683,14 +1533,14 @@ curl -X PATCH \
 }
 ```
 
-### GET `/api/gateway/chat/moderation/restrictions/` — List warnings, mutes and bans
+### GET `/api/gateway/chat/moderation/restrictions/` — List warnings and bans
 
 Newest first. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `active` | `boolean` | Optional | `true` for only the mutes and bans in force now |
-| `kind` | `string` | Optional | `warn`, `mute` or `ban` |
+| `active` | `boolean` | Optional | `true` for only the bans in force now |
+| `kind` | `string` | Optional | `warn` or `ban` |
 | `user` | `string` | Optional | Only the chat user with this email |
 | `before` | `integer` | Optional | `next_before` of the page before |
 | `limit` | `integer` | Optional | 1 to 100. Default 50 |
@@ -1715,7 +1565,7 @@ curl -X GET \
         "name": "Alice",
         "email": "alice@example.com"
       },
-      "kind": "mute",
+      "kind": "ban",
       "reason": "Sending the same link to everyone",
       "active": true,
       "created_by": "Your Server",
@@ -1730,23 +1580,23 @@ curl -X GET \
 }
 ```
 
-### POST `/api/gateway/chat/moderation/restrictions/` — Warn, mute or ban a user
+### POST `/api/gateway/chat/moderation/restrictions/` — Warn or ban a user
 
-A warning is recorded and shown to the user; they can still send. A mute or ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new mute or ban replaces the one in force. An administrator of the chat cannot be restricted (`400`). **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
+A warning is recorded and shown to the user; they can still send. A ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new ban replaces the one in force. An administrator of the chat cannot be restricted (`400`). **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `user` | `string` | Required | Email of the chat user |
-| `kind` | `string` | Required | `warn`, `mute` or `ban` |
+| `kind` | `string` | Required | `warn` or `ban` |
 | `reason` | `string` | Optional | Up to 500 characters. Shown to the user. Required for a warning |
-| `duration_minutes` | `integer` | Optional | How long it lasts. Required for a mute. A ban without it has no end |
+| `duration_minutes` | `integer` | Optional | How long a ban lasts. Without it the ban has no end |
 
 *Request Body*:
 
 ```json
 {
   "user": "alice@example.com",
-  "kind": "mute",
+  "kind": "ban",
   "duration_minutes": 1440,
   "reason": "Sending the same link to everyone"
 }
@@ -1758,7 +1608,7 @@ A warning is recorded and shown to the user; they can still send. A mute or ban 
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
-  -d '{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
+  -d '{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"
 ```
 
@@ -1773,7 +1623,7 @@ curl -X POST \
       "name": "Alice",
       "email": "alice@example.com"
     },
-    "kind": "mute",
+    "kind": "ban",
     "reason": "Sending the same link to everyone",
     "active": true,
     "created_by": "Your Server",
@@ -1785,7 +1635,7 @@ curl -X POST \
 }
 ```
 
-### DELETE `/api/gateway/chat/moderation/restrictions/{id}/` — Lift a mute or ban
+### DELETE `/api/gateway/chat/moderation/restrictions/{id}/` — Lift a ban
 
 The user can send messages again at once. **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
 
@@ -1808,7 +1658,7 @@ curl -X DELETE \
       "name": "Alice",
       "email": "alice@example.com"
     },
-    "kind": "mute",
+    "kind": "ban",
     "reason": "Sending the same link to everyone",
     "active": false,
     "created_by": "Your Server",
@@ -2332,9 +2182,9 @@ Every error is JSON. Find the message you received in this table. The text is ex
 | `400` | `{"content": ["This field is required."]}` | A field is missing or not valid. The response names each field with its problem. | Correct the named fields and send the request again. |
 | `400` | `{"error": "Give the emails of the users to add or remove."}` | Channel members was called with the organization's key and no `emails`. | Send `emails`. Only a user sign-in may leave it out (that user then joins or leaves). |
 | `403` | `{"detail": "Adding or removing other users needs your organization's key, from your server."}` | A user sign-in sent `emails` to channel members. | From an app, leave out `emails` (the user joins or leaves). Add other people from your server with the chat key. |
-| `403` | `{"detail": "This needs your organization's key, from your server."}` | A user sign-in called an endpoint that only your server may use, for example [List reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get). | Call it from your server with the `wb_chat_` key. |
+| `403` | `{"detail": "This needs your organization's key, from your server."}` | A user sign-in called an endpoint that only your server may use, for example [Get moderation rules](https://developer.wibechat.com/api-reference/#ep-chat-moderation-get). | Call it from your server with the `wb_chat_` key. |
 | `422` | `{"error": "This message can't be sent.", "code": "message_blocked"}` | A [moderation](https://developer.wibechat.com/chat/#chat-moderation) rule of your organization blocked the message. It was not saved. | Show the user the `error` text and let them change the message. |
-| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is muted or banned by your organization. | Show the text, and the end time when there is one. Read the [moderation status](https://developer.wibechat.com/api-reference/#ep-chat-moderation-status-get) for the reason. |
+| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is banned by your organization. | Show the text, and the end time when there is one. Read the [moderation status](https://developer.wibechat.com/api-reference/#ep-chat-moderation-status-get) for the reason. |
 | `403` | `{"detail": "A user sign-in can only act as that user."}` | A user sign-in sent `user` with someone else's email. | Leave out `user` in the app: it is filled in from the sign-in. |
 | `400` | `{"non_field_errors": ["for_me needs a user."]}` | Delete for me was called with the organization key and no `user`. | Send `user`: the message is hidden for that user. |
 | `403` | `{"error": "Could not add to the channel engineering: ..."}` | The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel. | Add the user from your server with the chat key. |

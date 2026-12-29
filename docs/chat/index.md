@@ -370,9 +370,8 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Chats screen with pinned people | [Contacts](https://developer.wibechat.com/chat/#chat-contacts): one call, pinned first, with unread counts and the last message |
 | Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
 | Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
-| Report a user | [Reports](https://developer.wibechat.com/chat/#chat-reports); your server reviews them |
 | Profile picture, block a person, delete my account | [Manage users](https://developer.wibechat.com/chat/#chat-user-management) |
-| Blocked words, contact details filter, mute and ban | [Moderation](https://developer.wibechat.com/chat/#chat-moderation): rules you switch on, and two errors your app shows |
+| Blocked words, contact details filter, warn and ban | [Moderation](https://developer.wibechat.com/chat/#chat-moderation): rules you switch on, and two errors your app shows |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
 
@@ -976,96 +975,6 @@ chat.delete_reply(reply["id"], user=me)
 
 <!--/wb:only-->
 
-## Report a User
-
-Let your users report someone who harasses them or sends spam, and review the reports on your server.
-
-1. **In the app:** a "Report" button sends [`POST /chat/users/{email}/report/`](https://developer.wibechat.com/api-reference/#ep-chat-user-report-post) with a `reason` (`harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`) and an optional `description`.
-2. **On your server only**, with the chat key: [list reports](https://developer.wibechat.com/api-reference/#ep-chat-reports-get) (filter by `status` or by the `reported` person), [open one](https://developer.wibechat.com/api-reference/#ep-chat-report-get), and [set its status](https://developer.wibechat.com/api-reference/#ep-chat-report-patch) to `reviewed`, `resolved` or `dismissed`. A user sign-in cannot read reports (`403`), so build the review screen into your own admin tools, never into the app.
-3. What happens to the reported person is your decision, for example a warning, or [deactivating](https://developer.wibechat.com/api-reference/#ep-chat-users-delete) their chat user.
-
-<!--wb:only rest apprest-->
-
-*REST (inside the user's app, with their sign-in)*:
-
-```bash
-curl -X POST -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"reason":"spam","description":"Sends the same link to everyone"}' \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/
-```
-
-<!--/wb:only-->
-
-<!--wb:only rest-->
-
-*REST (your server, chat key)*:
-
-```
-# Reports waiting for a decision
-curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"
-
-# Close one
-curl -X PATCH -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"status":"resolved"}' \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/
-```
-
-<!--/wb:only-->
-
-**With the packages:** in the app,
-
-<!--wb:only javascript react-->
-
-*JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)*:
-
-```
-// React: const { client } = useWibeChat();
-await client.chat.reportUser('bob@example.com', { reason: 'spam', description: 'Sends the same link to everyone' });
-```
-
-<!--/wb:only-->
-
-<!--wb:only flutter-->
-
-*Flutter (wibechat_flutter 0.5.0 or later)*:
-
-```
-await chat.reportUser('bob@example.com', ChatReportReason.spam,
-    description: 'Sends the same link to everyone');
-```
-
-<!--/wb:only-->
-
-and on your server:
-
-<!--wb:only python-->
-
-*Python, your server (wibechat 0.17.0 or later)*:
-
-```
-chat.report_user("bob@example.com", user="alice@example.com", reason="spam")   # on behalf of a user
-
-for report in chat.get_reports(status="pending"):          # or reported="bob@example.com"
-    chat.update_report(report["id"], status="resolved")
-```
-
-<!--/wb:only-->
-
-<!--wb:only node-->
-
-*JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)*:
-
-```
-const reports = await chat.getReports({ status: 'pending' });   // or { reported: 'bob@example.com' }
-const report = await chat.getReport(reports[0].id);
-await chat.updateReport(report.id, 'resolved');                 // pending | reviewed | resolved | dismissed
-```
-
-<!--/wb:only-->
-
 ## Moderation
 
 Moderation checks every message when it is sent or edited, before anyone else sees it. It is off until you switch it on, in the [dashboard](https://dashboard.wibechat.com) under **Moderation** or from your server with the endpoints below. Nothing changes in your app until then.
@@ -1098,7 +1007,7 @@ When moderation refuses a message, [sending](https://developer.wibechat.com/api-
 | Status | Response | What it means |
 |---|---|---|
 | `422` | `{"error": "This message can't be sent.", "code": "message_blocked"}` | A rule with the `block` action matched. The message was not saved. |
-| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is muted or banned. `restriction` is `mute` or `ban`; `restricted_until` is `null` for a ban with no end. |
+| `403` | `{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}` | The sender is banned. `restriction` is `ban`; `restricted_until` is `null` for a ban with no end. |
 
 A masked message is a normal success: the message is saved and delivered with `***` in place of the match, also for the sender. To show a user why they cannot send, or the warnings they were given, read their [moderation status](https://developer.wibechat.com/api-reference/#ep-chat-moderation-status-get) with their own sign-in.
 
@@ -1175,7 +1084,7 @@ Everything on the dashboard's Moderation page is also available to your server w
 
 1. **Rules:** [read](https://developer.wibechat.com/api-reference/#ep-chat-moderation-get) and [change](https://developer.wibechat.com/api-reference/#ep-chat-moderation-patch) them. A change sends only the settings that change.
 2. **Caught messages:** [list](https://developer.wibechat.com/api-reference/#ep-chat-moderation-events-get) what the rules caught, with the original text, and [mark](https://developer.wibechat.com/api-reference/#ep-chat-moderation-event-patch) each as `reviewed` or `dismissed`.
-3. **Warn, mute, ban:** [restrict](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-post) a user, [list](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-get) restrictions and [lift](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restriction-delete) one. A warning is recorded and shown to the user. A mute or ban stops the user sending and editing messages; their account and history stay.
+3. **Warn, ban:** [restrict](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-post) a user, [list](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-get) restrictions and [lift](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restriction-delete) one. A warning is recorded and shown to the user. A ban stops the user sending and editing messages, for a set time or with no end; their account and history stay.
 
 <!--wb:only rest-->
 
@@ -1191,7 +1100,7 @@ curl -X PATCH \
 curl -X POST \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
-  -d '{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
+  -d '{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}' \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"
 ```
 
@@ -1214,9 +1123,8 @@ page = chat.list_moderation_events(status="pending")        # events, has_more, 
 chat.update_moderation_event(page["events"][0]["id"], "reviewed")
 
 chat.warn_user("alice@example.com", "Please be polite")
-mute = chat.mute_user("alice@example.com", 1440, reason="Sending the same link to everyone")
-chat.ban_user("alice@example.com", reason="Repeated spam")    # no minutes = no end
-chat.lift_restriction(mute["id"])
+ban = chat.ban_user("alice@example.com", reason="Sending the same link to everyone", minutes=1440)   # no minutes = no end
+chat.lift_restriction(ban["id"])
 status = chat.moderation_status("alice@example.com")
 
 try:
@@ -1243,9 +1151,8 @@ const page = await client.chat.listModerationEvents({ status: 'pending' });
 await client.chat.updateModerationEvent(page.events[0].id, 'reviewed');
 
 await client.chat.warnUser('alice@example.com', 'Please be polite');
-const mute = await client.chat.muteUser('alice@example.com', { duration_minutes: 1440, reason: 'Sending the same link to everyone' });
-await client.chat.banUser('alice@example.com', { reason: 'Repeated spam' });
-await client.chat.liftRestriction(mute.id);
+const ban = await client.chat.banUser('alice@example.com', { duration_minutes: 1440, reason: 'Sending the same link to everyone' });   // no duration_minutes = no end
+await client.chat.liftRestriction(ban.id);
 ```
 
 <!--/wb:only-->
@@ -1270,7 +1177,7 @@ No code needed for a one-off: the **Users** page of your [dashboard](https://das
 
 > **Deleting for good cannot be undone:** It removes the account, every message the user sent, and the 1-to-1 messages they received, so the people they chatted with lose those conversations too. Group conversations keep the other people's messages. Use it for "delete my account and data" requests. For someone who simply leaves, or whom you remove, deactivate instead: their messages stay and you can reactivate them. A delete can take a minute or two in a busy chat: give the request 150 seconds.
 
-> **What blocking does:** New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the [blocked list](https://developer.wibechat.com/api-reference/#ep-chat-blocked-get) and leave those people out of your chats screen and message list. To stop someone sending at all, [mute or ban](https://developer.wibechat.com/chat/#chat-moderation-server) them from your server.
+> **What blocking does:** New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the [blocked list](https://developer.wibechat.com/api-reference/#ep-chat-blocked-get) and leave those people out of your chats screen and message list. To stop someone sending at all, [ban](https://developer.wibechat.com/chat/#chat-moderation-server) them from your server.
 
 <!--wb:only rest apprest-->
 

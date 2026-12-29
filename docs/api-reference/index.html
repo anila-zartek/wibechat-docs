@@ -1778,188 +1778,6 @@ curl -X DELETE \
   </div>
 </div>
 
-<div class="endpoint" id="ep-chat-user-report-post">
-  <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method post">POST</span>
-    <span class="endpoint-path">/api/gateway/chat/users/{email}/report/</span>
-    <span class="endpoint-desc">Report a user</span>
-    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="endpoint-body">
-    <div class="endpoint-body-inner">
-    <p>A chat user reports another user, for a "Report" button in your app. <code>{email}</code> is the person being reported. Your organization reviews reports with <a href="#ep-chat-reports-get">List reports</a>. Also accepts a <a href="/chat/#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
-        <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>One of <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code>, <code>other</code></td></tr>
-        <tr><td><code>description</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>What happened, in the user's words (up to 2,000 characters)</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
-  <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-  <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>
-}</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X POST \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"report"</span>: {
-    <span class="prop">"id"</span>: <span class="num">7</span>,
-    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>
-  }
-}</code></pre>
-    </div>
-    </div>
-  </div>
-</div>
-
-<div class="endpoint" id="ep-chat-reports-get">
-  <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method get">GET</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/</span>
-    <span class="endpoint-desc">List reports</span>
-    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="endpoint-body">
-    <div class="endpoint-body-inner">
-    <p>The reports your users have made, for your own moderation screen. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports with this status: <code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
-        <tr><td><code>reported</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports about the chat user with this email</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X GET \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"reports"</span>: [
-    {
-      <span class="prop">"id"</span>: <span class="num">7</span>,
-      <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
-      <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
-      <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-      <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
-      <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-      <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-      <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-      <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
-      <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
-      <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
-    }
-  ]
-}</code></pre>
-    </div>
-    </div>
-  </div>
-</div>
-
-<div class="endpoint" id="ep-chat-report-get">
-  <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method get">GET</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
-    <span class="endpoint-desc">Get a report</span>
-    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="endpoint-body">
-    <div class="endpoint-body-inner">
-    <p>One report, with the same fields as in the list. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X GET \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"report"</span>: {
-    <span class="prop">"id"</span>: <span class="num">7</span>,
-    <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
-    <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
-    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-    <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
-    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
-    <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
-    <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
-  }
-}</code></pre>
-    </div>
-    </div>
-  </div>
-</div>
-
-<div class="endpoint" id="ep-chat-report-patch">
-  <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method patch">PATCH</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
-    <span class="endpoint-desc">Update a report's status</span>
-    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="endpoint-body">
-    <div class="endpoint-body-inner">
-    <p>Record what you decided about a report. What happens to the reported user (a warning, or <a href="#ep-chat-users-delete">deactivating</a> them) is up to you. <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"status"</span>: <span class="str">"resolved"</span>
-}</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X PATCH \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"status":"resolved"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"report"</span>: { <span class="prop">"id"</span>: <span class="num">7</span>, <span class="prop">"status"</span>: <span class="str">"resolved"</span>, <span class="prop">"resolved_by_id"</span>: <span class="num">3</span> }
-}</code></pre>
-    </div>
-    </div>
-  </div>
-</div>
-
 <div class="endpoint" id="ep-chat-moderation-status-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -1989,7 +1807,7 @@ curl -X DELETE \
 <pre><code>{
   <span class="prop">"can_send"</span>: <span class="kw">false</span>,
   <span class="prop">"restriction"</span>: {
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>
   },
@@ -2289,7 +2107,7 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
-    <span class="endpoint-desc">List warnings, mutes and bans</span>
+    <span class="endpoint-desc">List warnings and bans</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
@@ -2299,8 +2117,8 @@ curl -X DELETE \
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>active</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> for only the mutes and bans in force now</td></tr>
-        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>active</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> for only the bans in force now</td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>warn</code> or <code>ban</code></td></tr>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only the chat user with this email</td></tr>
         <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td><code>next_before</code> of the page before</td></tr>
         <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>1 to 100. Default 50</td></tr>
@@ -2324,7 +2142,7 @@ curl -X DELETE \
         <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
         <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
       },
-      <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+      <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
       <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
       <span class="prop">"active"</span>: <span class="kw">true</span>,
       <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -2346,20 +2164,20 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method post">POST</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
-    <span class="endpoint-desc">Warn, mute or ban a user</span>
+    <span class="endpoint-desc">Warn or ban a user</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>A warning is recorded and shown to the user; they can still send. A mute or ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new mute or ban replaces the one in force. An administrator of the chat cannot be restricted (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <p>A warning is recorded and shown to the user; they can still send. A ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new ban replaces the one in force. An administrator of the chat cannot be restricted (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="/chat/#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user</td></tr>
-        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>warn</code> or <code>ban</code></td></tr>
         <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Up to 500 characters. Shown to the user. Required for a warning</td></tr>
-        <tr><td><code>duration_minutes</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How long it lasts. Required for a mute. A ban without it has no end</td></tr>
+        <tr><td><code>duration_minutes</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How long a ban lasts. Without it the ban has no end</td></tr>
       </tbody>
     </table>
     </div>
@@ -2367,7 +2185,7 @@ curl -X DELETE \
     <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{
   <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
-  <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+  <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
   <span class="prop">"duration_minutes"</span>: <span class="num">1440</span>,
   <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>
 }</code></pre>
@@ -2377,7 +2195,7 @@ curl -X DELETE \
 <pre><code>curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
     </div>
     <div class="code-block standalone">
@@ -2390,7 +2208,7 @@ curl -X DELETE \
       <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
       <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
     },
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"active"</span>: <span class="kw">true</span>,
     <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -2409,7 +2227,7 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method delete">DELETE</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/{id}/</span>
-    <span class="endpoint-desc">Lift a mute or ban</span>
+    <span class="endpoint-desc">Lift a ban</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
@@ -2431,7 +2249,7 @@ curl -X DELETE \
       <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
       <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
     },
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"active"</span>: <span class="kw">false</span>,
     <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -3090,9 +2908,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
     <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-reports-get">List reports</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-moderation-get">Get moderation rules</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
     <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A <a href="/chat/#chat-moderation">moderation</a> rule of your organization blocked the message. It was not saved.</td><td>Show the user the <code>error</code> text and let them change the message.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned by your organization.</td><td>Show the text, and the end time when there is one. Read the <a href="#ep-chat-moderation-status-get">moderation status</a> for the reason.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is banned by your organization.</td><td>Show the text, and the end time when there is one. Read the <a href="#ep-chat-moderation-status-get">moderation status</a> for the reason.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "A user sign-in can only act as that user."}</code></td><td>A user sign-in sent <code>user</code> with someone else's email.</td><td>Leave out <code>user</code> in the app: it is filled in from the sign-in.</td></tr>
     <tr><td><code>400</code></td><td><code>{"non_field_errors": ["for_me needs a user."]}</code></td><td>Delete for me was called with the organization key and no <code>user</code>.</td><td>Send <code>user</code>: the message is hidden for that user.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>
