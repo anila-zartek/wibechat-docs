@@ -1935,7 +1935,12 @@ The **Flutter package** (0.7.0 and later) does this for you: loads made at the s
 
 ### Notifications while the app is closed (Android)
 
-The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it.
+The live connection only runs while the app is open. For a notification when the app is closed, WibeChat sends it through **your own Firebase project**. There are two things to do, once each:
+
+1. **Connect your Firebase project (dashboard, once per project).** In the [Firebase console](https://console.firebase.google.com) open your project, then Project settings, Service accounts, and choose *Generate new private key*. That downloads a `.json` file. In the WibeChat dashboard open **Profile**, find **Push notifications**, and upload the file. The card then shows "Connected to Firebase project ...". Use the same Firebase project your Android app is built with, or the notifications are refused.
+2. **Register each phone (app, after sign-in).** Give WibeChat the phone's Firebase Cloud Messaging token, as below.
+
+Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it. Until a key is uploaded, phones can be registered but no notification is sent. Keep the key file private: upload it only in the dashboard and never put it in an app.
 
 `Flutter`:
 
@@ -9489,6 +9494,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Change | Date | What changed |
 |---|---|---|
+| Dashboard | 30 Dec 2026 | New: **Push notifications** on the Profile page, where a project uploads its Firebase key so chat can notify phones. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push). |
 | Push devices | 30 Dec 2026 | New: [register](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [remove](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) a user's phone (`POST` / `DELETE /chat/push/devices/`), for notifications while the app is closed. Android. |
 | Existing users | 30 Dec 2026 | Users who already had a chat account can now sign in through the packages: ask for their login once with their chat password (`POST /chat/users/token/`) and they are linked to your project. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users). No package update is needed. |
 | Admin reading | 29 Dec 2026 | New: [read your users' conversations](https://developer.wibechat.com/chat/#chat-admin-read) for an admin screen, with a separate read-only admin key (`wb_admin_`) that WibeChat switches on per project. Four calls: [users](https://developer.wibechat.com/api-reference/#ep-chat-admin-users-get), [conversations](https://developer.wibechat.com/api-reference/#ep-chat-admin-conversations-get), [messages](https://developer.wibechat.com/api-reference/#ep-chat-admin-messages-get), [files](https://developer.wibechat.com/api-reference/#ep-chat-admin-files-get). |

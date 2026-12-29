@@ -869,7 +869,12 @@ chat.connectionState.addListener(showConnection);
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="/api-reference/#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
 
 <h4 id="chat-push">Notifications while the app is closed (Android)</h4>
-<p>The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with <code>firebase_messaging</code>); WibeChat only needs to know where to send it.</p>
+<p>The live connection only runs while the app is open. For a notification when the app is closed, WibeChat sends it through <strong>your own Firebase project</strong>. There are two things to do, once each:</p>
+<ol>
+  <li><strong>Connect your Firebase project (dashboard, once per project).</strong> In the <a href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase console</a> open your project, then Project settings, Service accounts, and choose <em>Generate new private key</em>. That downloads a <code>.json</code> file. In the WibeChat dashboard open <strong>Profile</strong>, find <strong>Push notifications</strong>, and upload the file. The card then shows "Connected to Firebase project ...". Use the same Firebase project your Android app is built with, or the notifications are refused.</li>
+  <li><strong>Register each phone (app, after sign-in).</strong> Give WibeChat the phone's Firebase Cloud Messaging token, as below.</li>
+</ol>
+<p>Your app still gets the token and shows the notification itself (for example with <code>firebase_messaging</code>); WibeChat only needs to know where to send it. Until a key is uploaded, phones can be registered but no notification is sent. Keep the key file private: upload it only in the dashboard and never put it in an app.</p>
 <div class="code-block standalone" data-lang="flutter">
 <div class="code-header"><span class="code-lang">Flutter</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">final</span> token = <span class="kw">await</span> FirebaseMessaging.instance.getToken();
