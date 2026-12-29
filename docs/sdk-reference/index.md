@@ -179,7 +179,7 @@ A complete call screen: participant video, microphone, camera, screen share, spe
 | `useConversations(opts?)` | `{ conversations, totalUnread, loading, error, refetch }` | The signed-in user's inbox |
 | `useContacts(opts?)` | `{ contacts, totalUnread, loading, error, refetch, pin, unpin }` | The chats screen in one request, pinned first (2.4.0+) |
 | `useReplies(messageId, opts?)` | `{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }` | The replies under one message (2.4.0+) |
-| `useModerationStatus(opts?)` | `{ canSend, restriction, warnings, loading, error, refresh }` | Whether the signed-in user can send now, the mute or ban in force and their warnings. `canSend` is `true` until the status is known. 2.6.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `useModerationStatus(opts?)` | `{ canSend, restriction, warnings, loading, error, refresh }` | Whether the signed-in user can send now, the ban in force and their warnings. `canSend` is `true` until the status is known. 2.6.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `useBlockedUsers(opts?)` | `{ blocked, isBlocked(email), block(email), unblock(email), loading, error, refetch }` | The people this user has blocked. `isBlocked()` changes at once after `block()` or `unblock()`. 2.7.0+ |
 | `useTyping(opts)` | `{ typingUsers, notifyTyping, stopTyping }` | Typing indicator, both ways |
 | `useReadBy(messageId, opts?)` | `{ readBy, isRead, refetch }` | Read ticks for a message the user sent |
@@ -384,14 +384,13 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `setAvatar(file, opts?)`, `removeAvatar(opts?)` | `File \| Blob`, `{ user?, filename? }` | `Promise<string>`: the picture's address. 1.10.0+ |
 | `blockUser(email, opts?)`, `unblockUser(email, opts?)` | `string`, `{ user? }` | `Promise<void>`. 1.10.0+ |
 | `getBlockedUsers(opts?)` | `{ user? }` | `Promise<BlockedUser[]>`: `user_id`, `email`, `full_name`, `blocked_at`. 1.10.0+ |
-| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
 | `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
 | `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
-| `warnUser(email, reason)`, `muteUser(email, opts)`, `banUser(email, opts?)` | `{ duration_minutes, reason? }` | `Promise<Restriction>`. A mute needs `duration_minutes`; a ban without it has no end. Organization key only. 1.9.0+ |
+| `warnUser(email, reason)`, `banUser(email, opts?)` | `{ duration_minutes?, reason? }` | `Promise<Restriction>`. A ban without `duration_minutes` has no end. Organization key only. 1.9.0+ |
+| `client.admin.getUsers(opts?)`, `client.admin.getConversations(opts)` | `{ search? }`, `{ user \| userId, scan? }` | `Promise<AdminUser[]>`, `Promise<AdminConversation[]>`. [Admin key](https://developer.wibechat.com/chat/#chat-admin-read) only, from your server. 2.0.0+ |
+| `client.admin.getMessages(opts)`, `client.admin.getFile(opts)` | `{ user \| userId, withUser \| withUserId \| groupId, before?, limit? }`, `{ user \| userId, path }` | `Promise<AdminMessagePage>`, `Promise<{ blob, contentType }>`. Admin key only. 2.0.0+ |
 | `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
-| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
-| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -606,13 +605,14 @@ chat = WibechatChat(
 | `set_avatar()`, `remove_avatar()` | file, user, filename? / user | str: the picture's address (0.19.0+) |
 | `block_user()`, `unblock_user()` | email, user | None (0.19.0+) |
 | `get_blocked_users()` | user | list of dict: `user_id`, `email`, `full_name`, `blocked_at` (0.19.0+) |
-| `report_user()` | email, user, reason, description? | dict: the new report (0.17.0+) |
-| `get_reports()`, `get_report()` | status?, reported? / report_id | list of dict / dict (0.17.0+) |
-| `update_report()` | report_id, status | dict: `id`, `status`, `resolved_by_id` (0.17.0+) |
 | `get_moderation_policy()`, `update_moderation_policy()` | enabled?, rules? | dict: the policy (0.18.0+). See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `list_moderation_events()` | status?, action?, rule?, user?, before?, limit? | dict: `events`, `has_more`, `next_before`, `pending_count` (0.18.0+) |
 | `update_moderation_event()` | event_id, status | dict: the caught message (0.18.0+) |
-| `warn_user()`, `mute_user()`, `ban_user()` | email, reason / email, minutes, reason? / email, reason?, minutes? | dict: the restriction (0.18.0+) |
+| `warn_user()`, `ban_user()` | email, reason / email, reason?, minutes? | dict: the restriction (0.18.0+) |
+| `WibechatAdmin(api_key=)` | your `wb_admin_` key, or env `WIBECHAT_ADMIN_API_KEY` | The read-only [admin client](https://developer.wibechat.com/chat/#chat-admin-read) (0.21.0+) |
+| `admin.get_users()`, `admin.get_conversations()` | search? / user or user_id=, scan? | list of dict (0.21.0+) |
+| `admin.get_messages()` | user or user_id=, one of with_user= / with_user_id= / group_id=, before?, limit? | dict: `messages`, `has_more`, `next_before` (0.21.0+) |
+| `admin.get_file()` | path, user or user_id= | tuple: the file's bytes and its type (0.21.0+) |
 | `list_restrictions()`, `lift_restriction()` | active?, kind?, user?, before?, limit? / restriction_id | dict: a page of restrictions / the lifted one (0.18.0+) |
 | `moderation_status()` | user | dict: `can_send`, `restriction`, `warnings` (0.18.0+) |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
@@ -811,14 +811,13 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `setAvatar(file, opts?)`, `removeAvatar(opts?)` | `File \| Blob`, `{ user?, filename? }` | `Promise<string>`: the picture's address. 1.10.0+ |
 | `blockUser(email, opts?)`, `unblockUser(email, opts?)` | `string`, `{ user? }` | `Promise<void>`. 1.10.0+ |
 | `getBlockedUsers(opts?)` | `{ user? }` | `Promise<BlockedUser[]>`: `user_id`, `email`, `full_name`, `blocked_at`. 1.10.0+ |
-| `reportUser(email, opts)` | `string, { reason, description?, user? }` | `Promise<CreatedReport>`. `reason`: `harassment`, `spam`, `inappropriate_content`, `impersonation` or `other`. 1.7.0+ |
 | `moderationStatus(opts?)` | `{ user? }` | `Promise<ModerationStatus>`: `can_send`, `restriction`, `warnings`. With a user sign-in no option is needed. 1.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
 | `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
-| `warnUser(email, reason)`, `muteUser(email, opts)`, `banUser(email, opts?)` | `{ duration_minutes, reason? }` | `Promise<Restriction>`. A mute needs `duration_minutes`; a ban without it has no end. Organization key only. 1.9.0+ |
+| `warnUser(email, reason)`, `banUser(email, opts?)` | `{ duration_minutes?, reason? }` | `Promise<Restriction>`. A ban without `duration_minutes` has no end. Organization key only. 1.9.0+ |
+| `client.admin.getUsers(opts?)`, `client.admin.getConversations(opts)` | `{ search? }`, `{ user \| userId, scan? }` | `Promise<AdminUser[]>`, `Promise<AdminConversation[]>`. [Admin key](https://developer.wibechat.com/chat/#chat-admin-read) only, from your server. 2.0.0+ |
+| `client.admin.getMessages(opts)`, `client.admin.getFile(opts)` | `{ user \| userId, withUser \| withUserId \| groupId, before?, limit? }`, `{ user \| userId, path }` | `Promise<AdminMessagePage>`, `Promise<{ blob, contentType }>`. Admin key only. 2.0.0+ |
 | `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
-| `getReports(opts?)`, `getReport(id)` | `{ status?, reported? }`, `number` | `Promise<UserReport[]>`, `Promise<UserReport>`. Key only, from your server. 1.7.0+ |
-| `updateReport(id, status)` | `number, ReportStatus` | `Promise<UpdatedReport>`. Key only. 1.7.0+ |
 
 ## client.calls — Calling Methods
 
@@ -987,8 +986,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `editMessage(id, {content, topic})`, `deleteMessage(id, {forMe})` | Changes or removes the user's own message; `forMe: true` (0.5.0+) hides it only for this user |
 | `deleteMessages(ids)`, `clearConversation(email)` | Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+ |
 | `getReplies(id, {afterId, beforeId, limit})`, `addReply(id, content)`, `deleteReply(replyId)`, `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Reply threads under a message (`ChatReplies`, `ChatReply`). 0.5.0+ |
-| `reportUser(email, reason, {description})` | Reports a person to your organization (`ChatReportReason`); returns a `ChatReport`. 0.5.0+ |
-| `moderationStatus()` | Whether this user can send now (`canSend`), the mute or ban in force (`restriction`) and their `warnings`; returns a `ChatModerationStatus`. Sending or editing a refused message throws `MessageBlockedException` or `SendingRestrictedException`. 0.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
+| `moderationStatus()` | Whether this user can send now (`canSend`), the ban in force (`restriction`) and their `warnings`; returns a `ChatModerationStatus`. Sending or editing a refused message throws `MessageBlockedException` or `SendingRestrictedException`. 0.9.0+. See [Moderation](https://developer.wibechat.com/chat/#chat-moderation) |
 | `getUser(email)` | One user's profile; returns a `ChatUserProfile`. `getUsers()` also takes `search` and `emails`. 0.10.0+ |
 | `setAvatar(bytes, filename)`, `removeAvatar()` | The user's profile picture; returns its address. 0.10.0+ |
 | `blockUser(email)`, `unblockUser(email)`, `getBlockedUsers()` | Block and unblock a person; the list is `List<ChatBlockedUser>`. 0.10.0+ |
@@ -1083,15 +1081,16 @@ https://gateway.wibechat.com
 | GET | `/api/gateway/chat/messages/{id}/replies/` | List the replies to a message (POST to reply) |
 | DELETE | `/api/gateway/chat/replies/{id}/` | Delete a reply |
 | POST | `/api/gateway/chat/replies/{id}/reactions/` | React to a reply (DELETE to remove) |
-| POST | `/api/gateway/chat/users/{email}/report/` | Report a user |
-| GET | `/api/gateway/chat/reports/` | List reports (organization key only) |
-| PATCH | `/api/gateway/chat/reports/{id}/` | Update a report's status (organization key only) |
 | GET | `/api/gateway/chat/moderation/status/` | A user's moderation status: can they send, and their warnings |
 | GET | `/api/gateway/chat/moderation/` | Moderation rules (PATCH to change; organization key only) |
 | GET | `/api/gateway/chat/moderation/events/` | Messages a rule caught (organization key only) |
 | PATCH | `/api/gateway/chat/moderation/events/{id}/` | Mark a caught message reviewed or dismissed (organization key only) |
-| POST | `/api/gateway/chat/moderation/restrictions/` | Warn, mute or ban a user (GET to list; organization key only) |
-| DELETE | `/api/gateway/chat/moderation/restrictions/{id}/` | Lift a mute or ban (organization key only) |
+| POST | `/api/gateway/chat/moderation/restrictions/` | Warn or ban a user (GET to list; organization key only) |
+| DELETE | `/api/gateway/chat/moderation/restrictions/{id}/` | Lift a ban (organization key only) |
+| GET | `/api/gateway/chat/admin/users/` | Admin: list users (admin key only) |
+| GET | `/api/gateway/chat/admin/conversations/` | Admin: list a user's conversations (admin key only) |
+| GET | `/api/gateway/chat/admin/messages/` | Admin: read a conversation (admin key only) |
+| GET | `/api/gateway/chat/admin/files/` | Admin: open a file (admin key only) |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |
 | POST | `/api/gateway/calls/rooms/` | Create a call room |

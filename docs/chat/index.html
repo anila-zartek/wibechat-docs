@@ -595,9 +595,9 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Chats screen with pinned people</td><td><a href="#chat-contacts">Contacts</a>: one call, pinned first, with unread counts and the last message</td></tr>
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
-    <tr><td>Report a user</td><td><a href="#chat-reports">Reports</a>; your server reviews them</td></tr>
     <tr><td>Profile picture, block a person, delete my account</td><td><a href="#chat-user-management">Manage users</a></td></tr>
-    <tr><td>Blocked words, contact details filter, mute and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
+    <tr><td>An admin screen that shows what users wrote to each other</td><td><a href="#chat-admin-read">Admin: read users' conversations</a>, with the admin key</td></tr>
+    <tr><td>Blocked words, contact details filter, warn and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
 </div>
@@ -1034,58 +1034,6 @@ chat.remove_reply_reaction(reply[<span class="str">"id"</span>], <span class="st
 chat.delete_reply(reply[<span class="str">"id"</span>], user=me)</code></pre>
 </div>
 
-<h3 class="section-subtitle" id="chat-reports">Report a User</h3>
-<p>Let your users report someone who harasses them or sends spam, and review the reports on your server.</p>
-<ol>
-<li><strong>In the app:</strong> a "Report" button sends <a href="/api-reference/#ep-chat-user-report-post"><code>POST /chat/users/{email}/report/</code></a> with a <code>reason</code> (<code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>) and an optional <code>description</code>.</li>
-<li><strong>On your server only</strong>, with the chat key: <a href="/api-reference/#ep-chat-reports-get">list reports</a> (filter by <code>status</code> or by the <code>reported</code> person), <a href="/api-reference/#ep-chat-report-get">open one</a>, and <a href="/api-reference/#ep-chat-report-patch">set its status</a> to <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code>. A user sign-in cannot read reports (<code>403</code>), so build the review screen into your own admin tools, never into the app.</li>
-<li>What happens to the reported person is your decision, for example a warning, or <a href="/api-reference/#ep-chat-users-delete">deactivating</a> their chat user.</li>
-</ol>
-<div class="code-block standalone" data-lang="rest" data-side="app">
-<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"reason":"spam","description":"Sends the same link to everyone"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
-</div>
-<div class="code-block standalone" data-lang="rest" data-side="server">
-<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm"># Reports waiting for a decision</span>
-curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</span>
-
-<span class="cm"># Close one</span>
-curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"status":"resolved"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
-</div>
-<p><strong>With the packages:</strong> in the app,</p>
-<div class="code-block standalone" data-lang="javascript react" data-side="app">
-<div class="code-header"><span class="code-lang">JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// React: const { client } = useWibeChat();</span>
-<span class="kw">await</span> client.chat.reportUser(<span class="str">'bob@example.com'</span>, { reason: <span class="str">'spam'</span>, description: <span class="str">'Sends the same link to everyone'</span> });</code></pre>
-</div>
-<div class="code-block standalone" data-lang="flutter" data-side="app">
-<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">await</span> chat.reportUser(<span class="str">'bob@example.com'</span>, ChatReportReason.spam,
-    description: <span class="str">'Sends the same link to everyone'</span>);</code></pre>
-</div>
-<p>and on your server:</p>
-<div class="code-block standalone" data-lang="python" data-side="server">
-<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>chat.report_user(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>, reason=<span class="str">"spam"</span>)   <span class="cm"># on behalf of a user</span>
-
-<span class="kw">for</span> report <span class="kw">in</span> chat.get_reports(status=<span class="str">"pending"</span>):          <span class="cm"># or reported="bob@example.com"</span>
-    chat.update_report(report[<span class="str">"id"</span>], status=<span class="str">"resolved"</span>)</code></pre>
-</div>
-<div class="code-block standalone" data-lang="javascript" data-side="server">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> reports = <span class="kw">await</span> chat.getReports({ status: <span class="str">'pending'</span> });   <span class="cm">// or { reported: 'bob@example.com' }</span>
-<span class="kw">const</span> report = <span class="kw">await</span> chat.getReport(reports[0].id);
-<span class="kw">await</span> chat.updateReport(report.id, <span class="str">'resolved'</span>);                 <span class="cm">// pending | reviewed | resolved | dismissed</span></code></pre>
-</div>
-
 <h3 class="section-subtitle" id="chat-moderation">Moderation</h3>
 <p>Moderation checks every message when it is sent or edited, before anyone else sees it. It is off until you switch it on, in the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a> under <strong>Moderation</strong> or from your server with the endpoints below. Nothing changes in your app until then.</p>
 <div class="table-wrap">
@@ -1129,7 +1077,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
   <thead><tr><th>Status</th><th>Response</th><th>What it means</th></tr></thead>
   <tbody>
     <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A rule with the <code>block</code> action matched. The message was not saved.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned. <code>restriction</code> is <code>mute</code> or <code>ban</code>; <code>restricted_until</code> is <code>null</code> for a ban with no end.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is banned. <code>restriction</code> is <code>ban</code>; <code>restricted_until</code> is <code>null</code> for a ban with no end.</td></tr>
   </tbody>
 </table>
 </div>
@@ -1187,7 +1135,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 <ol>
 <li><strong>Rules:</strong> <a href="/api-reference/#ep-chat-moderation-get">read</a> and <a href="/api-reference/#ep-chat-moderation-patch">change</a> them. A change sends only the settings that change.</li>
 <li><strong>Caught messages:</strong> <a href="/api-reference/#ep-chat-moderation-events-get">list</a> what the rules caught, with the original text, and <a href="/api-reference/#ep-chat-moderation-event-patch">mark</a> each as <code>reviewed</code> or <code>dismissed</code>.</li>
-<li><strong>Warn, mute, ban:</strong> <a href="/api-reference/#ep-chat-moderation-restrictions-post">restrict</a> a user, <a href="/api-reference/#ep-chat-moderation-restrictions-get">list</a> restrictions and <a href="/api-reference/#ep-chat-moderation-restriction-delete">lift</a> one. A warning is recorded and shown to the user. A mute or ban stops the user sending and editing messages; their account and history stay.</li>
+<li><strong>Warn, ban:</strong> <a href="/api-reference/#ep-chat-moderation-restrictions-post">restrict</a> a user, <a href="/api-reference/#ep-chat-moderation-restrictions-get">list</a> restrictions and <a href="/api-reference/#ep-chat-moderation-restriction-delete">lift</a> one. A warning is recorded and shown to the user. A ban stops the user sending and editing messages, for a set time or with no end; their account and history stay.</li>
 </ol>
 <div class="code-block standalone" data-lang="rest" data-side="server">
 <div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -1200,7 +1148,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
 </div>
 <div class="code-block standalone" data-lang="python" data-side="server">
@@ -1217,9 +1165,8 @@ page = chat.list_moderation_events(status=<span class="str">"pending"</span>)   
 chat.update_moderation_event(page[<span class="str">"events"</span>][0][<span class="str">"id"</span>], <span class="str">"reviewed"</span>)
 
 chat.warn_user(<span class="str">"alice@example.com"</span>, <span class="str">"Please be polite"</span>)
-mute = chat.mute_user(<span class="str">"alice@example.com"</span>, 1440, reason=<span class="str">"Sending the same link to everyone"</span>)
-chat.ban_user(<span class="str">"alice@example.com"</span>, reason=<span class="str">"Repeated spam"</span>)    <span class="cm"># no minutes = no end</span>
-chat.lift_restriction(mute[<span class="str">"id"</span>])
+ban = chat.ban_user(<span class="str">"alice@example.com"</span>, reason=<span class="str">"Sending the same link to everyone"</span>, minutes=1440)   <span class="cm"># no minutes = no end</span>
+chat.lift_restriction(ban[<span class="str">"id"</span>])
 status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
 
 <span class="kw">try</span>:
@@ -1240,9 +1187,8 @@ status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
 <span class="kw">await</span> client.chat.updateModerationEvent(page.events[0].id, <span class="str">'reviewed'</span>);
 
 <span class="kw">await</span> client.chat.warnUser(<span class="str">'alice@example.com'</span>, <span class="str">'Please be polite'</span>);
-<span class="kw">const</span> mute = <span class="kw">await</span> client.chat.muteUser(<span class="str">'alice@example.com'</span>, { duration_minutes: 1440, reason: <span class="str">'Sending the same link to everyone'</span> });
-<span class="kw">await</span> client.chat.banUser(<span class="str">'alice@example.com'</span>, { reason: <span class="str">'Repeated spam'</span> });
-<span class="kw">await</span> client.chat.liftRestriction(mute.id);</code></pre>
+<span class="kw">const</span> ban = <span class="kw">await</span> client.chat.banUser(<span class="str">'alice@example.com'</span>, { duration_minutes: 1440, reason: <span class="str">'Sending the same link to everyone'</span> });   <span class="cm">// no duration_minutes = no end</span>
+<span class="kw">await</span> client.chat.liftRestriction(ban.id);</code></pre>
 </div>
 <div class="callout warning">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
@@ -1280,7 +1226,7 @@ status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
   <div class="callout-body">
     <span class="callout-title">What blocking does</span>
-    <p>New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the <a href="/api-reference/#ep-chat-blocked-get">blocked list</a> and leave those people out of your chats screen and message list. To stop someone sending at all, <a href="#chat-moderation-server">mute or ban</a> them from your server.</p>
+    <p>New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the <a href="/api-reference/#ep-chat-blocked-get">blocked list</a> and leave those people out of your chats screen and message list. To stop someone sending at all, <a href="#chat-moderation-server">ban</a> them from your server.</p>
   </div>
 </div>
 <div class="code-block standalone" data-lang="rest" data-side="app">
@@ -1398,6 +1344,79 @@ blocked = chat.<span class="fn">get_blocked_users</span>(user=<span class="str">
 chat.<span class="fn">dispose</span>();                        <span class="cm">// after either, sign the user out</span></code></pre>
 </div>
 <p>An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (<code>400</code>). A name is 2 to 100 characters and cannot contain <code>* ` \ &gt; " @</code>.</p>
+
+<h3 class="section-subtitle" id="chat-admin-read">Admin: Read Users' Conversations</h3>
+<p>For your own admin screen: an administrator of your project can read the 1-to-1 and group conversations of your chat users. It is read only. Nothing can be sent, changed or deleted this way.</p>
+<p>It uses a separate key, the <strong>admin key</strong>, which starts with <code>wb_admin_</code>. WibeChat switches this on per project: once it is on, the key is on the dashboard's Profile page under API Credentials. If you do not see it, ask WibeChat support.</p>
+<div class="callout warning">
+  <div class="callout-body">
+    <p><strong>Keep the admin key on your server.</strong> It can read every private conversation in your project. Your admin screen should call your own backend, which checks that the person is an administrator and then calls WibeChat with the key. Never put it in an app your users install. Tell your users in your terms or privacy policy that an administrator can read their chats.</p>
+  </div>
+</div>
+<ol>
+<li><strong>List the users:</strong> <a href="/api-reference/#ep-chat-admin-users-get"><code>GET /chat/admin/users/</code></a>, with an optional <code>search</code>.</li>
+<li><strong>List one user's conversations:</strong> <a href="/api-reference/#ep-chat-admin-conversations-get"><code>GET /chat/admin/conversations/</code></a>, newest first.</li>
+<li><strong>Read a conversation:</strong> <a href="/api-reference/#ep-chat-admin-messages-get"><code>GET /chat/admin/messages/</code></a>, a page at a time. While <code>has_more</code> is true, ask again with <code>before</code> set to <code>next_before</code>.</li>
+<li><strong>Open a picture or file:</strong> a file is in a message's <code>content</code> as <code>[name](/user_uploads/...)</code>. Fetch it with <a href="/api-reference/#ep-chat-admin-files-get"><code>GET /chat/admin/files/</code></a>.</li>
+</ol>
+<div class="code-block standalone" data-lang="rest">
+<div class="code-header"><span class="code-lang">REST</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># 1. Users</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span>
+
+<span class="cm"># 2. One user's conversations</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span>
+
+<span class="cm"># 3. One conversation (use group_id=... for a group)</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span>
+
+<span class="cm"># 4. A picture or file from a message</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
+  --data-urlencode <span class="str">"user=asha@example.com"</span> \
+  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
+  -o photo.jpg</code></pre>
+</div>
+<div class="code-block standalone" data-lang="python" data-side="server">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.21.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+
+users = admin.get_users(search=<span class="str">"ash"</span>)
+chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)          <span class="cm"># newest first</span>
+page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)
+<span class="kw">if</span> page[<span class="str">"has_more"</span>]:
+    older = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, before=page[<span class="str">"next_before"</span>])
+group = admin.get_messages(<span class="str">"asha@example.com"</span>, group_id=chats[0][<span class="str">"group_id"</span>])   <span class="cm"># when chats[0] is a group</span>
+
+content, content_type = admin.get_file(<span class="str">"/user_uploads/27/b0/AbCdEf/photo.jpg"</span>, <span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone" data-lang="javascript" data-side="server">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 2.0.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY });
+
+<span class="kw">const</span> users = <span class="kw">await</span> client.admin.getUsers({ search: <span class="str">'ash'</span> });
+<span class="kw">const</span> chats = <span class="kw">await</span> client.admin.getConversations({ user: <span class="str">'asha@example.com'</span> });   <span class="cm">// newest first</span>
+<span class="kw">const</span> page = <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });
+<span class="kw">if</span> (page.has_more) {
+  <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, before: page.next_before });
+}
+
+<span class="kw">const</span> { blob, contentType } = <span class="kw">await</span> client.admin.getFile({ user: <span class="str">'asha@example.com'</span>, path: <span class="str">'/user_uploads/27/b0/AbCdEf/photo.jpg'</span> });</code></pre>
+</div>
+<ul>
+<li>Messages come oldest first; the first page is the newest part of the conversation.</li>
+<li>For a deactivated user, send <code>user_id</code> instead of the email.</li>
+<li>Channel messages are not included, only 1-to-1 and group conversations. System messages are left out.</li>
+<li>Do not poll. Load a conversation when the administrator opens it. The key has the usual limit of 1,000 requests an hour.</li>
+<li>The admin key works only on these four calls. A chat key, a call key or a user sign-in gets <code>403</code> on them, and so does a project where this is not switched on (<code>"code": "admin_read_off"</code>).</li>
+</ul>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>

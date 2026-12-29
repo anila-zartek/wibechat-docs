@@ -920,8 +920,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
-    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -937,8 +937,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
-    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -953,8 +953,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: chat.create_user(email=..., full_name=...) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
-    "Reports (moderation, admin only): chat.get_reports(status=...), chat.get_report(id) and chat.update_report(id, status=...) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -969,8 +969,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
-    "Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -984,8 +984,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: client.chat.createUser({ email, full_name }) once at sign-up.",
     "Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
-    "Reports (moderation, admin only): client.chat.getReports({ status }), client.chat.getReport(id) and client.chat.updateReport(id, status) (pending, reviewed, resolved, dismissed). Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1000,8 +1000,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1016,8 +1016,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1032,8 +1032,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1048,8 +1048,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1064,8 +1064,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1080,8 +1080,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1096,8 +1096,8 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat users: POST chat/users/ with {\"email\": ..., \"full_name\": ...} and the chat key, once at sign-up.",
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
-    "Reports (moderation, admin only): GET chat/reports/?status=pending, GET chat/reports/<id>/ and PATCH chat/reports/<id>/ with {\"status\": \"reviewed\" | \"resolved\" | \"dismissed\"}, with the chat key. Only the backend may read reports; users make them from the app.",
-    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"mute\" | \"ban\", \"reason\", \"duration_minutes\"} warns, mutes or bans a user and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1113,7 +1113,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and wrap the chat screens in <WibeChatProvider userLogin={login}>. It connects live updates and keeps the user online. Do not give the provider an apiKey.",
     "Ready-made screen: <ChatWindow height=\"100vh\" />. It already has 1-to-1 conversations with unread counts, \"New chat\", channels with a \"Join\" button, my messages on the right, ticks, typing, reactions, edit and delete, photos, files, recorded voice messages and a \"Reconnecting...\" bar. Use it unless I ask for my own design.",
     "My own design: the hooks useConversations, useMessages({ with }) or useMessages({ channel }), useChannels (isMember, joinChannel, leaveChannel), useTyping, useReadBy, usePresence, useFileUrl, useConnectionState and useWibeChat (currentUser, currentUserId). useMessages gives sendMessage, sendFile, retry, editMessage, deleteMessage, addReaction, removeReaction, markRead, loadMore and refetch; sent messages and files show at once (pending, failed, localId, localFile). Share one useMessages() result between <MessageList controller={chat} ownOnRight> and <MessageInput onSend={chat.sendMessage} onSendFile={chat.sendFile} voiceMessages>. Every hook, option and prop is in https://developer.wibechat.com/sdk-reference/index.md.",
-    "Chats screen, pins, replies, reports: useContacts({ search }) gives contacts (pinned first, with unread_count and last_message) and pin(email) / unpin(email), and stays up to date from live updates; use it instead of useUsers for the chats screen. useReplies(messageId) gives replies, replyCount, loadOlder, sendReply, deleteReply, addReaction and removeReaction. useMessages().deleteMessage(id, { forMe: true }) deletes for me. For the rest use the client of useWibeChat(): client.chat.deleteMessages(ids), client.chat.clearConversation({ with }), client.chat.reportUser(email, { reason, description }).",
+    "Chats screen, pins, replies: useContacts({ search }) gives contacts (pinned first, with unread_count and last_message) and pin(email) / unpin(email), and stays up to date from live updates; use it instead of useUsers for the chats screen. useReplies(messageId) gives replies, replyCount, loadOlder, sendReply, deleteReply, addReaction and removeReaction. useMessages().deleteMessage(id, { forMe: true }) deletes for me. For the rest use the client of useWibeChat(): client.chat.deleteMessages(ids), client.chat.clearConversation({ with }).",
     "The hooks already follow the rules above: useReadBy checks at 10 seconds and slows down by itself, useTyping hides a typer after 10 seconds, and emoji arrive as characters. Do not write your own pollers next to them.",
     "Calls: fetch a token from my backend and show <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} />. It has microphone, camera, screen share, speaker and leave buttons (showScreenShare and showChat switch two of them). CallButton and useCallToken may be used only with tokenEndpoint pointing at my backend (they POST { room, identity, name, ttl } and expect { token }); never use them without it, and never put a key in a NEXT_PUBLIC_ or VITE_ variable.",
     "Recording (only when I ask for it, needs @wibechat/react 2.3.0 or later): put <RecordButton room={...} recordingEndpoint=\"/calls/recording\" /> on the call screen (my backend's recording route). For my own design use useCallRecording({ room, recordingEndpoint }), which gives { isRecording, loading, error, start, stop }. Never record from the browser with a key."
@@ -1123,7 +1123,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
    "name": "Web app built with Vue, Angular, Svelte or plain JavaScript",
    "lines": [
     "Chat: install @wibechat/core (1.9.0 or later). After login, fetch the chat login from my backend (GET /chat/login) and make one client for the whole app: const client = createUserClient(login). Use client.chat.* for every chat action (no user argument needed) and client.events for live updates (client.connectRealTime()). Build the screens in my framework.",
-    "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: client.chat.reportUser(email, { reason, description }).",
+    "Chats screen: client.chat.getContacts({ search }) (one request, pinned first), client.chat.pinContact(email) / unpinContact(email). Delete: client.chat.deleteMessage(id) for everyone, deleteMessage(id, { forMe: true }) for me, deleteMessages(ids), clearConversation({ with }). Replies: getReplies(id, { before_id }), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.",
     "Channels: client.chat.getChannels() gives is_member for each channel; client.chat.joinChannel(name) and leaveChannel(name) for public channels.",
     "Calls: there is no WibeChat component for my framework yet. Install react, react-dom and @wibechat/react (2.6.0 or later), import \"@wibechat/react/styles.css\", and on the call page mount <CallRoom token={...} serverUrl={...} onLeave={...} onError={...} /> into one element with createRoot from react-dom/client. Unmount it when the call ends.",
     "Recording (only when I ask for it): add a Record button that POSTs {\"action\": \"start\", \"room\": ...} and later {\"action\": \"stop\", \"id\": ...} to my backend's POST /calls/recording, and show \"This call is being recorded\" while it runs.",
@@ -1135,7 +1135,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
    "lines": [
     "Add wibechat_flutter ^0.10.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.",
-    "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction. Report: chat.reportUser(email, ChatReportReason.spam, description: ...).",
+    "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.",
     "Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).",
     "Calls: use WibeChatCall with backendTokenProvider pointing at my POST /calls/token, sending my login token in the headers. Add the Android and iOS camera and microphone permissions from the docs.",
     "Call audio: join with call.join(room, video: isVideo, speakerphone: isVideo), so video calls start on the loudspeaker and voice calls on the earpiece. The Speaker button calls call.setSpeakerphoneEnabled(on, force: true); use force only for a tap on that button. On iPhone, when calls are answered on the system call screen (CallKit), call join only after the call's audio session is active.",
@@ -1191,7 +1191,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "3. Chat login: the app asks my backend for the logged-in user's own chat login (GET /chat/login) and signs in to WibeChat with it. Every chat action below is then done as that user, straight from the app. My chat key stays on the backend.",
   "4. Chat screens:",
   "   - A chats screen (inbox) built from the contacts list: GET chat/contacts/ returns, in ONE request, everyone the user has a 1-to-1 chat with, pinned people first, then the newest conversation first, each with the last message (text as typed and time) and the unread count. Do not build it by loading every user (chat/users/) and do not look users up by email one by one. Show group conversations from the conversations list and channels from the channel list. A search box filters contacts (search=...).",
-  "   - Pin and unpin a person (pinned people stay at the top), Clear chat (hides that 1-to-1 chat only for me) and Report (see Moderation) on each contact. A way to start a conversation by picking a user: load the user list only for that picker, once.",
+  "   - Pin and unpin a person (pinned people stay at the top) and Clear chat (hides that 1-to-1 chat only for me) on each contact. A way to start a conversation by picking a user: load the user list only for that picker, once.",
   "   - Group chat: a group of a few people is a direct conversation with several emails (to / with = all the other emails). Everyone in it gets the messages live, with unread counts. Use this for \"New group\".",
   "   - Channels (named rooms): only a member of a channel gets its messages live. Show the channels with whether the user is a member, and a Join button for public channels (or add users from my backend). Do not expect live messages from a channel the user has not joined.",
   "   - A conversation screen: messages oldest to newest, loading older ones on scroll up, my messages on the right, opened at the newest message.",
@@ -1199,7 +1199,6 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "   - Sent and read ticks on my messages, \"typing...\" from the other person, online / offline status of each user.",
   "   - Edit and delete my own messages (show \"edited\" on an edited message). Delete has two choices: \"Delete for everyone\" and \"Delete for me\" (for_me=true, hidden only for me). Select several messages and delete them at once (up to 100). Emoji reactions.",
   "   - Replies: a \"Reply\" action opens a thread under a message (list, add and delete replies, with their own emoji reactions). Replies are not pushed live: load the thread when it is opened.",
-  "   - Moderation: a Report button on a person, with a reason (harassment, spam, inappropriate_content, impersonation, other) and an optional description. Reviewing reports (list them, open one, set the status to reviewed, resolved or dismissed) happens only on my backend with the chat key, for example on an admin page; the app never reads reports.",
   "   - Message rules: my organization may switch on moderation rules in the WibeChat dashboard. Sending or editing a message can then be refused. When the answer is 422 with code message_blocked, mark the message as not sent and show the error text from the answer (\"This message can't be sent.\"), with no retry. When it is 403 with code sending_restricted, show that text with the end time (restricted_until, null = no end) and switch off the message box. When a chat opens, read GET chat/moderation/status/ with the user's sign-in: if can_send is false, switch off the message box and show the reason. A message that comes back with *** in it was delivered that way: show it as it is.",
   "   - Profile and safety (when wanted), all with the user sign-in: profile picture with POST chat/me/avatar/ (multipart field file; DELETE removes it); block a person with POST chat/blocked/<email>/, unblock with DELETE, list with GET chat/blocked/ and leave blocked people out of the chats screen and message list (blocking only silences them, their messages are still delivered); delete-my-account with DELETE chat/me/?permanent=true after a confirm dialog (DELETE chat/me/ only deactivates), then sign the user out.",
   "5. Calls: \"Voice call\" and \"Video call\" buttons in a 1-to-1 conversation. The app asks my backend for a call token at POST /calls/token (logged-in users only). The backend takes the identity from the logged-in user, never from the request body, checks that the user may join the room, creates the token with the call key and returns {\"token\": \"...\", \"server_url\": \"...\"}.",
@@ -1231,7 +1230,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "",
   "When you are done",
   "- List every file you created or changed.",
-  "- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, the chats screen (unread count, pin, clear chat), delete for me, a reply thread, a report, and a call that rings, is accepted and is ended.",
+  "- Give me the commands to install and run everything, and how to test with two users (two browser windows or two phones): a 1-to-1 chat with ticks and typing, a photo and a voice message, a channel both have joined, the chats screen (unread count, pin, clear chat), delete for me, a reply thread, and a call that rings, is accepted and is ended.",
   "- Add tests for the backend endpoints: a logged-out user gets 401, a logged-in user gets a result. Mock WibeChat in the tests.",
   "- Check that no wb_chat_ or wb_call_ key is in the app code or in git."
  ]
@@ -1924,9 +1923,9 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Chats screen with pinned people</td><td><a href="#chat-contacts">Contacts</a>: one call, pinned first, with unread counts and the last message</td></tr>
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
-    <tr><td>Report a user</td><td><a href="#chat-reports">Reports</a>; your server reviews them</td></tr>
     <tr><td>Profile picture, block a person, delete my account</td><td><a href="#chat-user-management">Manage users</a></td></tr>
-    <tr><td>Blocked words, contact details filter, mute and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
+    <tr><td>An admin screen that shows what users wrote to each other</td><td><a href="#chat-admin-read">Admin: read users' conversations</a>, with the admin key</td></tr>
+    <tr><td>Blocked words, contact details filter, warn and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
 </div>
@@ -2363,58 +2362,6 @@ chat.remove_reply_reaction(reply[<span class="str">"id"</span>], <span class="st
 chat.delete_reply(reply[<span class="str">"id"</span>], user=me)</code></pre>
 </div>
 
-<h3 class="section-subtitle" id="chat-reports">Report a User</h3>
-<p>Let your users report someone who harasses them or sends spam, and review the reports on your server.</p>
-<ol>
-<li><strong>In the app:</strong> a "Report" button sends <a href="#ep-chat-user-report-post"><code>POST /chat/users/{email}/report/</code></a> with a <code>reason</code> (<code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>) and an optional <code>description</code>.</li>
-<li><strong>On your server only</strong>, with the chat key: <a href="#ep-chat-reports-get">list reports</a> (filter by <code>status</code> or by the <code>reported</code> person), <a href="#ep-chat-report-get">open one</a>, and <a href="#ep-chat-report-patch">set its status</a> to <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code>. A user sign-in cannot read reports (<code>403</code>), so build the review screen into your own admin tools, never into the app.</li>
-<li>What happens to the reported person is your decision, for example a warning, or <a href="#ep-chat-users-delete">deactivating</a> their chat user.</li>
-</ol>
-<div class="code-block standalone" data-lang="rest" data-side="app">
-<div class="code-header"><span class="code-lang">REST (inside the user's app, with their sign-in)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X POST -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"reason":"spam","description":"Sends the same link to everyone"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
-</div>
-<div class="code-block standalone" data-lang="rest" data-side="server">
-<div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm"># Reports waiting for a decision</span>
-curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</span>
-
-<span class="cm"># Close one</span>
-curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"status":"resolved"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
-</div>
-<p><strong>With the packages:</strong> in the app,</p>
-<div class="code-block standalone" data-lang="javascript react" data-side="app">
-<div class="code-header"><span class="code-lang">JavaScript or React, the user's app (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm">// React: const { client } = useWibeChat();</span>
-<span class="kw">await</span> client.chat.reportUser(<span class="str">'bob@example.com'</span>, { reason: <span class="str">'spam'</span>, description: <span class="str">'Sends the same link to everyone'</span> });</code></pre>
-</div>
-<div class="code-block standalone" data-lang="flutter" data-side="app">
-<div class="code-header"><span class="code-lang">Flutter (wibechat_flutter 0.5.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">await</span> chat.reportUser(<span class="str">'bob@example.com'</span>, ChatReportReason.spam,
-    description: <span class="str">'Sends the same link to everyone'</span>);</code></pre>
-</div>
-<p>and on your server:</p>
-<div class="code-block standalone" data-lang="python" data-side="server">
-<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.17.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>chat.report_user(<span class="str">"bob@example.com"</span>, user=<span class="str">"alice@example.com"</span>, reason=<span class="str">"spam"</span>)   <span class="cm"># on behalf of a user</span>
-
-<span class="kw">for</span> report <span class="kw">in</span> chat.get_reports(status=<span class="str">"pending"</span>):          <span class="cm"># or reported="bob@example.com"</span>
-    chat.update_report(report[<span class="str">"id"</span>], status=<span class="str">"resolved"</span>)</code></pre>
-</div>
-<div class="code-block standalone" data-lang="javascript" data-side="server">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 1.8.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> reports = <span class="kw">await</span> chat.getReports({ status: <span class="str">'pending'</span> });   <span class="cm">// or { reported: 'bob@example.com' }</span>
-<span class="kw">const</span> report = <span class="kw">await</span> chat.getReport(reports[0].id);
-<span class="kw">await</span> chat.updateReport(report.id, <span class="str">'resolved'</span>);                 <span class="cm">// pending | reviewed | resolved | dismissed</span></code></pre>
-</div>
-
 <h3 class="section-subtitle" id="chat-moderation">Moderation</h3>
 <p>Moderation checks every message when it is sent or edited, before anyone else sees it. It is off until you switch it on, in the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a> under <strong>Moderation</strong> or from your server with the endpoints below. Nothing changes in your app until then.</p>
 <div class="table-wrap">
@@ -2458,7 +2405,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
   <thead><tr><th>Status</th><th>Response</th><th>What it means</th></tr></thead>
   <tbody>
     <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A rule with the <code>block</code> action matched. The message was not saved.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned. <code>restriction</code> is <code>mute</code> or <code>ban</code>; <code>restricted_until</code> is <code>null</code> for a ban with no end.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is banned. <code>restriction</code> is <code>ban</code>; <code>restricted_until</code> is <code>null</code> for a ban with no end.</td></tr>
   </tbody>
 </table>
 </div>
@@ -2516,7 +2463,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 <ol>
 <li><strong>Rules:</strong> <a href="#ep-chat-moderation-get">read</a> and <a href="#ep-chat-moderation-patch">change</a> them. A change sends only the settings that change.</li>
 <li><strong>Caught messages:</strong> <a href="#ep-chat-moderation-events-get">list</a> what the rules caught, with the original text, and <a href="#ep-chat-moderation-event-patch">mark</a> each as <code>reviewed</code> or <code>dismissed</code>.</li>
-<li><strong>Warn, mute, ban:</strong> <a href="#ep-chat-moderation-restrictions-post">restrict</a> a user, <a href="#ep-chat-moderation-restrictions-get">list</a> restrictions and <a href="#ep-chat-moderation-restriction-delete">lift</a> one. A warning is recorded and shown to the user. A mute or ban stops the user sending and editing messages; their account and history stay.</li>
+<li><strong>Warn, ban:</strong> <a href="#ep-chat-moderation-restrictions-post">restrict</a> a user, <a href="#ep-chat-moderation-restrictions-get">list</a> restrictions and <a href="#ep-chat-moderation-restriction-delete">lift</a> one. A warning is recorded and shown to the user. A ban stops the user sending and editing messages, for a set time or with no end; their account and history stay.</li>
 </ol>
 <div class="code-block standalone" data-lang="rest" data-side="server">
 <div class="code-header"><span class="code-lang">REST (your server, chat key)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -2529,7 +2476,7 @@ curl -X PATCH -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"<
 curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
 </div>
 <div class="code-block standalone" data-lang="python" data-side="server">
@@ -2546,9 +2493,8 @@ page = chat.list_moderation_events(status=<span class="str">"pending"</span>)   
 chat.update_moderation_event(page[<span class="str">"events"</span>][0][<span class="str">"id"</span>], <span class="str">"reviewed"</span>)
 
 chat.warn_user(<span class="str">"alice@example.com"</span>, <span class="str">"Please be polite"</span>)
-mute = chat.mute_user(<span class="str">"alice@example.com"</span>, 1440, reason=<span class="str">"Sending the same link to everyone"</span>)
-chat.ban_user(<span class="str">"alice@example.com"</span>, reason=<span class="str">"Repeated spam"</span>)    <span class="cm"># no minutes = no end</span>
-chat.lift_restriction(mute[<span class="str">"id"</span>])
+ban = chat.ban_user(<span class="str">"alice@example.com"</span>, reason=<span class="str">"Sending the same link to everyone"</span>, minutes=1440)   <span class="cm"># no minutes = no end</span>
+chat.lift_restriction(ban[<span class="str">"id"</span>])
 status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
 
 <span class="kw">try</span>:
@@ -2569,9 +2515,8 @@ status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
 <span class="kw">await</span> client.chat.updateModerationEvent(page.events[0].id, <span class="str">'reviewed'</span>);
 
 <span class="kw">await</span> client.chat.warnUser(<span class="str">'alice@example.com'</span>, <span class="str">'Please be polite'</span>);
-<span class="kw">const</span> mute = <span class="kw">await</span> client.chat.muteUser(<span class="str">'alice@example.com'</span>, { duration_minutes: 1440, reason: <span class="str">'Sending the same link to everyone'</span> });
-<span class="kw">await</span> client.chat.banUser(<span class="str">'alice@example.com'</span>, { reason: <span class="str">'Repeated spam'</span> });
-<span class="kw">await</span> client.chat.liftRestriction(mute.id);</code></pre>
+<span class="kw">const</span> ban = <span class="kw">await</span> client.chat.banUser(<span class="str">'alice@example.com'</span>, { duration_minutes: 1440, reason: <span class="str">'Sending the same link to everyone'</span> });   <span class="cm">// no duration_minutes = no end</span>
+<span class="kw">await</span> client.chat.liftRestriction(ban.id);</code></pre>
 </div>
 <div class="callout warning">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
@@ -2609,7 +2554,7 @@ status = chat.moderation_status(<span class="str">"alice@example.com"</span>)
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
   <div class="callout-body">
     <span class="callout-title">What blocking does</span>
-    <p>New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the <a href="#ep-chat-blocked-get">blocked list</a> and leave those people out of your chats screen and message list. To stop someone sending at all, <a href="#chat-moderation-server">mute or ban</a> them from your server.</p>
+    <p>New direct messages from a blocked person no longer notify the user and arrive already marked as read. They are still delivered, so to hide them, load the <a href="#ep-chat-blocked-get">blocked list</a> and leave those people out of your chats screen and message list. To stop someone sending at all, <a href="#chat-moderation-server">ban</a> them from your server.</p>
   </div>
 </div>
 <div class="code-block standalone" data-lang="rest" data-side="app">
@@ -2727,6 +2672,79 @@ blocked = chat.<span class="fn">get_blocked_users</span>(user=<span class="str">
 chat.<span class="fn">dispose</span>();                        <span class="cm">// after either, sign the user out</span></code></pre>
 </div>
 <p>An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (<code>400</code>). A name is 2 to 100 characters and cannot contain <code>* ` \ &gt; " @</code>.</p>
+
+<h3 class="section-subtitle" id="chat-admin-read">Admin: Read Users' Conversations</h3>
+<p>For your own admin screen: an administrator of your project can read the 1-to-1 and group conversations of your chat users. It is read only. Nothing can be sent, changed or deleted this way.</p>
+<p>It uses a separate key, the <strong>admin key</strong>, which starts with <code>wb_admin_</code>. WibeChat switches this on per project: once it is on, the key is on the dashboard's Profile page under API Credentials. If you do not see it, ask WibeChat support.</p>
+<div class="callout warning">
+  <div class="callout-body">
+    <p><strong>Keep the admin key on your server.</strong> It can read every private conversation in your project. Your admin screen should call your own backend, which checks that the person is an administrator and then calls WibeChat with the key. Never put it in an app your users install. Tell your users in your terms or privacy policy that an administrator can read their chats.</p>
+  </div>
+</div>
+<ol>
+<li><strong>List the users:</strong> <a href="#ep-chat-admin-users-get"><code>GET /chat/admin/users/</code></a>, with an optional <code>search</code>.</li>
+<li><strong>List one user's conversations:</strong> <a href="#ep-chat-admin-conversations-get"><code>GET /chat/admin/conversations/</code></a>, newest first.</li>
+<li><strong>Read a conversation:</strong> <a href="#ep-chat-admin-messages-get"><code>GET /chat/admin/messages/</code></a>, a page at a time. While <code>has_more</code> is true, ask again with <code>before</code> set to <code>next_before</code>.</li>
+<li><strong>Open a picture or file:</strong> a file is in a message's <code>content</code> as <code>[name](/user_uploads/...)</code>. Fetch it with <a href="#ep-chat-admin-files-get"><code>GET /chat/admin/files/</code></a>.</li>
+</ol>
+<div class="code-block standalone" data-lang="rest">
+<div class="code-header"><span class="code-lang">REST</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># 1. Users</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span>
+
+<span class="cm"># 2. One user's conversations</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span>
+
+<span class="cm"># 3. One conversation (use group_id=... for a group)</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span>
+
+<span class="cm"># 4. A picture or file from a message</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
+  --data-urlencode <span class="str">"user=asha@example.com"</span> \
+  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
+  -o photo.jpg</code></pre>
+</div>
+<div class="code-block standalone" data-lang="python" data-side="server">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.21.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+
+users = admin.get_users(search=<span class="str">"ash"</span>)
+chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)          <span class="cm"># newest first</span>
+page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)
+<span class="kw">if</span> page[<span class="str">"has_more"</span>]:
+    older = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, before=page[<span class="str">"next_before"</span>])
+group = admin.get_messages(<span class="str">"asha@example.com"</span>, group_id=chats[0][<span class="str">"group_id"</span>])   <span class="cm"># when chats[0] is a group</span>
+
+content, content_type = admin.get_file(<span class="str">"/user_uploads/27/b0/AbCdEf/photo.jpg"</span>, <span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone" data-lang="javascript" data-side="server">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 2.0.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY });
+
+<span class="kw">const</span> users = <span class="kw">await</span> client.admin.getUsers({ search: <span class="str">'ash'</span> });
+<span class="kw">const</span> chats = <span class="kw">await</span> client.admin.getConversations({ user: <span class="str">'asha@example.com'</span> });   <span class="cm">// newest first</span>
+<span class="kw">const</span> page = <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });
+<span class="kw">if</span> (page.has_more) {
+  <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, before: page.next_before });
+}
+
+<span class="kw">const</span> { blob, contentType } = <span class="kw">await</span> client.admin.getFile({ user: <span class="str">'asha@example.com'</span>, path: <span class="str">'/user_uploads/27/b0/AbCdEf/photo.jpg'</span> });</code></pre>
+</div>
+<ul>
+<li>Messages come oldest first; the first page is the newest part of the conversation.</li>
+<li>For a deactivated user, send <code>user_id</code> instead of the email.</li>
+<li>Channel messages are not included, only 1-to-1 and group conversations. System messages are left out.</li>
+<li>Do not poll. Load a conversation when the administrator opens it. The key has the usual limit of 1,000 requests an hour.</li>
+<li>The admin key works only on these four calls. A chat key, a call key or a user sign-in gets <code>403</code> on them, and so does a project where this is not switched on (<code>"code": "admin_read_off"</code>).</li>
+</ul>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
@@ -7000,100 +7018,40 @@ curl -X DELETE \
   </div>
 </div>
 
-<div class="endpoint" id="ep-chat-user-report-post">
-  <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method post">POST</span>
-    <span class="endpoint-path">/api/gateway/chat/users/{email}/report/</span>
-    <span class="endpoint-desc">Report a user</span>
-    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="endpoint-body">
-    <div class="endpoint-body-inner">
-    <p>A chat user reports another user, for a "Report" button in your app. <code>{email}</code> is the person being reported. Your organization reviews reports with <a href="#ep-chat-reports-get">List reports</a>. Also accepts a <a href="#chat-in-app">user sign-in</a>; <code>user</code> is then not needed.</p>
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user to act as. Not needed with a user sign-in.</td></tr>
-        <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>One of <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code>, <code>other</code></td></tr>
-        <tr><td><code>description</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>What happened, in the user's words (up to 2,000 characters)</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
-  <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-  <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>
-}</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X POST \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user":"alice@example.com","reason":"spam","description":"Sends the same link to everyone"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/users/bob@example.com/report/</code></pre>
-    </div>
-    <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Response 201</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"report"</span>: {
-    <span class="prop">"id"</span>: <span class="num">7</span>,
-    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>
-  }
-}</code></pre>
-    </div>
-    </div>
-  </div>
-</div>
-
-<div class="endpoint" id="ep-chat-reports-get">
+<div class="endpoint" id="ep-chat-admin-users-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/</span>
-    <span class="endpoint-desc">List reports</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/users/</span>
+    <span class="endpoint-desc">Admin: list users</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>The reports your users have made, for your own moderation screen. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <p>Your chat users, sorted by name, for the first screen of an admin view. System accounts are left out. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports with this status: <code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
-        <tr><td><code>reported</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only reports about the chat user with this email</td></tr>
+        <tr><td><code>search</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only users whose name or email contains this text</td></tr>
       </tbody>
     </table>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X GET \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  "https://gateway.wibechat.com/api/gateway/chat/reports/?status=pending"</code></pre>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{
-  <span class="prop">"reports"</span>: [
+  <span class="prop">"users"</span>: [
     {
-      <span class="prop">"id"</span>: <span class="num">7</span>,
-      <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
-      <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
-      <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-      <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
-      <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-      <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-      <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-      <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
-      <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
-      <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
+      <span class="prop">"user_id"</span>: <span class="num">1234</span>,
+      <span class="prop">"email"</span>: <span class="str">"asha@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Asha"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="str">"https://..."</span>,
+      <span class="prop">"is_active"</span>: <span class="kw">true</span>
     }
   ]
 }</code></pre>
@@ -7102,81 +7060,139 @@ curl -X DELETE \
   </div>
 </div>
 
-<div class="endpoint" id="ep-chat-report-get">
+<div class="endpoint" id="ep-chat-admin-conversations-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
-    <span class="endpoint-desc">Get a report</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/conversations/</span>
+    <span class="endpoint-desc">Admin: list a user's conversations</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>One report, with the same fields as in the list. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <p>The 1-to-1 and group conversations of one chat user, newest first. For a <code>direct</code> conversation use <code>with[0].email</code> as <code>with_user</code> in the next call; for a <code>group</code> use <code>group_id</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>scan</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How many of the user's latest messages to look through. Default 1000, most 5000</td></tr>
+      </tbody>
+    </table>
+    </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X GET \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{
-  <span class="prop">"report"</span>: {
-    <span class="prop">"id"</span>: <span class="num">7</span>,
-    <span class="prop">"reporter_id"</span>: <span class="num">11</span>,
-    <span class="prop">"reporter_name"</span>: <span class="str">"Alice"</span>,
-    <span class="prop">"reported_user_id"</span>: <span class="num">12</span>,
-    <span class="prop">"reported_user_name"</span>: <span class="str">"Bob"</span>,
-    <span class="prop">"reason"</span>: <span class="str">"spam"</span>,
-    <span class="prop">"description"</span>: <span class="str">"Sends the same link to everyone"</span>,
-    <span class="prop">"status"</span>: <span class="str">"pending"</span>,
-    <span class="prop">"created_at"</span>: <span class="num">1797675300</span>,
-    <span class="prop">"resolved_by_id"</span>: <span class="kw">null</span>,
-    <span class="prop">"resolved_by_name"</span>: <span class="kw">null</span>
-  }
+  <span class="prop">"conversations"</span>: [
+    {
+      <span class="prop">"type"</span>: <span class="str">"direct"</span>,
+      <span class="prop">"group_id"</span>: <span class="kw">null</span>,
+      <span class="prop">"with"</span>: [
+        { <span class="prop">"user_id"</span>: <span class="num">5678</span>, <span class="prop">"full_name"</span>: <span class="str">"Ravi"</span>, <span class="prop">"email"</span>: <span class="str">"ravi@example.com"</span>, <span class="prop">"is_bot"</span>: <span class="kw">false</span>, <span class="prop">"is_active"</span>: <span class="kw">true</span> }
+      ],
+      <span class="prop">"last_message"</span>: {
+        <span class="prop">"id"</span>: <span class="num">90123</span>,
+        <span class="prop">"content"</span>: <span class="str">"Hi"</span>,
+        <span class="prop">"sender_user_id"</span>: <span class="num">5678</span>,
+        <span class="prop">"sender_email"</span>: <span class="str">"ravi@example.com"</span>,
+        <span class="prop">"sent_at"</span>: <span class="str">"2026-12-27T20:33:20Z"</span>
+      },
+      <span class="prop">"message_count"</span>: <span class="num">14</span>
+    }
+  ]
 }</code></pre>
     </div>
     </div>
   </div>
 </div>
 
-<div class="endpoint" id="ep-chat-report-patch">
+<div class="endpoint" id="ep-chat-admin-messages-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
-    <span class="endpoint-method patch">PATCH</span>
-    <span class="endpoint-path">/api/gateway/chat/reports/{id}/</span>
-    <span class="endpoint-desc">Update a report's status</span>
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/messages/</span>
+    <span class="endpoint-desc">Admin: read a conversation</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>Record what you decided about a report. What happens to the reported user (a warning, or <a href="#ep-chat-users-delete">deactivating</a> them) is up to you. <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <p>The messages of one conversation, oldest first; the first page is the newest part. Send exactly one of <code>with_user</code>, <code>with_user_id</code> or <code>group_id</code>. A picture or file is inside <code>content</code> as <code>[name](/user_uploads/...)</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>status</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>pending</code>, <code>reviewed</code>, <code>resolved</code> or <code>dismissed</code></td></tr>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>with_user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the other user, for a 1-to-1 conversation</td></tr>
+        <tr><td><code>with_user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>with_user</code>, when the other user is deactivated</td></tr>
+        <tr><td><code>group_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>The group, for a group conversation</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Messages per page. Default 50, most 200</td></tr>
+        <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>A message id: only older messages. Send <code>next_before</code> of the page before</td></tr>
       </tbody>
     </table>
     </div>
     <div class="code-block standalone">
-    <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>{
-  <span class="prop">"status"</span>: <span class="str">"resolved"</span>
-}</code></pre>
-    </div>
-    <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code>curl -X PATCH \
-  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
-  -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"status":"resolved"}'</span> \
-  https://gateway.wibechat.com/api/gateway/chat/reports/7/</code></pre>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span></code></pre>
     </div>
     <div class="code-block standalone">
     <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{
-  <span class="prop">"report"</span>: { <span class="prop">"id"</span>: <span class="num">7</span>, <span class="prop">"status"</span>: <span class="str">"resolved"</span>, <span class="prop">"resolved_by_id"</span>: <span class="num">3</span> }
+  <span class="prop">"messages"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">90121</span>,
+      <span class="prop">"sender_user_id"</span>: <span class="num">5678</span>,
+      <span class="prop">"sender_email"</span>: <span class="str">"ravi@example.com"</span>,
+      <span class="prop">"sender_full_name"</span>: <span class="str">"Ravi"</span>,
+      <span class="prop">"content"</span>: <span class="str">"[photo.jpg](/user_uploads/27/b0/AbCdEf/photo.jpg)"</span>,
+      <span class="prop">"sent_at"</span>: <span class="str">"2026-12-27T20:30:41Z"</span>,
+      <span class="prop">"edited"</span>: <span class="kw">false</span>,
+      <span class="prop">"has_attachment"</span>: <span class="kw">true</span>
+    }
+  ],
+  <span class="prop">"has_more"</span>: <span class="kw">true</span>,
+  <span class="prop">"next_before"</span>: <span class="num">90120</span>
 }</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-admin-files-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/files/</span>
+    <span class="endpoint-desc">Admin: open a file</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A picture or file that was sent in one of the user's conversations. The answer is the file itself, not JSON: <code>Content-Type</code> is the file's type. A file that was not sent in that user's conversations answers <code>404</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>path</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The path from the message, for example <code>/user_uploads/27/b0/AbCdEf/photo.jpg</code>. URL-encode it</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
+  --data-urlencode <span class="str">"user=asha@example.com"</span> \
+  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
+  -o photo.jpg</code></pre>
     </div>
     </div>
   </div>
@@ -7211,7 +7227,7 @@ curl -X DELETE \
 <pre><code>{
   <span class="prop">"can_send"</span>: <span class="kw">false</span>,
   <span class="prop">"restriction"</span>: {
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"expires_at"</span>: <span class="str">"2026-12-29T07:15:00Z"</span>
   },
@@ -7511,7 +7527,7 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
-    <span class="endpoint-desc">List warnings, mutes and bans</span>
+    <span class="endpoint-desc">List warnings and bans</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
@@ -7521,8 +7537,8 @@ curl -X DELETE \
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>active</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> for only the mutes and bans in force now</td></tr>
-        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>active</code></td><td><code>boolean</code></td><td><span class="badge-optional">Optional</span></td><td><code>true</code> for only the bans in force now</td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>warn</code> or <code>ban</code></td></tr>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only the chat user with this email</td></tr>
         <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td><code>next_before</code> of the page before</td></tr>
         <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>1 to 100. Default 50</td></tr>
@@ -7546,7 +7562,7 @@ curl -X DELETE \
         <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
         <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
       },
-      <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+      <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
       <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
       <span class="prop">"active"</span>: <span class="kw">true</span>,
       <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -7568,20 +7584,20 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method post">POST</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/</span>
-    <span class="endpoint-desc">Warn, mute or ban a user</span>
+    <span class="endpoint-desc">Warn or ban a user</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
     <div class="endpoint-body-inner">
-    <p>A warning is recorded and shown to the user; they can still send. A mute or ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new mute or ban replaces the one in force. An administrator of the chat cannot be restricted (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
+    <p>A warning is recorded and shown to the user; they can still send. A ban stops them sending and editing messages until it ends or is lifted; their account and history stay. A new ban replaces the one in force. An administrator of the chat cannot be restricted (<code>400</code>). <strong>Organization key only</strong>, from your server: a <a href="#chat-in-app">user sign-in</a> gets <code>403</code>.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user</td></tr>
-        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>warn</code>, <code>mute</code> or <code>ban</code></td></tr>
+        <tr><td><code>kind</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td><code>warn</code> or <code>ban</code></td></tr>
         <tr><td><code>reason</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Up to 500 characters. Shown to the user. Required for a warning</td></tr>
-        <tr><td><code>duration_minutes</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How long it lasts. Required for a mute. A ban without it has no end</td></tr>
+        <tr><td><code>duration_minutes</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How long a ban lasts. Without it the ban has no end</td></tr>
       </tbody>
     </table>
     </div>
@@ -7589,7 +7605,7 @@ curl -X DELETE \
     <div class="code-header"><span class="code-lang">Request Body</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>{
   <span class="prop">"user"</span>: <span class="str">"alice@example.com"</span>,
-  <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+  <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
   <span class="prop">"duration_minutes"</span>: <span class="num">1440</span>,
   <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>
 }</code></pre>
@@ -7599,7 +7615,7 @@ curl -X DELETE \
 <pre><code>curl -X POST \
   -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   -H <span class="str">"Content-Type: application/json"</span> \
-  -d <span class="str">'{"user": "alice@example.com", "kind": "mute", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
+  -d <span class="str">'{"user": "alice@example.com", "kind": "ban", "duration_minutes": 1440, "reason": "Sending the same link to everyone"}'</span> \
   "https://gateway.wibechat.com/api/gateway/chat/moderation/restrictions/"</code></pre>
     </div>
     <div class="code-block standalone">
@@ -7612,7 +7628,7 @@ curl -X DELETE \
       <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
       <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
     },
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"active"</span>: <span class="kw">true</span>,
     <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -7631,7 +7647,7 @@ curl -X DELETE \
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method delete">DELETE</span>
     <span class="endpoint-path">/api/gateway/chat/moderation/restrictions/{id}/</span>
-    <span class="endpoint-desc">Lift a mute or ban</span>
+    <span class="endpoint-desc">Lift a ban</span>
     <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="endpoint-body">
@@ -7653,7 +7669,7 @@ curl -X DELETE \
       <span class="prop">"name"</span>: <span class="str">"Alice"</span>,
       <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>
     },
-    <span class="prop">"kind"</span>: <span class="str">"mute"</span>,
+    <span class="prop">"kind"</span>: <span class="str">"ban"</span>,
     <span class="prop">"reason"</span>: <span class="str">"Sending the same link to everyone"</span>,
     <span class="prop">"active"</span>: <span class="kw">false</span>,
     <span class="prop">"created_by"</span>: <span class="str">"Your Server"</span>,
@@ -8312,9 +8328,9 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>400</code></td><td><code>{"content": ["This field is required."]}</code></td><td>A field is missing or not valid. The response names each field with its problem.</td><td>Correct the named fields and send the request again.</td></tr>
     <tr><td><code>400</code></td><td><code>{"error": "Give the emails of the users to add or remove."}</code></td><td>Channel members was called with the organization's key and no <code>emails</code>.</td><td>Send <code>emails</code>. Only a user sign-in may leave it out (that user then joins or leaves).</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "Adding or removing other users needs your organization's key, from your server."}</code></td><td>A user sign-in sent <code>emails</code> to channel members.</td><td>From an app, leave out <code>emails</code> (the user joins or leaves). Add other people from your server with the chat key.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-reports-get">List reports</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"detail": "This needs your organization's key, from your server."}</code></td><td>A user sign-in called an endpoint that only your server may use, for example <a href="#ep-chat-moderation-get">Get moderation rules</a>.</td><td>Call it from your server with the <code>wb_chat_</code> key.</td></tr>
     <tr><td><code>422</code></td><td><code>{"error": "This message can't be sent.", "code": "message_blocked"}</code></td><td>A <a href="#chat-moderation">moderation</a> rule of your organization blocked the message. It was not saved.</td><td>Show the user the <code>error</code> text and let them change the message.</td></tr>
-    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "mute", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is muted or banned by your organization.</td><td>Show the text, and the end time when there is one. Read the <a href="#ep-chat-moderation-status-get">moderation status</a> for the reason.</td></tr>
+    <tr><td><code>403</code></td><td><code>{"error": "You can't send messages right now.", "code": "sending_restricted", "restriction": "ban", "restricted_until": "2026-12-29T07:15:00Z"}</code></td><td>The sender is banned by your organization.</td><td>Show the text, and the end time when there is one. Read the <a href="#ep-chat-moderation-status-get">moderation status</a> for the reason.</td></tr>
     <tr><td><code>403</code></td><td><code>{"detail": "A user sign-in can only act as that user."}</code></td><td>A user sign-in sent <code>user</code> with someone else's email.</td><td>Leave out <code>user</code> in the app: it is filled in from the sign-in.</td></tr>
     <tr><td><code>400</code></td><td><code>{"non_field_errors": ["for_me needs a user."]}</code></td><td>Delete for me was called with the organization key and no <code>user</code>.</td><td>Send <code>user</code>: the message is hidden for that user.</td></tr>
     <tr><td><code>403</code></td><td><code>{"error": "Could not add to the channel engineering: ..."}</code></td><td>The chat server refused the change. The reason follows the colon. Most often a user tried to join a private channel.</td><td>Add the user from your server with the chat key.</td></tr>
@@ -8586,7 +8602,7 @@ data: {"type": "heartbeat", "payload": {}}</code></pre>
     <tr><td><code>useConversations(opts?)</code></td><td><code>{ conversations, totalUnread, loading, error, refetch }</code></td><td>The signed-in user's inbox</td></tr>
     <tr><td><code>useContacts(opts?)</code></td><td><code>{ contacts, totalUnread, loading, error, refetch, pin, unpin }</code></td><td>The chats screen in one request, pinned first (2.4.0+)</td></tr>
     <tr><td><code>useReplies(messageId, opts?)</code></td><td><code>{ replies, replyCount, hasOlder, loadOlder, sendReply, deleteReply, addReaction, removeReaction, loading, error, refetch }</code></td><td>The replies under one message (2.4.0+)</td></tr>
-    <tr><td><code>useModerationStatus(opts?)</code></td><td><code>{ canSend, restriction, warnings, loading, error, refresh }</code></td><td>Whether the signed-in user can send now, the mute or ban in force and their warnings. <code>canSend</code> is <code>true</code> until the status is known. 2.6.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
+    <tr><td><code>useModerationStatus(opts?)</code></td><td><code>{ canSend, restriction, warnings, loading, error, refresh }</code></td><td>Whether the signed-in user can send now, the ban in force and their warnings. <code>canSend</code> is <code>true</code> until the status is known. 2.6.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>useBlockedUsers(opts?)</code></td><td><code>{ blocked, isBlocked(email), block(email), unblock(email), loading, error, refetch }</code></td><td>The people this user has blocked. <code>isBlocked()</code> changes at once after <code>block()</code> or <code>unblock()</code>. 2.7.0+</td></tr>
     <tr><td><code>useTyping(opts)</code></td><td><code>{ typingUsers, notifyTyping, stopTyping }</code></td><td>Typing indicator, both ways</td></tr>
     <tr><td><code>useReadBy(messageId, opts?)</code></td><td><code>{ readBy, isRead, refetch }</code></td><td>Read ticks for a message the user sent</td></tr>
@@ -8795,14 +8811,13 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>setAvatar(file, opts?)</code>, <code>removeAvatar(opts?)</code></td><td><code>File | Blob</code>, <code>{ user?, filename? }</code></td><td><code>Promise&lt;string&gt;</code>: the picture's address. 1.10.0+</td></tr>
     <tr><td><code>blockUser(email, opts?)</code>, <code>unblockUser(email, opts?)</code></td><td><code>string</code>, <code>{ user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.10.0+</td></tr>
     <tr><td><code>getBlockedUsers(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;BlockedUser[]&gt;</code>: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code>. 1.10.0+</td></tr>
-    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
     <tr><td><code>moderationStatus(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;ModerationStatus&gt;</code>: <code>can_send</code>, <code>restriction</code>, <code>warnings</code>. With a user sign-in no option is needed. 1.9.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>listModerationEvents(opts?)</code>, <code>updateModerationEvent(id, status)</code></td><td><code>{ status?, action?, rule?, user?, before?, limit? }</code> / <code>number, string</code></td><td>A page of caught messages / the changed one. Organization key only. 1.9.0+</td></tr>
-    <tr><td><code>warnUser(email, reason)</code>, <code>muteUser(email, opts)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A mute needs <code>duration_minutes</code>; a ban without it has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>warnUser(email, reason)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes?, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A ban without <code>duration_minutes</code> has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>client.admin.getUsers(opts?)</code>, <code>client.admin.getConversations(opts)</code></td><td><code>{ search? }</code>, <code>{ user | userId, scan? }</code></td><td><code>Promise&lt;AdminUser[]&gt;</code>, <code>Promise&lt;AdminConversation[]&gt;</code>. <a href="#chat-admin-read">Admin key</a> only, from your server. 2.0.0+</td></tr>
+    <tr><td><code>client.admin.getMessages(opts)</code>, <code>client.admin.getFile(opts)</code></td><td><code>{ user | userId, withUser | withUserId | groupId, before?, limit? }</code>, <code>{ user | userId, path }</code></td><td><code>Promise&lt;AdminMessagePage&gt;</code>, <code>Promise&lt;{ blob, contentType }&gt;</code>. Admin key only. 2.0.0+</td></tr>
     <tr><td><code>listRestrictions(opts?)</code>, <code>liftRestriction(id)</code></td><td><code>{ active?, kind?, user?, before?, limit? }</code> / <code>number</code></td><td>A page of restrictions / the lifted one. Organization key only. 1.9.0+</td></tr>
-    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
-    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -9026,13 +9041,14 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>set_avatar()</code>, <code>remove_avatar()</code></td><td>file, user, filename? / user</td><td>str: the picture's address (0.19.0+)</td></tr>
     <tr><td><code>block_user()</code>, <code>unblock_user()</code></td><td>email, user</td><td>None (0.19.0+)</td></tr>
     <tr><td><code>get_blocked_users()</code></td><td>user</td><td>list of dict: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code> (0.19.0+)</td></tr>
-    <tr><td><code>report_user()</code></td><td>email, user, reason, description?</td><td>dict: the new report (0.17.0+)</td></tr>
-    <tr><td><code>get_reports()</code>, <code>get_report()</code></td><td>status?, reported? / report_id</td><td>list of dict / dict (0.17.0+)</td></tr>
-    <tr><td><code>update_report()</code></td><td>report_id, status</td><td>dict: <code>id</code>, <code>status</code>, <code>resolved_by_id</code> (0.17.0+)</td></tr>
     <tr><td><code>get_moderation_policy()</code>, <code>update_moderation_policy()</code></td><td>enabled?, rules?</td><td>dict: the policy (0.18.0+). See <a href="#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>list_moderation_events()</code></td><td>status?, action?, rule?, user?, before?, limit?</td><td>dict: <code>events</code>, <code>has_more</code>, <code>next_before</code>, <code>pending_count</code> (0.18.0+)</td></tr>
     <tr><td><code>update_moderation_event()</code></td><td>event_id, status</td><td>dict: the caught message (0.18.0+)</td></tr>
-    <tr><td><code>warn_user()</code>, <code>mute_user()</code>, <code>ban_user()</code></td><td>email, reason / email, minutes, reason? / email, reason?, minutes?</td><td>dict: the restriction (0.18.0+)</td></tr>
+    <tr><td><code>warn_user()</code>, <code>ban_user()</code></td><td>email, reason / email, reason?, minutes?</td><td>dict: the restriction (0.18.0+)</td></tr>
+    <tr><td><code>WibechatAdmin(api_key=)</code></td><td>your <code>wb_admin_</code> key, or env <code>WIBECHAT_ADMIN_API_KEY</code></td><td>The read-only <a href="#chat-admin-read">admin client</a> (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_users()</code>, <code>admin.get_conversations()</code></td><td>search? / user or user_id=, scan?</td><td>list of dict (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_messages()</code></td><td>user or user_id=, one of with_user= / with_user_id= / group_id=, before?, limit?</td><td>dict: <code>messages</code>, <code>has_more</code>, <code>next_before</code> (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_file()</code></td><td>path, user or user_id=</td><td>tuple: the file's bytes and its type (0.21.0+)</td></tr>
     <tr><td><code>list_restrictions()</code>, <code>lift_restriction()</code></td><td>active?, kind?, user?, before?, limit? / restriction_id</td><td>dict: a page of restrictions / the lifted one (0.18.0+)</td></tr>
     <tr><td><code>moderation_status()</code></td><td>user</td><td>dict: <code>can_send</code>, <code>restriction</code>, <code>warnings</code> (0.18.0+)</td></tr>
     <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
@@ -9224,14 +9240,13 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>setAvatar(file, opts?)</code>, <code>removeAvatar(opts?)</code></td><td><code>File | Blob</code>, <code>{ user?, filename? }</code></td><td><code>Promise&lt;string&gt;</code>: the picture's address. 1.10.0+</td></tr>
     <tr><td><code>blockUser(email, opts?)</code>, <code>unblockUser(email, opts?)</code></td><td><code>string</code>, <code>{ user? }</code></td><td><code>Promise&lt;void&gt;</code>. 1.10.0+</td></tr>
     <tr><td><code>getBlockedUsers(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;BlockedUser[]&gt;</code>: <code>user_id</code>, <code>email</code>, <code>full_name</code>, <code>blocked_at</code>. 1.10.0+</td></tr>
-    <tr><td><code>reportUser(email, opts)</code></td><td><code>string, { reason, description?, user? }</code></td><td><code>Promise&lt;CreatedReport&gt;</code>. <code>reason</code>: <code>harassment</code>, <code>spam</code>, <code>inappropriate_content</code>, <code>impersonation</code> or <code>other</code>. 1.7.0+</td></tr>
     <tr><td><code>moderationStatus(opts?)</code></td><td><code>{ user? }</code></td><td><code>Promise&lt;ModerationStatus&gt;</code>: <code>can_send</code>, <code>restriction</code>, <code>warnings</code>. With a user sign-in no option is needed. 1.9.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>listModerationEvents(opts?)</code>, <code>updateModerationEvent(id, status)</code></td><td><code>{ status?, action?, rule?, user?, before?, limit? }</code> / <code>number, string</code></td><td>A page of caught messages / the changed one. Organization key only. 1.9.0+</td></tr>
-    <tr><td><code>warnUser(email, reason)</code>, <code>muteUser(email, opts)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A mute needs <code>duration_minutes</code>; a ban without it has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>warnUser(email, reason)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes?, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A ban without <code>duration_minutes</code> has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>client.admin.getUsers(opts?)</code>, <code>client.admin.getConversations(opts)</code></td><td><code>{ search? }</code>, <code>{ user | userId, scan? }</code></td><td><code>Promise&lt;AdminUser[]&gt;</code>, <code>Promise&lt;AdminConversation[]&gt;</code>. <a href="#chat-admin-read">Admin key</a> only, from your server. 2.0.0+</td></tr>
+    <tr><td><code>client.admin.getMessages(opts)</code>, <code>client.admin.getFile(opts)</code></td><td><code>{ user | userId, withUser | withUserId | groupId, before?, limit? }</code>, <code>{ user | userId, path }</code></td><td><code>Promise&lt;AdminMessagePage&gt;</code>, <code>Promise&lt;{ blob, contentType }&gt;</code>. Admin key only. 2.0.0+</td></tr>
     <tr><td><code>listRestrictions(opts?)</code>, <code>liftRestriction(id)</code></td><td><code>{ active?, kind?, user?, before?, limit? }</code> / <code>number</code></td><td>A page of restrictions / the lifted one. Organization key only. 1.9.0+</td></tr>
-    <tr><td><code>getReports(opts?)</code>, <code>getReport(id)</code></td><td><code>{ status?, reported? }</code>, <code>number</code></td><td><code>Promise&lt;UserReport[]&gt;</code>, <code>Promise&lt;UserReport&gt;</code>. Key only, from your server. 1.7.0+</td></tr>
-    <tr><td><code>updateReport(id, status)</code></td><td><code>number, ReportStatus</code></td><td><code>Promise&lt;UpdatedReport&gt;</code>. Key only. 1.7.0+</td></tr>
   </tbody>
 </table>
 </div>
@@ -9418,8 +9433,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>editMessage(id, {content, topic})</code>, <code>deleteMessage(id, {forMe})</code></td><td>Changes or removes the user's own message; <code>forMe: true</code> (0.5.0+) hides it only for this user</td></tr>
     <tr><td><code>deleteMessages(ids)</code>, <code>clearConversation(email)</code></td><td>Deletes up to 100 messages for everyone; hides a whole 1-to-1 chat for this user only and returns how many messages. 0.5.0+</td></tr>
     <tr><td><code>getReplies(id, {afterId, beforeId, limit})</code>, <code>addReply(id, content)</code>, <code>deleteReply(replyId)</code>, <code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Reply threads under a message (<code>ChatReplies</code>, <code>ChatReply</code>). 0.5.0+</td></tr>
-    <tr><td><code>reportUser(email, reason, {description})</code></td><td>Reports a person to your organization (<code>ChatReportReason</code>); returns a <code>ChatReport</code>. 0.5.0+</td></tr>
-    <tr><td><code>moderationStatus()</code></td><td>Whether this user can send now (<code>canSend</code>), the mute or ban in force (<code>restriction</code>) and their <code>warnings</code>; returns a <code>ChatModerationStatus</code>. Sending or editing a refused message throws <code>MessageBlockedException</code> or <code>SendingRestrictedException</code>. 0.9.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
+    <tr><td><code>moderationStatus()</code></td><td>Whether this user can send now (<code>canSend</code>), the ban in force (<code>restriction</code>) and their <code>warnings</code>; returns a <code>ChatModerationStatus</code>. Sending or editing a refused message throws <code>MessageBlockedException</code> or <code>SendingRestrictedException</code>. 0.9.0+. See <a href="#chat-moderation">Moderation</a></td></tr>
     <tr><td><code>getUser(email)</code></td><td>One user's profile; returns a <code>ChatUserProfile</code>. <code>getUsers()</code> also takes <code>search</code> and <code>emails</code>. 0.10.0+</td></tr>
     <tr><td><code>setAvatar(bytes, filename)</code>, <code>removeAvatar()</code></td><td>The user's profile picture; returns its address. 0.10.0+</td></tr>
     <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>Block and unblock a person; the list is <code>List&lt;ChatBlockedUser&gt;</code>. 0.10.0+</td></tr>
@@ -9539,15 +9553,16 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/messages/{id}/replies/</code></td><td>List the replies to a message (POST to reply)</td></tr>
     <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/replies/{id}/</code></td><td>Delete a reply</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/replies/{id}/reactions/</code></td><td>React to a reply (DELETE to remove)</td></tr>
-    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/users/{email}/report/</code></td><td>Report a user</td></tr>
-    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/reports/</code></td><td>List reports (organization key only)</td></tr>
-    <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/reports/{id}/</code></td><td>Update a report's status (organization key only)</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/moderation/status/</code></td><td>A user's moderation status: can they send, and their warnings</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/moderation/</code></td><td>Moderation rules (PATCH to change; organization key only)</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/moderation/events/</code></td><td>Messages a rule caught (organization key only)</td></tr>
     <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/moderation/events/{id}/</code></td><td>Mark a caught message reviewed or dismissed (organization key only)</td></tr>
-    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/moderation/restrictions/</code></td><td>Warn, mute or ban a user (GET to list; organization key only)</td></tr>
-    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/moderation/restrictions/{id}/</code></td><td>Lift a mute or ban (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/moderation/restrictions/</code></td><td>Warn or ban a user (GET to list; organization key only)</td></tr>
+    <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/moderation/restrictions/{id}/</code></td><td>Lift a ban (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/users/</code></td><td>Admin: list users (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/conversations/</code></td><td>Admin: list a user's conversations (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/messages/</code></td><td>Admin: read a conversation (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/files/</code></td><td>Admin: open a file (admin key only)</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>Create a call room</td></tr>
@@ -9702,12 +9717,14 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Change</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td>Admin reading</td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <a href="#chat-admin-read">read your users' conversations</a> for an admin screen, with a separate read-only admin key (<code>wb_admin_</code>) that WibeChat switches on per project. Four calls: <a href="#ep-chat-admin-users-get">users</a>, <a href="#ep-chat-admin-conversations-get">conversations</a>, <a href="#ep-chat-admin-messages-get">messages</a>, <a href="#ep-chat-admin-files-get">files</a>.</td></tr>
+<tr><td>Reports and mute removed</td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use them.</strong> User reports are removed: <code>POST /chat/users/{email}/report/</code> and <code>/chat/reports/</code> now answer <code>404</code>. Mute is removed: <a href="#ep-chat-moderation-restrictions-post">restricting a user</a> takes <code>kind</code> <code>warn</code> or <code>ban</code> only, and <code>mute</code> answers <code>400</code>. Use a ban with <code>duration_minutes</code> for a ban that ends. Warnings, bans and the message rules work as before.</td></tr>
 <tr><td>Change a profile name</td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <a href="#ep-chat-user-patch"><code>PATCH /chat/users/{email}/</code></a> with the chat key, and <a href="#ep-chat-me-patch"><code>PATCH /chat/me/</code></a> with a user sign-in for their own name. Body: <code>full_name</code>.</td></tr>
 <tr><td>Users page in the dashboard</td><td style="white-space:nowrap">28 Dec 2026</td><td>The dashboard has a new <strong>Users</strong> page: the people in your chat, with search, and buttons to deactivate, reactivate or delete a user. See <a href="#chat-user-management">Manage users</a>.</td></tr>
 <tr><td>User management</td><td style="white-space:nowrap">28 Dec 2026</td><td>New for <a href="#chat-user-management">chat users</a>: search and filter the user list (<code>search</code>, <code>emails</code>), <a href="#ep-chat-user-get">one user's profile</a>, <a href="#ep-chat-me-avatar-post">profile picture</a>, <a href="#ep-chat-blocked-post">block and unblock</a>, <a href="#ep-chat-user-reactivate-post">reactivate</a>, delete for good (<code>?permanent=true</code>), and the user closing or deleting <a href="#ep-chat-me-delete">their own account</a> from the app. Changed: <a href="#ep-chat-users-delete"><code>DELETE /chat/users/{email}/</code></a> now deactivates any user of your chat, not only users created with the chat key; administrators and bots are refused.</td></tr>
-<tr><td>Chat moderation</td><td style="white-space:nowrap">28 Dec 2026</td><td>New: <a href="#chat-moderation">moderation</a> for chat. Rules for blocked words, phone numbers, email addresses, links and social handles, each of which can block a message, hide the match as <code>***</code>, or flag it for review; and warnings, mutes and bans for a user. Off until you switch it on in the dashboard or with <a href="#ep-chat-moderation-patch"><code>PATCH /chat/moderation/</code></a>. Two new errors on sending and editing a message: <code>422</code> with <code>"code": "message_blocked"</code> and <code>403</code> with <code>"code": "sending_restricted"</code>. New endpoints under <code>/chat/moderation/</code>, including the user's own <a href="#ep-chat-moderation-status-get">status</a>.</td></tr>
+<tr><td>Chat moderation</td><td style="white-space:nowrap">28 Dec 2026</td><td>New: <a href="#chat-moderation">moderation</a> for chat. Rules for blocked words, phone numbers, email addresses, links and social handles, each of which can block a message, hide the match as <code>***</code>, or flag it for review; and warnings and bans for a user. Off until you switch it on in the dashboard or with <a href="#ep-chat-moderation-patch"><code>PATCH /chat/moderation/</code></a>. Two new errors on sending and editing a message: <code>422</code> with <code>"code": "message_blocked"</code> and <code>403</code> with <code>"code": "sending_restricted"</code>. New endpoints under <code>/chat/moderation/</code>, including the user's own <a href="#ep-chat-moderation-status-get">status</a>.</td></tr>
 <tr><td>Call errors from the app</td><td style="white-space:nowrap">24 Dec 2026</td><td>New: <code>POST /calls/errors/</code>. The WibeChat packages use it to report a call that went wrong inside the app (could not connect, microphone refused, connection lost). No key: the request carries the call token. The reports show in the dashboard under Usage, Audio or Video, Error Logs. A call token that is refused is listed there too.</td></tr>
-<tr><td>Contacts, replies, reports</td><td style="white-space:nowrap">19 Dec 2026</td><td>New chat endpoints: <a href="#chat-contacts">contacts and pins</a> for the chats screen, <a href="#chat-delete-clear">delete for me, delete several and clear chat</a> (<code>DELETE /chat/messages/{id}/</code> takes <code>for_me=true</code>), <a href="#chat-replies">reply threads</a> with reactions, and <a href="#chat-reports">reports</a> (reviewed with the organization key only). Existing endpoints work as before.</td></tr>
+<tr><td>Contacts, replies, reports</td><td style="white-space:nowrap">19 Dec 2026</td><td>New chat endpoints: <a href="#chat-contacts">contacts and pins</a> for the chats screen, <a href="#chat-delete-clear">delete for me, delete several and clear chat</a> (<code>DELETE /chat/messages/{id}/</code> takes <code>for_me=true</code>), <a href="#chat-replies">reply threads</a> with reactions, and reports (removed on 29 Dec 2026). Existing endpoints work as before.</td></tr>
   </tbody>
 </table>
 </div>
@@ -9717,9 +9734,10 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.21.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>WibechatAdmin</code>, the read-only <a href="#chat-admin-read">admin client</a> (<code>get_users()</code>, <code>get_conversations()</code>, <code>get_messages()</code>, <code>get_file()</code>). <strong>Action needed if you use them.</strong> Removed: <code>report_user()</code>, <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code> and <code>mute_user()</code>. Use <code>ban_user(email, reason, minutes=)</code> for a ban that ends.</td></tr>
 <tr><td><code>0.20.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>update_user(email, full_name=)</code>, with the chat key.</td></tr>
 <tr><td><code>0.19.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>get_user()</code>, <code>reactivate_user()</code>, <code>delete_user()</code>, <code>set_avatar()</code>, <code>remove_avatar()</code>, <code>block_user()</code>, <code>unblock_user()</code>, <code>get_blocked_users()</code>; <code>get_users()</code> takes <code>search</code> and <code>emails</code>; <code>deactivate_user()</code> works for any user of your chat.</td></tr>
-<tr><td><code>0.18.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>get_moderation_policy()</code>, <code>update_moderation_policy()</code>, <code>list_moderation_events()</code>, <code>update_moderation_event()</code>, <code>list_restrictions()</code>, <code>warn_user()</code>, <code>mute_user()</code>, <code>ban_user()</code>, <code>lift_restriction()</code>, <code>moderation_status()</code>. Sending or editing a message raises <code>MessageBlockedError</code> or <code>SendingRestrictedError</code> (both a <code>WibechatAPIError</code>) when moderation refuses it.</td></tr>
+<tr><td><code>0.18.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>get_moderation_policy()</code>, <code>update_moderation_policy()</code>, <code>list_moderation_events()</code>, <code>update_moderation_event()</code>, <code>list_restrictions()</code>, <code>warn_user()</code>, <code>ban_user()</code>, <code>lift_restriction()</code>, <code>moderation_status()</code>. Sending or editing a message raises <code>MessageBlockedError</code> or <code>SendingRestrictedError</code> (both a <code>WibechatAPIError</code>) when moderation refuses it.</td></tr>
 <tr><td><code>0.17.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Contacts: <code>get_contacts()</code>, <code>pin_contact()</code>, <code>unpin_contact()</code>. <code>delete_message(for_me=True)</code>, <code>delete_messages()</code> and <code>clear_conversation()</code>. Replies: <code>get_replies()</code>, <code>add_reply()</code>, <code>delete_reply()</code>, <code>add_reply_reaction()</code>, <code>remove_reply_reaction()</code>. Reports: <code>report_user()</code>; on your server <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code>. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>0.16.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
 <tr><td><code>0.16.0</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>Call recording: <code>start_recording()</code>, <code>stop_recording()</code>, <code>get_recording()</code> (gives a download link), <code>list_recordings()</code> and <code>delete_recording()</code>. See <a href="#record-a-call">Record a call</a>.</td></tr>
@@ -9742,6 +9760,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>3.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Needs <code>@wibechat/core</code> 2.0.0, which removes user reports and <code>muteUser()</code>. The types <code>ReportReason</code>, <code>ReportStatus</code> and <code>CreatedReport</code> are no longer exported. Components and hooks are unchanged.</td></tr>
 <tr><td><code>2.7.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.10.0. <a href="#chat-user-management">Manage users</a>: <code>useBlockedUsers()</code> gives the blocked list with <code>isBlocked()</code>, <code>block()</code> and <code>unblock()</code>.</td></tr>
 <tr><td><code>2.6.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.9.0. <a href="#chat-moderation">Moderation</a>: <code>useModerationStatus()</code> gives <code>canSend</code>, <code>restriction</code>, <code>warnings</code> and <code>refresh()</code>; sending and editing pass on <code>MessageBlockedError</code> and <code>SendingRestrictedError</code>; <code>&lt;MessageInput&gt;</code> shows their text.</td></tr>
 <tr><td><code>2.5.0</code></td><td style="white-space:nowrap">24 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.8.0. <code>&lt;CallRoom&gt;</code> tells WibeChat when a call goes wrong in the browser: it cannot connect, the microphone, camera or screen share is refused or cannot start, or the connection is lost for good. You see it in the dashboard under Usage, Audio or Video, Error Logs, with a plain explanation. Nothing is sent for a call that goes well. <code>onError</code> is unchanged. Turn it off with <code>reportErrors={false}</code>. No change is needed in your code.</td></tr>
@@ -9761,9 +9780,10 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>client.admin</code>, read-only <a href="#chat-admin-read">admin reading</a> (<code>getUsers()</code>, <code>getConversations()</code>, <code>getMessages()</code>, <code>getFile()</code>). <strong>Action needed if you use them.</strong> Removed: <code>reportUser()</code>, <code>getReports()</code>, <code>getReport()</code>, <code>updateReport()</code>, <code>muteUser()</code> and their types. Use <code>banUser(email, { duration_minutes })</code> for a ban that ends. Everything else works as in 1.11.0.</td></tr>
 <tr><td><code>1.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateUser(email, { fullName })</code> on your server, <code>updateProfile({ fullName })</code> in the user's app.</td></tr>
 <tr><td><code>1.10.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>getUser()</code>, <code>reactivateUser()</code>, <code>deleteUser()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code>, <code>setAvatar()</code>, <code>removeAvatar()</code>, <code>blockUser()</code>, <code>unblockUser()</code>, <code>getBlockedUsers()</code>; <code>getUsers()</code> takes <code>search</code> and <code>emails</code>. The key-only user methods now refuse a user sign-in before sending a request.</td></tr>
-<tr><td><code>1.9.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>MessageBlockedError</code> and <code>SendingRestrictedError</code> (a <code>ForbiddenError</code>, with <code>restriction</code> and <code>restrictedUntil</code>) when a message is refused; <code>client.chat.moderationStatus()</code> for the app; for your server <code>getModerationPolicy()</code>, <code>updateModerationPolicy()</code>, <code>listModerationEvents()</code>, <code>updateModerationEvent()</code>, <code>listRestrictions()</code>, <code>warnUser()</code>, <code>muteUser()</code>, <code>banUser()</code>, <code>liftRestriction()</code>.</td></tr>
+<tr><td><code>1.9.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>MessageBlockedError</code> and <code>SendingRestrictedError</code> (a <code>ForbiddenError</code>, with <code>restriction</code> and <code>restrictedUntil</code>) when a message is refused; <code>client.chat.moderationStatus()</code> for the app; for your server <code>getModerationPolicy()</code>, <code>updateModerationPolicy()</code>, <code>listModerationEvents()</code>, <code>updateModerationEvent()</code>, <code>listRestrictions()</code>, <code>warnUser()</code>, <code>banUser()</code>, <code>liftRestriction()</code>.</td></tr>
 <tr><td><code>1.8.0</code></td><td style="white-space:nowrap">24 Dec 2026</td><td><code>reportCallError(token, { code, message, callType })</code> reports a call problem from your own call screen to the dashboard Error Logs. No key: the call token says which call it is. It never throws. <code>isPermissionError(error)</code> tells a refused permission from other errors.</td></tr>
 <tr><td><code>1.7.0</code></td><td style="white-space:nowrap">19 Dec 2026</td><td>Contacts: <code>chat.getContacts()</code>, <code>chat.pinContact()</code>, <code>chat.unpinContact()</code>. <code>chat.deleteMessage(id, { forMe: true })</code>, <code>chat.deleteMessages()</code> and <code>chat.clearConversation()</code>. Replies: <code>chat.getReplies()</code>, <code>chat.addReply()</code>, <code>chat.deleteReply()</code>, <code>chat.addReplyReaction()</code>, <code>chat.removeReplyReaction()</code>. Reports: <code>chat.reportUser()</code>; on your server <code>chat.getReports()</code>, <code>chat.getReport()</code>, <code>chat.updateReport()</code>. See <a href="#chat-contacts">Chats screen</a>.</td></tr>
 <tr><td><code>1.6.1</code></td><td style="white-space:nowrap">15 Dec 2026</td><td>The default API address is now <code>https://gateway.wibechat.com</code>. The earlier address keeps working.</td></tr>
@@ -9783,6 +9803,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.12.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use it.</strong> Removed: <code>reportUser()</code>, <code>ChatReport</code> and <code>ChatReportReason</code>. Everything else works as in 0.11.0.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateProfile(fullName:)</code> for the signed-in user.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>getUser()</code>, <code>setAvatar()</code>, <code>removeAvatar()</code>, <code>blockUser()</code>, <code>unblockUser()</code>, <code>getBlockedUsers()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code>; <code>getUsers()</code> takes <code>search</code> and <code>emails</code>.</td></tr>
 <tr><td><code>0.9.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: sending or editing a message throws <code>MessageBlockedException</code> or <code>SendingRestrictedException</code> (with <code>restriction</code> and <code>restrictedUntil</code>) when it is refused; <code>chat.moderationStatus()</code> gives <code>canSend</code>, the restriction and the warnings.</td></tr>
