@@ -4546,18 +4546,15 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ## Integrate step by step
 
-Pick what you are adding. The steps below change to match, and the numbers stay in order.
+Pick what you are adding. The steps below change to match, and the numbers stay in order. Each step is marked **Backend** or **Flutter app**, so you can see who does it.
 
 > **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in the app. Anyone can extract a key from an app. Your server uses them; the app only receives a chat login for one user and a call token for one room.
 
-### Get your keys
+### Backend: add the keys and routes Backend
 
-In the [dashboard](https://dashboard.wibechat.com), open Profile, then API Credentials, and copy:
+**This step is done on your backend, not in the Flutter app.** The Flutter package never takes a `wb_chat_` or `wb_call_` key. If someone else builds the backend, send them this step.
 
-- the **chat key**, which starts with `wb_chat_`
-- the **call key**, which starts with `wb_call_`
-
-Save them on your backend only, as environment variables:
+From the [dashboard](https://dashboard.wibechat.com) (Profile, then API Credentials), the backend developer copies the chat key (`wb_chat_`) and the call key (`wb_call_`) into the backend's environment:
 
 `.env on your backend`:
 
@@ -4571,7 +4568,17 @@ WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
 WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
 ```
 
-### Add the package
+Then the backend adds:
+
+- **At sign-up:** create the user in chat once, with their email and name.
+- `GET /chat/login` returns that user's own chat login, `{"email": ..., "api_key": ...}`.
+- `POST /calls/token` takes `{"room": ...}` and returns `{"token": ..., "server_url": "wss://call.wibechat.com"}`.
+
+Ready code is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and on the [Python SDK](https://developer.wibechat.com/sdk-python/) and [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) pages. Any other language can use the [REST API](https://developer.wibechat.com/api-reference/).
+
+What the Flutter app receives from these routes: the user's own chat login and a call token for one room. That is all the app needs.
+
+### Add the package Flutter app
 
 `pubspec.yaml`:
 
@@ -4582,7 +4589,7 @@ dependencies:
 
 Then run `flutter pub get`. One package covers chat and calls.
 
-### Check the internet permission
+### Check the internet permission Flutter app
 
 Chat only needs internet access. Android release builds need this line in `android/app/src/main/AndroidManifest.xml`, inside `<manifest>`. iOS needs nothing.
 
@@ -4592,7 +4599,7 @@ Chat only needs internet access. Android release builds need this line in `andro
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-### Add the call permissions
+### Add the call permissions Flutter app
 
 Calls need the camera and microphone. Android:
 
@@ -4628,17 +4635,7 @@ iOS (minimum deployment target 12.1):
 </array>
 ```
 
-### Prepare your backend
-
-The app never talks to WibeChat with your keys. It asks your backend, and your backend checks who the logged-in user is. Add:
-
-- **At sign-up:** create the user in chat once, with their email and name.
-- `GET /chat/login` returns that user's own chat login, `{"email": ..., "api_key": ...}`.
-- `POST /calls/token` takes `{"room": ...}` and returns `{"token": ..., "server_url": "wss://call.wibechat.com"}`.
-
-Ready code is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and on the [Python SDK](https://developer.wibechat.com/sdk-python/) and [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) pages. Any other language can use the [REST API](https://developer.wibechat.com/api-reference/).
-
-### Add chat to the app
+### Add chat to the app Flutter app
 
 After your own login, fetch the chat login from your backend and create one `WibeChatChat` for the whole app.
 
@@ -4670,7 +4667,7 @@ chat.connectionState.addListener(showConnection);
 
 Load the conversation list once, when chat opens, and keep it up to date from `chat.events`. See [Load once, and wait before trying again](https://developer.wibechat.com/chat/#chat-loading-rules).
 
-### Add calls to the app
+### Add calls to the app Flutter app
 
 Create one `WibeChatCall` per call. Audio and video calls use the same code: an audio call leaves the camera off.
 
@@ -4701,7 +4698,7 @@ await call.leave();
 
 Rebuild your call screen from `call.status`, and show `call.remoteVideo` for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in [Calling Integration](https://developer.wibechat.com/calling/) (Flutter tab).
 
-### Ring the other person
+### Ring the other person Backend + Flutter app
 
 WibeChat connects the call; it does not ring the other phone. Your app and backend do that:
 
