@@ -1430,6 +1430,50 @@ curl -X DELETE \
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-user-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/users/{email}/</span>
+    <span class="endpoint-desc">Change a user's name</span>
+    
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Changes a chat user's profile name and answers their profile. Chat key only: a user sign-in is refused (<code>403</code>). For the picture use <a href="#ep-chat-me-avatar-post">the picture endpoint</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>full_name</code></td><td>string</td><td>Yes</td><td>The name shown in chat: 2 to 100 characters, without <code>* ` \ &gt; " @</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"full_name": "Alice Menon"}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user_id"</span>: <span class="num">42</span>,
+  <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"full_name"</span>: <span class="str">"Alice Menon"</span>,
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>,
+  <span class="prop">"is_active"</span>: <span class="kw">true</span>,
+  <span class="prop">"is_bot"</span>: <span class="kw">false</span>,
+  <span class="prop">"role"</span>: <span class="str">"member"</span>,
+  <span class="prop">"date_joined"</span>: <span class="str">"2026-12-01T10:00:00Z"</span>
+}</code></pre>
+    </div>
+    <p>Errors: <code>400</code> a name that is too short, too long, has a character that is not allowed, or is refused by the chat service, and for an administrator of the chat or a bot; <code>404</code> no chat user with that email; <code>409</code> the user is deactivated.</p>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-users-delete">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method delete">DELETE</span>
@@ -1488,6 +1532,50 @@ curl -X DELETE \
   <span class="prop">"date_joined"</span>: <span class="str">"2026-12-01T10:00:00Z"</span>
 }</code></pre>
     </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-me-patch">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method patch">PATCH</span>
+    <span class="endpoint-path">/api/gateway/chat/me/</span>
+    <span class="endpoint-desc">Change my own name</span>
+    
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The signed-in user changes their own profile name; answers their profile. Only with a <a href="/chat/#chat-in-app">user sign-in</a>: with the chat key use <a href="#ep-chat-user-patch"><code>PATCH /chat/users/{email}/</code></a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>full_name</code></td><td>string</td><td>Yes</td><td>The name shown in chat: 2 to 100 characters, without <code>* ` \ &gt; " @</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X PATCH \
+  -H <span class="str">"Authorization: Bearer wbu_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"full_name": "Alice Menon"}'</span> \
+  "https://gateway.wibechat.com/api/gateway/chat/me/"</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"user_id"</span>: <span class="num">42</span>,
+  <span class="prop">"email"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="prop">"full_name"</span>: <span class="str">"Alice Menon"</span>,
+  <span class="prop">"avatar_url"</span>: <span class="str">"https://example.com/avatars/alice.png"</span>,
+  <span class="prop">"is_active"</span>: <span class="kw">true</span>,
+  <span class="prop">"is_bot"</span>: <span class="kw">false</span>,
+  <span class="prop">"role"</span>: <span class="str">"member"</span>,
+  <span class="prop">"date_joined"</span>: <span class="str">"2026-12-01T10:00:00Z"</span>
+}</code></pre>
+    </div>
+    <p>Errors: <code>400</code> a name that is too short, too long, has a character that is not allowed, or is refused by the chat service, and for an administrator of the chat or a bot; <code>404</code> no chat user with that email; <code>409</code> the user is deactivated.</p>
     </div>
   </div>
 </div>

@@ -1262,6 +1262,7 @@ No code needed for a one-off: the **Users** page of your [dashboard](https://das
 |---|---|---|
 | Find people by name or email | [`GET /chat/users/?search=`](https://developer.wibechat.com/api-reference/#ep-chat-users-get), or only some people with `emails=` |  |
 | One person's profile | [`GET /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-get) |  |
+| Change the name | [`PATCH /chat/me/`](https://developer.wibechat.com/api-reference/#ep-chat-me-patch): their own name only | [`PATCH /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-patch) |
 | Profile picture | [`POST /chat/me/avatar/`](https://developer.wibechat.com/api-reference/#ep-chat-me-avatar-post), [`DELETE`](https://developer.wibechat.com/api-reference/#ep-chat-me-avatar-delete) to remove | The same, with `user` |
 | Block and unblock a person | [`POST`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-post) / [`DELETE /chat/blocked/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-delete), list with [`GET /chat/blocked/`](https://developer.wibechat.com/api-reference/#ep-chat-blocked-get) | The same, with `user` |
 | Deactivate a user (can be undone) | [`DELETE /chat/me/`](https://developer.wibechat.com/api-reference/#ep-chat-me-delete): their own account only | [`DELETE /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-users-delete), and [reactivate](https://developer.wibechat.com/api-reference/#ep-chat-user-reactivate-post) |
@@ -1285,6 +1286,12 @@ curl -X POST \
   -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   "https://gateway.wibechat.com/api/gateway/chat/blocked/bob@example.com/"
 
+curl -X PATCH \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"full_name": "Alice Menon"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/me/"
+
 curl -X DELETE \
   -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
   "https://gateway.wibechat.com/api/gateway/chat/me/?permanent=true"
@@ -1300,6 +1307,12 @@ curl -X DELETE \
 curl -X GET \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
   "https://gateway.wibechat.com/api/gateway/chat/users/?search=ali"
+
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"full_name": "Alice Menon"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"
 
 curl -X DELETE \
   -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
@@ -1318,12 +1331,13 @@ curl -X DELETE \
 
 <!--wb:only python-->
 
-*Python, your server (wibechat 0.19.0 or later)*:
+*Python, your server (wibechat 0.20.0 or later)*:
 
 ```
 people = chat.get_users(search="ali")            # or emails=[...]
 profile = chat.get_user("alice@example.com")     # user_id, full_name, avatar_url, is_active, role…
 
+chat.update_user("alice@example.com", full_name="Alice Menon")   # change the name
 chat.deactivate_user("alice@example.com")        # messages stay
 chat.reactivate_user("alice@example.com")
 chat.delete_user("alice@example.com")            # for good, with their messages; can take a minute or two
@@ -1339,13 +1353,14 @@ blocked = chat.get_blocked_users(user="alice@example.com")
 
 <!--wb:only javascript node-->
 
-*JavaScript, in the app (@wibechat/core 1.10.0 or later)*:
+*JavaScript, in the app (@wibechat/core 1.11.0 or later)*:
 
 ```
 // In the user's app (user sign-in)
 const people = await client.chat.getUsers({ search: 'ali' });
 const profile = await client.chat.getUser('bob@example.com');
 
+const me = await client.chat.updateProfile({ fullName: 'Alice Menon' });   // my own name
 const avatarUrl = await client.chat.setAvatar(file);       // a File from an <input type="file">
 await client.chat.blockUser('bob@example.com');
 await client.chat.unblockUser('bob@example.com');
@@ -1362,7 +1377,7 @@ await client.chat.deleteAccount();       // delete my account and messages for g
 *React (@wibechat/react 2.7.0 or later)*:
 
 ```
-import { useBlockedUsers } from '@wibechat/react';
+import { useBlockedUsers, useChat } from '@wibechat/react';
 
 function BlockButton({ email }) {
   const { isBlocked, block, unblock } = useBlockedUsers();
@@ -1370,16 +1385,21 @@ function BlockButton({ email }) {
     ? <button onClick={() => unblock(email)}>Unblock</button>
     : <button onClick={() => block(email)}>Block</button>;
 }
+
+// The signed-in user's own name (needs @wibechat/core 1.11.0 or later)
+const client = useChat();
+await client.chat.updateProfile({ fullName: 'Alice Menon' });
 ```
 
 <!--/wb:only-->
 
 <!--wb:only node-->
 
-*Node.js, your server (@wibechat/core 1.10.0 or later)*:
+*Node.js, your server (@wibechat/core 1.11.0 or later)*:
 
 ```
 // On your server (chat key)
+await client.chat.updateUser('alice@example.com', { fullName: 'Alice Menon' });   // change the name
 await client.chat.deactivateUser('alice@example.com');   // messages stay
 await client.chat.reactivateUser('alice@example.com');
 await client.chat.deleteUser('alice@example.com');       // for good, with their messages
@@ -1389,12 +1409,13 @@ await client.chat.deleteUser('alice@example.com');       // for good, with their
 
 <!--wb:only flutter-->
 
-*Flutter (wibechat_flutter 0.10.0 or later)*:
+*Flutter (wibechat_flutter 0.11.0 or later)*:
 
 ```
 final people = await chat.getUsers(search: 'ali');
 final profile = await chat.getUser('bob@example.com');   // ChatUserProfile
 
+final me = await chat.updateProfile(fullName: 'Alice Menon');   // my own name
 final avatarUrl = await chat.setAvatar(bytes, 'photo.jpg');
 await chat.blockUser('bob@example.com');
 await chat.unblockUser('bob@example.com');
@@ -1407,7 +1428,7 @@ chat.dispose();                        // after either, sign the user out
 
 <!--/wb:only-->
 
-An administrator of your chat (your organization's own chat account is one) and bots cannot be deactivated or deleted with these endpoints (`400`).
+An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (`400`). A name is 2 to 100 characters and cannot contain `` * ` \ > " @ ``.
 
 ## Users & Presence
 
