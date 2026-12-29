@@ -757,9 +757,9 @@ function updateActiveNav() {
 // ============================================================
 function setFlutterMode(mode){
   if(['chat','call','both'].indexOf(mode)<0) mode='both';
-  var steps=document.getElementById('flutterSteps'); if(!steps) return;
-  steps.setAttribute('data-flutter-mode',mode);
-  document.querySelectorAll('#flutterMode .fl-mode-btn').forEach(function(b){var on=b.getAttribute('data-mode')===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
+  var steps=document.querySelectorAll('.fl-steps'); if(!steps.length) return;
+  steps.forEach(function(el){el.setAttribute('data-flutter-mode',mode);});
+  document.querySelectorAll('.fl-mode .fl-mode-btn').forEach(function(b){var on=b.getAttribute('data-mode')===mode;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
   try{localStorage.setItem('wibechat-flutter-mode',mode);}catch(e){}
 }
 document.addEventListener('DOMContentLoaded',function(){var m=null;try{m=localStorage.getItem('wibechat-flutter-mode');}catch(e){} if(m) setFlutterMode(m);});
