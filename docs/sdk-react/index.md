@@ -5,7 +5,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.7.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.10.0 |
+| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 3.1.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.1.0 |
 | Works with | React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way. |
 | Language | TypeScript types included |
 | Features | Chat, audio calls, video calls, screen share, call recording |

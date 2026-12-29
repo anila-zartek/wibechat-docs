@@ -748,7 +748,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.12.0.
+Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.13.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -1044,7 +1044,7 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.12.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.13.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
@@ -1218,7 +1218,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.12.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.13.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -1853,7 +1853,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter: ^0.12.0`).
+**Flutter** (`wibechat_flutter: ^0.13.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -2889,7 +2889,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.12.0
+  wibechat_flutter: ^0.13.0
 ```
 
 ### Add the permissions
@@ -3883,7 +3883,7 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 2.7.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 1.10.0 |
+| Package | [`@wibechat/react`](https://www.npmjs.com/package/@wibechat/react) 3.1.0, with [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.1.0 |
 | Works with | React 18 and 19. The examples use Next.js (App Router); any React set-up with a server works the same way. |
 | Language | TypeScript types included |
 | Features | Chat, audio calls, video calls, screen share, call recording |
@@ -4236,7 +4236,7 @@ Use WibeChat from JavaScript or TypeScript with `@wibechat/core`: on a Node.js s
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.0.0 on npm |
+| Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.1.0 on npm |
 | Works with | Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies |
 | Features | Chat, call tokens and rooms, call recording, moderation, admin reading, live events |
 | Using React? | Use the [React SDK](https://developer.wibechat.com/sdk-react/), which has ready components and hooks on top of this package |
@@ -4527,7 +4527,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.12.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.13.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -4584,7 +4584,7 @@ What the Flutter app receives from these routes: the user's own chat login and a
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.12.0
+  wibechat_flutter: ^0.13.0
 ```
 
 Then run `flutter pub get`. One package covers chat and calls.
@@ -4839,7 +4839,7 @@ Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or an
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.21.0 on PyPI |
+| Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.22.0 on PyPI |
 | Works with | Python 3.10 or later, any framework. Its only dependency is `requests`. |
 | Features | Chat, audio and video calls, call recording, moderation, admin reading |
 | You also need | A WibeChat account with its keys, from the dashboard's Profile page |
@@ -9395,6 +9395,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.22.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: python/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.21.0` | 29 Dec 2026 | New: `WibechatAdmin`, the read-only [admin client](https://developer.wibechat.com/chat/#chat-admin-read) (`get_users()`, `get_conversations()`, `get_messages()`, `get_file()`). **Action needed if you use them.** Removed: `report_user()`, `get_reports()`, `get_report()`, `update_report()` and `mute_user()`. Use `ban_user(email, reason, minutes=)` for a ban that ends. |
 | `0.20.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `update_user(email, full_name=)`, with the chat key. |
 | `0.19.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `get_user()`, `reactivate_user()`, `delete_user()`, `set_avatar()`, `remove_avatar()`, `block_user()`, `unblock_user()`, `get_blocked_users()`; `get_users()` takes `search` and `emails`; `deactivate_user()` works for any user of your chat. |
@@ -9417,6 +9418,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `3.1.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: react/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. Needs `@wibechat/core` 2.1.0 (installed for you). |
 | `3.0.0` | 29 Dec 2026 | Needs `@wibechat/core` 2.0.0, which removes user reports and `muteUser()`. The types `ReportReason`, `ReportStatus` and `CreatedReport` are no longer exported. Components and hooks are unchanged. |
 | `2.7.0` | 28 Dec 2026 | Needs `@wibechat/core` 1.10.0. [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `useBlockedUsers()` gives the blocked list with `isBlocked()`, `block()` and `unblock()`. |
 | `2.6.0` | 28 Dec 2026 | Needs `@wibechat/core` 1.9.0. [Moderation](https://developer.wibechat.com/chat/#chat-moderation): `useModerationStatus()` gives `canSend`, `restriction`, `warnings` and `refresh()`; sending and editing pass on `MessageBlockedError` and `SendingRestrictedError`; `<MessageInput>` shows their text. |
@@ -9433,6 +9435,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.1.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: javascript/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `2.0.0` | 29 Dec 2026 | New: `client.admin`, read-only [admin reading](https://developer.wibechat.com/chat/#chat-admin-read) (`getUsers()`, `getConversations()`, `getMessages()`, `getFile()`). **Action needed if you use them.** Removed: `reportUser()`, `getReports()`, `getReport()`, `updateReport()`, `muteUser()` and their types. Use `banUser(email, { duration_minutes })` for a ban that ends. Everything else works as in 1.11.0. |
 | `1.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateUser(email, { fullName })` on your server, `updateProfile({ fullName })` in the user's app. |
 | `1.10.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `getUser()`, `reactivateUser()`, `deleteUser()`, `deactivateAccount()`, `deleteAccount()`, `setAvatar()`, `removeAvatar()`, `blockUser()`, `unblockUser()`, `getBlockedUsers()`; `getUsers()` takes `search` and `emails`. The key-only user methods now refuse a user sign-in before sending a request. |
@@ -9452,6 +9455,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.13.0` | 29 Dec 2026 | Every chat request now carries `X-WibeChat-SDK: flutter/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.12.0` | 29 Dec 2026 | **Action needed if you use it.** Removed: `reportUser()`, `ChatReport` and `ChatReportReason`. Everything else works as in 0.11.0. |
 | `0.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateProfile(fullName:)` for the signed-in user. |
 | `0.10.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `getUser()`, `setAvatar()`, `removeAvatar()`, `blockUser()`, `unblockUser()`, `getBlockedUsers()`, `deactivateAccount()`, `deleteAccount()`; `getUsers()` takes `search` and `emails`. |

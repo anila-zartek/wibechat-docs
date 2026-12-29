@@ -5,7 +5,7 @@ Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or an
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.21.0 on PyPI |
+| Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.22.0 on PyPI |
 | Works with | Python 3.10 or later, any framework. Its only dependency is `requests`. |
 | Features | Chat, audio and video calls, call recording, moderation, admin reading |
 | You also need | A WibeChat account with its keys, from the dashboard's Profile page |
