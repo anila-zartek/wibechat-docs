@@ -4336,7 +4336,13 @@ client.connectRealTime();</code></pre>
 </div>
 <p>Every component, hook and option is listed in the <a href="#sdk-reference">SDK Reference</a>.</p>
 
-<h3 class="section-subtitle" id="sdk-react-setup">Set up in 5 steps</h3>
+<h3 class="section-subtitle" id="sdk-react-setup">Integrate step by step</h3>
+<p>Pick what you are adding. The steps below change to match, and the numbers stay in order. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the <a href="#sdk-javascript">JavaScript SDK</a> or <a href="#sdk-python">Python SDK</a> page).</p>
+<div class="fl-mode" role="tablist" aria-label="What are you adding?">
+  <button type="button" class="fl-mode-btn" data-mode="chat" onclick="setFlutterMode('chat')">Chat only</button>
+  <button type="button" class="fl-mode-btn" data-mode="call" onclick="setFlutterMode('call')">Calls only</button>
+  <button type="button" class="fl-mode-btn active" data-mode="both" onclick="setFlutterMode('both')">Chat and calls</button>
+</div>
 <div class="callout warning">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
   <div class="callout-body">
@@ -4344,28 +4350,55 @@ client.connectRealTime();</code></pre>
     <p>The <code>wb_chat_</code> and <code>wb_call_</code> keys are never placed in browser code or in a <code>NEXT_PUBLIC_</code> variable. Your server uses them; the app only receives a chat login for one user and a call token for one room.</p>
   </div>
 </div>
-<div class="steps">
+<div class="steps fl-steps" data-flutter-mode="both">
 <div class="step">
-<h4>Install the packages</h4>
-<p><code>@wibechat/react</code> is for the browser. <code>@wibechat/core</code> is what your server uses.</p>
+<h4 id="sdk-react-step-keys">Get your keys</h4>
+<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, open Profile, then API Credentials, and copy:</p>
+<ul>
+  <li data-flutter-for="chat">the <b>chat key</b>, which starts with <code>wb_chat_</code></li>
+  <li data-flutter-for="call">the <b>call key</b>, which starts with <code>wb_call_</code></li>
+</ul>
+<p>Save them in <code>.env.local</code>. No <code>NEXT_PUBLIC_</code> prefix, so Next.js never sends them to the browser.</p>
+<div data-flutter-for="chat">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.env.local</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx</code></pre>
+</div>
+</div>
+<div data-flutter-for="call">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.env.local</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
+</div>
+</div>
+</div>
+<div class="step">
+<h4 id="sdk-react-step-install">Install the packages</h4>
+<p><code>@wibechat/react</code> is for the browser. <code>@wibechat/core</code> is what your server uses. The same two packages cover chat and calls.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>npm install @wibechat/react @wibechat/core</code></pre>
 </div>
 </div>
-<div class="step">
-<h4>Put your keys on the server</h4>
-<p>Copy the chat and call keys from the dashboard (Profile → API Credentials) into <code>.env.local</code>.</p>
+<div class="step" data-flutter-for="chat">
+<h4 id="sdk-react-step-users">Create your users in chat</h4>
+<p>On your server, make one chat client with the chat key, and create each user once, when they sign up in your app.</p>
 <div class="code-block standalone">
-<div class="code-header"><span class="code-lang">.env.local</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code># Server only: no NEXT_PUBLIC_ prefix, so Next.js never sends these to the browser.
-WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
-WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
+<div class="code-header"><span class="code-lang">lib/wibechat.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="cm">// Server only. Created once, with your chat key.</span>
+<span class="kw">export</span> <span class="kw">const</span> chat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.WIBECHAT_CHAT_API_KEY! }).chat;
+
+<span class="cm">// Call this once when someone signs up in your app.</span>
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> createChatUser(user: { email: string; name: string }) {
+  <span class="kw">await</span> chat.createUser({ email: user.email, full_name: user.name });
+}</code></pre>
 </div>
 </div>
-<div class="step">
-<h4>Add two server routes</h4>
-<p>One gives the logged-in user their own chat login, the other creates a call token. Both check your own login first. The full code of both routes is in the <a href="#quickstart">Quick Start</a>; this is the chat one:</p>
+<div class="step" data-flutter-for="chat">
+<h4 id="sdk-react-step-login">Add the chat login route</h4>
+<p>The browser asks this route for the logged-in user's own chat login. It checks your own login first.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/api/chat/login/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> { chat } <span class="kw">from</span> <span class="str">'@/lib/wibechat'</span>;
@@ -4383,10 +4416,37 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
   <span class="kw">return</span> <span class="ty">Response</span>.json({ email: login.email, api_key: login.api_key });
 }</code></pre>
 </div>
-<p>Create each chat user once, when they sign up in your app, with <code>chat.createUser({ email, full_name })</code>.</p>
 </div>
-<div class="step">
-<h4>Sign the user in</h4>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-react-step-token">Add the call token route</h4>
+<p>The browser asks this route for a call token for one room. It checks your own login first, and the call key stays on the server.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">app/api/calls/token/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { <span class="ty">WibeChatClient</span> } <span class="kw">from</span> <span class="str">&#x27;@wibechat/core&#x27;</span>;
+<span class="kw">import</span> { getCurrentUser } <span class="kw">from</span> <span class="str">&#x27;@/lib/auth&#x27;</span>; <span class="cm">// your own login check</span>
+
+<span class="cm">// Created once, on the server, with your call key.</span>
+<span class="kw">const</span> wibechat = <span class="kw">new</span> <span class="ty">WibeChatClient</span>({ apiKey: process.env.<span class="ty">WIBECHAT_CALL_API_KEY</span>! });
+
+<span class="kw">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="ty">POST</span>(req: <span class="ty">Request</span>) {
+  <span class="kw">const</span> user = <span class="kw">await</span> getCurrentUser(req);
+  <span class="kw">if</span> (!user) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;Log in first.&#x27;</span> }, { status: 401 });
+
+  <span class="kw">const</span> { room } = <span class="kw">await</span> req.json();
+  <span class="kw">if</span> (!room) <span class="kw">return</span> <span class="ty">Response</span>.json({ detail: <span class="str">&#x27;room is required.&#x27;</span> }, { status: 400 });
+  <span class="cm">// Check here that this user may join this room.</span>
+
+  <span class="kw">const</span> token = <span class="kw">await</span> wibechat.calls.createToken({
+    room,
+    identity: <span class="ty">String</span>(user.id), <span class="cm">// from the login, never from the request</span>
+    name: user.name,
+  });
+  <span class="kw">return</span> <span class="ty">Response</span>.json({ token, serverUrl: <span class="str">&#x27;wss://call.wibechat.com&#x27;</span> });
+}</code></pre>
+</div>
+</div>
+<div class="step" data-flutter-for="chat">
+<h4 id="sdk-react-step-provider">Sign the user in</h4>
 <p>Fetch the chat login from your route and give it to <code>WibeChatProvider</code>. It connects live updates and shows the user as online.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/WibeChat.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4413,9 +4473,9 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 }</code></pre>
 </div>
 </div>
-<div class="step">
-<h4>Show chat and calls</h4>
-<p>A complete chat screen:</p>
+<div class="step" data-flutter-for="chat">
+<h4 id="sdk-react-step-chat">Show the chat</h4>
+<p>A complete chat screen. For your own design, use the hooks listed under <a href="#sdk-react-functions">Every hook and component</a>.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/chat/page.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="str">'use client'</span>;
@@ -4431,7 +4491,10 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
   );
 }</code></pre>
 </div>
-<p>And a call: ask your server for a token, then show <code>CallRoom</code>.</p>
+</div>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-react-step-call">Show the call</h4>
+<p>Ask your server for a token, then show <code>CallRoom</code>: a complete call screen with microphone, camera, screen share and leave buttons. <span data-flutter-for="call-only">Calls do not need <code>WibeChatProvider</code>; add <code>import '@wibechat/react/styles.css'</code> once in your app.</span></p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="str">&#x27;use client&#x27;</span>;
@@ -4474,6 +4537,24 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
   );
 }</code></pre>
 </div>
+</div>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-react-step-ringing">Ring the other person</h4>
+<p>WibeChat connects the call; it does not ring the other person. Your app does that:</p>
+<ul>
+  <li>The caller's page asks your server to start a call. Your server picks a room name and tells the other person, for example with a web push notification or your own live connection, with the room name in it.</li>
+  <li>The other person's page shows your incoming-call screen. On Accept it shows <code>&lt;Call room={roomName} /&gt;</code> with the same room name; the caller joins the same room.</li>
+  <li data-flutter-for="both">With chat as well, you can send the room name as a chat message and show a Join button in the conversation.</li>
+</ul>
+</div>
+<div class="step">
+<h4 id="sdk-react-step-test">Test it</h4>
+<ul>
+  <li data-flutter-for="chat">Log in as two users in two browsers. Send a message from one: it appears in the other without refreshing.</li>
+  <li data-flutter-for="call">Join the same room from two browsers or devices. You hear and see each other, and mute and camera work. The browser asks for the microphone and camera; calls need <code>https</code> or <code>localhost</code>.</li>
+  <li>Open the browser's network tab and search for <code>wb_</code>: no key may appear in any request or file sent to the browser.</li>
+  <li>Open the dashboard: <span data-flutter-for="chat">the chat users and messages are counted under Usage</span><span data-flutter-for="both">, and </span><span data-flutter-for="call">the call shows under Usage, Audio or Video, Sessions</span>.</li>
+</ul>
 </div>
 </div>
 

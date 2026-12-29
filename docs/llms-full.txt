@@ -3902,33 +3902,62 @@ Add chat and audio/video calls to a React or Next.js app with `@wibechat/react`:
 
 Every component, hook and option is listed in the [SDK Reference](https://developer.wibechat.com/sdk-reference/).
 
-## Set up in 5 steps
+## Integrate step by step
+
+Pick what you are adding. The steps below change to match, and the numbers stay in order. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) or [Python SDK](https://developer.wibechat.com/sdk-python/) page).
 
 > **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in browser code or in a `NEXT_PUBLIC_` variable. Your server uses them; the app only receives a chat login for one user and a call token for one room.
 
+### Get your keys
+
+In the [dashboard](https://dashboard.wibechat.com), open Profile, then API Credentials, and copy:
+
+- the **chat key**, which starts with `wb_chat_`
+- the **call key**, which starts with `wb_call_`
+
+Save them in `.env.local`. No `NEXT_PUBLIC_` prefix, so Next.js never sends them to the browser.
+
+`.env.local`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+```
+
+`.env.local`:
+
+```bash
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
 ### Install the packages
 
-`@wibechat/react` is for the browser. `@wibechat/core` is what your server uses.
+`@wibechat/react` is for the browser. `@wibechat/core` is what your server uses. The same two packages cover chat and calls.
 
 ```bash
 npm install @wibechat/react @wibechat/core
 ```
 
-### Put your keys on the server
+### Create your users in chat
 
-Copy the chat and call keys from the dashboard (Profile → API Credentials) into `.env.local`.
+On your server, make one chat client with the chat key, and create each user once, when they sign up in your app.
 
-`.env.local`:
+`lib/wibechat.ts`:
 
-```bash
-# Server only: no NEXT_PUBLIC_ prefix, so Next.js never sends these to the browser.
-WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
-WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+
+// Server only. Created once, with your chat key.
+export const chat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY! }).chat;
+
+// Call this once when someone signs up in your app.
+export async function createChatUser(user: { email: string; name: string }) {
+  await chat.createUser({ email: user.email, full_name: user.name });
+}
 ```
 
-### Add two server routes
+### Add the chat login route
 
-One gives the logged-in user their own chat login, the other creates a call token. Both check your own login first. The full code of both routes is in the [Quick Start](https://developer.wibechat.com/quickstart/); this is the chat one:
+The browser asks this route for the logged-in user's own chat login. It checks your own login first.
 
 `app/api/chat/login/route.ts`:
 
@@ -3949,7 +3978,35 @@ export async function GET(req: Request) {
 }
 ```
 
-Create each chat user once, when they sign up in your app, with `chat.createUser({ email, full_name })`.
+### Add the call token route
+
+The browser asks this route for a call token for one room. It checks your own login first, and the call key stays on the server.
+
+`app/api/calls/token/route.ts`:
+
+```typescript
+import { WibeChatClient } from '@wibechat/core';
+import { getCurrentUser } from '@/lib/auth'; // your own login check
+
+// Created once, on the server, with your call key.
+const wibechat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY! });
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser(req);
+  if (!user) return Response.json({ detail: 'Log in first.' }, { status: 401 });
+
+  const { room } = await req.json();
+  if (!room) return Response.json({ detail: 'room is required.' }, { status: 400 });
+  // Check here that this user may join this room.
+
+  const token = await wibechat.calls.createToken({
+    room,
+    identity: String(user.id), // from the login, never from the request
+    name: user.name,
+  });
+  return Response.json({ token, serverUrl: 'wss://call.wibechat.com' });
+}
+```
 
 ### Sign the user in
 
@@ -3981,9 +4038,9 @@ export default function WibeChat({ children }: { children: React.ReactNode }) {
 }
 ```
 
-### Show chat and calls
+### Show the chat
 
-A complete chat screen:
+A complete chat screen. For your own design, use the hooks listed under [Every hook and component](https://developer.wibechat.com/sdk-react/#sdk-react-functions).
 
 `app/chat/page.tsx`:
 
@@ -4002,7 +4059,9 @@ export default function ChatPage() {
 }
 ```
 
-And a call: ask your server for a token, then show `CallRoom`.
+### Show the call
+
+Ask your server for a token, then show `CallRoom`: a complete call screen with microphone, camera, screen share and leave buttons. Calls do not need `WibeChatProvider`; add `import '@wibechat/react/styles.css'` once in your app.
 
 `components/Call.tsx`:
 
@@ -4047,6 +4106,21 @@ export default function Call({ room }: { room: string }) {
   );
 }
 ```
+
+### Ring the other person
+
+WibeChat connects the call; it does not ring the other person. Your app does that:
+
+- The caller's page asks your server to start a call. Your server picks a room name and tells the other person, for example with a web push notification or your own live connection, with the room name in it.
+- The other person's page shows your incoming-call screen. On Accept it shows `<Call room={roomName} />` with the same room name; the caller joins the same room.
+- With chat as well, you can send the room name as a chat message and show a Join button in the conversation.
+
+### Test it
+
+- Log in as two users in two browsers. Send a message from one: it appears in the other without refreshing.
+- Join the same room from two browsers or devices. You hear and see each other, and mute and camera work. The browser asks for the microphone and camera; calls need `https` or `localhost`.
+- Open the browser's network tab and search for `wb_`: no key may appear in any request or file sent to the browser.
+- Open the dashboard: the chat users and messages are counted under Usage, and the call shows under Usage, Audio or Video, Sessions.
 
 ## Every hook and component
 

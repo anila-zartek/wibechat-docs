@@ -18,7 +18,7 @@ Rules for AI coding tools (save as AGENTS.md, CLAUDE.md, .cursor/rules/wibechat.
 
 - [Chat Integration](https://developer.wibechat.com/chat/index.md): channels and their members, messages, your app's users, 1-to-1 and group chat, chat inside an app, the chats screen (contacts and pins), delete for me and clear chat, reply threads, managing users (search, profile, profile picture, block and unblock, deactivate, reactivate, delete), reporting users, moderation (message rules, mute and ban), presence, file uploads
 - [Calling Integration](https://developer.wibechat.com/calling/index.md): call tokens, rooms, audio and video calls
-- [React SDK](https://developer.wibechat.com/sdk-react/index.md): what `@wibechat/react` includes, requirements, and chat and calls set up in 5 steps
+- [React SDK](https://developer.wibechat.com/sdk-react/index.md): what `@wibechat/react` includes, requirements, and step-by-step integration for chat only, calls only or both
 - [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/index.md): `@wibechat/core` on a Node.js server or in a web app, set-up in 3 steps and every function by group
 - [Flutter SDK](https://developer.wibechat.com/sdk-flutter/index.md): what `wibechat_flutter` includes, requirements, permissions, and step-by-step integration for chat only, calls only or both
 - [Python SDK](https://developer.wibechat.com/sdk-python/index.md): `wibechat` for Python backends, set-up in 3 steps and every function by group
