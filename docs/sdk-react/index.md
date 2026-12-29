@@ -186,6 +186,102 @@ export default function Call({ room }: { room: string }) {
 
 <!--/wb:only-->
 
+## Every hook and component
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). All of them work inside `<WibeChatProvider>`. Anything not listed as a hook is on the client itself: `const client = useWibeChat()` gives you every function of the [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/), for example `client.chat.updateProfile(...)`.
+
+### Set-up
+
+The provider and the client.
+
+| Hook or component | What it gives you |
+|---|---|
+| `<WibeChatProvider userLogin={login}>` | Signs one user in and opens the live connection for everything inside it |
+| `useWibeChat()` | The client, for any function without its own hook |
+| `useConnectionState()`, `<ConnectionBanner />` | The live connection's state, and a ready notice when it drops |
+
+### Users
+
+People in your chat. REST: [Users endpoints](https://developer.wibechat.com/api-reference/#api-chat-users).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useUsers()` | `users`, `loading`, `error`, `refetch` |
+| `<UserList />` | A ready list of users |
+| `useBlockedUsers()` | `blocked`, `isBlocked(email)`, `block(email)`, `unblock(email)` |
+| `useWibeChat().chat` | `getMe()`, `updateProfile({ fullName })`, `setAvatar(file)`, `removeAvatar()`, `deactivateAccount()`, `deleteAccount()` |
+
+### Messages
+
+One conversation or channel. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useMessages({ with })` or `useMessages({ channel })` | `messages`, `sendMessage(content)`, `sendFile(file)`, `editMessage`, `deleteMessage`, `addReaction`, `removeReaction`, `markRead`, `loadMore`, `hasMore`. New messages arrive by themselves |
+| `useTyping({ with })` | `typingUsers`, `notifyTyping()`, `stopTyping()` |
+| `useReadBy(messageId)` | `readBy`, `isRead` (read ticks) |
+| `<ChatWindow />` | A complete chat screen: list, messages and input |
+| `<MessageList />`, `<MessageBubble />`, `<MessageInput />`, `<TypingIndicator />` | The parts of the chat screen, to arrange yourself |
+
+### Conversations and contacts
+
+The chats screen. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useConversations()` | `conversations`, `totalUnread`, `refetch` |
+| `useContacts({ search })` | `contacts`, `totalUnread`, `pin(email)`, `unpin(email)` |
+| `<ConversationList />` | A ready chats list with unread counts |
+| `useWibeChat().chat.clearConversation({ with })` | Hide a whole 1-to-1 chat for this user only |
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useReplies(messageId)` | `replies`, `replyCount`, `sendReply(content)`, `deleteReply`, `addReaction`, `removeReaction`, `loadOlder`, `hasOlder` |
+
+### Channels
+
+Group chats by topic. REST: [Channels endpoints](https://developer.wibechat.com/api-reference/#api-chat-channels).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useChannels()` | `channels`, `joinChannel(name)`, `leaveChannel(name)` |
+| `<ChannelList />` | A ready list of channels |
+
+### Files and presence
+
+Pictures, voice notes, documents, and who is online. REST: [Files and presence endpoints](https://developer.wibechat.com/api-reference/#api-chat-files).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useMessages().sendFile(file)` | Upload a file and send it in one step |
+| `useFileUrl(uri)` | `url`: a short-lived link that shows an uploaded picture or file |
+| `usePresence()` | `presences`: who is online |
+
+### Moderation
+
+What the user sees when a rule or a ban stops a message. Setting the rules is done in the dashboard or from your server. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useModerationStatus()` | `canSend`, `restriction`, `warnings`: show a notice and switch the input off for a banned user |
+| `MessageBlockedError`, `SendingRestrictedError` | Thrown by `sendMessage` when a rule blocked the message or the sender is banned. Import from `@wibechat/core` |
+
+### Calls and recordings
+
+Audio and video calls. REST: [Calls and recordings endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useCallToken({ tokenEndpoint })` | `generateToken({ room })`, `token`: asks your server for a call token |
+| `<CallRoom />` | The call screen: video, microphone, camera and hang-up |
+| `<CallButton />` | A ready button that starts a call |
+| `useCallParticipants(room)` | `participants`, `removeParticipant(identity)`, through your server |
+| `useCallRecording({ room, recordingEndpoint })`, `<RecordButton />` | `isRecording`, `start()`, `stop()`, through your server |
+
 ## Next steps
 
 - [Quick Start](https://developer.wibechat.com/quickstart/): the same steps with every file in full, including the call token route.

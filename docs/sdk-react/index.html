@@ -8,7 +8,7 @@
 <meta name="description" content="Add chat and audio/video calls to a React or Next.js app with @wibechat/react: ready-made screens, or hooks for your own design.">
 <link rel="canonical" href="https://developer.wibechat.com/sdk-react/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=937b58da60">
+<link rel="stylesheet" href="/assets/docs.css?v=62b6af6c28">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="sdk-react">
@@ -100,7 +100,9 @@
         </span>
         <div class="nav-group-links">
           <a href="/sdk-react/" data-nav>React SDK</a>
+          <a href="/sdk-javascript/" data-nav>JavaScript SDK</a>
           <a href="/sdk-flutter/" data-nav>Flutter SDK</a>
+          <a href="/sdk-python/" data-nav>Python SDK</a>
         </div>
       </div>
 
@@ -344,6 +346,128 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 </div>
 </div>
 
+<h3 class="section-subtitle" id="sdk-react-functions">Every hook and component</h3>
+<p>Grouped the same way as the <a href="/api-reference/">API Reference</a>. All of them work inside <code>&lt;WibeChatProvider&gt;</code>. Anything not listed as a hook is on the client itself: <code>const client = useWibeChat()</code> gives you every function of the <a href="/sdk-javascript/">JavaScript SDK</a>, for example <code>client.chat.updateProfile(...)</code>.</p>
+
+<h4 id="sdk-react-fn-setup">Set-up</h4>
+<p>The provider and the client.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;WibeChatProvider userLogin={login}&gt;</code></td><td>Signs one user in and opens the live connection for everything inside it</td></tr>
+    <tr><td><code>useWibeChat()</code></td><td>The client, for any function without its own hook</td></tr>
+    <tr><td><code>useConnectionState()</code>, <code>&lt;ConnectionBanner /&gt;</code></td><td>The live connection's state, and a ready notice when it drops</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-users">Users</h4>
+<p>People in your chat. REST: <a href="/api-reference/#api-chat-users">Users endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useUsers()</code></td><td><code>users</code>, <code>loading</code>, <code>error</code>, <code>refetch</code></td></tr>
+    <tr><td><code>&lt;UserList /&gt;</code></td><td>A ready list of users</td></tr>
+    <tr><td><code>useBlockedUsers()</code></td><td><code>blocked</code>, <code>isBlocked(email)</code>, <code>block(email)</code>, <code>unblock(email)</code></td></tr>
+    <tr><td><code>useWibeChat().chat</code></td><td><code>getMe()</code>, <code>updateProfile({ fullName })</code>, <code>setAvatar(file)</code>, <code>removeAvatar()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-messages">Messages</h4>
+<p>One conversation or channel. REST: <a href="/api-reference/#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useMessages({ with })</code> or <code>useMessages({ channel })</code></td><td><code>messages</code>, <code>sendMessage(content)</code>, <code>sendFile(file)</code>, <code>editMessage</code>, <code>deleteMessage</code>, <code>addReaction</code>, <code>removeReaction</code>, <code>markRead</code>, <code>loadMore</code>, <code>hasMore</code>. New messages arrive by themselves</td></tr>
+    <tr><td><code>useTyping({ with })</code></td><td><code>typingUsers</code>, <code>notifyTyping()</code>, <code>stopTyping()</code></td></tr>
+    <tr><td><code>useReadBy(messageId)</code></td><td><code>readBy</code>, <code>isRead</code> (read ticks)</td></tr>
+    <tr><td><code>&lt;ChatWindow /&gt;</code></td><td>A complete chat screen: list, messages and input</td></tr>
+    <tr><td><code>&lt;MessageList /&gt;</code>, <code>&lt;MessageBubble /&gt;</code>, <code>&lt;MessageInput /&gt;</code>, <code>&lt;TypingIndicator /&gt;</code></td><td>The parts of the chat screen, to arrange yourself</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-conversations">Conversations and contacts</h4>
+<p>The chats screen. REST: <a href="/api-reference/#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useConversations()</code></td><td><code>conversations</code>, <code>totalUnread</code>, <code>refetch</code></td></tr>
+    <tr><td><code>useContacts({ search })</code></td><td><code>contacts</code>, <code>totalUnread</code>, <code>pin(email)</code>, <code>unpin(email)</code></td></tr>
+    <tr><td><code>&lt;ConversationList /&gt;</code></td><td>A ready chats list with unread counts</td></tr>
+    <tr><td><code>useWibeChat().chat.clearConversation({ with })</code></td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="/api-reference/#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useReplies(messageId)</code></td><td><code>replies</code>, <code>replyCount</code>, <code>sendReply(content)</code>, <code>deleteReply</code>, <code>addReaction</code>, <code>removeReaction</code>, <code>loadOlder</code>, <code>hasOlder</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-channels">Channels</h4>
+<p>Group chats by topic. REST: <a href="/api-reference/#api-chat-channels">Channels endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useChannels()</code></td><td><code>channels</code>, <code>joinChannel(name)</code>, <code>leaveChannel(name)</code></td></tr>
+    <tr><td><code>&lt;ChannelList /&gt;</code></td><td>A ready list of channels</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-files">Files and presence</h4>
+<p>Pictures, voice notes, documents, and who is online. REST: <a href="/api-reference/#api-chat-files">Files and presence endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useMessages().sendFile(file)</code></td><td>Upload a file and send it in one step</td></tr>
+    <tr><td><code>useFileUrl(uri)</code></td><td><code>url</code>: a short-lived link that shows an uploaded picture or file</td></tr>
+    <tr><td><code>usePresence()</code></td><td><code>presences</code>: who is online</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-moderation">Moderation</h4>
+<p>What the user sees when a rule or a ban stops a message. Setting the rules is done in the dashboard or from your server. REST: <a href="/api-reference/#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useModerationStatus()</code></td><td><code>canSend</code>, <code>restriction</code>, <code>warnings</code>: show a notice and switch the input off for a banned user</td></tr>
+    <tr><td><code>MessageBlockedError</code>, <code>SendingRestrictedError</code></td><td>Thrown by <code>sendMessage</code> when a rule blocked the message or the sender is banned. Import from <code>@wibechat/core</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-calls">Calls and recordings</h4>
+<p>Audio and video calls. REST: <a href="/api-reference/#api-calling">Calls and recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useCallToken({ tokenEndpoint })</code></td><td><code>generateToken({ room })</code>, <code>token</code>: asks your server for a call token</td></tr>
+    <tr><td><code>&lt;CallRoom /&gt;</code></td><td>The call screen: video, microphone, camera and hang-up</td></tr>
+    <tr><td><code>&lt;CallButton /&gt;</code></td><td>A ready button that starts a call</td></tr>
+    <tr><td><code>useCallParticipants(room)</code></td><td><code>participants</code>, <code>removeParticipant(identity)</code>, through your server</td></tr>
+    <tr><td><code>useCallRecording({ room, recordingEndpoint })</code>, <code>&lt;RecordButton /&gt;</code></td><td><code>isRecording</code>, <code>start()</code>, <code>stop()</code>, through your server</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h3 class="section-subtitle" id="sdk-react-next">Next steps</h3>
 <ul>
   <li><a href="/quickstart/">Quick Start</a>: the same steps with every file in full, including the call token route.</li>
@@ -358,9 +482,9 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Real-time Events</span>
   </a>
-  <a href="/sdk-flutter/" class="page-nav-btn next">
+  <a href="/sdk-javascript/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
-    <span class="page-nav-title">Flutter SDK</span>
+    <span class="page-nav-title">JavaScript SDK</span>
   </a>
 </div>
 </section>
@@ -428,6 +552,6 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=937b58da60"></script>
+<script src="/assets/docs.js?v=62b6af6c28"></script>
 </body>
 </html>

@@ -155,6 +155,108 @@ await call.leave();
 
 Rebuild your call screen from `call.status`, and show `call.remoteVideo` for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in [Calling Integration](https://developer.wibechat.com/calling/) (Flutter tab).
 
+## Every function
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). Chat functions are on `WibeChatChat`, which is signed in as one user, so each one acts for that user. Creating, deactivating and deleting users, and the moderation rules, are done from your backend.
+
+### Users and the signed-in user
+
+On `chat = WibeChatChat(email:, apiKey:)`, made from the chat login your backend returns. REST: [Users and the signed-in user endpoints](https://developer.wibechat.com/api-reference/#api-chat-me).
+
+| Function | What it does |
+|---|---|
+| `getUsers()`, `getUser(email)` | People in your chat, and one profile |
+| `updateProfile(fullName:)` | The user changes their own name |
+| `setAvatar(bytes, filename)`, `removeAvatar()` | Set or remove the profile picture; returns its address |
+| `blockUser(email)`, `unblockUser(email)`, `getBlockedUsers()` | The blocked list |
+| `deactivateAccount()`, `deleteAccount()` | Close their own account; delete is for good |
+
+### Messages
+
+Send and read messages. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Function | What it does |
+|---|---|
+| `sendDirectMessage(to:, content:)` | Send a 1-to-1 message; returns the message id |
+| `sendChannelMessage(channel:, content:)` | Send a message to a channel |
+| `getMessages(withUser:, numBefore: 50)` | Read a conversation; `channel:` for a channel. `anchor:` pages back |
+| `editMessage(messageId, content:)` | Change a message's text |
+| `deleteMessage(messageId, forMe: false)`, `deleteMessages(ids)` | Delete for everyone, or with `forMe: true` hide it for this user only |
+| `addReaction(messageId, emoji)`, `removeReaction(messageId, emoji)` | Emoji reactions |
+| `markRead(withUser:)`, `getReadBy(messageId)` | Read ticks. `markRead` takes one of `messageIds:`, `withUser:`, `channel:` |
+| `setTyping(to:, typing: true)` | Show or stop the typing sign |
+
+### Conversations and contacts
+
+The chats screen. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Function | What it does |
+|---|---|
+| `getConversations()` | 1-to-1 and group conversations, newest first |
+| `getContacts()` | The people the user chats with, pinned first, with unread counts |
+| `pinContact(email)`, `unpinContact(email)` | Pin a person to the top |
+| `clearConversation(withUser)` | Hide a whole 1-to-1 chat for this user only |
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Function | What it does |
+|---|---|
+| `getReplies(messageId)`, `addReply(messageId, content)`, `deleteReply(replyId)` | Read, add and delete replies |
+| `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Emoji reactions on a reply |
+
+### Channels, files and presence
+
+REST: [Channels](https://developer.wibechat.com/api-reference/#api-chat-channels), [Files](https://developer.wibechat.com/api-reference/#api-chat-files) and [Presence](https://developer.wibechat.com/api-reference/#api-chat-presence) endpoints.
+
+| Function | What it does |
+|---|---|
+| `getChannels()` | List the channels |
+| `uploadFile(bytes, filename)` | Upload a file; returns its link. Send it in a message as `[name](link)` |
+| `getFileUrl(link)` | A short-lived address that shows an uploaded picture or file |
+| `setPresence()` | Mark the user online. Call about every minute while the app is open |
+
+### Moderation
+
+What the user sees when a rule or a ban stops a message. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Function | What it does |
+|---|---|
+| `moderationStatus()` | Whether the user can send now, and their warnings |
+| `MessageBlockedException`, `SendingRestrictedException` | Thrown when sending: a rule blocked the message, or the sender is banned |
+
+### Live events
+
+New messages, typing, presence, reactions and read ticks as they happen. See [Real-time Events](https://developer.wibechat.com/realtime/).
+
+| Function | What it does |
+|---|---|
+| `events` | A stream of `ChatEvent` with `type` and `payload`. Listen with `chat.events.listen(...)` |
+| `connectionState` | The live connection's state, to show a notice when it drops |
+| `dispose()` | Close the connection when the user signs out |
+
+### Calls
+
+On `WibeChatCall`. It asks your backend for the call token. REST: [Calls endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Function | What it does |
+|---|---|
+| `join(roomName, video: false)` | Join a call room |
+| `leave()` | Hang up |
+| `setMicrophoneEnabled(bool)`, `setCameraEnabled(bool)`, `switchCamera()`, `setSpeakerphoneEnabled(bool)` | Controls during the call |
+| `status`, `endReason`, `remoteParticipantCount`, `connectedAt` | The call's state; listen for changes to redraw your screen |
+| `remoteVideo`, `localVideo` | Ready widgets that show the other person and yourself |
+
+### Call recordings
+
+On `WibeChatCallRecorder`, through your backend. REST: [Call recordings endpoints](https://developer.wibechat.com/api-reference/#api-call-recordings).
+
+| Function | What it does |
+|---|---|
+| `start(room, audioOnly: false)`, `stop()` | Start and stop recording a call |
+| `isRecording`, `recording`, `busy`, `error` | The recording's state |
+
 ## What your app does itself
 
 - **Ringing.** WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.

@@ -292,6 +292,14 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 .ep-index-row code{font-size:12.5px;background:none;border:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
 .ep-index-row .ep-index-desc{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ep-index-row .endpoint-method{font-size:10px;padding:3px 0;text-align:center;width:58px}
+.path-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 28px}
+.path-card{border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.path-card h4{margin:0 0 6px;font-size:15px}
+.path-card p{margin:0 0 12px;font-size:14px;color:var(--text-secondary)}
+.path-links{display:flex;flex-wrap:wrap;gap:8px}
+.path-links a{display:inline-block;padding:6px 12px;border:1px solid var(--border);border-radius:999px;font-size:13px;font-weight:500;text-decoration:none}
+.path-links a:hover{border-color:var(--primary);color:var(--primary)}
+@media(max-width:720px){.path-grid{grid-template-columns:1fr}}
 .ep-index-row[hidden],.ep-index-group[hidden],.ep-index-empty[hidden]{display:none}
 .ep-index-empty{padding:18px;font-size:13px;color:var(--text-muted)}
 .endpoint.ep-flash{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent)}
@@ -804,7 +812,9 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
         </span>
         <div class="nav-group-links">
           <a href="#sdk-react" data-nav>React SDK</a>
+          <a href="#sdk-javascript" data-nav>JavaScript SDK</a>
           <a href="#sdk-flutter" data-nav>Flutter SDK</a>
+          <a href="#sdk-python" data-nav>Python SDK</a>
         </div>
       </div>
 
@@ -1138,6 +1148,29 @@ pre code{background:none;padding:0;border:none;font-size:inherit;color:inherit}
 </div>
 <h2 class="section-title">Quick Start</h2>
 <p class="section-desc">Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.</p>
+
+<h3 class="section-subtitle" id="quickstart-path">Choose your path</h3>
+<div class="path-grid">
+  <div class="path-card">
+    <h4>I use an SDK</h4>
+    <p>A package for your language does the requests for you. Each page has the install step, the keys, the set-up and every function.</p>
+    <div class="path-links">
+      <a href="#sdk-react">React</a>
+      <a href="#sdk-javascript">JavaScript</a>
+      <a href="#sdk-flutter">Flutter</a>
+      <a href="#sdk-python">Python</a>
+    </div>
+  </div>
+  <div class="path-card">
+    <h4>I call the API directly</h4>
+    <p>Any language that can send an HTTPS request. Every endpoint is listed in one place, with its inputs and a sample answer.</p>
+    <div class="path-links">
+      <a href="#api-reference">API Reference</a>
+      <a href="#authentication">Keys and authentication</a>
+    </div>
+  </div>
+</div>
+<p>Or follow the short walk-through below for your platform.</p>
 
 <div class="platform-tabs-wrapper" data-tab-group="quickstart">
 <div class="platform-tabs">
@@ -5594,6 +5627,128 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 </div>
 </div>
 
+<h3 class="section-subtitle" id="sdk-react-functions">Every hook and component</h3>
+<p>Grouped the same way as the <a href="#api-reference">API Reference</a>. All of them work inside <code>&lt;WibeChatProvider&gt;</code>. Anything not listed as a hook is on the client itself: <code>const client = useWibeChat()</code> gives you every function of the <a href="#sdk-javascript">JavaScript SDK</a>, for example <code>client.chat.updateProfile(...)</code>.</p>
+
+<h4 id="sdk-react-fn-setup">Set-up</h4>
+<p>The provider and the client.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;WibeChatProvider userLogin={login}&gt;</code></td><td>Signs one user in and opens the live connection for everything inside it</td></tr>
+    <tr><td><code>useWibeChat()</code></td><td>The client, for any function without its own hook</td></tr>
+    <tr><td><code>useConnectionState()</code>, <code>&lt;ConnectionBanner /&gt;</code></td><td>The live connection's state, and a ready notice when it drops</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-users">Users</h4>
+<p>People in your chat. REST: <a href="#api-chat-users">Users endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useUsers()</code></td><td><code>users</code>, <code>loading</code>, <code>error</code>, <code>refetch</code></td></tr>
+    <tr><td><code>&lt;UserList /&gt;</code></td><td>A ready list of users</td></tr>
+    <tr><td><code>useBlockedUsers()</code></td><td><code>blocked</code>, <code>isBlocked(email)</code>, <code>block(email)</code>, <code>unblock(email)</code></td></tr>
+    <tr><td><code>useWibeChat().chat</code></td><td><code>getMe()</code>, <code>updateProfile({ fullName })</code>, <code>setAvatar(file)</code>, <code>removeAvatar()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-messages">Messages</h4>
+<p>One conversation or channel. REST: <a href="#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useMessages({ with })</code> or <code>useMessages({ channel })</code></td><td><code>messages</code>, <code>sendMessage(content)</code>, <code>sendFile(file)</code>, <code>editMessage</code>, <code>deleteMessage</code>, <code>addReaction</code>, <code>removeReaction</code>, <code>markRead</code>, <code>loadMore</code>, <code>hasMore</code>. New messages arrive by themselves</td></tr>
+    <tr><td><code>useTyping({ with })</code></td><td><code>typingUsers</code>, <code>notifyTyping()</code>, <code>stopTyping()</code></td></tr>
+    <tr><td><code>useReadBy(messageId)</code></td><td><code>readBy</code>, <code>isRead</code> (read ticks)</td></tr>
+    <tr><td><code>&lt;ChatWindow /&gt;</code></td><td>A complete chat screen: list, messages and input</td></tr>
+    <tr><td><code>&lt;MessageList /&gt;</code>, <code>&lt;MessageBubble /&gt;</code>, <code>&lt;MessageInput /&gt;</code>, <code>&lt;TypingIndicator /&gt;</code></td><td>The parts of the chat screen, to arrange yourself</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-conversations">Conversations and contacts</h4>
+<p>The chats screen. REST: <a href="#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useConversations()</code></td><td><code>conversations</code>, <code>totalUnread</code>, <code>refetch</code></td></tr>
+    <tr><td><code>useContacts({ search })</code></td><td><code>contacts</code>, <code>totalUnread</code>, <code>pin(email)</code>, <code>unpin(email)</code></td></tr>
+    <tr><td><code>&lt;ConversationList /&gt;</code></td><td>A ready chats list with unread counts</td></tr>
+    <tr><td><code>useWibeChat().chat.clearConversation({ with })</code></td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useReplies(messageId)</code></td><td><code>replies</code>, <code>replyCount</code>, <code>sendReply(content)</code>, <code>deleteReply</code>, <code>addReaction</code>, <code>removeReaction</code>, <code>loadOlder</code>, <code>hasOlder</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-channels">Channels</h4>
+<p>Group chats by topic. REST: <a href="#api-chat-channels">Channels endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useChannels()</code></td><td><code>channels</code>, <code>joinChannel(name)</code>, <code>leaveChannel(name)</code></td></tr>
+    <tr><td><code>&lt;ChannelList /&gt;</code></td><td>A ready list of channels</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-files">Files and presence</h4>
+<p>Pictures, voice notes, documents, and who is online. REST: <a href="#api-chat-files">Files and presence endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useMessages().sendFile(file)</code></td><td>Upload a file and send it in one step</td></tr>
+    <tr><td><code>useFileUrl(uri)</code></td><td><code>url</code>: a short-lived link that shows an uploaded picture or file</td></tr>
+    <tr><td><code>usePresence()</code></td><td><code>presences</code>: who is online</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-moderation">Moderation</h4>
+<p>What the user sees when a rule or a ban stops a message. Setting the rules is done in the dashboard or from your server. REST: <a href="#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useModerationStatus()</code></td><td><code>canSend</code>, <code>restriction</code>, <code>warnings</code>: show a notice and switch the input off for a banned user</td></tr>
+    <tr><td><code>MessageBlockedError</code>, <code>SendingRestrictedError</code></td><td>Thrown by <code>sendMessage</code> when a rule blocked the message or the sender is banned. Import from <code>@wibechat/core</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-react-fn-calls">Calls and recordings</h4>
+<p>Audio and video calls. REST: <a href="#api-calling">Calls and recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Hook or component</th><th>What it gives you</th></tr></thead>
+  <tbody>
+    <tr><td><code>useCallToken({ tokenEndpoint })</code></td><td><code>generateToken({ room })</code>, <code>token</code>: asks your server for a call token</td></tr>
+    <tr><td><code>&lt;CallRoom /&gt;</code></td><td>The call screen: video, microphone, camera and hang-up</td></tr>
+    <tr><td><code>&lt;CallButton /&gt;</code></td><td>A ready button that starts a call</td></tr>
+    <tr><td><code>useCallParticipants(room)</code></td><td><code>participants</code>, <code>removeParticipant(identity)</code>, through your server</td></tr>
+    <tr><td><code>useCallRecording({ room, recordingEndpoint })</code>, <code>&lt;RecordButton /&gt;</code></td><td><code>isRecording</code>, <code>start()</code>, <code>stop()</code>, through your server</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h3 class="section-subtitle" id="sdk-react-next">Next steps</h3>
 <ul>
   <li><a href="#quickstart">Quick Start</a>: the same steps with every file in full, including the call token route.</li>
@@ -5607,6 +5762,337 @@ WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
   <a href="#realtime" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
     <span class="page-nav-title">Real-time Events</span>
+  </a>
+  <a href="#sdk-javascript" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">JavaScript SDK</span>
+  </a>
+</div>
+</section>
+
+<!-- ============ SDK: JAVASCRIPT SDK ============ -->
+<section id="sdk-javascript">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>SDKs</span><span class="sep"> / </span>
+  <span>JavaScript SDK</span>
+</div>
+<h2 class="section-title">JavaScript SDK</h2>
+<p class="section-desc">Use WibeChat from JavaScript or TypeScript with <code>@wibechat/core</code>: on a Node.js server with your keys, or in a web app (Vue, Angular, Svelte, plain JavaScript) as one signed-in user.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>At a glance</th><th></th></tr></thead>
+  <tbody>
+    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 2.0.0 on npm</td></tr>
+    <tr><td>Works with</td><td>Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies</td></tr>
+    <tr><td>Features</td><td>Chat, call tokens and rooms, call recording, moderation, admin reading, live events</td></tr>
+    <tr><td>Using React?</td><td>Use the <a href="#sdk-react">React SDK</a>, which has ready components and hooks on top of this package</td></tr>
+  </tbody>
+</table>
+</div>
+<h3 class="section-subtitle" id="sdk-javascript-features">Two ways to use it</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Where</th><th>How you create the client</th><th>What it can do</th></tr></thead>
+  <tbody>
+    <tr><td>Your server (Node.js)</td><td><code>new WibeChatClient({ apiKey })</code> with a <code>wb_chat_</code>, <code>wb_call_</code> or <code>wb_admin_</code> key</td><td>Everything that key allows, for any of your users</td></tr>
+    <tr><td>A user's app (browser)</td><td><code>createUserClient(login)</code> with that user's chat login, which your server hands out</td><td>Only what that one user may do: their own messages, profile and chats</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="callout warning">
+  <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+  <div class="callout-body">
+    <span class="callout-title">Your keys stay on your server</span>
+    <p>The <code>wb_chat_</code>, <code>wb_call_</code> and <code>wb_admin_</code> keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.</p>
+  </div>
+</div>
+<h3 class="section-subtitle" id="sdk-javascript-setup">Set up in 3 steps</h3>
+<h4 id="sdk-javascript-install">1. Install the package</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>npm install @wibechat/core</code></pre>
+</div>
+<h4 id="sdk-javascript-server">2. On your server: create users, hand out logins and call tokens</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js, your server</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> chat = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
+<span class="kw">const</span> calls = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY }).calls;
+
+<span class="cm">// When someone signs up in your app, create them in chat</span>
+<span class="kw">await</span> chat.createUser({ email: <span class="str">'asha@example.com'</span>, full_name: <span class="str">'Asha Nair'</span> });
+
+<span class="cm">// When they open the app, send the app their chat login</span>
+<span class="kw">const</span> login = <span class="kw">await</span> chat.getUserLogin(<span class="str">'asha@example.com'</span>);   <span class="cm">// { email, api_key, server_url }</span>
+
+<span class="cm">// When they start or accept a call, send the app a call token</span>
+<span class="kw">const</span> token = <span class="kw">await</span> calls.createToken({ room: <span class="str">'room-42'</span>, identity: <span class="str">'asha@example.com'</span>, name: <span class="str">'Asha'</span> });</code></pre>
+</div>
+<h4 id="sdk-javascript-app">3. In the app: sign the user in and chat</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { createUserClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> login = <span class="kw">await</span> fetch(<span class="str">'/api/chat/login'</span>).then((r) =&gt; r.json());   <span class="cm">// from your server</span>
+<span class="kw">const</span> client = createUserClient(login);
+
+<span class="kw">const</span> chats = <span class="kw">await</span> client.chat.getContacts();
+<span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'ravi@example.com'</span>, content: <span class="str">'Hi Ravi'</span> });
+
+client.connectRealTime();
+client.events.on(<span class="str">'message'</span>, (e) =&gt; console.log(e.payload.message));</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="sdk-javascript-functions">Every function</h3>
+<p>Grouped the same way as the <a href="#api-reference">API Reference</a>. The <b>Where</b> column says who may call it: <b>Server</b> (a client made with your key), <b>App</b> (a client made with <code>createUserClient</code>), or <b>Both</b>. On the server, functions marked Both take <code>user</code> (the email of the chat user the action is done for) in their options.</p>
+
+<h4 id="sdk-javascript-users">Users</h4>
+<p>On <code>client.chat</code>. REST: <a href="#api-chat-users">Users endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>createUser({ email, full_name })</code></td><td>Server</td><td>Create a chat user. Call it when someone signs up</td></tr>
+    <tr><td><code>getUserLogin(email)</code></td><td>Server</td><td>The chat login the app needs for this user</td></tr>
+    <tr><td><code>getUsers({ search?, emails? })</code></td><td>Both</td><td>List users</td></tr>
+    <tr><td><code>getUser(email)</code></td><td>Both</td><td>One user's profile</td></tr>
+    <tr><td><code>updateUser(email, { fullName })</code></td><td>Server</td><td>Change a user's name</td></tr>
+    <tr><td><code>deactivateUser(email)</code>, <code>reactivateUser(email)</code></td><td>Server</td><td>Switch a user off (messages stay) and back on</td></tr>
+    <tr><td><code>deleteUser(email)</code></td><td>Server</td><td>Delete a user for good, with their messages. Cannot be undone</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-me">The signed-in user</h4>
+<p>What a user does to their own account. REST: <a href="#api-chat-me">The signed-in user endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getMe()</code></td><td>App</td><td>The signed-in user's profile</td></tr>
+    <tr><td><code>updateProfile({ fullName })</code></td><td>App</td><td>Change their own name</td></tr>
+    <tr><td><code>setAvatar(file)</code>, <code>removeAvatar()</code></td><td>Both</td><td>Set or remove the profile picture; returns its address</td></tr>
+    <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>Both</td><td>The blocked list</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>App</td><td>Close their own account; delete is for good</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> me = <span class="kw">await</span> client.chat.getMe();
+<span class="kw">await</span> client.chat.updateProfile({ fullName: <span class="str">'Asha Menon'</span> });
+<span class="kw">const</span> pictureUrl = <span class="kw">await</span> client.chat.setAvatar(fileInput.files[0]);
+<span class="kw">await</span> client.chat.blockUser(<span class="str">'spammer@example.com'</span>);</code></pre>
+</div>
+
+<h4 id="sdk-javascript-messages">Messages</h4>
+<p>Send and read messages. REST: <a href="#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>sendMessage({ type: 'direct', to, content })</code></td><td>Both</td><td>Send a 1-to-1 or group message. <code>type: 'stream'</code> with <code>to</code> a channel name and <code>topic</code> sends to a channel</td></tr>
+    <tr><td><code>getMessages({ with, num_before? })</code></td><td>Both</td><td>Read a conversation; <code>channel</code> for a channel. <code>anchor</code> pages back</td></tr>
+    <tr><td><code>editMessage(id, { content })</code></td><td>Both</td><td>Change a message's text</td></tr>
+    <tr><td><code>deleteMessage(id, { forMe? })</code></td><td>Both</td><td>Delete for everyone, or with <code>forMe: true</code> hide it for this user only</td></tr>
+    <tr><td><code>deleteMessages(ids)</code></td><td>Both</td><td>Delete 1 to 100 messages for everyone</td></tr>
+    <tr><td><code>addReaction(id, emoji)</code>, <code>removeReaction(id, emoji)</code></td><td>Both</td><td>Emoji reactions, for example <code>'heart'</code></td></tr>
+    <tr><td><code>markRead({ message_ids | with | channel })</code></td><td>Both</td><td>Mark messages read (read ticks)</td></tr>
+    <tr><td><code>getReadBy(id)</code></td><td>Both</td><td>Who has read a message</td></tr>
+    <tr><td><code>setTyping({ to | channel, op })</code></td><td>Both</td><td>Show or stop the typing sign</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'ravi@example.com'</span>, content: <span class="str">'Hi Ravi'</span> });
+<span class="kw">const</span> messages = <span class="kw">await</span> client.chat.getMessages({ with: <span class="str">'ravi@example.com'</span>, num_before: 50 });
+<span class="kw">await</span> client.chat.markRead({ with: <span class="str">'ravi@example.com'</span> });
+<span class="kw">await</span> client.chat.addReaction(messages[messages.length - 1].id, <span class="str">'heart'</span>);</code></pre>
+</div>
+
+<h4 id="sdk-javascript-conversations">Conversations and contacts</h4>
+<p>What the chats screen needs. REST: <a href="#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getConversations()</code></td><td>Both</td><td>1-to-1 and group conversations, newest first, with the last message and unread count</td></tr>
+    <tr><td><code>getContacts({ search? })</code></td><td>Both</td><td>The people a user chats with, pinned first</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Both</td><td>Pin a person to the top</td></tr>
+    <tr><td><code>clearConversation({ with })</code></td><td>Both</td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getReplies(messageId, { limit?, before_id?, after_id? })</code></td><td>Both</td><td>A page of replies, oldest first</td></tr>
+    <tr><td><code>addReply(messageId, content)</code>, <code>deleteReply(replyId)</code></td><td>Both</td><td>Reply to a message; delete a reply</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Both</td><td>Emoji reactions on a reply</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-channels">Channels</h4>
+<p>Group chats by topic. REST: <a href="#api-chat-channels">Channels endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getChannels()</code></td><td>Both</td><td>List the channels; in the app each has <code>is_member</code></td></tr>
+    <tr><td><code>createChannel({ name, description? })</code></td><td>Both</td><td>Create a channel</td></tr>
+    <tr><td><code>joinChannel(name)</code>, <code>leaveChannel(name)</code></td><td>App</td><td>The signed-in user joins or leaves</td></tr>
+    <tr><td><code>addChannelMembers(name, emails)</code>, <code>removeChannelMembers(name, emails)</code></td><td>Server</td><td>Change who is in a channel</td></tr>
+    <tr><td><code>getChannelMembers(name)</code></td><td>Both</td><td>Who is in a channel</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-files">Files and presence</h4>
+<p>Pictures, voice notes, documents, and who is online. REST: <a href="#api-chat-files">Files and presence endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>uploadFile(file, filename?)</code></td><td>Both</td><td>Upload a file; returns <code>{ uri }</code>. Send it in a message as <code>[name](uri)</code></td></tr>
+    <tr><td><code>getFileUrl(uri)</code></td><td>Both</td><td>A short-lived link that opens an uploaded file</td></tr>
+    <tr><td><code>setPresence({ status? })</code></td><td>Both</td><td>Mark a user online. Call about every minute while they use the app</td></tr>
+    <tr><td><code>getPresence()</code></td><td>Both</td><td>Presence for every user</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> { uri } = <span class="kw">await</span> client.chat.uploadFile(file, <span class="str">'photo.jpg'</span>);
+<span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'ravi@example.com'</span>, content: <span class="str">`[photo.jpg](${uri})`</span> });</code></pre>
+</div>
+
+<h4 id="sdk-javascript-moderation">Moderation</h4>
+<p>Message rules, caught messages, warnings and bans. The same is in the dashboard under Moderation. REST: <a href="#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>moderationStatus()</code></td><td>Both</td><td>Whether a user can send now, and their warnings</td></tr>
+    <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td>Server</td><td>Read and change the rules</td></tr>
+    <tr><td><code>listModerationEvents({ status? })</code>, <code>updateModerationEvent(id, status)</code></td><td>Server</td><td>Messages the rules caught, and marking them reviewed</td></tr>
+    <tr><td><code>warnUser(email, reason)</code></td><td>Server</td><td>Give a warning; the user sees the reason</td></tr>
+    <tr><td><code>banUser(email, { duration_minutes?, reason? })</code></td><td>Server</td><td>Stop a user sending; without <code>duration_minutes</code> the ban has no end</td></tr>
+    <tr><td><code>liftRestriction(id)</code>, <code>listRestrictions({ active? })</code></td><td>Server</td><td>End a ban; list warnings and bans</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript, in the app</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { MessageBlockedError, SendingRestrictedError } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">try</span> {
+  <span class="kw">await</span> client.chat.sendMessage({ type: <span class="str">'direct'</span>, to: <span class="str">'ravi@example.com'</span>, content: text });
+} <span class="kw">catch</span> (error) {
+  <span class="kw">if</span> (error instanceof MessageBlockedError) showNotice(error.message);          <span class="cm">// a rule blocked it</span>
+  <span class="kw">else</span> <span class="kw">if</span> (error instanceof SendingRestrictedError) showNotice(error.message);  <span class="cm">// the sender is banned</span>
+  <span class="kw">else</span> <span class="kw">throw</span> error;
+}</code></pre>
+</div>
+
+<h4 id="sdk-javascript-admin">Admin reading</h4>
+<p>Read your users' conversations for an admin screen. On <code>client.admin</code>, with a client made with the admin key. See <a href="#chat-admin-read">Admin: read users' conversations</a>. REST: <a href="#api-chat-admin">Admin reading endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>admin.getUsers({ search? })</code></td><td>Server</td><td>Your chat users, sorted by name</td></tr>
+    <tr><td><code>admin.getConversations({ user })</code></td><td>Server</td><td>One user's conversations, newest first</td></tr>
+    <tr><td><code>admin.getMessages({ user, withUser | groupId, before?, limit? })</code></td><td>Server</td><td>One conversation, a page at a time</td></tr>
+    <tr><td><code>admin.getFile({ user, path })</code></td><td>Server</td><td>A picture or file from a message: <code>{ blob, contentType }</code></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Node.js, your server</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">const</span> admin = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY }).admin;
+<span class="kw">const</span> chats = <span class="kw">await</span> admin.getConversations({ user: <span class="str">'asha@example.com'</span> });
+<span class="kw">const</span> page = <span class="kw">await</span> admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });</code></pre>
+</div>
+
+<h4 id="sdk-javascript-calls">Calls</h4>
+<p>On <code>client.calls</code>, with a client made with the call key. To show the call itself in a web app, use the <a href="#sdk-react">React SDK</a>'s call components or see <a href="#calling">Calling Integration</a>. REST: <a href="#api-calling">Calls endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>calls.createToken({ room, identity, name? })</code></td><td>Server</td><td>A call token for one user in one room</td></tr>
+    <tr><td><code>calls.listRooms()</code>, <code>calls.createRoom({ name })</code></td><td>Server</td><td>Active rooms. A room is also created when the first person joins</td></tr>
+    <tr><td><code>calls.listParticipants(room)</code></td><td>Server</td><td>Who is in a room now</td></tr>
+    <tr><td><code>calls.removeParticipant(room, identity)</code></td><td>Server</td><td>End the call for one person</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-recordings">Call recordings</h4>
+<p>Recording must be switched on for your project in the dashboard. REST: <a href="#api-call-recordings">Call recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>calls.startRecording(room, type?)</code></td><td>Server</td><td>Start recording a room with a call in progress; <code>type</code> is <code>'video'</code> or <code>'audio'</code></td></tr>
+    <tr><td><code>calls.stopRecording(id)</code></td><td>Server</td><td>Stop it; the file is ready when the status is <code>completed</code></td></tr>
+    <tr><td><code>calls.getRecording(id)</code></td><td>Server</td><td>One recording; <code>download_url</code> is valid for 15 minutes</td></tr>
+    <tr><td><code>calls.listRecordings({ room?, status? })</code>, <code>calls.deleteRecording(id)</code></td><td>Server</td><td>List and delete recordings</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-javascript-events">Live events</h4>
+<p>New messages, typing, presence, reactions and read ticks as they happen. The connection is restored by itself.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>client.connectRealTime();
+client.events.on(<span class="str">'message'</span>, (e) =&gt; addToScreen(e.payload.message));
+client.events.on(<span class="str">'typing'</span>, (e) =&gt; showTyping(e.payload.sender.email, e.payload.op));   <span class="cm">// 'start' | 'stop'</span>
+client.events.onStateChange((state) =&gt; console.log(state));   <span class="cm">// connecting | connected | reconnecting | disconnected</span>
+client.disconnectRealTime();   <span class="cm">// when the user leaves</span></code></pre>
+</div>
+<p>The full list of events is on <a href="#realtime">Real-time Events</a>.</p>
+
+<h3 class="section-subtitle" id="sdk-javascript-errors">Errors</h3>
+<p>Every error is a <code>WibeChatError</code> with <code>status</code> and a <code>message</code> you can show.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Error</th><th>Status</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td><code>AuthenticationError</code></td><td>401</td><td>Wrong or switched-off key or login</td></tr>
+    <tr><td><code>ForbiddenError</code></td><td>403</td><td>This key or user may not do this</td></tr>
+    <tr><td><code>NotFoundError</code></td><td>404</td><td>No such user, message or room</td></tr>
+    <tr><td><code>MessageBlockedError</code></td><td>422</td><td>A moderation rule blocked the message</td></tr>
+    <tr><td><code>SendingRestrictedError</code></td><td>403</td><td>The sender is banned; has <code>restrictedUntil</code></td></tr>
+    <tr><td><code>RateLimitError</code></td><td>429</td><td>More than 1,000 requests in an hour for one key</td></tr>
+    <tr><td><code>ServerError</code></td><td>5xx</td><td>A problem on the server; try again</td></tr>
+    <tr><td><code>NetworkError</code>, <code>TimeoutError</code></td><td></td><td>WibeChat could not be reached, or did not answer in time</td></tr>
+  </tbody>
+</table>
+</div>
+<h3 class="section-subtitle" id="sdk-javascript-next">Next steps</h3>
+<ul>
+  <li><a href="#chat-in-app">Chat Inside Your App</a>: how the user's chat sign-in works, and the chats screen.</li>
+  <li><a href="#chat">Chat Integration</a> and <a href="#calling">Calling Integration</a>: how each feature works, with examples.</li>
+  <li><a href="#sdk-reference">SDK Reference</a> (JavaScript tab): every option and type.</li>
+  <li><a href="#changelog">Changelog</a>: what changed in each version.</li>
+  <li><a href="#ai">Integrate with AI</a>: a ready prompt that builds this set-up in your project.</li>
+</ul>
+
+<div class="page-nav">
+  <a href="#sdk-react" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">React SDK</span>
   </a>
   <a href="#sdk-flutter" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -5770,6 +6256,134 @@ chat.connectionState.addListener(showConnection);
 </div>
 </div>
 
+<h3 class="section-subtitle" id="sdk-flutter-functions">Every function</h3>
+<p>Grouped the same way as the <a href="#api-reference">API Reference</a>. Chat functions are on <code>WibeChatChat</code>, which is signed in as one user, so each one acts for that user. Creating, deactivating and deleting users, and the moderation rules, are done from your backend.</p>
+
+<h4 id="sdk-flutter-fn-users">Users and the signed-in user</h4>
+<p>On <code>chat = WibeChatChat(email:, apiKey:)</code>, made from the chat login your backend returns. REST: <a href="#api-chat-me">Users and the signed-in user endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getUsers()</code>, <code>getUser(email)</code></td><td>People in your chat, and one profile</td></tr>
+    <tr><td><code>updateProfile(fullName:)</code></td><td>The user changes their own name</td></tr>
+    <tr><td><code>setAvatar(bytes, filename)</code>, <code>removeAvatar()</code></td><td>Set or remove the profile picture; returns its address</td></tr>
+    <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>The blocked list</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>Close their own account; delete is for good</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-messages">Messages</h4>
+<p>Send and read messages. REST: <a href="#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>sendDirectMessage(to:, content:)</code></td><td>Send a 1-to-1 message; returns the message id</td></tr>
+    <tr><td><code>sendChannelMessage(channel:, content:)</code></td><td>Send a message to a channel</td></tr>
+    <tr><td><code>getMessages(withUser:, numBefore: 50)</code></td><td>Read a conversation; <code>channel:</code> for a channel. <code>anchor:</code> pages back</td></tr>
+    <tr><td><code>editMessage(messageId, content:)</code></td><td>Change a message's text</td></tr>
+    <tr><td><code>deleteMessage(messageId, forMe: false)</code>, <code>deleteMessages(ids)</code></td><td>Delete for everyone, or with <code>forMe: true</code> hide it for this user only</td></tr>
+    <tr><td><code>addReaction(messageId, emoji)</code>, <code>removeReaction(messageId, emoji)</code></td><td>Emoji reactions</td></tr>
+    <tr><td><code>markRead(withUser:)</code>, <code>getReadBy(messageId)</code></td><td>Read ticks. <code>markRead</code> takes one of <code>messageIds:</code>, <code>withUser:</code>, <code>channel:</code></td></tr>
+    <tr><td><code>setTyping(to:, typing: true)</code></td><td>Show or stop the typing sign</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-conversations">Conversations and contacts</h4>
+<p>The chats screen. REST: <a href="#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first</td></tr>
+    <tr><td><code>getContacts()</code></td><td>The people the user chats with, pinned first, with unread counts</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pin a person to the top</td></tr>
+    <tr><td><code>clearConversation(withUser)</code></td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getReplies(messageId)</code>, <code>addReply(messageId, content)</code>, <code>deleteReply(replyId)</code></td><td>Read, add and delete replies</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Emoji reactions on a reply</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-files">Channels, files and presence</h4>
+<p>REST: <a href="#api-chat-channels">Channels</a>, <a href="#api-chat-files">Files</a> and <a href="#api-chat-presence">Presence</a> endpoints.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getChannels()</code></td><td>List the channels</td></tr>
+    <tr><td><code>uploadFile(bytes, filename)</code></td><td>Upload a file; returns its link. Send it in a message as <code>[name](link)</code></td></tr>
+    <tr><td><code>getFileUrl(link)</code></td><td>A short-lived address that shows an uploaded picture or file</td></tr>
+    <tr><td><code>setPresence()</code></td><td>Mark the user online. Call about every minute while the app is open</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-moderation">Moderation</h4>
+<p>What the user sees when a rule or a ban stops a message. REST: <a href="#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>moderationStatus()</code></td><td>Whether the user can send now, and their warnings</td></tr>
+    <tr><td><code>MessageBlockedException</code>, <code>SendingRestrictedException</code></td><td>Thrown when sending: a rule blocked the message, or the sender is banned</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-events">Live events</h4>
+<p>New messages, typing, presence, reactions and read ticks as they happen. See <a href="#realtime">Real-time Events</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>events</code></td><td>A stream of <code>ChatEvent</code> with <code>type</code> and <code>payload</code>. Listen with <code>chat.events.listen(...)</code></td></tr>
+    <tr><td><code>connectionState</code></td><td>The live connection's state, to show a notice when it drops</td></tr>
+    <tr><td><code>dispose()</code></td><td>Close the connection when the user signs out</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-calls">Calls</h4>
+<p>On <code>WibeChatCall</code>. It asks your backend for the call token. REST: <a href="#api-calling">Calls endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>join(roomName, video: false)</code></td><td>Join a call room</td></tr>
+    <tr><td><code>leave()</code></td><td>Hang up</td></tr>
+    <tr><td><code>setMicrophoneEnabled(bool)</code>, <code>setCameraEnabled(bool)</code>, <code>switchCamera()</code>, <code>setSpeakerphoneEnabled(bool)</code></td><td>Controls during the call</td></tr>
+    <tr><td><code>status</code>, <code>endReason</code>, <code>remoteParticipantCount</code>, <code>connectedAt</code></td><td>The call's state; listen for changes to redraw your screen</td></tr>
+    <tr><td><code>remoteVideo</code>, <code>localVideo</code></td><td>Ready widgets that show the other person and yourself</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-recordings">Call recordings</h4>
+<p>On <code>WibeChatCallRecorder</code>, through your backend. REST: <a href="#api-call-recordings">Call recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>start(room, audioOnly: false)</code>, <code>stop()</code></td><td>Start and stop recording a call</td></tr>
+    <tr><td><code>isRecording</code>, <code>recording</code>, <code>busy</code>, <code>error</code></td><td>The recording's state</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h3 class="section-subtitle" id="sdk-flutter-own">What your app does itself</h3>
 <ul>
   <li><b>Ringing.</b> WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.</li>
@@ -5787,9 +6401,329 @@ chat.connectionState.addListener(showConnection);
 </ul>
 
 <div class="page-nav">
-  <a href="#sdk-react" class="page-nav-btn prev">
+  <a href="#sdk-javascript" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">React SDK</span>
+    <span class="page-nav-title">JavaScript SDK</span>
+  </a>
+  <a href="#sdk-python" class="page-nav-btn next">
+    <span class="page-nav-label">Next &rarr;</span>
+    <span class="page-nav-title">Python SDK</span>
+  </a>
+</div>
+</section>
+
+<!-- ============ SDK: PYTHON SDK ============ -->
+<section id="sdk-python">
+<div class="breadcrumbs">
+  <a href="#hero">Home</a><span class="sep"> / </span>
+  <span>SDKs</span><span class="sep"> / </span>
+  <span>Python SDK</span>
+</div>
+<h2 class="section-title">Python SDK</h2>
+<p class="section-desc">Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or any other) with <code>wibechat</code>. Everything on this page is for your server.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>At a glance</th><th></th></tr></thead>
+  <tbody>
+    <tr><td>Package</td><td><a href="https://pypi.org/project/wibechat/" target="_blank" rel="noopener"><code>wibechat</code></a> 0.21.0 on PyPI</td></tr>
+    <tr><td>Works with</td><td>Python 3.10 or later, any framework. Its only dependency is <code>requests</code>.</td></tr>
+    <tr><td>Features</td><td>Chat, audio and video calls, call recording, moderation, admin reading</td></tr>
+    <tr><td>You also need</td><td>A WibeChat account with its keys, from the dashboard's Profile page</td></tr>
+  </tbody>
+</table>
+</div>
+<h3 class="section-subtitle" id="sdk-python-features">What you get</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Class</th><th>Key</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibechatChat</code></td><td><code>wb_chat_</code></td><td>Everything in chat: your app's users, messages, conversations, channels, files, presence, moderation and live events</td></tr>
+    <tr><td><code>WibechatClient</code></td><td><code>wb_call_</code></td><td>Calls: a call token for a user, rooms, the people in a room, and recordings</td></tr>
+    <tr><td><code>WibechatAdmin</code></td><td><code>wb_admin_</code></td><td>Read-only: your users' conversations, for an admin screen. Only for projects where WibeChat has switched it on</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Your app (web or mobile) never gets these keys. It asks your backend, and your backend uses the package.</p>
+
+<h3 class="section-subtitle" id="sdk-python-setup">Set up in 3 steps</h3>
+<h4 id="sdk-python-install">1. Install the package</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Terminal</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>pip install <span class="str">"wibechat&gt;=0.21.0"</span></code></pre>
+</div>
+<h4 id="sdk-python-keys">2. Put your keys on the server</h4>
+<p>Copy them from the dashboard: Profile, then API Credentials. Keep them in your server's environment, never in the app and never in git.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.env</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
+</div>
+<p>The package reads these names from the environment. If your project loads <code>.env</code> into its own settings (Django with <code>python-decouple</code>, for example), pass the key yourself with <code>api_key=</code>.</p>
+<h4 id="sdk-python-first">3. Make your first calls</h4>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatChat, WibechatClient
+
+chat = WibechatChat(api_key=settings.WIBECHAT_CHAT_API_KEY)
+calls = WibechatClient(api_key=settings.WIBECHAT_CALL_API_KEY)
+
+<span class="cm"># When someone signs up in your app, create them in chat</span>
+chat.create_user(email=<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha Nair"</span>)
+
+<span class="cm"># When they open the app, give the app their chat login</span>
+login = chat.get_user_login(<span class="str">"asha@example.com"</span>)      <span class="cm"># {"email", "api_key", "server_url"}</span>
+
+<span class="cm"># When they start or accept a call, give the app a call token</span>
+token = calls.get_token(room_name=<span class="str">"room-42"</span>, user_identity=<span class="str">"asha@example.com"</span>, user_name=<span class="str">"Asha"</span>)
+<span class="cm"># send token.access_token and token.server_url to the app</span></code></pre>
+</div>
+<p>The <a href="#quickstart">Quick Start</a> has the complete Django and FastAPI routes for these two calls.</p>
+
+<h3 class="section-subtitle" id="sdk-python-functions">Every function</h3>
+<p>Grouped the same way as the <a href="#api-reference">API Reference</a>. Where a function takes <code>user=</code>, it is the email of the chat user the action is done for.</p>
+
+<h4 id="sdk-python-users">Users</h4>
+<p>Your app's users in the chat. On <code>chat = WibechatChat(...)</code>. REST: <a href="#api-chat-users">Users endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>create_user(email=, full_name=)</code></td><td>Create a chat user. Call it when someone signs up</td></tr>
+    <tr><td><code>get_user_login(email)</code></td><td>The chat login your app needs for this user: <code>email</code>, <code>api_key</code>, <code>server_url</code></td></tr>
+    <tr><td><code>get_users(search=None, emails=None)</code></td><td>List users; with no arguments, everyone</td></tr>
+    <tr><td><code>get_user(email)</code></td><td>One user's profile</td></tr>
+    <tr><td><code>update_user(email, full_name=)</code></td><td>Change a user's name</td></tr>
+    <tr><td><code>deactivate_user(email)</code>, <code>reactivate_user(email)</code></td><td>Switch a user off (messages stay) and back on</td></tr>
+    <tr><td><code>delete_user(email)</code></td><td>Delete a user for good, with their messages. Cannot be undone</td></tr>
+    <tr><td><code>set_avatar(file, user=)</code>, <code>remove_avatar(user=)</code></td><td>Set or remove a profile picture; returns the picture's address</td></tr>
+    <tr><td><code>block_user(email, user=)</code>, <code>unblock_user(email, user=)</code>, <code>get_blocked_users(user=)</code></td><td>A user's blocked list</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>chat.create_user(email=<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha Nair"</span>)
+login = chat.get_user_login(<span class="str">"asha@example.com"</span>)
+chat.update_user(<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha Menon"</span>)
+people = chat.get_users(search=<span class="str">"ash"</span>)
+chat.deactivate_user(<span class="str">"asha@example.com"</span>)       <span class="cm"># reactivate_user() brings them back</span></code></pre>
+</div>
+
+<h4 id="sdk-python-messages">Messages</h4>
+<p>Send and read messages on behalf of a user. REST: <a href="#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>send_direct_message(to=, content=, user=)</code></td><td>Send a 1-to-1 or group message as <code>user</code>. <code>to</code> is an email or a list of emails</td></tr>
+    <tr><td><code>send_message(to=, content=, topic=None)</code></td><td>Send a message to a channel</td></tr>
+    <tr><td><code>get_messages(user=, with_users=, num_before=50)</code></td><td>Read a conversation; <code>stream=</code> for a channel. <code>anchor=</code> pages back</td></tr>
+    <tr><td><code>edit_message(message_id, content=, user=)</code></td><td>Change a message's text</td></tr>
+    <tr><td><code>delete_message(message_id, user=, for_me=False)</code></td><td>Delete for everyone, or with <code>for_me=True</code> hide it for this user only</td></tr>
+    <tr><td><code>delete_messages(message_ids, user=)</code></td><td>Delete 1 to 100 messages for everyone</td></tr>
+    <tr><td><code>add_reaction(message_id, emoji, user=)</code>, <code>remove_reaction(...)</code></td><td>Emoji reactions, for example <code>"heart"</code></td></tr>
+    <tr><td><code>mark_read(user=, message_ids= | with_users= | channel=)</code></td><td>Mark messages read (read ticks)</td></tr>
+    <tr><td><code>get_read_by(message_id, user=)</code></td><td>Who has read a message</td></tr>
+    <tr><td><code>set_typing(user=, to= | channel=, op="start")</code></td><td>Show or stop the typing sign</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>me = <span class="str">"asha@example.com"</span>
+chat.send_direct_message(to=[<span class="str">"ravi@example.com"</span>], content=<span class="str">"Hi Ravi"</span>, user=me)
+messages = chat.get_messages(user=me, with_users=[<span class="str">"ravi@example.com"</span>], num_before=50)
+chat.mark_read(user=me, with_users=[<span class="str">"ravi@example.com"</span>])
+chat.add_reaction(messages[-1].id, <span class="str">"heart"</span>, user=me)</code></pre>
+</div>
+
+<h4 id="sdk-python-conversations">Conversations and contacts</h4>
+<p>What the chats screen needs. REST: <a href="#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_conversations(user)</code></td><td>A user's 1-to-1 and group conversations, newest first</td></tr>
+    <tr><td><code>get_contacts(user=, search=None)</code></td><td>The people a user chats with, pinned first, with unread count and last message</td></tr>
+    <tr><td><code>pin_contact(email, user=)</code>, <code>unpin_contact(email, user=)</code></td><td>Pin a person to the top</td></tr>
+    <tr><td><code>clear_conversation(user=, with_user=)</code></td><td>Hide a whole 1-to-1 chat for this user only; returns how many messages</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>contacts = chat.get_contacts(user=<span class="str">"asha@example.com"</span>)
+chat.pin_contact(<span class="str">"ravi@example.com"</span>, user=<span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+
+<h4 id="sdk-python-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_replies(message_id, user=, limit=50)</code></td><td>Replies, oldest first; <code>before_id=</code> / <code>after_id=</code> to page</td></tr>
+    <tr><td><code>add_reply(message_id, content, user=)</code></td><td>Reply to a message</td></tr>
+    <tr><td><code>delete_reply(reply_id, user=)</code></td><td>Delete a reply</td></tr>
+    <tr><td><code>add_reply_reaction(reply_id, emoji, user=)</code>, <code>remove_reply_reaction(...)</code></td><td>Emoji reactions on a reply</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-python-channels">Channels</h4>
+<p>Group chats by topic. REST: <a href="#api-chat-channels">Channels endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_streams()</code></td><td>List the channels</td></tr>
+    <tr><td><code>create_channel(name=, description="", is_private=False, members=None)</code></td><td>Create a channel</td></tr>
+    <tr><td><code>add_channel_members(channel, emails)</code>, <code>remove_channel_members(channel, emails)</code></td><td>Change who is in a channel</td></tr>
+    <tr><td><code>get_channel_members(channel)</code></td><td>Who is in a channel</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-python-files">Files and presence</h4>
+<p>Pictures, voice notes, documents, and who is online. REST: <a href="#api-chat-files">Files and presence endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>upload_file(file, filename=None, user=None)</code></td><td>Upload a file; returns <code>{"uri": ...}</code>. Send it in a message as <code>[name](uri)</code></td></tr>
+    <tr><td><code>get_file_url(uri, user=)</code></td><td>A short-lived link that opens an uploaded file</td></tr>
+    <tr><td><code>set_presence(user=, status="active")</code></td><td>Mark a user online. Call about every minute while they use the app</td></tr>
+    <tr><td><code>get_presence()</code></td><td>Presence for every user, by email</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">with</span> open(<span class="str">"photo.jpg"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+    uri = chat.upload_file(f, <span class="str">"photo.jpg"</span>, user=<span class="str">"asha@example.com"</span>)[<span class="str">"uri"</span>]
+chat.send_direct_message(to=[<span class="str">"ravi@example.com"</span>], content=f<span class="str">"[photo.jpg]({uri})"</span>, user=<span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+
+<h4 id="sdk-python-moderation">Moderation</h4>
+<p>Message rules, caught messages, warnings and bans. The same is in the dashboard under Moderation. REST: <a href="#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_moderation_policy()</code>, <code>update_moderation_policy(enabled=, rules=)</code></td><td>Read and change the rules</td></tr>
+    <tr><td><code>list_moderation_events(status=None, ...)</code>, <code>update_moderation_event(event_id, status)</code></td><td>Messages the rules caught, and marking them reviewed</td></tr>
+    <tr><td><code>warn_user(email, reason)</code></td><td>Give a warning; the user sees the reason</td></tr>
+    <tr><td><code>ban_user(email, reason="", minutes=None)</code></td><td>Stop a user sending; without <code>minutes</code> the ban has no end</td></tr>
+    <tr><td><code>lift_restriction(restriction_id)</code>, <code>list_restrictions(active=None, ...)</code></td><td>End a ban; list warnings and bans</td></tr>
+    <tr><td><code>moderation_status(user)</code></td><td>Whether a user can send now, and their warnings</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> MessageBlockedError, SendingRestrictedError
+
+<span class="kw">try</span>:
+    chat.send_direct_message(to=[<span class="str">"ravi@example.com"</span>], content=text, user=<span class="str">"asha@example.com"</span>)
+<span class="kw">except</span> MessageBlockedError <span class="kw">as</span> e:
+    ...   <span class="cm"># a rule blocked it: answer your app with 422 and e.message</span>
+<span class="kw">except</span> SendingRestrictedError <span class="kw">as</span> e:
+    ...   <span class="cm"># the sender is banned: answer with 403, e.restricted_until</span></code></pre>
+</div>
+
+<h4 id="sdk-python-admin">Admin reading</h4>
+<p>Read your users' conversations for an admin screen. On <code>admin = WibechatAdmin(...)</code>, with the admin key. See <a href="#chat-admin-read">Admin: read users' conversations</a>. REST: <a href="#api-chat-admin">Admin reading endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_users(search=None)</code></td><td>Your chat users, sorted by name</td></tr>
+    <tr><td><code>get_conversations(user)</code></td><td>One user's conversations, newest first</td></tr>
+    <tr><td><code>get_messages(user, with_user= | group_id=, before=None, limit=None)</code></td><td>One conversation, a page at a time</td></tr>
+    <tr><td><code>get_file(path, user)</code></td><td>A picture or file from a message: <code>(bytes, content_type)</code></td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)
+page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)</code></pre>
+</div>
+
+<h4 id="sdk-python-calls">Calls</h4>
+<p>On <code>calls = WibechatClient(...)</code>, with the call key. REST: <a href="#api-calling">Calls endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_token(room_name=, user_identity=, user_name=None, ttl_seconds=3600)</code></td><td>A call token for one user in one room: <code>.access_token</code>, <code>.server_url</code></td></tr>
+    <tr><td><code>list_rooms()</code>, <code>create_room(name=)</code></td><td>Active rooms. A room is also created when the first person joins</td></tr>
+    <tr><td><code>list_participants(room)</code></td><td>Who is in a room now</td></tr>
+    <tr><td><code>remove_participant(room, identity)</code></td><td>End the call for one person (hang up for the other side)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-python-recordings">Call recordings</h4>
+<p>Recording must be switched on for your project in the dashboard. REST: <a href="#api-call-recordings">Call recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>start_recording(room, recording_type="video")</code></td><td>Start recording a room with a call in progress</td></tr>
+    <tr><td><code>stop_recording(recording_id)</code></td><td>Stop it; the file is ready when <code>status</code> is <code>completed</code></td></tr>
+    <tr><td><code>get_recording(recording_id)</code></td><td>One recording; <code>download_url</code> is valid for 15 minutes</td></tr>
+    <tr><td><code>list_recordings(room=None, status=None, page=1)</code>, <code>delete_recording(recording_id)</code></td><td>List and delete recordings</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-python-events">Live events</h4>
+<p>Receive new messages, typing and presence as they happen. It reconnects on its own.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">for</span> event <span class="kw">in</span> chat.stream_events(event_types=[<span class="str">"message"</span>]):
+    <span class="kw">print</span>(event[<span class="str">"payload"</span>][<span class="str">"message"</span>][<span class="str">"content"</span>])</code></pre>
+</div>
+
+<h3 class="section-subtitle" id="sdk-python-errors">Errors</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Error</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td><code>WibechatAPIError</code></td><td>Any error answer. Has <code>status_code</code> and <code>message</code> (a text you can show)</td></tr>
+    <tr><td><code>MessageBlockedError</code></td><td>A moderation rule blocked the message (422)</td></tr>
+    <tr><td><code>SendingRestrictedError</code></td><td>The sender is banned (403). Has <code>restricted_until</code></td></tr>
+    <tr><td><code>WibechatConnectionError</code></td><td>WibeChat could not be reached or did not answer in time. Also a <code>WibechatAPIError</code> with <code>status_code</code> 503</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAPIError
+
+<span class="kw">try</span>:
+    chat.create_user(email=<span class="str">"asha@example.com"</span>, full_name=<span class="str">"Asha Nair"</span>)
+<span class="kw">except</span> WibechatAPIError <span class="kw">as</span> e:
+    <span class="kw">print</span>(e.status_code, e.message)</code></pre>
+</div>
+<h3 class="section-subtitle" id="sdk-python-next">Next steps</h3>
+<ul>
+  <li><a href="#quickstart">Quick Start</a>: the full Django and FastAPI routes.</li>
+  <li><a href="#chat">Chat Integration</a> and <a href="#calling">Calling Integration</a>: how each feature works, with examples.</li>
+  <li><a href="#sdk-reference">SDK Reference</a> (Python tab): what each function returns.</li>
+  <li><a href="#changelog">Changelog</a>: what changed in each version.</li>
+  <li><a href="#ai">Integrate with AI</a>: a ready prompt that builds this set-up in your project.</li>
+</ul>
+
+<div class="page-nav">
+  <a href="#sdk-flutter" class="page-nav-btn prev">
+    <span class="page-nav-label">&larr; Previous</span>
+    <span class="page-nav-title">Flutter SDK</span>
   </a>
   <a href="#migration" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
@@ -5978,9 +6912,9 @@ chat.connectionState.addListener(showConnection);
 <p>To try a call and a chat screen before you start, open the <a href="#demos">Demo Apps</a>. For help planning a migration, write to us from the Support page of the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>.</p>
 
 <div class="page-nav">
-  <a href="#sdk-flutter" class="page-nav-btn prev">
+  <a href="#sdk-python" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">Flutter SDK</span>
+    <span class="page-nav-title">Python SDK</span>
   </a>
   <a href="#webhooks-guide" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>

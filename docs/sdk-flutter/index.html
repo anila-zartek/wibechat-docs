@@ -8,7 +8,7 @@
 <meta name="description" content="Add chat and audio/video calls to a Flutter app with wibechat_flutter, for Android, iOS and web from one code base.">
 <link rel="canonical" href="https://developer.wibechat.com/sdk-flutter/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=937b58da60">
+<link rel="stylesheet" href="/assets/docs.css?v=62b6af6c28">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="sdk-flutter">
@@ -100,7 +100,9 @@
         </span>
         <div class="nav-group-links">
           <a href="/sdk-react/" data-nav>React SDK</a>
+          <a href="/sdk-javascript/" data-nav>JavaScript SDK</a>
           <a href="/sdk-flutter/" data-nav>Flutter SDK</a>
+          <a href="/sdk-python/" data-nav>Python SDK</a>
         </div>
       </div>
 
@@ -319,6 +321,134 @@ chat.connectionState.addListener(showConnection);
 </div>
 </div>
 
+<h3 class="section-subtitle" id="sdk-flutter-functions">Every function</h3>
+<p>Grouped the same way as the <a href="/api-reference/">API Reference</a>. Chat functions are on <code>WibeChatChat</code>, which is signed in as one user, so each one acts for that user. Creating, deactivating and deleting users, and the moderation rules, are done from your backend.</p>
+
+<h4 id="sdk-flutter-fn-users">Users and the signed-in user</h4>
+<p>On <code>chat = WibeChatChat(email:, apiKey:)</code>, made from the chat login your backend returns. REST: <a href="/api-reference/#api-chat-me">Users and the signed-in user endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getUsers()</code>, <code>getUser(email)</code></td><td>People in your chat, and one profile</td></tr>
+    <tr><td><code>updateProfile(fullName:)</code></td><td>The user changes their own name</td></tr>
+    <tr><td><code>setAvatar(bytes, filename)</code>, <code>removeAvatar()</code></td><td>Set or remove the profile picture; returns its address</td></tr>
+    <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>The blocked list</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>Close their own account; delete is for good</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-messages">Messages</h4>
+<p>Send and read messages. REST: <a href="/api-reference/#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>sendDirectMessage(to:, content:)</code></td><td>Send a 1-to-1 message; returns the message id</td></tr>
+    <tr><td><code>sendChannelMessage(channel:, content:)</code></td><td>Send a message to a channel</td></tr>
+    <tr><td><code>getMessages(withUser:, numBefore: 50)</code></td><td>Read a conversation; <code>channel:</code> for a channel. <code>anchor:</code> pages back</td></tr>
+    <tr><td><code>editMessage(messageId, content:)</code></td><td>Change a message's text</td></tr>
+    <tr><td><code>deleteMessage(messageId, forMe: false)</code>, <code>deleteMessages(ids)</code></td><td>Delete for everyone, or with <code>forMe: true</code> hide it for this user only</td></tr>
+    <tr><td><code>addReaction(messageId, emoji)</code>, <code>removeReaction(messageId, emoji)</code></td><td>Emoji reactions</td></tr>
+    <tr><td><code>markRead(withUser:)</code>, <code>getReadBy(messageId)</code></td><td>Read ticks. <code>markRead</code> takes one of <code>messageIds:</code>, <code>withUser:</code>, <code>channel:</code></td></tr>
+    <tr><td><code>setTyping(to:, typing: true)</code></td><td>Show or stop the typing sign</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-conversations">Conversations and contacts</h4>
+<p>The chats screen. REST: <a href="/api-reference/#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first</td></tr>
+    <tr><td><code>getContacts()</code></td><td>The people the user chats with, pinned first, with unread counts</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pin a person to the top</td></tr>
+    <tr><td><code>clearConversation(withUser)</code></td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="/api-reference/#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getReplies(messageId)</code>, <code>addReply(messageId, content)</code>, <code>deleteReply(replyId)</code></td><td>Read, add and delete replies</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Emoji reactions on a reply</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-files">Channels, files and presence</h4>
+<p>REST: <a href="/api-reference/#api-chat-channels">Channels</a>, <a href="/api-reference/#api-chat-files">Files</a> and <a href="/api-reference/#api-chat-presence">Presence</a> endpoints.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getChannels()</code></td><td>List the channels</td></tr>
+    <tr><td><code>uploadFile(bytes, filename)</code></td><td>Upload a file; returns its link. Send it in a message as <code>[name](link)</code></td></tr>
+    <tr><td><code>getFileUrl(link)</code></td><td>A short-lived address that shows an uploaded picture or file</td></tr>
+    <tr><td><code>setPresence()</code></td><td>Mark the user online. Call about every minute while the app is open</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-moderation">Moderation</h4>
+<p>What the user sees when a rule or a ban stops a message. REST: <a href="/api-reference/#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>moderationStatus()</code></td><td>Whether the user can send now, and their warnings</td></tr>
+    <tr><td><code>MessageBlockedException</code>, <code>SendingRestrictedException</code></td><td>Thrown when sending: a rule blocked the message, or the sender is banned</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-events">Live events</h4>
+<p>New messages, typing, presence, reactions and read ticks as they happen. See <a href="/realtime/">Real-time Events</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>events</code></td><td>A stream of <code>ChatEvent</code> with <code>type</code> and <code>payload</code>. Listen with <code>chat.events.listen(...)</code></td></tr>
+    <tr><td><code>connectionState</code></td><td>The live connection's state, to show a notice when it drops</td></tr>
+    <tr><td><code>dispose()</code></td><td>Close the connection when the user signs out</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-calls">Calls</h4>
+<p>On <code>WibeChatCall</code>. It asks your backend for the call token. REST: <a href="/api-reference/#api-calling">Calls endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>join(roomName, video: false)</code></td><td>Join a call room</td></tr>
+    <tr><td><code>leave()</code></td><td>Hang up</td></tr>
+    <tr><td><code>setMicrophoneEnabled(bool)</code>, <code>setCameraEnabled(bool)</code>, <code>switchCamera()</code>, <code>setSpeakerphoneEnabled(bool)</code></td><td>Controls during the call</td></tr>
+    <tr><td><code>status</code>, <code>endReason</code>, <code>remoteParticipantCount</code>, <code>connectedAt</code></td><td>The call's state; listen for changes to redraw your screen</td></tr>
+    <tr><td><code>remoteVideo</code>, <code>localVideo</code></td><td>Ready widgets that show the other person and yourself</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-recordings">Call recordings</h4>
+<p>On <code>WibeChatCallRecorder</code>, through your backend. REST: <a href="/api-reference/#api-call-recordings">Call recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>start(room, audioOnly: false)</code>, <code>stop()</code></td><td>Start and stop recording a call</td></tr>
+    <tr><td><code>isRecording</code>, <code>recording</code>, <code>busy</code>, <code>error</code></td><td>The recording's state</td></tr>
+  </tbody>
+</table>
+</div>
+
 <h3 class="section-subtitle" id="sdk-flutter-own">What your app does itself</h3>
 <ul>
   <li><b>Ringing.</b> WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.</li>
@@ -336,13 +466,13 @@ chat.connectionState.addListener(showConnection);
 </ul>
 
 <div class="page-nav">
-  <a href="/sdk-react/" class="page-nav-btn prev">
+  <a href="/sdk-javascript/" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">React SDK</span>
+    <span class="page-nav-title">JavaScript SDK</span>
   </a>
-  <a href="/migration/" class="page-nav-btn next">
+  <a href="/sdk-python/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
-    <span class="page-nav-title">Migration Guides</span>
+    <span class="page-nav-title">Python SDK</span>
   </a>
 </div>
 </section>
@@ -410,6 +540,6 @@ chat.connectionState.addListener(showConnection);
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=937b58da60"></script>
+<script src="/assets/docs.js?v=62b6af6c28"></script>
 </body>
 </html>
