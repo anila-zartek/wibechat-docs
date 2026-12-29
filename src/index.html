@@ -2307,7 +2307,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "flutter": {
    "name": "Flutter app for Android and iOS",
    "lines": [
-    "Add wibechat_flutter ^0.12.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
+    "Add wibechat_flutter ^0.13.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.",
     "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.",
     "Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).",
@@ -2352,7 +2352,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)",
   "- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)",
   "Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.",
-  "Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.12.0.",
+  "Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.13.0.",
   "",
   "Keys",
   "- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).",
@@ -2562,7 +2562,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, &quot;down&quot;) to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.12.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.13.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -3296,7 +3296,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.12.0</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.13.0</code>).</p>
 <div class="code-block standalone" data-lang="flutter" data-side="app">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -4368,7 +4368,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.12.0</code></pre>
+  wibechat_flutter: ^0.13.0</code></pre>
 </div>
 </div>
 <div class="step">
@@ -5874,7 +5874,7 @@ client.connectRealTime();</code></pre>
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 2.0.0 on npm</td></tr>
+    <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 2.1.0 on npm</td></tr>
     <tr><td>Works with</td><td>Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies</td></tr>
     <tr><td>Features</td><td>Chat, call tokens and rooms, call recording, moderation, admin reading, live events</td></tr>
     <tr><td>Using React?</td><td>Use the <a href="#sdk-react">React SDK</a>, which has ready components and hooks on top of this package</td></tr>
@@ -6205,7 +6205,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.12.0 on pub.dev</td></tr>
+    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.13.0 on pub.dev</td></tr>
     <tr><td>Works with</td><td>Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web.</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, and a backend of your own in any language</td></tr>
@@ -6273,7 +6273,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.12.0</code></pre>
+  wibechat_flutter: ^0.13.0</code></pre>
 </div>
 <p>Then run <code>flutter pub get</code>. One package covers chat and calls.</p>
 </div>
@@ -6565,7 +6565,7 @@ chat.connectionState.addListener(showConnection);
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pypi.org/project/wibechat/" target="_blank" rel="noopener"><code>wibechat</code></a> 0.21.0 on PyPI</td></tr>
+    <tr><td>Package</td><td><a href="https://pypi.org/project/wibechat/" target="_blank" rel="noopener"><code>wibechat</code></a> 0.22.0 on PyPI</td></tr>
     <tr><td>Works with</td><td>Python 3.10 or later, any framework. Its only dependency is <code>requests</code>.</td></tr>
     <tr><td>Features</td><td>Chat, audio and video calls, call recording, moderation, admin reading</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, from the dashboard's Profile page</td></tr>
@@ -11994,6 +11994,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.22.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Every request now carries <code>X-WibeChat-SDK: python/&lt;version&gt;</code>, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change.</td></tr>
 <tr><td><code>0.21.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>WibechatAdmin</code>, the read-only <a href="#chat-admin-read">admin client</a> (<code>get_users()</code>, <code>get_conversations()</code>, <code>get_messages()</code>, <code>get_file()</code>). <strong>Action needed if you use them.</strong> Removed: <code>report_user()</code>, <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code> and <code>mute_user()</code>. Use <code>ban_user(email, reason, minutes=)</code> for a ban that ends.</td></tr>
 <tr><td><code>0.20.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>update_user(email, full_name=)</code>, with the chat key.</td></tr>
 <tr><td><code>0.19.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>get_user()</code>, <code>reactivate_user()</code>, <code>delete_user()</code>, <code>set_avatar()</code>, <code>remove_avatar()</code>, <code>block_user()</code>, <code>unblock_user()</code>, <code>get_blocked_users()</code>; <code>get_users()</code> takes <code>search</code> and <code>emails</code>; <code>deactivate_user()</code> works for any user of your chat.</td></tr>
@@ -12020,6 +12021,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>3.1.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Every request now carries <code>X-WibeChat-SDK: react/&lt;version&gt;</code>, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. Needs <code>@wibechat/core</code> 2.1.0 (installed for you).</td></tr>
 <tr><td><code>3.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Needs <code>@wibechat/core</code> 2.0.0, which removes user reports and <code>muteUser()</code>. The types <code>ReportReason</code>, <code>ReportStatus</code> and <code>CreatedReport</code> are no longer exported. Components and hooks are unchanged.</td></tr>
 <tr><td><code>2.7.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.10.0. <a href="#chat-user-management">Manage users</a>: <code>useBlockedUsers()</code> gives the blocked list with <code>isBlocked()</code>, <code>block()</code> and <code>unblock()</code>.</td></tr>
 <tr><td><code>2.6.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td>Needs <code>@wibechat/core</code> 1.9.0. <a href="#chat-moderation">Moderation</a>: <code>useModerationStatus()</code> gives <code>canSend</code>, <code>restriction</code>, <code>warnings</code> and <code>refresh()</code>; sending and editing pass on <code>MessageBlockedError</code> and <code>SendingRestrictedError</code>; <code>&lt;MessageInput&gt;</code> shows their text.</td></tr>
@@ -12040,6 +12042,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>2.1.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Every request now carries <code>X-WibeChat-SDK: javascript/&lt;version&gt;</code>, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change.</td></tr>
 <tr><td><code>2.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>client.admin</code>, read-only <a href="#chat-admin-read">admin reading</a> (<code>getUsers()</code>, <code>getConversations()</code>, <code>getMessages()</code>, <code>getFile()</code>). <strong>Action needed if you use them.</strong> Removed: <code>reportUser()</code>, <code>getReports()</code>, <code>getReport()</code>, <code>updateReport()</code>, <code>muteUser()</code> and their types. Use <code>banUser(email, { duration_minutes })</code> for a ban that ends. Everything else works as in 1.11.0.</td></tr>
 <tr><td><code>1.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateUser(email, { fullName })</code> on your server, <code>updateProfile({ fullName })</code> in the user's app.</td></tr>
 <tr><td><code>1.10.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>getUser()</code>, <code>reactivateUser()</code>, <code>deleteUser()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code>, <code>setAvatar()</code>, <code>removeAvatar()</code>, <code>blockUser()</code>, <code>unblockUser()</code>, <code>getBlockedUsers()</code>; <code>getUsers()</code> takes <code>search</code> and <code>emails</code>. The key-only user methods now refuse a user sign-in before sending a request.</td></tr>
@@ -12063,6 +12066,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.13.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Every chat request now carries <code>X-WibeChat-SDK: flutter/&lt;version&gt;</code>, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use it.</strong> Removed: <code>reportUser()</code>, <code>ChatReport</code> and <code>ChatReportReason</code>. Everything else works as in 0.11.0.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateProfile(fullName:)</code> for the signed-in user.</td></tr>
 <tr><td><code>0.10.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>getUser()</code>, <code>setAvatar()</code>, <code>removeAvatar()</code>, <code>blockUser()</code>, <code>unblockUser()</code>, <code>getBlockedUsers()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code>; <code>getUsers()</code> takes <code>search</code> and <code>emails</code>.</td></tr>

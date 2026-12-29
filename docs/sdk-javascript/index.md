@@ -5,7 +5,7 @@ Use WibeChat from JavaScript or TypeScript with `@wibechat/core`: on a Node.js s
 
 | At a glance |  |
 |---|---|
-| Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.0.0 on npm |
+| Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.1.0 on npm |
 | Works with | Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies |
 | Features | Chat, call tokens and rooms, call recording, moderation, admin reading, live events |
 | Using React? | Use the [React SDK](https://developer.wibechat.com/sdk-react/), which has ready components and hooks on top of this package |

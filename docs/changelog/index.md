@@ -20,6 +20,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.22.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: python/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.21.0` | 29 Dec 2026 | New: `WibechatAdmin`, the read-only [admin client](https://developer.wibechat.com/chat/#chat-admin-read) (`get_users()`, `get_conversations()`, `get_messages()`, `get_file()`). **Action needed if you use them.** Removed: `report_user()`, `get_reports()`, `get_report()`, `update_report()` and `mute_user()`. Use `ban_user(email, reason, minutes=)` for a ban that ends. |
 | `0.20.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `update_user(email, full_name=)`, with the chat key. |
 | `0.19.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `get_user()`, `reactivate_user()`, `delete_user()`, `set_avatar()`, `remove_avatar()`, `block_user()`, `unblock_user()`, `get_blocked_users()`; `get_users()` takes `search` and `emails`; `deactivate_user()` works for any user of your chat. |
@@ -42,6 +43,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `3.1.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: react/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. Needs `@wibechat/core` 2.1.0 (installed for you). |
 | `3.0.0` | 29 Dec 2026 | Needs `@wibechat/core` 2.0.0, which removes user reports and `muteUser()`. The types `ReportReason`, `ReportStatus` and `CreatedReport` are no longer exported. Components and hooks are unchanged. |
 | `2.7.0` | 28 Dec 2026 | Needs `@wibechat/core` 1.10.0. [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `useBlockedUsers()` gives the blocked list with `isBlocked()`, `block()` and `unblock()`. |
 | `2.6.0` | 28 Dec 2026 | Needs `@wibechat/core` 1.9.0. [Moderation](https://developer.wibechat.com/chat/#chat-moderation): `useModerationStatus()` gives `canSend`, `restriction`, `warnings` and `refresh()`; sending and editing pass on `MessageBlockedError` and `SendingRestrictedError`; `<MessageInput>` shows their text. |
@@ -58,6 +60,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `2.1.0` | 29 Dec 2026 | Every request now carries `X-WibeChat-SDK: javascript/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `2.0.0` | 29 Dec 2026 | New: `client.admin`, read-only [admin reading](https://developer.wibechat.com/chat/#chat-admin-read) (`getUsers()`, `getConversations()`, `getMessages()`, `getFile()`). **Action needed if you use them.** Removed: `reportUser()`, `getReports()`, `getReport()`, `updateReport()`, `muteUser()` and their types. Use `banUser(email, { duration_minutes })` for a ban that ends. Everything else works as in 1.11.0. |
 | `1.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateUser(email, { fullName })` on your server, `updateProfile({ fullName })` in the user's app. |
 | `1.10.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `getUser()`, `reactivateUser()`, `deleteUser()`, `deactivateAccount()`, `deleteAccount()`, `setAvatar()`, `removeAvatar()`, `blockUser()`, `unblockUser()`, `getBlockedUsers()`; `getUsers()` takes `search` and `emails`. The key-only user methods now refuse a user sign-in before sending a request. |
@@ -77,6 +80,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.13.0` | 29 Dec 2026 | Every chat request now carries `X-WibeChat-SDK: flutter/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.12.0` | 29 Dec 2026 | **Action needed if you use it.** Removed: `reportUser()`, `ChatReport` and `ChatReportReason`. Everything else works as in 0.11.0. |
 | `0.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateProfile(fullName:)` for the signed-in user. |
 | `0.10.0` | 28 Dec 2026 | [Manage users](https://developer.wibechat.com/chat/#chat-user-management): `getUser()`, `setAvatar()`, `removeAvatar()`, `blockUser()`, `unblockUser()`, `getBlockedUsers()`, `deactivateAccount()`, `deleteAccount()`; `getUsers()` takes `search` and `emails`. |
