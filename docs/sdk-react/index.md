@@ -26,18 +26,18 @@ Every component, hook and option is listed in the [SDK Reference](https://develo
 
 ## Integrate step by step
 
-Pick what you are adding. The steps below change to match, and the numbers stay in order. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) or [Python SDK](https://developer.wibechat.com/sdk-python/) page).
+Pick what you are adding. The steps below change to match, and the numbers stay in order. Each step is marked **Backend** or **React app**, so you can see where the code goes: Backend steps run on your server and hold the keys, React app steps run in the browser and never do. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) or [Python SDK](https://developer.wibechat.com/sdk-python/) page).
 
 > **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in browser code or in a `NEXT_PUBLIC_` variable. Your server uses them; the app only receives a chat login for one user and a call token for one room.
 
-### Get your keys
+### Get your keys Backend
 
 In the [dashboard](https://dashboard.wibechat.com), open Profile, then API Credentials, and copy:
 
 - the **chat key**, which starts with `wb_chat_`
 - the **call key**, which starts with `wb_call_`
 
-Save them in `.env.local`. No `NEXT_PUBLIC_` prefix, so Next.js never sends them to the browser.
+Save them on the server side, in `.env.local`. No `NEXT_PUBLIC_` prefix, so Next.js never sends them to the browser. The React components never take a `wb_chat_` or `wb_call_` key.
 
 `.env.local`:
 
@@ -51,7 +51,7 @@ WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
 WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
 ```
 
-### Install the packages
+### Install the packages Backend + React app
 
 `@wibechat/react` is for the browser. `@wibechat/core` is what your server uses. The same two packages cover chat and calls.
 
@@ -63,7 +63,7 @@ npm install @wibechat/react @wibechat/core
 
 <!--/wb:only-->
 
-### Create your users in chat
+### Create your users in chat Backend
 
 On your server, make one chat client with the chat key, and create each user once, when they sign up in your app.
 
@@ -85,7 +85,7 @@ export async function createChatUser(user: { email: string; name: string }) {
 
 <!--/wb:only-->
 
-### Add the chat login route
+### Add the chat login route Backend
 
 The browser asks this route for the logged-in user's own chat login. It checks your own login first.
 
@@ -108,7 +108,7 @@ export async function GET(req: Request) {
 }
 ```
 
-### Add the call token route
+### Add the call token route Backend
 
 The browser asks this route for a call token for one room. It checks your own login first, and the call key stays on the server.
 
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
 
 <!--/wb:only-->
 
-### Sign the user in
+### Sign the user in React app
 
 Fetch the chat login from your route and give it to `WibeChatProvider`. It connects live updates and shows the user as online.
 
@@ -176,7 +176,7 @@ export default function WibeChat({ children }: { children: React.ReactNode }) {
 
 <!--/wb:only-->
 
-### Show the chat
+### Show the chat React app
 
 A complete chat screen. For your own design, use the hooks listed under [Every hook and component](https://developer.wibechat.com/sdk-react/#sdk-react-functions).
 
@@ -201,7 +201,7 @@ export default function ChatPage() {
 
 <!--/wb:only-->
 
-### Show the call
+### Show the call React app
 
 Ask your server for a token, then show `CallRoom`: a complete call screen with microphone, camera, screen share and leave buttons. Calls do not need `WibeChatProvider`; add `import '@wibechat/react/styles.css'` once in your app.
 
@@ -253,7 +253,7 @@ export default function Call({ room }: { room: string }) {
 
 <!--/wb:only-->
 
-### Ring the other person
+### Ring the other person Backend + React app
 
 WibeChat connects the call; it does not ring the other person. Your app does that:
 
