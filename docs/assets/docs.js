@@ -571,6 +571,7 @@ function setGlobalPlatform(platform) {
   });
   keepPosition(firstVisibleHeading(), () => { switchAllTabs(platform); filterExamples(platform); syncPicksToPlatform(platform); });
   revealActivePill();
+  if (typeof buildTOC === 'function') { buildTOC(); updateTOC(); }
   document.dispatchEvent(new CustomEvent('wb-platform', { detail: platform }));
 }
 
@@ -752,6 +753,78 @@ function updateActiveNav() {
 }
 
 // ============================================================
+// API REFERENCE: list of all endpoints, with search
+// ============================================================
+function openEndpoint(id, scroll) {
+  const card = document.getElementById(id);
+  if (!card || !card.classList.contains('endpoint')) return false;
+  card.classList.add('open');
+  if (scroll) {
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 130, behavior: 'auto' });
+    card.classList.add('ep-flash');
+    setTimeout(() => card.classList.remove('ep-flash'), 1600);
+  }
+  return true;
+}
+
+function buildEndpointIndex() {
+  const box = document.getElementById('endpointIndex');
+  const section = document.getElementById('api-reference');
+  if (!box || !section) return;
+  const groups = [];
+  section.querySelectorAll('h3.section-subtitle, .endpoint').forEach(el => {
+    if (el.tagName === 'H3') groups.push({ id: el.id, title: el.textContent.trim(), rows: [] });
+    else if (groups.length) {
+      groups[groups.length - 1].rows.push({
+        id: el.id,
+        method: el.querySelector('.endpoint-method').textContent.trim(),
+        path: el.querySelector('.endpoint-path').textContent.trim().replace('/api/gateway', ''),
+        desc: el.querySelector('.endpoint-desc').textContent.trim(),
+      });
+    }
+  });
+  const total = groups.reduce((n, g) => n + g.rows.length, 0);
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  box.innerHTML =
+    '<div class="ep-index-head"><span class="ep-index-title">All endpoints</span><span class="ep-index-count" id="epIndexCount">' + total + ' endpoints</span>' +
+    '<input class="ep-index-search" id="epIndexSearch" type="search" placeholder="Search, for example: users, POST, typing" aria-label="Search endpoints">' +
+    '<span class="ep-index-tools"><button type="button" class="ep-index-btn" id="epExpandAll">Open all</button><button type="button" class="ep-index-btn" id="epCollapseAll">Close all</button></span></div>' +
+    '<div class="ep-index-body">' + groups.filter(g => g.rows.length).map(g =>
+      '<a class="ep-index-group" href="#' + g.id + '">' + esc(g.title) + '</a>' + g.rows.map(r =>
+        '<a class="ep-index-row" href="#' + r.id + '" data-ep="' + r.id + '" data-text="' + esc((r.method + ' ' + r.path + ' ' + r.desc + ' ' + g.title).toLowerCase()) + '">' +
+        '<span class="endpoint-method ' + r.method.toLowerCase() + '">' + r.method + '</span><code>' + esc(r.path) + '</code><span class="ep-index-desc">' + esc(r.desc) + '</span></a>').join('')
+    ).join('') + '<div class="ep-index-empty" id="epIndexEmpty" hidden>No endpoint matches. Try a shorter word.</div></div>';
+  box.querySelectorAll('.ep-index-row').forEach(row => row.addEventListener('click', e => {
+    e.preventDefault();
+    history.replaceState(null, '', '#' + row.dataset.ep);
+    openEndpoint(row.dataset.ep, true);
+  }));
+  const search = document.getElementById('epIndexSearch');
+  search.addEventListener('input', () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    box.querySelectorAll('.ep-index-row').forEach(row => {
+      const hit = words.every(w => row.dataset.text.includes(w));
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    box.querySelectorAll('.ep-index-group').forEach(g => {
+      let n = g.nextElementSibling, any = false;
+      while (n && n.classList.contains('ep-index-row')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+      g.hidden = !any;
+    });
+    document.getElementById('epIndexEmpty').hidden = shown > 0;
+    document.getElementById('epIndexCount').textContent = words.length ? shown + ' of ' + total + ' endpoints' : total + ' endpoints';
+  });
+  document.getElementById('epExpandAll').addEventListener('click', () => section.querySelectorAll('.endpoint').forEach(c => c.classList.add('open')));
+  document.getElementById('epCollapseAll').addEventListener('click', () => section.querySelectorAll('.endpoint').forEach(c => c.classList.remove('open')));
+  // A link straight to one endpoint opens it
+  const fromLink = () => { const id = location.hash.slice(1); if (id) openEndpoint(id, false); };
+  fromLink();
+  window.addEventListener('hashchange', fromLink);
+}
+
+// ============================================================
 // TOC
 // ============================================================
 function buildTOC() {
@@ -762,6 +835,7 @@ function buildTOC() {
   const headings = content.querySelectorAll('h2.section-title, h3.section-subtitle');
   let html = '';
   headings.forEach(h => {
+    if (IS_SPLIT && h.offsetParent === null) return;   // inside another platform's tab
     const isH3 = h.tagName === 'H3';
     const text = h.textContent.replace(/\s+/g, ' ').trim();
     const section = h.closest('section');
@@ -1311,6 +1385,7 @@ initPicks();
 syncPicksToPlatform(activePlatform);
 document.getElementById('globalPills').addEventListener('scroll', updatePillsOverflow, { passive: true });
 window.addEventListener('resize', updatePillsOverflow);
+buildEndpointIndex();
 buildTOC();
 if (document.getElementById('playground')) initPlayground();
 

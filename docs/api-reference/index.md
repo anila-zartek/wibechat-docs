@@ -1,7 +1,7 @@
 <!-- https://developer.wibechat.com/api-reference/ -->
 # API Reference
 
-REST API endpoints for direct integration. Base URL: `https://gateway.wibechat.com`
+Every WibeChat REST endpoint, grouped by what it does. Base URL: `https://gateway.wibechat.com`
 
 > **OpenAPI file:** Every endpoint below is also in [`openapi.json`](https://developer.wibechat.com/openapi.json) (OpenAPI 3.1). Import it into Postman or Insomnia, give it to your AI tool, or generate a client for any language (Go, Java, Swift, Kotlin, Ruby and more) with a generator such as `openapi-generator`.
 
@@ -46,843 +46,9 @@ curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
 }
 ```
 
-## Chat
+## Chat: Users
 
-Endpoints for managing channels, sending and retrieving messages, listing users, tracking presence, and uploading files.
-
-### GET `/api/gateway/chat/channels/` — List channels
-
-Returns the organization's channels. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): each channel then has `is_member`, which is `true` when that user is a member of the channel. Only a member receives a channel's messages live.
-
-*Example Request*:
-
-```bash
-curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://gateway.wibechat.com/api/gateway/chat/channels/
-```
-
-*Response 200*:
-
-```json
-{
-  "channels": [
-    {
-      "stream_id": 1,
-      "name": "general",
-      "description": "General discussion",
-      "is_member": true
-    }
-  ]
-}
-```
-
-`is_member` is sent only with a user sign-in, not with the organization's key.
-
-### POST `/api/gateway/chat/channels/` — Create a channel
-
-Create a new channel in the organization. Give `members` to add chat users to it at once: only a member receives the channel's messages live. Add or remove people later with [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post). Needs the organization's chat key.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `name` | `string` | Required | Channel name, up to 60 characters |
-| `description` | `string` | Optional | Channel description |
-| `is_private` | `boolean` | Optional | Whether the channel is private (default: false). A user can join a public channel by themselves; a private channel needs your key |
-| `members` | `string[]` | Optional | Emails of the chat users to add to the new channel (up to 200) |
-
-*Request Body*:
-
-```json
-{
-  "name": "engineering",
-  "description": "Engineering team discussions",
-  "is_private": false,
-  "members": ["alice@example.com", "bob@example.com"]
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
-  https://gateway.wibechat.com/api/gateway/chat/channels/
-```
-
-*Response 201*:
-
-```json
-{
-  "channel": {
-    "name": "engineering",
-    "description": "Engineering team discussions",
-    "is_private": false
-  }
-}
-```
-
-### GET `/api/gateway/chat/channels/members/` — List channel members
-
-Who is in a channel. Only a member receives the channel's messages live. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `channel` | `string` | Required | The channel's name, as a query parameter |
-
-*Example Request*:
-
-```bash
-curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/channels/members/?channel=engineering"
-```
-
-*Response 200*:
-
-```json
-{
-  "members": [
-    { "user_id": 9, "email": "alice@example.com", "full_name": "Alice" }
-  ]
-}
-```
-
-A channel that does not exist answers `404` with `{"error": "No channel named engineering."}`.
-
-### POST `/api/gateway/chat/channels/members/` — Add channel members, or join
-
-With the organization's chat key: adds the chat users in `emails` to the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user joins the channel (public channels only; a private channel needs your key). From then on they receive the channel's messages live.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `channel` | `string` | Required | The channel's name |
-| `emails` | `string[]` | Optional | Emails of the chat users to add (up to 200). Required with the organization's key. Leave it out with a user sign-in: sending it there answers `403` |
-
-*Request Body*:
-
-```json
-{
-  "channel": "engineering",
-  "emails": ["alice@example.com", "bob@example.com"]
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
-  https://gateway.wibechat.com/api/gateway/chat/channels/members/
-```
-
-*Response 204*:
-
-```
-(no content)
-```
-
-Errors: `404` when the channel or one of the emails does not exist; `400` with the organization's key and no `emails`; `403` when the chat server does not allow it (for example a user joining a private channel).
-
-### DELETE `/api/gateway/chat/channels/members/` — Remove channel members, or leave
-
-With the organization's chat key: removes the chat users in `emails` from the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user leaves the channel. The fields go in the JSON body, as for adding.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `channel` | `string` | Required | The channel's name |
-| `emails` | `string[]` | Optional | Emails of the chat users to remove. Required with the organization's key; leave it out with a user sign-in |
-
-*Request Body*:
-
-```json
-{
-  "channel": "engineering",
-  "emails": ["bob@example.com"]
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
-  https://gateway.wibechat.com/api/gateway/chat/channels/members/
-```
-
-*Response 204*:
-
-```
-(no content)
-```
-
-### GET `/api/gateway/chat/messages/` — Get messages
-
-Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-A channel message has `type: "stream"` and `display_recipient` is the channel name. A 1-to-1 or group message has `type: "private"` and `display_recipient` is a list of the people in the conversation. `content` is formatted HTML, and emoji in it are real characters.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `anchor` | `string \| number` | Optional | Message anchor (default: `"newest"`) |
-| `num_before` | `integer` | Optional | Messages before anchor (default: 50, max: 500) |
-| `num_after` | `integer` | Optional | Messages after anchor (default: 0, max: 500) |
-| `channel` | `string` | Optional | Filter by channel name |
-| `topic` | `string` | Optional | Filter by topic (requires channel) |
-| `user` | `string` | Optional | Read as this chat user (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-| `with` | `string` | Optional | The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel` |
-
-*Example Request*:
-
-```bash
-curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
-```
-
-*Response 200*:
-
-```json
-{
-  "messages": [
-    {
-      "id": 12345,
-      "type": "stream",
-      "display_recipient": "general",
-      "subject": "greetings",
-      "content": "<p>Hello everyone! 👍</p>",
-      "sender_id": 42,
-      "sender_email": "alice@example.com",
-      "sender_full_name": "Alice",
-      "timestamp": 1718456400,
-      "avatar_url": "https://example.com/avatars/alice.png"
-    },
-    {
-      "id": 12350,
-      "type": "private",
-      "display_recipient": [
-        { "id": 42, "email": "alice@example.com", "full_name": "Alice" },
-        { "id": 9, "email": "bob@example.com", "full_name": "Bob" }
-      ],
-      "subject": "",
-      "content": "<p>See you at 5</p>",
-      "sender_id": 9,
-      "sender_email": "bob@example.com",
-      "sender_full_name": "Bob",
-      "timestamp": 1765380000
-    }
-  ]
-}
-```
-
-### POST `/api/gateway/chat/messages/` — Send a message
-
-Send a new message to a channel, or as a direct message to one person or to several (a group). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed. Everyone in a direct conversation gets the message live; a channel message reaches live only the channel's members.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (1-to-1 or group). Default: `"stream"`. You send `"direct"`; the message you read back has `type: "private"` |
-| `to` | `string` | Required | Channel name, or the other person's email; several emails, comma-separated, for a group |
-| `content` | `string` | Required | Message content (Markdown supported) |
-| `topic` | `string` | Optional | Topic name (for stream messages) |
-| `user` | `string` | Optional | Send as this chat user. For a 1-to-1 message use `"type": "direct"` and the other person's email in `to` |
-
-*Request Body*:
-
-```json
-{
-  "type": "stream",
-  "to": "general",
-  "content": "Hello everyone!",
-  "topic": "greetings"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/
-```
-
-*Response 201*:
-
-```json
-{ "id": 12346 }
-```
-
-### GET `/api/gateway/chat/conversations/` — List a user's conversations
-
-A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/conversations/?user=alice@example.com"
-```
-
-*Response 200*:
-
-```json
-{
-  "conversations": [
-    {
-      "with": [{ "email": "bob@example.com", "full_name": "Bob" }],
-      "last_message": { "id": 12350, "content": "<p>See you at 5</p>", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000 },
-      "unread_count": 2
-    }
-  ]
-}
-```
-
-### GET `/api/gateway/chat/contacts/` — List a user's contacts (chats screen)
-
-The people a chat user has 1-to-1 chats with, in one call: pinned people first, then the newest conversation first, each with their unread count and the last message. Use it for the chats screen of your app instead of loading every user or looking people up by email one by one. Group conversations and channels are not in it: use [List a user's conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and [List channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get) for those. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)). Not needed with a user sign-in. |
-| `search` | `string` | Optional | Only people whose name or email contains this text (up to 100 characters) |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com"
-```
-
-*Response 200*:
-
-```json
-{
-  "contacts": [
-    {
-      "user_id": 12,
-      "email": "bob@example.com",
-      "full_name": "Bob",
-      "avatar_url": null,
-      "unread_count": 2,
-      "is_pinned": true,
-      "last_message": { "id": 12350, "sender_email": "bob@example.com", "text": "See you at 5", "timestamp": 1765380000 }
-    },
-    {
-      "user_id": 14,
-      "email": "carol@example.com",
-      "full_name": "Carol",
-      "avatar_url": null,
-      "unread_count": 0,
-      "is_pinned": false,
-      "last_message": null
-    }
-  ]
-}
-```
-
-`last_message.text` is the message as it was typed (not HTML), for a one-line preview. `timestamp` is in seconds since 1970 (UTC). `last_message` is `null` when there is no message to show.
-
-### POST `/api/gateway/chat/contacts/{email}/pin/` — Pin a contact
-
-Pin a person to the top of a chat user's contacts. `{email}` is the person to pin. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com"}' \
-  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### DELETE `/api/gateway/chat/contacts/{email}/pin/` — Unpin a contact
-
-Unpin a person. `user` is a query parameter. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
-
-*Example Request*:
-
-```bash
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/?user=alice@example.com"
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/conversations/clear/` — Clear a 1-to-1 chat
-
-Hide every message of a 1-to-1 chat **for this user only**, for a "Clear chat" button. The other person still sees all of them. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
-| `with` | `string` | Required | Email of the other person in the 1-to-1 chat |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "with": "bob@example.com"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
-  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
-```
-
-*Response 200*:
-
-```json
-{ "cleared": 42 }
-```
-
-`cleared` is how many messages were hidden.
-
-### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
-
-Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `content` | `string` | Optional | New content (Markdown) |
-| `topic` | `string` | Optional | New topic (channel messages) |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "content": "See you at 6"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X PATCH \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","content":"See you at 6"}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/12350/
-```
-
-*Response 200*:
-
-```json
-{ "id": 12350 }
-```
-
-### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
-
-Delete a message for everyone. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. With `for_me=true` the message is instead hidden only for that user ("Delete for me"), and the others still see it. To delete several at once, use [Delete several messages](https://developer.wibechat.com/api-reference/#ep-chat-messages-delete-post). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `for_me` | `boolean` | Optional | `true` hides the message only for `user` (needed with the organization key). Default: `false`, delete for everyone |
-
-*Example Request*:
-
-```bash
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
-
-# Delete for me: hidden only for Alice
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com&for_me=true"
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/messages/delete/` — Delete several messages
-
-Delete up to 100 messages at once **for everyone**, for example after the user selects several messages. The same rules as [Delete a message](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) apply to each one. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `message_ids` | `integer[]` | Required | The IDs of the messages to delete: 1 to 100 |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "message_ids": [12350, 12351, 12352]
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","message_ids":[12350,12351,12352]}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/messages/{id}/reactions/` — Add a reaction
-
-Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `emoji` | `string` | Required | Emoji name, for example `thumbs_up`, `heart` or `smile` |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "emoji": "thumbs_up"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### GET `/api/gateway/chat/messages/{id}/replies/` — List the replies to a message
-
-The reply thread under a message, oldest first. With neither `after_id` nor `before_id` you get the newest page. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `after_id` | `integer` | Optional | Only replies after this reply ID (newer ones) |
-| `before_id` | `integer` | Optional | Only replies before this reply ID (older ones, for scrolling up) |
-| `limit` | `integer` | Optional | How many replies: 1 to 200 (default: 50) |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?user=alice@example.com&limit=50"
-```
-
-*Response 200*:
-
-```json
-{
-  "message_id": 12350,
-  "reply_count": 1,
-  "replies": [
-    {
-      "id": 501,
-      "message_id": 12350,
-      "sender_id": 12,
-      "sender_full_name": "Bob",
-      "avatar_url": null,
-      "content": "Agreed, 5 works",
-      "rendered_content": "<p>Agreed, 5 works</p>",
-      "timestamp": 1765380300,
-      "reactions": []
-    }
-  ],
-  "found_oldest": true,
-  "found_newest": true
-}
-```
-
-`found_oldest` / `found_newest` say whether there are no more replies in that direction. `content` is the reply as typed; `rendered_content` is HTML with emoji as real characters. `timestamp` is in seconds since 1970 (UTC).
-
-### POST `/api/gateway/chat/messages/{id}/replies/` — Reply to a message
-
-Add a reply to the thread under a message. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `content` | `string` | Required | The reply (Markdown), up to 10,000 characters |
-
-*Request Body*:
-
-```json
-{
-  "user": "bob@example.com",
-  "content": "Agreed, 5 works"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"bob@example.com","content":"Agreed, 5 works"}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
-```
-
-*Response 201*:
-
-```json
-{
-  "reply": {
-    "id": 501,
-    "message_id": 12350,
-    "sender_id": 12,
-    "sender_full_name": "Bob",
-    "avatar_url": null,
-    "content": "Agreed, 5 works",
-    "rendered_content": "<p>Agreed, 5 works</p>",
-    "timestamp": 1765380300,
-    "reactions": []
-  },
-  "reply_count": 1
-}
-```
-
-### DELETE `/api/gateway/chat/replies/{id}/` — Delete a reply
-
-Delete a reply. The person who wrote it, the sender of the message it replies to, or a workspace admin may delete it. `{id}` is the reply's `id`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-
-*Example Request*:
-
-```bash
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/replies/501/?user=bob@example.com"
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/replies/{id}/reactions/` — React to a reply
-
-Add an emoji reaction to a reply. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `emoji` | `string` | Required | Emoji name, for example `heart` or `thumbs_up` |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "emoji": "heart"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","emoji":"heart"}' \
-  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### DELETE `/api/gateway/chat/replies/{id}/reactions/` — Remove a reaction from a reply
-
-Remove an emoji reaction from a reply. `emoji` and `user` are query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
-| `emoji` | `string` | Required | The emoji name to remove |
-
-*Example Request*:
-
-```bash
-curl -X DELETE \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?user=alice@example.com&emoji=heart"
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/messages/read/` — Mark messages read
-
-Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-| `message_ids` | `number[]` | Optional | These messages |
-| `with` | `string` | Optional | Every message in the 1-to-1 conversation with this email |
-| `channel` | `string` | Optional | Every message in this channel |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "with": "bob@example.com"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
-  https://gateway.wibechat.com/api/gateway/chat/messages/read/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### GET `/api/gateway/chat/messages/{id}/read-by/` — Who has read a message
-
-The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-This endpoint has its own allowance: 1,000 requests an hour per user (or per key), separate from the 1,000 an hour for everything else. So read checks cannot use up a user's other requests. Still ask only for the newest own message of the open conversation, and slow down: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
-```
-
-*Response 200*:
-
-```json
-{
-  "read_by": [{ "user_id": 9, "email": "bob@example.com", "full_name": "Bob" }]
-}
-```
-
-### POST `/api/gateway/chat/typing/` — Show typing
-
-Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-| `op` | `string` | Optional | `"start"` or `"stop"`. Default: `"start"` |
-| `to` | `string` | Optional | The other person's email (comma-separated for a group) |
-| `channel` | `string` | Optional | Channel name |
-| `topic` | `string` | Optional | Topic in the channel |
-
-*Request Body*:
-
-```json
-{
-  "user": "alice@example.com",
-  "to": "bob@example.com",
-  "op": "start"
-}
-```
-
-*Example Request*:
-
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","to":"bob@example.com","op":"start"}' \
-  https://gateway.wibechat.com/api/gateway/chat/typing/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
+Create your app's users in the chat, get their chat login, and manage their accounts. With your chat key, from your server.
 
 ### GET `/api/gateway/chat/users/` — List users
 
@@ -1080,6 +246,28 @@ curl -X POST \
 }
 ```
 
+## Chat: The Signed-in User
+
+What a user does to their own account from inside your app: profile, picture, blocked people.
+
+### GET `/api/gateway/chat/me/` — The signed-in user
+
+For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who the login belongs to. Lets an app check its login when it starts. An organization key gets `400`.
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/me/"
+```
+
+*Response 200*:
+
+```json
+{ "user_id": 7, "email": "alice@example.com", "full_name": "Alice" }
+```
+
 ### PATCH `/api/gateway/chat/me/` — Change my own name
 
 The signed-in user changes their own profile name; answers their profile. Only with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): with the chat key use [`PATCH /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-patch).
@@ -1250,100 +438,31 @@ curl -X DELETE \
 
 Returns `204 No Content`.
 
-### GET `/api/gateway/chat/admin/users/` — Admin: list users
+## Chat: Messages
 
-Your chat users, sorted by name, for the first screen of an admin view. System accounts are left out. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+Send, read, edit and delete messages; reactions, read ticks and typing.
+
+### GET `/api/gateway/chat/messages/` — Get messages
+
+Retrieve paginated message history. Use `anchor` for pagination and filter by channel or topic. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+A channel message has `type: "stream"` and `display_recipient` is the channel name. A 1-to-1 or group message has `type: "private"` and `display_recipient` is a list of the people in the conversation. `content` is formatted HTML, and emoji in it are real characters.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `search` | `string` | Optional | Only users whose name or email contains this text |
+| `anchor` | `string \| number` | Optional | Message anchor (default: `"newest"`) |
+| `num_before` | `integer` | Optional | Messages before anchor (default: 50, max: 500) |
+| `num_after` | `integer` | Optional | Messages after anchor (default: 0, max: 500) |
+| `channel` | `string` | Optional | Filter by channel name |
+| `topic` | `string` | Optional | Filter by topic (requires channel) |
+| `user` | `string` | Optional | Read as this chat user (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `with` | `string` | Optional | The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel` |
 
 *Example Request*:
 
 ```bash
-curl \
-  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"
-```
-
-*Response 200*:
-
-```json
-{
-  "users": [
-    {
-      "user_id": 1234,
-      "email": "asha@example.com",
-      "full_name": "Asha",
-      "avatar_url": "https://...",
-      "is_active": true
-    }
-  ]
-}
-```
-
-### GET `/api/gateway/chat/admin/conversations/` — Admin: list a user's conversations
-
-The 1-to-1 and group conversations of one chat user, newest first. For a `direct` conversation use `with[0].email` as `with_user` in the next call; for a `group` use `group_id`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
-| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
-| `scan` | `integer` | Optional | How many of the user's latest messages to look through. Default 1000, most 5000 |
-
-*Example Request*:
-
-```bash
-curl \
-  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"
-```
-
-*Response 200*:
-
-```json
-{
-  "conversations": [
-    {
-      "type": "direct",
-      "group_id": null,
-      "with": [
-        { "user_id": 5678, "full_name": "Ravi", "email": "ravi@example.com", "is_bot": false, "is_active": true }
-      ],
-      "last_message": {
-        "id": 90123,
-        "content": "Hi",
-        "sender_user_id": 5678,
-        "sender_email": "ravi@example.com",
-        "sent_at": "2026-12-27T20:33:20Z"
-      },
-      "message_count": 14
-    }
-  ]
-}
-```
-
-### GET `/api/gateway/chat/admin/messages/` — Admin: read a conversation
-
-The messages of one conversation, oldest first; the first page is the newest part. Send exactly one of `with_user`, `with_user_id` or `group_id`. A picture or file is inside `content` as `[name](/user_uploads/...)`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
-| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
-| `with_user` | `string` | Optional | Email of the other user, for a 1-to-1 conversation |
-| `with_user_id` | `integer` | Optional | Instead of `with_user`, when the other user is deactivated |
-| `group_id` | `integer` | Optional | The group, for a group conversation |
-| `limit` | `integer` | Optional | Messages per page. Default 50, most 200 |
-| `before` | `integer` | Optional | A message id: only older messages. Send `next_before` of the page before |
-
-*Example Request*:
-
-```bash
-curl \
-  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&with_user=ravi@example.com&limit=50"
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/?channel=general&num_before=50"
 ```
 
 *Response 200*:
@@ -1352,41 +471,941 @@ curl \
 {
   "messages": [
     {
-      "id": 90121,
-      "sender_user_id": 5678,
-      "sender_email": "ravi@example.com",
-      "sender_full_name": "Ravi",
-      "content": "[photo.jpg](/user_uploads/27/b0/AbCdEf/photo.jpg)",
-      "sent_at": "2026-12-27T20:30:41Z",
-      "edited": false,
-      "has_attachment": true
+      "id": 12345,
+      "type": "stream",
+      "display_recipient": "general",
+      "subject": "greetings",
+      "content": "<p>Hello everyone! 👍</p>",
+      "sender_id": 42,
+      "sender_email": "alice@example.com",
+      "sender_full_name": "Alice",
+      "timestamp": 1718456400,
+      "avatar_url": "https://example.com/avatars/alice.png"
+    },
+    {
+      "id": 12350,
+      "type": "private",
+      "display_recipient": [
+        { "id": 42, "email": "alice@example.com", "full_name": "Alice" },
+        { "id": 9, "email": "bob@example.com", "full_name": "Bob" }
+      ],
+      "subject": "",
+      "content": "<p>See you at 5</p>",
+      "sender_id": 9,
+      "sender_email": "bob@example.com",
+      "sender_full_name": "Bob",
+      "timestamp": 1765380000
     }
-  ],
-  "has_more": true,
-  "next_before": 90120
+  ]
 }
 ```
 
-### GET `/api/gateway/chat/admin/files/` — Admin: open a file
+### POST `/api/gateway/chat/messages/` — Send a message
 
-A picture or file that was sent in one of the user's conversations. The answer is the file itself, not JSON: `Content-Type` is the file's type. A file that was not sent in that user's conversations answers `404`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+Send a new message to a channel, or as a direct message to one person or to several (a group). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed. Everyone in a direct conversation gets the message live; a channel message reaches live only the channel's members.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
-| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
-| `path` | `string` | Required | The path from the message, for example `/user_uploads/27/b0/AbCdEf/photo.jpg`. URL-encode it |
+| `type` | `string` | Optional | `"stream"` (channel) or `"direct"` (1-to-1 or group). Default: `"stream"`. You send `"direct"`; the message you read back has `type: "private"` |
+| `to` | `string` | Required | Channel name, or the other person's email; several emails, comma-separated, for a group |
+| `content` | `string` | Required | Message content (Markdown supported) |
+| `topic` | `string` | Optional | Topic name (for stream messages) |
+| `user` | `string` | Optional | Send as this chat user. For a 1-to-1 message use `"type": "direct"` and the other person's email in `to` |
+
+*Request Body*:
+
+```json
+{
+  "type": "stream",
+  "to": "general",
+  "content": "Hello everyone!",
+  "topic": "greetings"
+}
+```
 
 *Example Request*:
 
 ```bash
-curl \
-  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
-  -G "https://gateway.wibechat.com/api/gateway/chat/admin/files/" \
-  --data-urlencode "user=asha@example.com" \
-  --data-urlencode "path=/user_uploads/27/b0/AbCdEf/photo.jpg" \
-  -o photo.jpg
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"stream","to":"general","content":"Hello everyone!","topic":"greetings"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/
 ```
+
+*Response 201*:
+
+```json
+{ "id": 12346 }
+```
+
+### PATCH `/api/gateway/chat/messages/{id}/` — Edit a message
+
+Change the content or topic of a message. Users can edit their own messages, within the time limit of your chat settings. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `content` | `string` | Optional | New content (Markdown) |
+| `topic` | `string` | Optional | New topic (channel messages) |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "content": "See you at 6"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","content":"See you at 6"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/
+```
+
+*Response 200*:
+
+```json
+{ "id": 12350 }
+```
+
+### DELETE `/api/gateway/chat/messages/{id}/` — Delete a message
+
+Delete a message for everyone. Users can delete their own messages if your chat settings allow it; otherwise the error explains why. With `for_me=true` the message is instead hidden only for that user ("Delete for me"), and the others still see it. To delete several at once, use [Delete several messages](https://developer.wibechat.com/api-reference/#ep-chat-messages-delete-post). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `for_me` | `boolean` | Optional | `true` hides the message only for `user` (needed with the organization key). Default: `false`, delete for everyone |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com"
+
+# Delete for me: hidden only for Alice
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/?user=alice@example.com&for_me=true"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/delete/` — Delete several messages
+
+Delete up to 100 messages at once **for everyone**, for example after the user selects several messages. The same rules as [Delete a message](https://developer.wibechat.com/api-reference/#ep-chat-message-delete) apply to each one. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `message_ids` | `integer[]` | Required | The IDs of the messages to delete: 1 to 100 |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "message_ids": [12350, 12351, 12352]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","message_ids":[12350,12351,12352]}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/delete/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/{id}/reactions/` — Add a reaction
+
+Add an emoji reaction to a message. Remove it with `DELETE` on the same path, with `emoji` and `user` as query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | Emoji name, for example `thumbs_up`, `heart` or `smile` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "emoji": "thumbs_up"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","emoji":"thumbs_up"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/reactions/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/messages/read/` — Mark messages read
+
+Mark messages read for a chat user, for example when they open a conversation. Give exactly one of `message_ids`, `with` or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `message_ids` | `number[]` | Optional | These messages |
+| `with` | `string` | Optional | Every message in the 1-to-1 conversation with this email |
+| `channel` | `string` | Optional | Every message in this channel |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "with": "bob@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/read/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### GET `/api/gateway/chat/messages/{id}/read-by/` — Who has read a message
+
+The people who have read a message, for read ticks: one tick when the message is sent (it has an id), two when `read_by` is not empty. Ask as the sender. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+This endpoint has its own allowance: 1,000 requests an hour per user (or per key), separate from the 1,000 an hour for everything else. So read checks cannot use up a user's other requests. Still ask only for the newest own message of the open conversation, and slow down: every 10 seconds for the first minute, then every 30 seconds, then every 60 seconds, and stop once it is read. See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/read-by/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "read_by": [{ "user_id": 9, "email": "bob@example.com", "full_name": "Bob" }]
+}
+```
+
+### POST `/api/gateway/chat/typing/` — Show typing
+
+Show the others that a chat user is typing. Send `start` while they type (again every few seconds) and `stop` when they send or clear the box. The others get a `typing` event. Give `to` for a 1-to-1 conversation or `channel`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `op` | `string` | Optional | `"start"` or `"stop"`. Default: `"start"` |
+| `to` | `string` | Optional | The other person's email (comma-separated for a group) |
+| `channel` | `string` | Optional | Channel name |
+| `topic` | `string` | Optional | Topic in the channel |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "to": "bob@example.com",
+  "op": "start"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","to":"bob@example.com","op":"start"}' \
+  https://gateway.wibechat.com/api/gateway/chat/typing/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+## Chat: Conversations and Contacts
+
+The chats screen: a user's conversations and contacts, pins, and clearing a chat.
+
+### GET `/api/gateway/chat/contacts/` — List a user's contacts (chats screen)
+
+The people a chat user has 1-to-1 chats with, in one call: pinned people first, then the newest conversation first, each with their unread count and the last message. Use it for the chats screen of your app instead of loading every user or looking people up by email one by one. Group conversations and channels are not in it: use [List a user's conversations](https://developer.wibechat.com/api-reference/#ep-chat-conversations-get) and [List channels](https://developer.wibechat.com/api-reference/#ep-chat-channels-get) for those. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)). Not needed with a user sign-in. |
+| `search` | `string` | Optional | Only people whose name or email contains this text (up to 100 characters) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "contacts": [
+    {
+      "user_id": 12,
+      "email": "bob@example.com",
+      "full_name": "Bob",
+      "avatar_url": null,
+      "unread_count": 2,
+      "is_pinned": true,
+      "last_message": { "id": 12350, "sender_email": "bob@example.com", "text": "See you at 5", "timestamp": 1765380000 }
+    },
+    {
+      "user_id": 14,
+      "email": "carol@example.com",
+      "full_name": "Carol",
+      "avatar_url": null,
+      "unread_count": 0,
+      "is_pinned": false,
+      "last_message": null
+    }
+  ]
+}
+```
+
+`last_message.text` is the message as it was typed (not HTML), for a one-line preview. `timestamp` is in seconds since 1970 (UTC). `last_message` is `null` when there is no message to show.
+
+### POST `/api/gateway/chat/contacts/{email}/pin/` — Pin a contact
+
+Pin a person to the top of a chat user's contacts. `{email}` is the person to pin. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/contacts/{email}/pin/` — Unpin a contact
+
+Unpin a person. `user` is a query parameter. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/contacts/bob@example.com/pin/?user=alice@example.com"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### GET `/api/gateway/chat/conversations/` — List a user's conversations
+
+A chat user's 1-to-1 and group conversations, newest first: who it is with, the last message, and how many messages from the others they have not read. Use it for the conversation list (inbox) of your app. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/conversations/?user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "conversations": [
+    {
+      "with": [{ "email": "bob@example.com", "full_name": "Bob" }],
+      "last_message": { "id": 12350, "content": "<p>See you at 5</p>", "sender_email": "bob@example.com", "sender_full_name": "Bob", "timestamp": 1765380000 },
+      "unread_count": 2
+    }
+  ]
+}
+```
+
+### POST `/api/gateway/chat/conversations/clear/` — Clear a 1-to-1 chat
+
+Hide every message of a 1-to-1 chat **for this user only**, for a "Clear chat" button. The other person still sees all of them. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as. Not needed with a user sign-in. |
+| `with` | `string` | Required | Email of the other person in the 1-to-1 chat |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "with": "bob@example.com"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","with":"bob@example.com"}' \
+  https://gateway.wibechat.com/api/gateway/chat/conversations/clear/
+```
+
+*Response 200*:
+
+```json
+{ "cleared": 42 }
+```
+
+`cleared` is how many messages were hidden.
+
+## Chat: Reply Threads
+
+Replies under one message, with reactions.
+
+### GET `/api/gateway/chat/messages/{id}/replies/` — List the replies to a message
+
+The reply thread under a message, oldest first. With neither `after_id` nor `before_id` you get the newest page. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `after_id` | `integer` | Optional | Only replies after this reply ID (newer ones) |
+| `before_id` | `integer` | Optional | Only replies before this reply ID (older ones, for scrolling up) |
+| `limit` | `integer` | Optional | How many replies: 1 to 200 (default: 50) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/?user=alice@example.com&limit=50"
+```
+
+*Response 200*:
+
+```json
+{
+  "message_id": 12350,
+  "reply_count": 1,
+  "replies": [
+    {
+      "id": 501,
+      "message_id": 12350,
+      "sender_id": 12,
+      "sender_full_name": "Bob",
+      "avatar_url": null,
+      "content": "Agreed, 5 works",
+      "rendered_content": "<p>Agreed, 5 works</p>",
+      "timestamp": 1765380300,
+      "reactions": []
+    }
+  ],
+  "found_oldest": true,
+  "found_newest": true
+}
+```
+
+`found_oldest` / `found_newest` say whether there are no more replies in that direction. `content` is the reply as typed; `rendered_content` is HTML with emoji as real characters. `timestamp` is in seconds since 1970 (UTC).
+
+### POST `/api/gateway/chat/messages/{id}/replies/` — Reply to a message
+
+Add a reply to the thread under a message. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `content` | `string` | Required | The reply (Markdown), up to 10,000 characters |
+
+*Request Body*:
+
+```json
+{
+  "user": "bob@example.com",
+  "content": "Agreed, 5 works"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"bob@example.com","content":"Agreed, 5 works"}' \
+  https://gateway.wibechat.com/api/gateway/chat/messages/12350/replies/
+```
+
+*Response 201*:
+
+```json
+{
+  "reply": {
+    "id": 501,
+    "message_id": 12350,
+    "sender_id": 12,
+    "sender_full_name": "Bob",
+    "avatar_url": null,
+    "content": "Agreed, 5 works",
+    "rendered_content": "<p>Agreed, 5 works</p>",
+    "timestamp": 1765380300,
+    "reactions": []
+  },
+  "reply_count": 1
+}
+```
+
+### DELETE `/api/gateway/chat/replies/{id}/` — Delete a reply
+
+Delete a reply. The person who wrote it, the sender of the message it replies to, or a workspace admin may delete it. `{id}` is the reply's `id`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/?user=bob@example.com"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### POST `/api/gateway/chat/replies/{id}/reactions/` — React to a reply
+
+Add an emoji reaction to a reply. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | Emoji name, for example `heart` or `thumbs_up` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "emoji": "heart"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","emoji":"heart"}' \
+  https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/replies/{id}/reactions/` — Remove a reaction from a reply
+
+Remove an emoji reaction from a reply. `emoji` and `user` are query parameters. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Act as this chat user. Leave out to act as your organization. |
+| `emoji` | `string` | Required | The emoji name to remove |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/replies/501/reactions/?user=alice@example.com&emoji=heart"
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+## Chat: Channels
+
+Channels (groups by topic) and their members.
+
+### GET `/api/gateway/chat/channels/` — List channels
+
+Returns the organization's channels. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): each channel then has `is_member`, which is `true` when that user is a member of the channel. Only a member receives a channel's messages live.
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/channels/
+```
+
+*Response 200*:
+
+```json
+{
+  "channels": [
+    {
+      "stream_id": 1,
+      "name": "general",
+      "description": "General discussion",
+      "is_member": true
+    }
+  ]
+}
+```
+
+`is_member` is sent only with a user sign-in, not with the organization's key.
+
+### POST `/api/gateway/chat/channels/` — Create a channel
+
+Create a new channel in the organization. Give `members` to add chat users to it at once: only a member receives the channel's messages live. Add or remove people later with [Channel members](https://developer.wibechat.com/api-reference/#ep-chat-channels-members-post). Needs the organization's chat key.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | Required | Channel name, up to 60 characters |
+| `description` | `string` | Optional | Channel description |
+| `is_private` | `boolean` | Optional | Whether the channel is private (default: false). A user can join a public channel by themselves; a private channel needs your key |
+| `members` | `string[]` | Optional | Emails of the chat users to add to the new channel (up to 200) |
+
+*Request Body*:
+
+```json
+{
+  "name": "engineering",
+  "description": "Engineering team discussions",
+  "is_private": false,
+  "members": ["alice@example.com", "bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"engineering","description":"Engineering team discussions","is_private":false,"members":["alice@example.com","bob@example.com"]}' \
+  https://gateway.wibechat.com/api/gateway/chat/channels/
+```
+
+*Response 201*:
+
+```json
+{
+  "channel": {
+    "name": "engineering",
+    "description": "Engineering team discussions",
+    "is_private": false
+  }
+}
+```
+
+### GET `/api/gateway/chat/channels/members/` — List channel members
+
+Who is in a channel. Only a member receives the channel's messages live. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name, as a query parameter |
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/channels/members/?channel=engineering"
+```
+
+*Response 200*:
+
+```json
+{
+  "members": [
+    { "user_id": 9, "email": "alice@example.com", "full_name": "Alice" }
+  ]
+}
+```
+
+A channel that does not exist answers `404` with `{"error": "No channel named engineering."}`.
+
+### POST `/api/gateway/chat/channels/members/` — Add channel members, or join
+
+With the organization's chat key: adds the chat users in `emails` to the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user joins the channel (public channels only; a private channel needs your key). From then on they receive the channel's messages live.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to add (up to 200). Required with the organization's key. Leave it out with a user sign-in: sending it there answers `403` |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["alice@example.com", "bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["alice@example.com","bob@example.com"]}' \
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
+Errors: `404` when the channel or one of the emails does not exist; `400` with the organization's key and no `emails`; `403` when the chat server does not allow it (for example a user joining a private channel).
+
+### DELETE `/api/gateway/chat/channels/members/` — Remove channel members, or leave
+
+With the organization's chat key: removes the chat users in `emails` from the channel. With a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no `emails`: that user leaves the channel. The fields go in the JSON body, as for adding.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `channel` | `string` | Required | The channel's name |
+| `emails` | `string[]` | Optional | Emails of the chat users to remove. Required with the organization's key; leave it out with a user sign-in |
+
+*Request Body*:
+
+```json
+{
+  "channel": "engineering",
+  "emails": ["bob@example.com"]
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"engineering","emails":["bob@example.com"]}' \
+  https://gateway.wibechat.com/api/gateway/chat/channels/members/
+```
+
+*Response 204*:
+
+```
+(no content)
+```
+
+## Chat: Files
+
+Upload a file and get a link to show it.
+
+### POST `/api/gateway/chat/files/` — Upload a file
+
+Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `file` | `File` | Required | The file to upload (multipart/form-data), up to 100 MB |
+| `user` | `string` | Optional | Upload as this chat user (photos, videos, voice notes) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -F "file=@report.pdf" \
+  https://gateway.wibechat.com/api/gateway/chat/files/
+```
+
+*Response 201*:
+
+```json
+{ "uri": "/user_uploads/1/abc123/report.pdf" }
+```
+
+### GET `/api/gateway/chat/files/url/` — Get a link to a file
+
+Uploaded files are private. This returns an address that opens one without a chat login, to show a photo or play a voice note. It works for about a minute, so ask just before you use it. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `uri` | `string` | Required | The file's link: what upload returned, or the `/user_uploads/…` link inside a message |
+| `user` | `string` | Optional | Open it as this chat user (needed for files in their 1-to-1 conversations) |
+
+*Example Request*:
+
+```bash
+curl -X GET \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+```
+
+*Response 200*:
+
+```json
+{ "url": "https://your-workspace.example.com/user_uploads/temporary/…/report.pdf" }
+```
+
+## Chat: Presence
+
+Who is online.
+
+### GET `/api/gateway/chat/presence/` — Get user presence
+
+Returns presence status for all users (active, idle, or offline). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+
+*Example Request*:
+
+```bash
+curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  https://gateway.wibechat.com/api/gateway/chat/presence/
+```
+
+*Response 200*:
+
+```json
+{
+  "presences": {
+    "alice@example.com": {
+      "aggregated": {
+        "status": "active",
+        "timestamp": 1718456400
+      }
+    }
+  }
+}
+```
+
+### POST `/api/gateway/chat/presence/` — Set a user online
+
+Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
+| `status` | `string` | Optional | `"active"` or `"idle"`. Default: `"active"` |
+
+*Request Body*:
+
+```json
+{
+  "user": "alice@example.com",
+  "status": "active"
+}
+```
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","status":"active"}' \
+  https://gateway.wibechat.com/api/gateway/chat/presence/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+## Chat: Moderation
+
+Message rules, caught messages, warnings and bans.
 
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 
@@ -1808,129 +1827,146 @@ curl -X DELETE \
 }
 ```
 
-### GET `/api/gateway/chat/presence/` — Get user presence
+## Chat: Admin Reading
 
-Returns presence status for all users (active, idle, or offline). Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
+Read your users' conversations for an admin screen. Admin key only.
+
+### GET `/api/gateway/chat/admin/users/` — Admin: list users
+
+Your chat users, sorted by name, for the first screen of an admin view. System accounts are left out. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `search` | `string` | Optional | Only users whose name or email contains this text |
 
 *Example Request*:
 
 ```bash
-curl -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  https://gateway.wibechat.com/api/gateway/chat/presence/
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"
 ```
 
 *Response 200*:
 
 ```json
 {
-  "presences": {
-    "alice@example.com": {
-      "aggregated": {
-        "status": "active",
-        "timestamp": 1718456400
-      }
+  "users": [
+    {
+      "user_id": 1234,
+      "email": "asha@example.com",
+      "full_name": "Asha",
+      "avatar_url": "https://...",
+      "is_active": true
     }
-  }
+  ]
 }
 ```
 
-### POST `/api/gateway/chat/presence/` — Set a user online
+### GET `/api/gateway/chat/admin/conversations/` — Admin: list a user's conversations
 
-Mark a chat user online (`active`) or `idle`. Call it about once a minute while they use your app; without it they show as offline after a few minutes. Others see it in [Get user presence](https://developer.wibechat.com/api-reference/#ep-chat-presence-get) and the `presence` event. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+The 1-to-1 and group conversations of one chat user, newest first. For a `direct` conversation use `with[0].email` as `with_user` in the next call; for a `group` use `group_id`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `user` | `string` | Required | Email of the chat user to act as (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
-| `status` | `string` | Optional | `"active"` or `"idle"`. Default: `"active"` |
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `scan` | `integer` | Optional | How many of the user's latest messages to look through. Default 1000, most 5000 |
 
-*Request Body*:
+*Example Request*:
+
+```bash
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"
+```
+
+*Response 200*:
 
 ```json
 {
-  "user": "alice@example.com",
-  "status": "active"
+  "conversations": [
+    {
+      "type": "direct",
+      "group_id": null,
+      "with": [
+        { "user_id": 5678, "full_name": "Ravi", "email": "ravi@example.com", "is_bot": false, "is_active": true }
+      ],
+      "last_message": {
+        "id": 90123,
+        "content": "Hi",
+        "sender_user_id": 5678,
+        "sender_email": "ravi@example.com",
+        "sent_at": "2026-12-27T20:33:20Z"
+      },
+      "message_count": 14
+    }
+  ]
 }
 ```
 
-*Example Request*:
+### GET `/api/gateway/chat/admin/messages/` — Admin: read a conversation
 
-```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -H "Content-Type: application/json" \
-  -d '{"user":"alice@example.com","status":"active"}' \
-  https://gateway.wibechat.com/api/gateway/chat/presence/
-```
-
-*Response 204*:
-
-```
-(empty)
-```
-
-### POST `/api/gateway/chat/files/` — Upload a file
-
-Upload a file via multipart form data. Returns a URI to include in messages. Maximum file size: **100 MB**. A larger file returns `413`. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app); `user` is then not needed.
+The messages of one conversation, oldest first; the first page is the newest part. Send exactly one of `with_user`, `with_user_id` or `group_id`. A picture or file is inside `content` as `[name](/user_uploads/...)`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `file` | `File` | Required | The file to upload (multipart/form-data), up to 100 MB |
-| `user` | `string` | Optional | Upload as this chat user (photos, videos, voice notes) |
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `with_user` | `string` | Optional | Email of the other user, for a 1-to-1 conversation |
+| `with_user_id` | `integer` | Optional | Instead of `with_user`, when the other user is deactivated |
+| `group_id` | `integer` | Optional | The group, for a group conversation |
+| `limit` | `integer` | Optional | Messages per page. Default 50, most 200 |
+| `before` | `integer` | Optional | A message id: only older messages. Send `next_before` of the page before |
 
 *Example Request*:
 
 ```bash
-curl -X POST \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  -F "file=@report.pdf" \
-  https://gateway.wibechat.com/api/gateway/chat/files/
-```
-
-*Response 201*:
-
-```json
-{ "uri": "/user_uploads/1/abc123/report.pdf" }
-```
-
-### GET `/api/gateway/chat/files/url/` — Get a link to a file
-
-Uploaded files are private. This returns an address that opens one without a chat login, to show a photo or play a voice note. It works for about a minute, so ask just before you use it. Also accepts a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app).
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `uri` | `string` | Required | The file's link: what upload returned, or the `/user_uploads/…` link inside a message |
-| `user` | `string` | Optional | Open it as this chat user (needed for files in their 1-to-1 conversations) |
-
-*Example Request*:
-
-```bash
-curl -X GET \
-  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/files/url/?uri=/user_uploads/1/abc123/report.pdf&user=alice@example.com"
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&with_user=ravi@example.com&limit=50"
 ```
 
 *Response 200*:
 
 ```json
-{ "url": "https://your-workspace.example.com/user_uploads/temporary/…/report.pdf" }
+{
+  "messages": [
+    {
+      "id": 90121,
+      "sender_user_id": 5678,
+      "sender_email": "ravi@example.com",
+      "sender_full_name": "Ravi",
+      "content": "[photo.jpg](/user_uploads/27/b0/AbCdEf/photo.jpg)",
+      "sent_at": "2026-12-27T20:30:41Z",
+      "edited": false,
+      "has_attachment": true
+    }
+  ],
+  "has_more": true,
+  "next_before": 90120
+}
 ```
 
-### GET `/api/gateway/chat/me/` — The signed-in user
+### GET `/api/gateway/chat/admin/files/` — Admin: open a file
 
-For a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) only: who the login belongs to. Lets an app check its login when it starts. An organization key gets `400`.
+A picture or file that was sent in one of the user's conversations. The answer is the file itself, not JSON: `Content-Type` is the file's type. A file that was not sent in that user's conversations answers `404`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `path` | `string` | Required | The path from the message, for example `/user_uploads/27/b0/AbCdEf/photo.jpg`. URL-encode it |
 
 *Example Request*:
 
 ```bash
-curl -X GET \
-  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
-  "https://gateway.wibechat.com/api/gateway/chat/me/"
-```
-
-*Response 200*:
-
-```json
-{ "user_id": 7, "email": "alice@example.com", "full_name": "Alice" }
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  -G "https://gateway.wibechat.com/api/gateway/chat/admin/files/" \
+  --data-urlencode "user=asha@example.com" \
+  --data-urlencode "path=/user_uploads/27/b0/AbCdEf/photo.jpg" \
+  -o photo.jpg
 ```
 
 ## Calling
