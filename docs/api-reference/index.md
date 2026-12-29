@@ -1000,6 +1000,41 @@ curl -X GET \
 }
 ```
 
+### PATCH `/api/gateway/chat/users/{email}/` — Change a user's name
+
+Changes a chat user's profile name and answers their profile. Chat key only: a user sign-in is refused (`403`). For the picture use [the picture endpoint](https://developer.wibechat.com/api-reference/#ep-chat-me-avatar-post).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `full_name` | string | Yes | The name shown in chat: 2 to 100 characters, without `` * ` \ > " @ ``. |
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"full_name": "Alice Menon"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/users/alice@example.com/"
+```
+
+*Response 200*:
+
+```json
+{
+  "user_id": 42,
+  "email": "alice@example.com",
+  "full_name": "Alice Menon",
+  "avatar_url": "https://example.com/avatars/alice.png",
+  "is_active": true,
+  "is_bot": false,
+  "role": "member",
+  "date_joined": "2026-12-01T10:00:00Z"
+}
+```
+
+Errors: `400` a name that is too short, too long, has a character that is not allowed, or is refused by the chat service, and for an administrator of the chat or a bot; `404` no chat user with that email; `409` the user is deactivated.
+
 ### DELETE `/api/gateway/chat/users/{email}/` — Deactivate or delete a chat user
 
 Without a parameter the user is **deactivated**: they cannot use chat, their messages stay, and you can [reactivate](https://developer.wibechat.com/api-reference/#ep-chat-user-reactivate-post) them. With `permanent=true` the user is **deleted for good** with every message they sent and the 1-to-1 messages they received; this cannot be undone and can take a minute or two. Works for any user of your chat except its administrators and bots (`400`). **Organization key only**, from your server: a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app) gets `403`.
@@ -1044,6 +1079,41 @@ curl -X POST \
   "date_joined": "2026-12-01T10:00:00Z"
 }
 ```
+
+### PATCH `/api/gateway/chat/me/` — Change my own name
+
+The signed-in user changes their own profile name; answers their profile. Only with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): with the chat key use [`PATCH /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-patch).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `full_name` | string | Yes | The name shown in chat: 2 to 100 characters, without `` * ` \ > " @ ``. |
+
+*Example Request*:
+
+```bash
+curl -X PATCH \
+  -H "Authorization: Bearer wbu_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"full_name": "Alice Menon"}' \
+  "https://gateway.wibechat.com/api/gateway/chat/me/"
+```
+
+*Response 200*:
+
+```json
+{
+  "user_id": 42,
+  "email": "alice@example.com",
+  "full_name": "Alice Menon",
+  "avatar_url": "https://example.com/avatars/alice.png",
+  "is_active": true,
+  "is_bot": false,
+  "role": "member",
+  "date_joined": "2026-12-01T10:00:00Z"
+}
+```
+
+Errors: `400` a name that is too short, too long, has a character that is not allowed, or is refused by the chat service, and for an administrator of the chat or a bot; `404` no chat user with that email; `409` the user is deactivated.
 
 ### DELETE `/api/gateway/chat/me/` — Close the user's own account
 
