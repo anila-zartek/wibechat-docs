@@ -3,6 +3,22 @@
 
 Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.
 
+## Choose your path
+
+### I use an SDK
+
+A package for your language does the requests for you. Each page has the install step, the keys, the set-up and every function.
+
+[React](https://developer.wibechat.com/sdk-react/) [JavaScript](https://developer.wibechat.com/sdk-javascript/) [Flutter](https://developer.wibechat.com/sdk-flutter/) [Python](https://developer.wibechat.com/sdk-python/)
+
+### I call the API directly
+
+Any language that can send an HTTPS request. Every endpoint is listed in one place, with its inputs and a sample answer.
+
+[API Reference](https://developer.wibechat.com/api-reference/) [Keys and authentication](https://developer.wibechat.com/authentication/)
+
+Or follow the short walk-through below for your platform.
+
 > **Before you start:** You need a WibeChat account and its API keys. [Sign up](https://dashboard.wibechat.com/signup) to create your organization, or [log in](https://dashboard.wibechat.com) if you already have one. See [Create your account](https://developer.wibechat.com/authentication/).
 
 <!--wb:only react-->

@@ -8,7 +8,7 @@
 <meta name="description" content="Add chat and audio/video calls to a Flutter app with wibechat_flutter, for Android, iOS and web from one code base.">
 <link rel="canonical" href="https://developer.wibechat.com/sdk-flutter/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=937b58da60">
+<link rel="stylesheet" href="/assets/docs.css?v=fdec6d8bf1">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="sdk-flutter">
@@ -100,7 +100,9 @@
         </span>
         <div class="nav-group-links">
           <a href="/sdk-react/" data-nav>React SDK</a>
+          <a href="/sdk-javascript/" data-nav>JavaScript SDK</a>
           <a href="/sdk-flutter/" data-nav>Flutter SDK</a>
+          <a href="/sdk-python/" data-nav>Python SDK</a>
         </div>
       </div>
 
@@ -178,7 +180,7 @@
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.10.0 on pub.dev</td></tr>
+    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.12.0 on pub.dev</td></tr>
     <tr><td>Works with</td><td>Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web.</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, and a backend of your own in any language</td></tr>
@@ -201,7 +203,13 @@
 </div>
 <p>The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the <a href="/sdk-reference/">SDK Reference</a> (Flutter tab).</p>
 
-<h3 class="section-subtitle" id="sdk-flutter-setup">Set up in 5 steps</h3>
+<h3 class="section-subtitle" id="sdk-flutter-setup">Integrate step by step</h3>
+<p>Pick what you are adding. The steps below change to match, and the numbers stay in order.</p>
+<div class="fl-mode" id="flutterMode" role="tablist" aria-label="What are you adding?">
+  <button type="button" class="fl-mode-btn" data-mode="chat" onclick="setFlutterMode('chat')">Chat only</button>
+  <button type="button" class="fl-mode-btn" data-mode="call" onclick="setFlutterMode('call')">Calls only</button>
+  <button type="button" class="fl-mode-btn active" data-mode="both" onclick="setFlutterMode('both')">Chat and calls</button>
+</div>
 <div class="callout warning">
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
   <div class="callout-body">
@@ -209,17 +217,47 @@
     <p>The <code>wb_chat_</code> and <code>wb_call_</code> keys are never placed in the app. Anyone can extract a key from an app. Your server uses them; the app only receives a chat login for one user and a call token for one room.</p>
   </div>
 </div>
-<div class="steps">
+<div class="steps fl-steps" id="flutterSteps" data-flutter-mode="both">
 <div class="step">
-<h4>Add the package</h4>
+<h4 id="sdk-flutter-step-keys">Get your keys</h4>
+<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, open Profile, then API Credentials, and copy:</p>
+<ul>
+  <li data-flutter-for="chat">the <b>chat key</b>, which starts with <code>wb_chat_</code></li>
+  <li data-flutter-for="call">the <b>call key</b>, which starts with <code>wb_call_</code></li>
+</ul>
+<p>Save them on your backend only, as environment variables:</p>
+<div data-flutter-for="chat">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.env on your backend</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx</code></pre>
+</div>
+</div>
+<div data-flutter-for="call">
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">.env on your backend</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
+</div>
+</div>
+</div>
+<div class="step">
+<h4 id="sdk-flutter-step-package">Add the package</h4>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.10.0</code></pre>
+  wibechat_flutter: ^0.12.0</code></pre>
+</div>
+<p>Then run <code>flutter pub get</code>. One package covers chat and calls.</p>
+</div>
+<div class="step" data-flutter-for="chat-only">
+<h4 id="sdk-flutter-step-permissions-chat">Check the internet permission</h4>
+<p>Chat only needs internet access. Android release builds need this line in <code>android/app/src/main/AndroidManifest.xml</code>, inside <code>&lt;manifest&gt;</code>. iOS needs nothing.</p>
+<div class="code-block standalone">
+<div class="code-header"><span class="code-lang">AndroidManifest.xml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>&lt;uses-permission android:name=<span class="str">"android.permission.INTERNET"</span> /&gt;</code></pre>
 </div>
 </div>
-<div class="step">
-<h4>Add the permissions</h4>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-flutter-step-permissions">Add the call permissions</h4>
 <p>Calls need the camera and microphone. Android:</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">AndroidManifest.xml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -250,16 +288,17 @@
 </div>
 </div>
 <div class="step">
-<h4>Add two endpoints to your backend</h4>
-<p>Both check who the logged-in user is, and use your keys there:</p>
+<h4 id="sdk-flutter-step-backend">Prepare your backend</h4>
+<p>The app never talks to WibeChat with your keys. It asks your backend, and your backend checks who the logged-in user is. Add:</p>
 <ul>
-  <li><code>GET /chat/login</code> returns the user's own chat login, <code>{"email": ..., "api_key": ...}</code>.</li>
-  <li><code>POST /calls/token</code> takes <code>{"room": ...}</code> and returns <code>{"token": ..., "server_url": "wss://call.wibechat.com"}</code>.</li>
+  <li data-flutter-for="chat"><b>At sign-up:</b> create the user in chat once, with their email and name.</li>
+  <li data-flutter-for="chat"><code>GET /chat/login</code> returns that user's own chat login, <code>{"email": ..., "api_key": ...}</code>.</li>
+  <li data-flutter-for="call"><code>POST /calls/token</code> takes <code>{"room": ...}</code> and returns <code>{"token": ..., "server_url": "wss://call.wibechat.com"}</code>.</li>
 </ul>
-<p>Ready code for both is in the <a href="/quickstart/">Quick Start</a> for Python (Django, FastAPI) and JavaScript, and in <a href="/chat/#chat-in-app">Chat Inside Your App</a>. Any other language can use the <a href="/api-reference/">REST API</a>. Create each chat user once, when they sign up in your app.</p>
+<p>Ready code is in the <a href="/quickstart/">Quick Start</a> for Python (Django, FastAPI) and JavaScript, and on the <a href="/sdk-python/">Python SDK</a> and <a href="/sdk-javascript/">JavaScript SDK</a> pages. Any other language can use the <a href="/api-reference/">REST API</a>.</p>
 </div>
-<div class="step">
-<h4>Chat</h4>
+<div class="step" data-flutter-for="chat">
+<h4 id="sdk-flutter-step-chat">Add chat to the app</h4>
 <p>After your own login, fetch the chat login from your backend and create one <code>WibeChatChat</code> for the whole app.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -289,8 +328,8 @@ chat.connectionState.addListener(showConnection);
 </div>
 <p>Load the conversation list once, when chat opens, and keep it up to date from <code>chat.events</code>. See <a href="/chat/#chat-loading-rules">Load once, and wait before trying again</a>.</p>
 </div>
-<div class="step">
-<h4>Calls</h4>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-flutter-step-calls">Add calls to the app</h4>
 <p>Create one <code>WibeChatCall</code> per call. Audio and video calls use the same code: an audio call leaves the camera off.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">lib/call.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -317,11 +356,157 @@ chat.connectionState.addListener(showConnection);
 </div>
 <p>Rebuild your call screen from <code>call.status</code>, and show <code>call.remoteVideo</code> for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in <a href="/calling/">Calling Integration</a> (Flutter tab).</p>
 </div>
+<div class="step" data-flutter-for="call">
+<h4 id="sdk-flutter-step-ringing">Ring the other person</h4>
+<p>WibeChat connects the call; it does not ring the other phone. Your app and backend do that:</p>
+<ul>
+  <li>The caller's app asks your backend to start a call. Your backend picks a room name and sends a push notification (for example with Firebase Cloud Messaging) to the other person, with the room name in it.</li>
+  <li>The other person's app shows your incoming-call screen. On Accept it calls <code>call.join(roomName)</code> with the same room name; the caller joins the same room.</li>
+  <li data-flutter-for="both">If you have chat as well, you can also send the room name as a chat message, so the call shows in the conversation.</li>
+</ul>
+</div>
+<div class="step">
+<h4 id="sdk-flutter-step-test">Test it</h4>
+<ul>
+  <li data-flutter-for="chat">Sign in as two users on two devices. Send a message from one: it appears on the other without refreshing, and the read tick changes when it is opened.</li>
+  <li data-flutter-for="call">Join the same room from two real phones. You hear each other, and mute, camera and speaker work. The iOS simulator has no camera.</li>
+  <li data-flutter-for="call">Turn the network off and on during a call: the call comes back by itself.</li>
+  <li>Open the dashboard: <span data-flutter-for="chat">the chat users and messages are counted under Usage</span><span data-flutter-for="both">, and </span><span data-flutter-for="call">the call shows under Usage, Audio or Video, Sessions</span>.</li>
+</ul>
+</div>
+</div>
+
+<h3 class="section-subtitle" id="sdk-flutter-functions">Every function</h3>
+<p>Grouped the same way as the <a href="/api-reference/">API Reference</a>. Chat functions are on <code>WibeChatChat</code>, which is signed in as one user, so each one acts for that user. Creating, deactivating and deleting users, and the moderation rules, are done from your backend.</p>
+
+<h4 id="sdk-flutter-fn-users">Users and the signed-in user</h4>
+<p>On <code>chat = WibeChatChat(email:, apiKey:)</code>, made from the chat login your backend returns. REST: <a href="/api-reference/#api-chat-me">Users and the signed-in user endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getUsers()</code>, <code>getUser(email)</code></td><td>People in your chat, and one profile</td></tr>
+    <tr><td><code>updateProfile(fullName:)</code></td><td>The user changes their own name</td></tr>
+    <tr><td><code>setAvatar(bytes, filename)</code>, <code>removeAvatar()</code></td><td>Set or remove the profile picture; returns its address</td></tr>
+    <tr><td><code>blockUser(email)</code>, <code>unblockUser(email)</code>, <code>getBlockedUsers()</code></td><td>The blocked list</td></tr>
+    <tr><td><code>deactivateAccount()</code>, <code>deleteAccount()</code></td><td>Close their own account; delete is for good</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-messages">Messages</h4>
+<p>Send and read messages. REST: <a href="/api-reference/#api-chat-messages">Messages endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>sendDirectMessage(to:, content:)</code></td><td>Send a 1-to-1 message; returns the message id</td></tr>
+    <tr><td><code>sendChannelMessage(channel:, content:)</code></td><td>Send a message to a channel</td></tr>
+    <tr><td><code>getMessages(withUser:, numBefore: 50)</code></td><td>Read a conversation; <code>channel:</code> for a channel. <code>anchor:</code> pages back</td></tr>
+    <tr><td><code>editMessage(messageId, content:)</code></td><td>Change a message's text</td></tr>
+    <tr><td><code>deleteMessage(messageId, forMe: false)</code>, <code>deleteMessages(ids)</code></td><td>Delete for everyone, or with <code>forMe: true</code> hide it for this user only</td></tr>
+    <tr><td><code>addReaction(messageId, emoji)</code>, <code>removeReaction(messageId, emoji)</code></td><td>Emoji reactions</td></tr>
+    <tr><td><code>markRead(withUser:)</code>, <code>getReadBy(messageId)</code></td><td>Read ticks. <code>markRead</code> takes one of <code>messageIds:</code>, <code>withUser:</code>, <code>channel:</code></td></tr>
+    <tr><td><code>setTyping(to:, typing: true)</code></td><td>Show or stop the typing sign</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-conversations">Conversations and contacts</h4>
+<p>The chats screen. REST: <a href="/api-reference/#api-chat-conversations">Conversations and contacts endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getConversations()</code></td><td>1-to-1 and group conversations, newest first</td></tr>
+    <tr><td><code>getContacts()</code></td><td>The people the user chats with, pinned first, with unread counts</td></tr>
+    <tr><td><code>pinContact(email)</code>, <code>unpinContact(email)</code></td><td>Pin a person to the top</td></tr>
+    <tr><td><code>clearConversation(withUser)</code></td><td>Hide a whole 1-to-1 chat for this user only</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-replies">Reply threads</h4>
+<p>Replies under one message. REST: <a href="/api-reference/#api-chat-replies">Reply threads endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getReplies(messageId)</code>, <code>addReply(messageId, content)</code>, <code>deleteReply(replyId)</code></td><td>Read, add and delete replies</td></tr>
+    <tr><td><code>addReplyReaction(replyId, emoji)</code>, <code>removeReplyReaction(replyId, emoji)</code></td><td>Emoji reactions on a reply</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-files">Channels, files and presence</h4>
+<p>REST: <a href="/api-reference/#api-chat-channels">Channels</a>, <a href="/api-reference/#api-chat-files">Files</a> and <a href="/api-reference/#api-chat-presence">Presence</a> endpoints.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>getChannels()</code></td><td>List the channels</td></tr>
+    <tr><td><code>uploadFile(bytes, filename)</code></td><td>Upload a file; returns its link. Send it in a message as <code>[name](link)</code></td></tr>
+    <tr><td><code>getFileUrl(link)</code></td><td>A short-lived address that shows an uploaded picture or file</td></tr>
+    <tr><td><code>setPresence()</code></td><td>Mark the user online. Call about every minute while the app is open</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-moderation">Moderation</h4>
+<p>What the user sees when a rule or a ban stops a message. REST: <a href="/api-reference/#api-chat-moderation">Moderation endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>moderationStatus()</code></td><td>Whether the user can send now, and their warnings</td></tr>
+    <tr><td><code>MessageBlockedException</code>, <code>SendingRestrictedException</code></td><td>Thrown when sending: a rule blocked the message, or the sender is banned</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-events">Live events</h4>
+<p>New messages, typing, presence, reactions and read ticks as they happen. See <a href="/realtime/">Real-time Events</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>events</code></td><td>A stream of <code>ChatEvent</code> with <code>type</code> and <code>payload</code>. Listen with <code>chat.events.listen(...)</code></td></tr>
+    <tr><td><code>connectionState</code></td><td>The live connection's state, to show a notice when it drops</td></tr>
+    <tr><td><code>dispose()</code></td><td>Close the connection when the user signs out</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-calls">Calls</h4>
+<p>On <code>WibeChatCall</code>. It asks your backend for the call token. REST: <a href="/api-reference/#api-calling">Calls endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>join(roomName, video: false)</code></td><td>Join a call room</td></tr>
+    <tr><td><code>leave()</code></td><td>Hang up</td></tr>
+    <tr><td><code>setMicrophoneEnabled(bool)</code>, <code>setCameraEnabled(bool)</code>, <code>switchCamera()</code>, <code>setSpeakerphoneEnabled(bool)</code></td><td>Controls during the call</td></tr>
+    <tr><td><code>status</code>, <code>endReason</code>, <code>remoteParticipantCount</code>, <code>connectedAt</code></td><td>The call's state; listen for changes to redraw your screen</td></tr>
+    <tr><td><code>remoteVideo</code>, <code>localVideo</code></td><td>Ready widgets that show the other person and yourself</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="sdk-flutter-fn-recordings">Call recordings</h4>
+<p>On <code>WibeChatCallRecorder</code>, through your backend. REST: <a href="/api-reference/#api-call-recordings">Call recordings endpoints</a>.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>start(room, audioOnly: false)</code>, <code>stop()</code></td><td>Start and stop recording a call</td></tr>
+    <tr><td><code>isRecording</code>, <code>recording</code>, <code>busy</code>, <code>error</code></td><td>The recording's state</td></tr>
+  </tbody>
+</table>
 </div>
 
 <h3 class="section-subtitle" id="sdk-flutter-own">What your app does itself</h3>
 <ul>
-  <li><b>Ringing.</b> WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.</li>
+  <li><b>Ringing.</b> WibeChat does not ring the other phone; see the "Ring the other person" step above.</li>
   <li><b>Screens.</b> The chat and call screens are yours to design.</li>
   <li><b>Real phones.</b> Test calls on real devices. The iOS simulator has no camera.</li>
 </ul>
@@ -336,13 +521,13 @@ chat.connectionState.addListener(showConnection);
 </ul>
 
 <div class="page-nav">
-  <a href="/sdk-react/" class="page-nav-btn prev">
+  <a href="/sdk-javascript/" class="page-nav-btn prev">
     <span class="page-nav-label">&larr; Previous</span>
-    <span class="page-nav-title">React SDK</span>
+    <span class="page-nav-title">JavaScript SDK</span>
   </a>
-  <a href="/migration/" class="page-nav-btn next">
+  <a href="/sdk-python/" class="page-nav-btn next">
     <span class="page-nav-label">Next &rarr;</span>
-    <span class="page-nav-title">Migration Guides</span>
+    <span class="page-nav-title">Python SDK</span>
   </a>
 </div>
 </section>
@@ -410,6 +595,6 @@ chat.connectionState.addListener(showConnection);
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=937b58da60"></script>
+<script src="/assets/docs.js?v=fdec6d8bf1"></script>
 </body>
 </html>

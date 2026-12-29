@@ -12,6 +12,22 @@ Page: https://developer.wibechat.com/quickstart/
 
 Get up and running with WibeChat in a few steps. Choose your platform to see tailored instructions.
 
+## Choose your path
+
+### I use an SDK
+
+A package for your language does the requests for you. Each page has the install step, the keys, the set-up and every function.
+
+[React](https://developer.wibechat.com/sdk-react/) [JavaScript](https://developer.wibechat.com/sdk-javascript/) [Flutter](https://developer.wibechat.com/sdk-flutter/) [Python](https://developer.wibechat.com/sdk-python/)
+
+### I call the API directly
+
+Any language that can send an HTTPS request. Every endpoint is listed in one place, with its inputs and a sample answer.
+
+[API Reference](https://developer.wibechat.com/api-reference/) [Keys and authentication](https://developer.wibechat.com/authentication/)
+
+Or follow the short walk-through below for your platform.
+
 > **Before you start:** You need a WibeChat account and its API keys. [Sign up](https://dashboard.wibechat.com/signup) to create your organization, or [log in](https://dashboard.wibechat.com) if you already have one. See [Create your account](https://developer.wibechat.com/authentication/).
 
 **React**
@@ -732,7 +748,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.10.0.
+Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.12.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -1028,7 +1044,7 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.10.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.12.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
@@ -1202,7 +1218,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.10.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.12.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -1837,7 +1853,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter: ^0.10.0`).
+**Flutter** (`wibechat_flutter: ^0.12.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -2873,7 +2889,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.10.0
+  wibechat_flutter: ^0.12.0
 ```
 
 ### Add the permissions
@@ -4032,6 +4048,102 @@ export default function Call({ room }: { room: string }) {
 }
 ```
 
+## Every hook and component
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). All of them work inside `<WibeChatProvider>`. Anything not listed as a hook is on the client itself: `const client = useWibeChat()` gives you every function of the [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/), for example `client.chat.updateProfile(...)`.
+
+### Set-up
+
+The provider and the client.
+
+| Hook or component | What it gives you |
+|---|---|
+| `<WibeChatProvider userLogin={login}>` | Signs one user in and opens the live connection for everything inside it |
+| `useWibeChat()` | The client, for any function without its own hook |
+| `useConnectionState()`, `<ConnectionBanner />` | The live connection's state, and a ready notice when it drops |
+
+### Users
+
+People in your chat. REST: [Users endpoints](https://developer.wibechat.com/api-reference/#api-chat-users).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useUsers()` | `users`, `loading`, `error`, `refetch` |
+| `<UserList />` | A ready list of users |
+| `useBlockedUsers()` | `blocked`, `isBlocked(email)`, `block(email)`, `unblock(email)` |
+| `useWibeChat().chat` | `getMe()`, `updateProfile({ fullName })`, `setAvatar(file)`, `removeAvatar()`, `deactivateAccount()`, `deleteAccount()` |
+
+### Messages
+
+One conversation or channel. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useMessages({ with })` or `useMessages({ channel })` | `messages`, `sendMessage(content)`, `sendFile(file)`, `editMessage`, `deleteMessage`, `addReaction`, `removeReaction`, `markRead`, `loadMore`, `hasMore`. New messages arrive by themselves |
+| `useTyping({ with })` | `typingUsers`, `notifyTyping()`, `stopTyping()` |
+| `useReadBy(messageId)` | `readBy`, `isRead` (read ticks) |
+| `<ChatWindow />` | A complete chat screen: list, messages and input |
+| `<MessageList />`, `<MessageBubble />`, `<MessageInput />`, `<TypingIndicator />` | The parts of the chat screen, to arrange yourself |
+
+### Conversations and contacts
+
+The chats screen. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useConversations()` | `conversations`, `totalUnread`, `refetch` |
+| `useContacts({ search })` | `contacts`, `totalUnread`, `pin(email)`, `unpin(email)` |
+| `<ConversationList />` | A ready chats list with unread counts |
+| `useWibeChat().chat.clearConversation({ with })` | Hide a whole 1-to-1 chat for this user only |
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useReplies(messageId)` | `replies`, `replyCount`, `sendReply(content)`, `deleteReply`, `addReaction`, `removeReaction`, `loadOlder`, `hasOlder` |
+
+### Channels
+
+Group chats by topic. REST: [Channels endpoints](https://developer.wibechat.com/api-reference/#api-chat-channels).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useChannels()` | `channels`, `joinChannel(name)`, `leaveChannel(name)` |
+| `<ChannelList />` | A ready list of channels |
+
+### Files and presence
+
+Pictures, voice notes, documents, and who is online. REST: [Files and presence endpoints](https://developer.wibechat.com/api-reference/#api-chat-files).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useMessages().sendFile(file)` | Upload a file and send it in one step |
+| `useFileUrl(uri)` | `url`: a short-lived link that shows an uploaded picture or file |
+| `usePresence()` | `presences`: who is online |
+
+### Moderation
+
+What the user sees when a rule or a ban stops a message. Setting the rules is done in the dashboard or from your server. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useModerationStatus()` | `canSend`, `restriction`, `warnings`: show a notice and switch the input off for a banned user |
+| `MessageBlockedError`, `SendingRestrictedError` | Thrown by `sendMessage` when a rule blocked the message or the sender is banned. Import from `@wibechat/core` |
+
+### Calls and recordings
+
+Audio and video calls. REST: [Calls and recordings endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Hook or component | What it gives you |
+|---|---|
+| `useCallToken({ tokenEndpoint })` | `generateToken({ room })`, `token`: asks your server for a call token |
+| `<CallRoom />` | The call screen: video, microphone, camera and hang-up |
+| `<CallButton />` | A ready button that starts a call |
+| `useCallParticipants(room)` | `participants`, `removeParticipant(identity)`, through your server |
+| `useCallRecording({ room, recordingEndpoint })`, `<RecordButton />` | `isRecording`, `start()`, `stop()`, through your server |
+
 ## Next steps
 
 - [Quick Start](https://developer.wibechat.com/quickstart/): the same steps with every file in full, including the call token route.
@@ -4039,6 +4151,297 @@ export default function Call({ room }: { room: string }) {
 - [Calling Integration](https://developer.wibechat.com/calling/): rooms, audio and video, and [recording a call](https://developer.wibechat.com/calling/#record-a-call).
 - [SDK Reference](https://developer.wibechat.com/sdk-reference/): every component, hook, option and type.
 - [Integrate with AI](https://developer.wibechat.com/ai/): a ready prompt that builds this set-up in your project with an AI coding tool.
+
+---
+
+Page: https://developer.wibechat.com/sdk-javascript/
+
+# JavaScript SDK
+
+Use WibeChat from JavaScript or TypeScript with `@wibechat/core`: on a Node.js server with your keys, or in a web app (Vue, Angular, Svelte, plain JavaScript) as one signed-in user.
+
+| At a glance |  |
+|---|---|
+| Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.0.0 on npm |
+| Works with | Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies |
+| Features | Chat, call tokens and rooms, call recording, moderation, admin reading, live events |
+| Using React? | Use the [React SDK](https://developer.wibechat.com/sdk-react/), which has ready components and hooks on top of this package |
+
+## Two ways to use it
+
+| Where | How you create the client | What it can do |
+|---|---|---|
+| Your server (Node.js) | `new WibeChatClient({ apiKey })` with a `wb_chat_`, `wb_call_` or `wb_admin_` key | Everything that key allows, for any of your users |
+| A user's app (browser) | `createUserClient(login)` with that user's chat login, which your server hands out | Only what that one user may do: their own messages, profile and chats |
+
+> **Your keys stay on your server:** The `wb_chat_`, `wb_call_` and `wb_admin_` keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.
+
+## Set up in 3 steps
+
+### 1. Install the package
+
+`Terminal`:
+
+```
+npm install @wibechat/core
+```
+
+### 2. On your server: create users, hand out logins and call tokens
+
+*Node.js, your server*:
+
+```
+import { WibeChatClient } from '@wibechat/core';
+
+const chat = new WibeChatClient({ apiKey: process.env.WIBECHAT_CHAT_API_KEY }).chat;
+const calls = new WibeChatClient({ apiKey: process.env.WIBECHAT_CALL_API_KEY }).calls;
+
+// When someone signs up in your app, create them in chat
+await chat.createUser({ email: 'asha@example.com', full_name: 'Asha Nair' });
+
+// When they open the app, send the app their chat login
+const login = await chat.getUserLogin('asha@example.com');   // { email, api_key, server_url }
+
+// When they start or accept a call, send the app a call token
+const token = await calls.createToken({ room: 'room-42', identity: 'asha@example.com', name: 'Asha' });
+```
+
+### 3. In the app: sign the user in and chat
+
+*JavaScript, in the app*:
+
+```
+import { createUserClient } from '@wibechat/core';
+
+const login = await fetch('/api/chat/login').then((r) => r.json());   // from your server
+const client = createUserClient(login);
+
+const chats = await client.chat.getContacts();
+await client.chat.sendMessage({ type: 'direct', to: 'ravi@example.com', content: 'Hi Ravi' });
+
+client.connectRealTime();
+client.events.on('message', (e) => console.log(e.payload.message));
+```
+
+## Every function
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). The **Where** column says who may call it: **Server** (a client made with your key), **App** (a client made with `createUserClient`), or **Both**. On the server, functions marked Both take `user` (the email of the chat user the action is done for) in their options.
+
+### Users
+
+On `client.chat`. REST: [Users endpoints](https://developer.wibechat.com/api-reference/#api-chat-users).
+
+| Function | Where | What it does |
+|---|---|---|
+| `createUser({ email, full_name })` | Server | Create a chat user. Call it when someone signs up |
+| `getUserLogin(email)` | Server | The chat login the app needs for this user |
+| `getUsers({ search?, emails? })` | Both | List users |
+| `getUser(email)` | Both | One user's profile |
+| `updateUser(email, { fullName })` | Server | Change a user's name |
+| `deactivateUser(email)`, `reactivateUser(email)` | Server | Switch a user off (messages stay) and back on |
+| `deleteUser(email)` | Server | Delete a user for good, with their messages. Cannot be undone |
+
+### The signed-in user
+
+What a user does to their own account. REST: [The signed-in user endpoints](https://developer.wibechat.com/api-reference/#api-chat-me).
+
+| Function | Where | What it does |
+|---|---|---|
+| `getMe()` | App | The signed-in user's profile |
+| `updateProfile({ fullName })` | App | Change their own name |
+| `setAvatar(file)`, `removeAvatar()` | Both | Set or remove the profile picture; returns its address |
+| `blockUser(email)`, `unblockUser(email)`, `getBlockedUsers()` | Both | The blocked list |
+| `deactivateAccount()`, `deleteAccount()` | App | Close their own account; delete is for good |
+
+*JavaScript, in the app*:
+
+```
+const me = await client.chat.getMe();
+await client.chat.updateProfile({ fullName: 'Asha Menon' });
+const pictureUrl = await client.chat.setAvatar(fileInput.files[0]);
+await client.chat.blockUser('spammer@example.com');
+```
+
+### Messages
+
+Send and read messages. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Function | Where | What it does |
+|---|---|---|
+| `sendMessage({ type: 'direct', to, content })` | Both | Send a 1-to-1 or group message. `type: 'stream'` with `to` a channel name and `topic` sends to a channel |
+| `getMessages({ with, num_before? })` | Both | Read a conversation; `channel` for a channel. `anchor` pages back |
+| `editMessage(id, { content })` | Both | Change a message's text |
+| `deleteMessage(id, { forMe? })` | Both | Delete for everyone, or with `forMe: true` hide it for this user only |
+| `deleteMessages(ids)` | Both | Delete 1 to 100 messages for everyone |
+| `addReaction(id, emoji)`, `removeReaction(id, emoji)` | Both | Emoji reactions, for example `'heart'` |
+| `markRead({ message_ids \| with \| channel })` | Both | Mark messages read (read ticks) |
+| `getReadBy(id)` | Both | Who has read a message |
+| `setTyping({ to \| channel, op })` | Both | Show or stop the typing sign |
+
+*JavaScript, in the app*:
+
+```
+await client.chat.sendMessage({ type: 'direct', to: 'ravi@example.com', content: 'Hi Ravi' });
+const messages = await client.chat.getMessages({ with: 'ravi@example.com', num_before: 50 });
+await client.chat.markRead({ with: 'ravi@example.com' });
+await client.chat.addReaction(messages[messages.length - 1].id, 'heart');
+```
+
+### Conversations and contacts
+
+What the chats screen needs. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Function | Where | What it does |
+|---|---|---|
+| `getConversations()` | Both | 1-to-1 and group conversations, newest first, with the last message and unread count |
+| `getContacts({ search? })` | Both | The people a user chats with, pinned first |
+| `pinContact(email)`, `unpinContact(email)` | Both | Pin a person to the top |
+| `clearConversation({ with })` | Both | Hide a whole 1-to-1 chat for this user only |
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Function | Where | What it does |
+|---|---|---|
+| `getReplies(messageId, { limit?, before_id?, after_id? })` | Both | A page of replies, oldest first |
+| `addReply(messageId, content)`, `deleteReply(replyId)` | Both | Reply to a message; delete a reply |
+| `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Both | Emoji reactions on a reply |
+
+### Channels
+
+Group chats by topic. REST: [Channels endpoints](https://developer.wibechat.com/api-reference/#api-chat-channels).
+
+| Function | Where | What it does |
+|---|---|---|
+| `getChannels()` | Both | List the channels; in the app each has `is_member` |
+| `createChannel({ name, description? })` | Both | Create a channel |
+| `joinChannel(name)`, `leaveChannel(name)` | App | The signed-in user joins or leaves |
+| `addChannelMembers(name, emails)`, `removeChannelMembers(name, emails)` | Server | Change who is in a channel |
+| `getChannelMembers(name)` | Both | Who is in a channel |
+
+### Files and presence
+
+Pictures, voice notes, documents, and who is online. REST: [Files and presence endpoints](https://developer.wibechat.com/api-reference/#api-chat-files).
+
+| Function | Where | What it does |
+|---|---|---|
+| `uploadFile(file, filename?)` | Both | Upload a file; returns `{ uri }`. Send it in a message as `[name](uri)` |
+| `getFileUrl(uri)` | Both | A short-lived link that opens an uploaded file |
+| `setPresence({ status? })` | Both | Mark a user online. Call about every minute while they use the app |
+| `getPresence()` | Both | Presence for every user |
+
+*JavaScript, in the app*:
+
+```
+const { uri } = await client.chat.uploadFile(file, 'photo.jpg');
+await client.chat.sendMessage({ type: 'direct', to: 'ravi@example.com', content: `[photo.jpg](${uri})` });
+```
+
+### Moderation
+
+Message rules, caught messages, warnings and bans. The same is in the dashboard under Moderation. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Function | Where | What it does |
+|---|---|---|
+| `moderationStatus()` | Both | Whether a user can send now, and their warnings |
+| `getModerationPolicy()`, `updateModerationPolicy(changes)` | Server | Read and change the rules |
+| `listModerationEvents({ status? })`, `updateModerationEvent(id, status)` | Server | Messages the rules caught, and marking them reviewed |
+| `warnUser(email, reason)` | Server | Give a warning; the user sees the reason |
+| `banUser(email, { duration_minutes?, reason? })` | Server | Stop a user sending; without `duration_minutes` the ban has no end |
+| `liftRestriction(id)`, `listRestrictions({ active? })` | Server | End a ban; list warnings and bans |
+
+*JavaScript, in the app*:
+
+```
+import { MessageBlockedError, SendingRestrictedError } from '@wibechat/core';
+
+try {
+  await client.chat.sendMessage({ type: 'direct', to: 'ravi@example.com', content: text });
+} catch (error) {
+  if (error instanceof MessageBlockedError) showNotice(error.message);          // a rule blocked it
+  else if (error instanceof SendingRestrictedError) showNotice(error.message);  // the sender is banned
+  else throw error;
+}
+```
+
+### Admin reading
+
+Read your users' conversations for an admin screen. On `client.admin`, with a client made with the admin key. See [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read). REST: [Admin reading endpoints](https://developer.wibechat.com/api-reference/#api-chat-admin).
+
+| Function | Where | What it does |
+|---|---|---|
+| `admin.getUsers({ search? })` | Server | Your chat users, sorted by name |
+| `admin.getConversations({ user })` | Server | One user's conversations, newest first |
+| `admin.getMessages({ user, withUser \| groupId, before?, limit? })` | Server | One conversation, a page at a time |
+| `admin.getFile({ user, path })` | Server | A picture or file from a message: `{ blob, contentType }` |
+
+*Node.js, your server*:
+
+```
+const admin = new WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY }).admin;
+const chats = await admin.getConversations({ user: 'asha@example.com' });
+const page = await admin.getMessages({ user: 'asha@example.com', withUser: 'ravi@example.com', limit: 50 });
+```
+
+### Calls
+
+On `client.calls`, with a client made with the call key. To show the call itself in a web app, use the [React SDK](https://developer.wibechat.com/sdk-react/)'s call components or see [Calling Integration](https://developer.wibechat.com/calling/). REST: [Calls endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Function | Where | What it does |
+|---|---|---|
+| `calls.createToken({ room, identity, name? })` | Server | A call token for one user in one room |
+| `calls.listRooms()`, `calls.createRoom({ name })` | Server | Active rooms. A room is also created when the first person joins |
+| `calls.listParticipants(room)` | Server | Who is in a room now |
+| `calls.removeParticipant(room, identity)` | Server | End the call for one person |
+
+### Call recordings
+
+Recording must be switched on for your project in the dashboard. REST: [Call recordings endpoints](https://developer.wibechat.com/api-reference/#api-call-recordings).
+
+| Function | Where | What it does |
+|---|---|---|
+| `calls.startRecording(room, type?)` | Server | Start recording a room with a call in progress; `type` is `'video'` or `'audio'` |
+| `calls.stopRecording(id)` | Server | Stop it; the file is ready when the status is `completed` |
+| `calls.getRecording(id)` | Server | One recording; `download_url` is valid for 15 minutes |
+| `calls.listRecordings({ room?, status? })`, `calls.deleteRecording(id)` | Server | List and delete recordings |
+
+### Live events
+
+New messages, typing, presence, reactions and read ticks as they happen. The connection is restored by itself.
+
+```javascript
+client.connectRealTime();
+client.events.on('message', (e) => addToScreen(e.payload.message));
+client.events.on('typing', (e) => showTyping(e.payload.sender.email, e.payload.op));   // 'start' | 'stop'
+client.events.onStateChange((state) => console.log(state));   // connecting | connected | reconnecting | disconnected
+client.disconnectRealTime();   // when the user leaves
+```
+
+The full list of events is on [Real-time Events](https://developer.wibechat.com/realtime/).
+
+## Errors
+
+Every error is a `WibeChatError` with `status` and a `message` you can show.
+
+| Error | Status | When |
+|---|---|---|
+| `AuthenticationError` | 401 | Wrong or switched-off key or login |
+| `ForbiddenError` | 403 | This key or user may not do this |
+| `NotFoundError` | 404 | No such user, message or room |
+| `MessageBlockedError` | 422 | A moderation rule blocked the message |
+| `SendingRestrictedError` | 403 | The sender is banned; has `restrictedUntil` |
+| `RateLimitError` | 429 | More than 1,000 requests in an hour for one key |
+| `ServerError` | 5xx | A problem on the server; try again |
+| `NetworkError`, `TimeoutError` |  | WibeChat could not be reached, or did not answer in time |
+
+## Next steps
+
+- [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app): how the user's chat sign-in works, and the chats screen.
+- [Chat Integration](https://developer.wibechat.com/chat/) and [Calling Integration](https://developer.wibechat.com/calling/): how each feature works, with examples.
+- [SDK Reference](https://developer.wibechat.com/sdk-reference/) (JavaScript tab): every option and type.
+- [Changelog](https://developer.wibechat.com/changelog/): what changed in each version.
+- [Integrate with AI](https://developer.wibechat.com/ai/): a ready prompt that builds this set-up in your project.
 
 ---
 
@@ -4050,7 +4453,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.10.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.12.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -4067,9 +4470,32 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Flutter tab).
 
-## Set up in 5 steps
+## Integrate step by step
+
+Pick what you are adding. The steps below change to match, and the numbers stay in order.
 
 > **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in the app. Anyone can extract a key from an app. Your server uses them; the app only receives a chat login for one user and a call token for one room.
+
+### Get your keys
+
+In the [dashboard](https://dashboard.wibechat.com), open Profile, then API Credentials, and copy:
+
+- the **chat key**, which starts with `wb_chat_`
+- the **call key**, which starts with `wb_call_`
+
+Save them on your backend only, as environment variables:
+
+`.env on your backend`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+```
+
+`.env on your backend`:
+
+```bash
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
 
 ### Add the package
 
@@ -4077,10 +4503,22 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.10.0
+  wibechat_flutter: ^0.12.0
 ```
 
-### Add the permissions
+Then run `flutter pub get`. One package covers chat and calls.
+
+### Check the internet permission
+
+Chat only needs internet access. Android release builds need this line in `android/app/src/main/AndroidManifest.xml`, inside `<manifest>`. iOS needs nothing.
+
+`AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+### Add the call permissions
 
 Calls need the camera and microphone. Android:
 
@@ -4116,16 +4554,17 @@ iOS (minimum deployment target 12.1):
 </array>
 ```
 
-### Add two endpoints to your backend
+### Prepare your backend
 
-Both check who the logged-in user is, and use your keys there:
+The app never talks to WibeChat with your keys. It asks your backend, and your backend checks who the logged-in user is. Add:
 
-- `GET /chat/login` returns the user's own chat login, `{"email": ..., "api_key": ...}`.
+- **At sign-up:** create the user in chat once, with their email and name.
+- `GET /chat/login` returns that user's own chat login, `{"email": ..., "api_key": ...}`.
 - `POST /calls/token` takes `{"room": ...}` and returns `{"token": ..., "server_url": "wss://call.wibechat.com"}`.
 
-Ready code for both is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and in [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app). Any other language can use the [REST API](https://developer.wibechat.com/api-reference/). Create each chat user once, when they sign up in your app.
+Ready code is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and on the [Python SDK](https://developer.wibechat.com/sdk-python/) and [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) pages. Any other language can use the [REST API](https://developer.wibechat.com/api-reference/).
 
-### Chat
+### Add chat to the app
 
 After your own login, fetch the chat login from your backend and create one `WibeChatChat` for the whole app.
 
@@ -4157,7 +4596,7 @@ chat.connectionState.addListener(showConnection);
 
 Load the conversation list once, when chat opens, and keep it up to date from `chat.events`. See [Load once, and wait before trying again](https://developer.wibechat.com/chat/#chat-loading-rules).
 
-### Calls
+### Add calls to the app
 
 Create one `WibeChatCall` per call. Audio and video calls use the same code: an audio call leaves the camera off.
 
@@ -4188,9 +4627,126 @@ await call.leave();
 
 Rebuild your call screen from `call.status`, and show `call.remoteVideo` for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in [Calling Integration](https://developer.wibechat.com/calling/) (Flutter tab).
 
+### Ring the other person
+
+WibeChat connects the call; it does not ring the other phone. Your app and backend do that:
+
+- The caller's app asks your backend to start a call. Your backend picks a room name and sends a push notification (for example with Firebase Cloud Messaging) to the other person, with the room name in it.
+- The other person's app shows your incoming-call screen. On Accept it calls `call.join(roomName)` with the same room name; the caller joins the same room.
+- If you have chat as well, you can also send the room name as a chat message, so the call shows in the conversation.
+
+### Test it
+
+- Sign in as two users on two devices. Send a message from one: it appears on the other without refreshing, and the read tick changes when it is opened.
+- Join the same room from two real phones. You hear each other, and mute, camera and speaker work. The iOS simulator has no camera.
+- Turn the network off and on during a call: the call comes back by itself.
+- Open the dashboard: the chat users and messages are counted under Usage, and the call shows under Usage, Audio or Video, Sessions.
+
+## Every function
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). Chat functions are on `WibeChatChat`, which is signed in as one user, so each one acts for that user. Creating, deactivating and deleting users, and the moderation rules, are done from your backend.
+
+### Users and the signed-in user
+
+On `chat = WibeChatChat(email:, apiKey:)`, made from the chat login your backend returns. REST: [Users and the signed-in user endpoints](https://developer.wibechat.com/api-reference/#api-chat-me).
+
+| Function | What it does |
+|---|---|
+| `getUsers()`, `getUser(email)` | People in your chat, and one profile |
+| `updateProfile(fullName:)` | The user changes their own name |
+| `setAvatar(bytes, filename)`, `removeAvatar()` | Set or remove the profile picture; returns its address |
+| `blockUser(email)`, `unblockUser(email)`, `getBlockedUsers()` | The blocked list |
+| `deactivateAccount()`, `deleteAccount()` | Close their own account; delete is for good |
+
+### Messages
+
+Send and read messages. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Function | What it does |
+|---|---|
+| `sendDirectMessage(to:, content:)` | Send a 1-to-1 message; returns the message id |
+| `sendChannelMessage(channel:, content:)` | Send a message to a channel |
+| `getMessages(withUser:, numBefore: 50)` | Read a conversation; `channel:` for a channel. `anchor:` pages back |
+| `editMessage(messageId, content:)` | Change a message's text |
+| `deleteMessage(messageId, forMe: false)`, `deleteMessages(ids)` | Delete for everyone, or with `forMe: true` hide it for this user only |
+| `addReaction(messageId, emoji)`, `removeReaction(messageId, emoji)` | Emoji reactions |
+| `markRead(withUser:)`, `getReadBy(messageId)` | Read ticks. `markRead` takes one of `messageIds:`, `withUser:`, `channel:` |
+| `setTyping(to:, typing: true)` | Show or stop the typing sign |
+
+### Conversations and contacts
+
+The chats screen. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Function | What it does |
+|---|---|
+| `getConversations()` | 1-to-1 and group conversations, newest first |
+| `getContacts()` | The people the user chats with, pinned first, with unread counts |
+| `pinContact(email)`, `unpinContact(email)` | Pin a person to the top |
+| `clearConversation(withUser)` | Hide a whole 1-to-1 chat for this user only |
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Function | What it does |
+|---|---|
+| `getReplies(messageId)`, `addReply(messageId, content)`, `deleteReply(replyId)` | Read, add and delete replies |
+| `addReplyReaction(replyId, emoji)`, `removeReplyReaction(replyId, emoji)` | Emoji reactions on a reply |
+
+### Channels, files and presence
+
+REST: [Channels](https://developer.wibechat.com/api-reference/#api-chat-channels), [Files](https://developer.wibechat.com/api-reference/#api-chat-files) and [Presence](https://developer.wibechat.com/api-reference/#api-chat-presence) endpoints.
+
+| Function | What it does |
+|---|---|
+| `getChannels()` | List the channels |
+| `uploadFile(bytes, filename)` | Upload a file; returns its link. Send it in a message as `[name](link)` |
+| `getFileUrl(link)` | A short-lived address that shows an uploaded picture or file |
+| `setPresence()` | Mark the user online. Call about every minute while the app is open |
+
+### Moderation
+
+What the user sees when a rule or a ban stops a message. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Function | What it does |
+|---|---|
+| `moderationStatus()` | Whether the user can send now, and their warnings |
+| `MessageBlockedException`, `SendingRestrictedException` | Thrown when sending: a rule blocked the message, or the sender is banned |
+
+### Live events
+
+New messages, typing, presence, reactions and read ticks as they happen. See [Real-time Events](https://developer.wibechat.com/realtime/).
+
+| Function | What it does |
+|---|---|
+| `events` | A stream of `ChatEvent` with `type` and `payload`. Listen with `chat.events.listen(...)` |
+| `connectionState` | The live connection's state, to show a notice when it drops |
+| `dispose()` | Close the connection when the user signs out |
+
+### Calls
+
+On `WibeChatCall`. It asks your backend for the call token. REST: [Calls endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Function | What it does |
+|---|---|
+| `join(roomName, video: false)` | Join a call room |
+| `leave()` | Hang up |
+| `setMicrophoneEnabled(bool)`, `setCameraEnabled(bool)`, `switchCamera()`, `setSpeakerphoneEnabled(bool)` | Controls during the call |
+| `status`, `endReason`, `remoteParticipantCount`, `connectedAt` | The call's state; listen for changes to redraw your screen |
+| `remoteVideo`, `localVideo` | Ready widgets that show the other person and yourself |
+
+### Call recordings
+
+On `WibeChatCallRecorder`, through your backend. REST: [Call recordings endpoints](https://developer.wibechat.com/api-reference/#api-call-recordings).
+
+| Function | What it does |
+|---|---|
+| `start(room, audioOnly: false)`, `stop()` | Start and stop recording a call |
+| `isRecording`, `recording`, `busy`, `error` | The recording's state |
+
 ## What your app does itself
 
-- **Ringing.** WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.
+- **Ringing.** WibeChat does not ring the other phone; see the "Ring the other person" step above.
 - **Screens.** The chat and call screens are yours to design.
 - **Real phones.** Test calls on real devices. The iOS simulator has no camera.
 
@@ -4201,6 +4757,283 @@ Rebuild your call screen from `call.status`, and show `call.remoteVideo` for the
 - [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Flutter tab): every class and method.
 - [Changelog](https://developer.wibechat.com/changelog/): what changed in each version of the package.
 - [Integrate with AI](https://developer.wibechat.com/ai/): a ready prompt that builds this set-up in your project with an AI coding tool.
+
+---
+
+Page: https://developer.wibechat.com/sdk-python/
+
+# Python SDK
+
+Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or any other) with `wibechat`. Everything on this page is for your server.
+
+| At a glance |  |
+|---|---|
+| Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.21.0 on PyPI |
+| Works with | Python 3.10 or later, any framework. Its only dependency is `requests`. |
+| Features | Chat, audio and video calls, call recording, moderation, admin reading |
+| You also need | A WibeChat account with its keys, from the dashboard's Profile page |
+
+## What you get
+
+| Class | Key | What it does |
+|---|---|---|
+| `WibechatChat` | `wb_chat_` | Everything in chat: your app's users, messages, conversations, channels, files, presence, moderation and live events |
+| `WibechatClient` | `wb_call_` | Calls: a call token for a user, rooms, the people in a room, and recordings |
+| `WibechatAdmin` | `wb_admin_` | Read-only: your users' conversations, for an admin screen. Only for projects where WibeChat has switched it on |
+
+Your app (web or mobile) never gets these keys. It asks your backend, and your backend uses the package.
+
+## Set up in 3 steps
+
+### 1. Install the package
+
+`Terminal`:
+
+```
+pip install "wibechat>=0.21.0"
+```
+
+### 2. Put your keys on the server
+
+Copy them from the dashboard: Profile, then API Credentials. Keep them in your server's environment, never in the app and never in git.
+
+`.env`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
+
+The package reads these names from the environment. If your project loads `.env` into its own settings (Django with `python-decouple`, for example), pass the key yourself with `api_key=`.
+
+### 3. Make your first calls
+
+```python
+from wibechat import WibechatChat, WibechatClient
+
+chat = WibechatChat(api_key=settings.WIBECHAT_CHAT_API_KEY)
+calls = WibechatClient(api_key=settings.WIBECHAT_CALL_API_KEY)
+
+# When someone signs up in your app, create them in chat
+chat.create_user(email="asha@example.com", full_name="Asha Nair")
+
+# When they open the app, give the app their chat login
+login = chat.get_user_login("asha@example.com")      # {"email", "api_key", "server_url"}
+
+# When they start or accept a call, give the app a call token
+token = calls.get_token(room_name="room-42", user_identity="asha@example.com", user_name="Asha")
+# send token.access_token and token.server_url to the app
+```
+
+The [Quick Start](https://developer.wibechat.com/quickstart/) has the complete Django and FastAPI routes for these two calls.
+
+## Every function
+
+Grouped the same way as the [API Reference](https://developer.wibechat.com/api-reference/). Where a function takes `user=`, it is the email of the chat user the action is done for.
+
+### Users
+
+Your app's users in the chat. On `chat = WibechatChat(...)`. REST: [Users endpoints](https://developer.wibechat.com/api-reference/#api-chat-users).
+
+| Function | What it does |
+|---|---|
+| `create_user(email=, full_name=)` | Create a chat user. Call it when someone signs up |
+| `get_user_login(email)` | The chat login your app needs for this user: `email`, `api_key`, `server_url` |
+| `get_users(search=None, emails=None)` | List users; with no arguments, everyone |
+| `get_user(email)` | One user's profile |
+| `update_user(email, full_name=)` | Change a user's name |
+| `deactivate_user(email)`, `reactivate_user(email)` | Switch a user off (messages stay) and back on |
+| `delete_user(email)` | Delete a user for good, with their messages. Cannot be undone |
+| `set_avatar(file, user=)`, `remove_avatar(user=)` | Set or remove a profile picture; returns the picture's address |
+| `block_user(email, user=)`, `unblock_user(email, user=)`, `get_blocked_users(user=)` | A user's blocked list |
+
+```python
+chat.create_user(email="asha@example.com", full_name="Asha Nair")
+login = chat.get_user_login("asha@example.com")
+chat.update_user("asha@example.com", full_name="Asha Menon")
+people = chat.get_users(search="ash")
+chat.deactivate_user("asha@example.com")       # reactivate_user() brings them back
+```
+
+### Messages
+
+Send and read messages on behalf of a user. REST: [Messages endpoints](https://developer.wibechat.com/api-reference/#api-chat-messages).
+
+| Function | What it does |
+|---|---|
+| `send_direct_message(to=, content=, user=)` | Send a 1-to-1 or group message as `user`. `to` is an email or a list of emails |
+| `send_message(to=, content=, topic=None)` | Send a message to a channel |
+| `get_messages(user=, with_users=, num_before=50)` | Read a conversation; `stream=` for a channel. `anchor=` pages back |
+| `edit_message(message_id, content=, user=)` | Change a message's text |
+| `delete_message(message_id, user=, for_me=False)` | Delete for everyone, or with `for_me=True` hide it for this user only |
+| `delete_messages(message_ids, user=)` | Delete 1 to 100 messages for everyone |
+| `add_reaction(message_id, emoji, user=)`, `remove_reaction(...)` | Emoji reactions, for example `"heart"` |
+| `mark_read(user=, message_ids= \| with_users= \| channel=)` | Mark messages read (read ticks) |
+| `get_read_by(message_id, user=)` | Who has read a message |
+| `set_typing(user=, to= \| channel=, op="start")` | Show or stop the typing sign |
+
+```python
+me = "asha@example.com"
+chat.send_direct_message(to=["ravi@example.com"], content="Hi Ravi", user=me)
+messages = chat.get_messages(user=me, with_users=["ravi@example.com"], num_before=50)
+chat.mark_read(user=me, with_users=["ravi@example.com"])
+chat.add_reaction(messages[-1].id, "heart", user=me)
+```
+
+### Conversations and contacts
+
+What the chats screen needs. REST: [Conversations and contacts endpoints](https://developer.wibechat.com/api-reference/#api-chat-conversations).
+
+| Function | What it does |
+|---|---|
+| `get_conversations(user)` | A user's 1-to-1 and group conversations, newest first |
+| `get_contacts(user=, search=None)` | The people a user chats with, pinned first, with unread count and last message |
+| `pin_contact(email, user=)`, `unpin_contact(email, user=)` | Pin a person to the top |
+| `clear_conversation(user=, with_user=)` | Hide a whole 1-to-1 chat for this user only; returns how many messages |
+
+```python
+contacts = chat.get_contacts(user="asha@example.com")
+chat.pin_contact("ravi@example.com", user="asha@example.com")
+```
+
+### Reply threads
+
+Replies under one message. REST: [Reply threads endpoints](https://developer.wibechat.com/api-reference/#api-chat-replies).
+
+| Function | What it does |
+|---|---|
+| `get_replies(message_id, user=, limit=50)` | Replies, oldest first; `before_id=` / `after_id=` to page |
+| `add_reply(message_id, content, user=)` | Reply to a message |
+| `delete_reply(reply_id, user=)` | Delete a reply |
+| `add_reply_reaction(reply_id, emoji, user=)`, `remove_reply_reaction(...)` | Emoji reactions on a reply |
+
+### Channels
+
+Group chats by topic. REST: [Channels endpoints](https://developer.wibechat.com/api-reference/#api-chat-channels).
+
+| Function | What it does |
+|---|---|
+| `get_streams()` | List the channels |
+| `create_channel(name=, description="", is_private=False, members=None)` | Create a channel |
+| `add_channel_members(channel, emails)`, `remove_channel_members(channel, emails)` | Change who is in a channel |
+| `get_channel_members(channel)` | Who is in a channel |
+
+### Files and presence
+
+Pictures, voice notes, documents, and who is online. REST: [Files and presence endpoints](https://developer.wibechat.com/api-reference/#api-chat-files).
+
+| Function | What it does |
+|---|---|
+| `upload_file(file, filename=None, user=None)` | Upload a file; returns `{"uri": ...}`. Send it in a message as `[name](uri)` |
+| `get_file_url(uri, user=)` | A short-lived link that opens an uploaded file |
+| `set_presence(user=, status="active")` | Mark a user online. Call about every minute while they use the app |
+| `get_presence()` | Presence for every user, by email |
+
+```python
+with open("photo.jpg", "rb") as f:
+    uri = chat.upload_file(f, "photo.jpg", user="asha@example.com")["uri"]
+chat.send_direct_message(to=["ravi@example.com"], content=f"[photo.jpg]({uri})", user="asha@example.com")
+```
+
+### Moderation
+
+Message rules, caught messages, warnings and bans. The same is in the dashboard under Moderation. REST: [Moderation endpoints](https://developer.wibechat.com/api-reference/#api-chat-moderation).
+
+| Function | What it does |
+|---|---|
+| `get_moderation_policy()`, `update_moderation_policy(enabled=, rules=)` | Read and change the rules |
+| `list_moderation_events(status=None, ...)`, `update_moderation_event(event_id, status)` | Messages the rules caught, and marking them reviewed |
+| `warn_user(email, reason)` | Give a warning; the user sees the reason |
+| `ban_user(email, reason="", minutes=None)` | Stop a user sending; without `minutes` the ban has no end |
+| `lift_restriction(restriction_id)`, `list_restrictions(active=None, ...)` | End a ban; list warnings and bans |
+| `moderation_status(user)` | Whether a user can send now, and their warnings |
+
+```python
+from wibechat import MessageBlockedError, SendingRestrictedError
+
+try:
+    chat.send_direct_message(to=["ravi@example.com"], content=text, user="asha@example.com")
+except MessageBlockedError as e:
+    ...   # a rule blocked it: answer your app with 422 and e.message
+except SendingRestrictedError as e:
+    ...   # the sender is banned: answer with 403, e.restricted_until
+```
+
+### Admin reading
+
+Read your users' conversations for an admin screen. On `admin = WibechatAdmin(...)`, with the admin key. See [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read). REST: [Admin reading endpoints](https://developer.wibechat.com/api-reference/#api-chat-admin).
+
+| Function | What it does |
+|---|---|
+| `get_users(search=None)` | Your chat users, sorted by name |
+| `get_conversations(user)` | One user's conversations, newest first |
+| `get_messages(user, with_user= \| group_id=, before=None, limit=None)` | One conversation, a page at a time |
+| `get_file(path, user)` | A picture or file from a message: `(bytes, content_type)` |
+
+```python
+from wibechat import WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+chats = admin.get_conversations("asha@example.com")
+page = admin.get_messages("asha@example.com", with_user="ravi@example.com", limit=50)
+```
+
+### Calls
+
+On `calls = WibechatClient(...)`, with the call key. REST: [Calls endpoints](https://developer.wibechat.com/api-reference/#api-calling).
+
+| Function | What it does |
+|---|---|
+| `get_token(room_name=, user_identity=, user_name=None, ttl_seconds=3600)` | A call token for one user in one room: `.access_token`, `.server_url` |
+| `list_rooms()`, `create_room(name=)` | Active rooms. A room is also created when the first person joins |
+| `list_participants(room)` | Who is in a room now |
+| `remove_participant(room, identity)` | End the call for one person (hang up for the other side) |
+
+### Call recordings
+
+Recording must be switched on for your project in the dashboard. REST: [Call recordings endpoints](https://developer.wibechat.com/api-reference/#api-call-recordings).
+
+| Function | What it does |
+|---|---|
+| `start_recording(room, recording_type="video")` | Start recording a room with a call in progress |
+| `stop_recording(recording_id)` | Stop it; the file is ready when `status` is `completed` |
+| `get_recording(recording_id)` | One recording; `download_url` is valid for 15 minutes |
+| `list_recordings(room=None, status=None, page=1)`, `delete_recording(recording_id)` | List and delete recordings |
+
+### Live events
+
+Receive new messages, typing and presence as they happen. It reconnects on its own.
+
+```python
+for event in chat.stream_events(event_types=["message"]):
+    print(event["payload"]["message"]["content"])
+```
+
+## Errors
+
+| Error | When |
+|---|---|
+| `WibechatAPIError` | Any error answer. Has `status_code` and `message` (a text you can show) |
+| `MessageBlockedError` | A moderation rule blocked the message (422) |
+| `SendingRestrictedError` | The sender is banned (403). Has `restricted_until` |
+| `WibechatConnectionError` | WibeChat could not be reached or did not answer in time. Also a `WibechatAPIError` with `status_code` 503 |
+
+```python
+from wibechat import WibechatAPIError
+
+try:
+    chat.create_user(email="asha@example.com", full_name="Asha Nair")
+except WibechatAPIError as e:
+    print(e.status_code, e.message)
+```
+
+## Next steps
+
+- [Quick Start](https://developer.wibechat.com/quickstart/): the full Django and FastAPI routes.
+- [Chat Integration](https://developer.wibechat.com/chat/) and [Calling Integration](https://developer.wibechat.com/calling/): how each feature works, with examples.
+- [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Python tab): what each function returns.
+- [Changelog](https://developer.wibechat.com/changelog/): what changed in each version.
+- [Integrate with AI](https://developer.wibechat.com/ai/): a ready prompt that builds this set-up in your project.
 
 ---
 
