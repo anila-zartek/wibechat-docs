@@ -4337,7 +4337,7 @@ client.connectRealTime();</code></pre>
 <p>Every component, hook and option is listed in the <a href="#sdk-reference">SDK Reference</a>.</p>
 
 <h3 class="section-subtitle" id="sdk-react-setup">Integrate step by step</h3>
-<p>Pick what you are adding. The steps below change to match, and the numbers stay in order. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the <a href="#sdk-javascript">JavaScript SDK</a> or <a href="#sdk-python">Python SDK</a> page).</p>
+<p>Pick what you are adding. The steps below change to match, and the numbers stay in order. Each step is marked <b>Backend</b> or <b>React app</b>, so you can see where the code goes: Backend steps run on your server and hold the keys, React app steps run in the browser and never do. The examples use Next.js; with another React set-up, put the server routes on your own backend (see the <a href="#sdk-javascript">JavaScript SDK</a> or <a href="#sdk-python">Python SDK</a> page).</p>
 <div class="fl-mode" role="tablist" aria-label="What are you adding?">
   <button type="button" class="fl-mode-btn" data-mode="chat" onclick="setFlutterMode('chat')">Chat only</button>
   <button type="button" class="fl-mode-btn" data-mode="call" onclick="setFlutterMode('call')">Calls only</button>
@@ -4352,13 +4352,13 @@ client.connectRealTime();</code></pre>
 </div>
 <div class="steps fl-steps" data-flutter-mode="both">
 <div class="step">
-<h4 id="sdk-react-step-keys">Get your keys</h4>
+<h4 id="sdk-react-step-keys">Get your keys <span class="step-tag backend">Backend</span></h4>
 <p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, open Profile, then API Credentials, and copy:</p>
 <ul>
   <li data-flutter-for="chat">the <b>chat key</b>, which starts with <code>wb_chat_</code></li>
   <li data-flutter-for="call">the <b>call key</b>, which starts with <code>wb_call_</code></li>
 </ul>
-<p>Save them in <code>.env.local</code>. No <code>NEXT_PUBLIC_</code> prefix, so Next.js never sends them to the browser.</p>
+<p>Save them on the server side, in <code>.env.local</code>. No <code>NEXT_PUBLIC_</code> prefix, so Next.js never sends them to the browser. The React components never take a <code>wb_chat_</code> or <code>wb_call_</code> key.</p>
 <div data-flutter-for="chat">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">.env.local</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4373,7 +4373,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step">
-<h4 id="sdk-react-step-install">Install the packages</h4>
+<h4 id="sdk-react-step-install">Install the packages <span class="step-tag both">Backend + React app</span></h4>
 <p><code>@wibechat/react</code> is for the browser. <code>@wibechat/core</code> is what your server uses. The same two packages cover chat and calls.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4381,7 +4381,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="chat">
-<h4 id="sdk-react-step-users">Create your users in chat</h4>
+<h4 id="sdk-react-step-users">Create your users in chat <span class="step-tag backend">Backend</span></h4>
 <p>On your server, make one chat client with the chat key, and create each user once, when they sign up in your app.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">lib/wibechat.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4397,7 +4397,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="chat">
-<h4 id="sdk-react-step-login">Add the chat login route</h4>
+<h4 id="sdk-react-step-login">Add the chat login route <span class="step-tag backend">Backend</span></h4>
 <p>The browser asks this route for the logged-in user's own chat login. It checks your own login first.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/api/chat/login/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4418,7 +4418,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-react-step-token">Add the call token route</h4>
+<h4 id="sdk-react-step-token">Add the call token route <span class="step-tag backend">Backend</span></h4>
 <p>The browser asks this route for a call token for one room. It checks your own login first, and the call key stays on the server.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/api/calls/token/route.ts</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4446,7 +4446,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="chat">
-<h4 id="sdk-react-step-provider">Sign the user in</h4>
+<h4 id="sdk-react-step-provider">Sign the user in <span class="step-tag app">React app</span></h4>
 <p>Fetch the chat login from your route and give it to <code>WibeChatProvider</code>. It connects live updates and shows the user as online.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/WibeChat.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4474,7 +4474,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="chat">
-<h4 id="sdk-react-step-chat">Show the chat</h4>
+<h4 id="sdk-react-step-chat">Show the chat <span class="step-tag app">React app</span></h4>
 <p>A complete chat screen. For your own design, use the hooks listed under <a href="#sdk-react-functions">Every hook and component</a>.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">app/chat/page.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4493,7 +4493,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-react-step-call">Show the call</h4>
+<h4 id="sdk-react-step-call">Show the call <span class="step-tag app">React app</span></h4>
 <p>Ask your server for a token, then show <code>CallRoom</code>: a complete call screen with microphone, camera, screen share and leave buttons. <span data-flutter-for="call-only">Calls do not need <code>WibeChatProvider</code>; add <code>import '@wibechat/react/styles.css'</code> once in your app.</span></p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">components/Call.tsx</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -4539,7 +4539,7 @@ client.connectRealTime();</code></pre>
 </div>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-react-step-ringing">Ring the other person</h4>
+<h4 id="sdk-react-step-ringing">Ring the other person <span class="step-tag both">Backend + React app</span></h4>
 <p>WibeChat connects the call; it does not ring the other person. Your app does that:</p>
 <ul>
   <li>The caller's page asks your server to start a call. Your server picks a room name and tells the other person, for example with a web push notification or your own live connection, with the room name in it.</li>
