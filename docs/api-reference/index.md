@@ -1250,6 +1250,144 @@ curl -X DELETE \
 
 Returns `204 No Content`.
 
+### GET `/api/gateway/chat/admin/users/` — Admin: list users
+
+Your chat users, sorted by name, for the first screen of an admin view. System accounts are left out. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `search` | `string` | Optional | Only users whose name or email contains this text |
+
+*Example Request*:
+
+```bash
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"
+```
+
+*Response 200*:
+
+```json
+{
+  "users": [
+    {
+      "user_id": 1234,
+      "email": "asha@example.com",
+      "full_name": "Asha",
+      "avatar_url": "https://...",
+      "is_active": true
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/admin/conversations/` — Admin: list a user's conversations
+
+The 1-to-1 and group conversations of one chat user, newest first. For a `direct` conversation use `with[0].email` as `with_user` in the next call; for a `group` use `group_id`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `scan` | `integer` | Optional | How many of the user's latest messages to look through. Default 1000, most 5000 |
+
+*Example Request*:
+
+```bash
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"
+```
+
+*Response 200*:
+
+```json
+{
+  "conversations": [
+    {
+      "type": "direct",
+      "group_id": null,
+      "with": [
+        { "user_id": 5678, "full_name": "Ravi", "email": "ravi@example.com", "is_bot": false, "is_active": true }
+      ],
+      "last_message": {
+        "id": 90123,
+        "content": "Hi",
+        "sender_user_id": 5678,
+        "sender_email": "ravi@example.com",
+        "sent_at": "2026-12-27T20:33:20Z"
+      },
+      "message_count": 14
+    }
+  ]
+}
+```
+
+### GET `/api/gateway/chat/admin/messages/` — Admin: read a conversation
+
+The messages of one conversation, oldest first; the first page is the newest part. Send exactly one of `with_user`, `with_user_id` or `group_id`. A picture or file is inside `content` as `[name](/user_uploads/...)`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `with_user` | `string` | Optional | Email of the other user, for a 1-to-1 conversation |
+| `with_user_id` | `integer` | Optional | Instead of `with_user`, when the other user is deactivated |
+| `group_id` | `integer` | Optional | The group, for a group conversation |
+| `limit` | `integer` | Optional | Messages per page. Default 50, most 200 |
+| `before` | `integer` | Optional | A message id: only older messages. Send `next_before` of the page before |
+
+*Example Request*:
+
+```bash
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&with_user=ravi@example.com&limit=50"
+```
+
+*Response 200*:
+
+```json
+{
+  "messages": [
+    {
+      "id": 90121,
+      "sender_user_id": 5678,
+      "sender_email": "ravi@example.com",
+      "sender_full_name": "Ravi",
+      "content": "[photo.jpg](/user_uploads/27/b0/AbCdEf/photo.jpg)",
+      "sent_at": "2026-12-27T20:30:41Z",
+      "edited": false,
+      "has_attachment": true
+    }
+  ],
+  "has_more": true,
+  "next_before": 90120
+}
+```
+
+### GET `/api/gateway/chat/admin/files/` — Admin: open a file
+
+A picture or file that was sent in one of the user's conversations. The answer is the file itself, not JSON: `Content-Type` is the file's type. A file that was not sent in that user's conversations answers `404`. **Admin key only** (`wb_admin_`), from your server; see [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Optional | Email of the chat user whose conversations are read. Send `user` or `user_id`, not both |
+| `user_id` | `integer` | Optional | Instead of `user`, for a deactivated user |
+| `path` | `string` | Required | The path from the message, for example `/user_uploads/27/b0/AbCdEf/photo.jpg`. URL-encode it |
+
+*Example Request*:
+
+```bash
+curl \
+  -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  -G "https://gateway.wibechat.com/api/gateway/chat/admin/files/" \
+  --data-urlencode "user=asha@example.com" \
+  --data-urlencode "path=/user_uploads/27/b0/AbCdEf/photo.jpg" \
+  -o photo.jpg
+```
+
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 
 Whether a chat user can send messages now, and the warnings they were given. Made for the app: call it with the user's own [sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no parameter. With the organization key, send `user`.

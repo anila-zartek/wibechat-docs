@@ -371,6 +371,7 @@ Everything a chat app needs works **as one of your users**: pass `user` (their e
 | Delete for me, delete several, clear chat | [Delete and clear](https://developer.wibechat.com/chat/#chat-delete-clear) |
 | Replies under a message | [Reply threads](https://developer.wibechat.com/chat/#chat-replies), with their own reactions |
 | Profile picture, block a person, delete my account | [Manage users](https://developer.wibechat.com/chat/#chat-user-management) |
+| An admin screen that shows what users wrote to each other | [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read), with the admin key |
 | Blocked words, contact details filter, warn and ban | [Moderation](https://developer.wibechat.com/chat/#chat-moderation): rules you switch on, and two errors your app shows |
 
 **On your server** (JavaScript method names shown; Python and REST have the same actions):
@@ -1336,6 +1337,94 @@ chat.dispose();                        // after either, sign the user out
 <!--/wb:only-->
 
 An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (`400`). A name is 2 to 100 characters and cannot contain `` * ` \ > " @ ``.
+
+## Admin: Read Users' Conversations
+
+For your own admin screen: an administrator of your project can read the 1-to-1 and group conversations of your chat users. It is read only. Nothing can be sent, changed or deleted this way.
+
+It uses a separate key, the **admin key**, which starts with `wb_admin_`. WibeChat switches this on per project: once it is on, the key is on the dashboard's Profile page under API Credentials. If you do not see it, ask WibeChat support.
+
+> **Keep the admin key on your server.** It can read every private conversation in your project. Your admin screen should call your own backend, which checks that the person is an administrator and then calls WibeChat with the key. Never put it in an app your users install. Tell your users in your terms or privacy policy that an administrator can read their chats.
+
+1. **List the users:** [`GET /chat/admin/users/`](https://developer.wibechat.com/api-reference/#ep-chat-admin-users-get), with an optional `search`.
+2. **List one user's conversations:** [`GET /chat/admin/conversations/`](https://developer.wibechat.com/api-reference/#ep-chat-admin-conversations-get), newest first.
+3. **Read a conversation:** [`GET /chat/admin/messages/`](https://developer.wibechat.com/api-reference/#ep-chat-admin-messages-get), a page at a time. While `has_more` is true, ask again with `before` set to `next_before`.
+4. **Open a picture or file:** a file is in a message's `content` as `[name](/user_uploads/...)`. Fetch it with [`GET /chat/admin/files/`](https://developer.wibechat.com/api-reference/#ep-chat-admin-files-get).
+
+<!--wb:only rest-->
+
+`REST`:
+
+```
+# 1. Users
+curl -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"
+
+# 2. One user's conversations
+curl -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"
+
+# 3. One conversation (use group_id=... for a group)
+curl -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  "https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&with_user=ravi@example.com&limit=50"
+
+# 4. A picture or file from a message
+curl -H "Authorization: Bearer wb_admin_xxxxxxxxxxxx" \
+  -G "https://gateway.wibechat.com/api/gateway/chat/admin/files/" \
+  --data-urlencode "user=asha@example.com" \
+  --data-urlencode "path=/user_uploads/27/b0/AbCdEf/photo.jpg" \
+  -o photo.jpg
+```
+
+<!--/wb:only-->
+
+<!--wb:only python-->
+
+*Python, your server (wibechat 0.21.0 or later)*:
+
+```
+from wibechat import WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+
+users = admin.get_users(search="ash")
+chats = admin.get_conversations("asha@example.com")          # newest first
+page = admin.get_messages("asha@example.com", with_user="ravi@example.com", limit=50)
+if page["has_more"]:
+    older = admin.get_messages("asha@example.com", with_user="ravi@example.com", before=page["next_before"])
+group = admin.get_messages("asha@example.com", group_id=chats[0]["group_id"])   # when chats[0] is a group
+
+content, content_type = admin.get_file("/user_uploads/27/b0/AbCdEf/photo.jpg", "asha@example.com")
+```
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+*JavaScript / Node.js, your server (@wibechat/core 2.0.0 or later)*:
+
+```
+import { WibeChatClient } from '@wibechat/core';
+
+const client = new WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY });
+
+const users = await client.admin.getUsers({ search: 'ash' });
+const chats = await client.admin.getConversations({ user: 'asha@example.com' });   // newest first
+const page = await client.admin.getMessages({ user: 'asha@example.com', withUser: 'ravi@example.com', limit: 50 });
+if (page.has_more) {
+  await client.admin.getMessages({ user: 'asha@example.com', withUser: 'ravi@example.com', before: page.next_before });
+}
+
+const { blob, contentType } = await client.admin.getFile({ user: 'asha@example.com', path: '/user_uploads/27/b0/AbCdEf/photo.jpg' });
+```
+
+<!--/wb:only-->
+
+- Messages come oldest first; the first page is the newest part of the conversation.
+- For a deactivated user, send `user_id` instead of the email.
+- Channel messages are not included, only 1-to-1 and group conversations. System messages are left out.
+- Do not poll. Load a conversation when the administrator opens it. The key has the usual limit of 1,000 requests an hour.
+- The admin key works only on these four calls. A chat key, a call key or a user sign-in gets `403` on them, and so does a project where this is not switched on (`"code": "admin_read_off"`).
 
 ## Users & Presence
 

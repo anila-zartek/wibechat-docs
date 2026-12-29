@@ -921,6 +921,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -937,6 +938,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -952,6 +954,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {\"email\": ..., \"api_key\": ...}. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Errors: catch WibechatAPIError (it has status_code and message). From 0.15.0 it also covers network failures (WibechatConnectionError, status_code 503), so one except is enough. In tests, raise WibechatAPIError(status_code, message) from the mock.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.remove_participant(room, identity) and see who is in a room with client.list_participants(room).",
@@ -967,6 +970,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -981,6 +985,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: besides the token endpoint, the backend can end a call for someone with client.calls.removeParticipant(room, identity) and see who is in a room with client.calls.listParticipants(room).",
     "Recording (optional, needs @wibechat/core 1.6.0 or later): client.calls.startRecording(room) returns a recording with an id; client.calls.stopRecording(id); client.calls.getRecording(id) gives status and, once status is \"completed\", download_url; client.calls.listRecordings({ room }) and client.calls.deleteRecording(id). Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -996,6 +1001,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1011,6 +1017,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1026,6 +1033,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1041,6 +1049,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1056,6 +1065,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1071,6 +1081,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1086,6 +1097,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
     "Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {\"email\": <the logged-in user's email>} and the chat key, and returns {\"email\": ..., \"api_key\": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.",
     "Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {\"channel\": ..., \"emails\": [...]} and the chat key (DELETE removes them), or send \"members\" when creating the channel with POST chat/channels/.",
     "Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {\"user\": \"<email>\", \"kind\": \"warn\" | \"ban\", \"reason\", \"duration_minutes\"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.",
+    "Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.",
     "Users (chat key, backend only): GET chat/users/?search=<text> or ?emails=a,b finds people and GET chat/users/<email>/ is one profile. DELETE chat/users/<email>/ deactivates a user (messages stay; POST chat/users/<email>/reactivate/ brings them back). PATCH chat/users/<email>/ with full_name changes a user's name (in the app, with the user's sign-in: PATCH chat/me/). DELETE chat/users/<email>/?permanent=true deletes the user and their messages for good: only for a delete-my-data request, allow 150 seconds. Never let the app choose whose account is removed: take the email from the logged-in user or check the caller is an admin.",
     "Calls: DELETE calls/rooms/<room>/participants/<identity>/ ends a call for someone; GET calls/rooms/<room>/participants/ lists who is in a room.",
     "Recording (optional): POST calls/recordings/ with {\"room\": ...} starts one and returns recording.id; POST calls/recordings/<id>/stop/ stops it; GET calls/recordings/<id>/ gives status and, once status is \"completed\", download_url; GET calls/recordings/?room=... lists; DELETE calls/recordings/<id>/ deletes. Only when I ask for call recording. It is off until I switch on Call recording in the WibeChat dashboard (Profile), and a start answers 403 until then. Start only while a call is running in the room (404 otherwise; 409 if the room is already being recorded). download_url is an MP4 link that works for 15 minutes: store the recording id, never the link, and ask again for a fresh link. Only my backend records, with the call key. For the app, add POST /calls/recording for logged-in users allowed to record: {\"action\": \"start\", \"room\": ..., \"type\": ...} starts, {\"action\": \"stop\", \"id\": ...} stops, and it answers {\"recording\": <the recording>}. Show people a clear notice that the call is being recorded.",
@@ -1912,6 +1924,7 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
     <tr><td>Profile picture, block a person, delete my account</td><td><a href="#chat-user-management">Manage users</a></td></tr>
+    <tr><td>An admin screen that shows what users wrote to each other</td><td><a href="#chat-admin-read">Admin: read users' conversations</a>, with the admin key</td></tr>
     <tr><td>Blocked words, contact details filter, warn and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
@@ -2659,6 +2672,79 @@ blocked = chat.<span class="fn">get_blocked_users</span>(user=<span class="str">
 chat.<span class="fn">dispose</span>();                        <span class="cm">// after either, sign the user out</span></code></pre>
 </div>
 <p>An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (<code>400</code>). A name is 2 to 100 characters and cannot contain <code>* ` \ &gt; " @</code>.</p>
+
+<h3 class="section-subtitle" id="chat-admin-read">Admin: Read Users' Conversations</h3>
+<p>For your own admin screen: an administrator of your project can read the 1-to-1 and group conversations of your chat users. It is read only. Nothing can be sent, changed or deleted this way.</p>
+<p>It uses a separate key, the <strong>admin key</strong>, which starts with <code>wb_admin_</code>. WibeChat switches this on per project: once it is on, the key is on the dashboard's Profile page under API Credentials. If you do not see it, ask WibeChat support.</p>
+<div class="callout warning">
+  <div class="callout-body">
+    <p><strong>Keep the admin key on your server.</strong> It can read every private conversation in your project. Your admin screen should call your own backend, which checks that the person is an administrator and then calls WibeChat with the key. Never put it in an app your users install. Tell your users in your terms or privacy policy that an administrator can read their chats.</p>
+  </div>
+</div>
+<ol>
+<li><strong>List the users:</strong> <a href="#ep-chat-admin-users-get"><code>GET /chat/admin/users/</code></a>, with an optional <code>search</code>.</li>
+<li><strong>List one user's conversations:</strong> <a href="#ep-chat-admin-conversations-get"><code>GET /chat/admin/conversations/</code></a>, newest first.</li>
+<li><strong>Read a conversation:</strong> <a href="#ep-chat-admin-messages-get"><code>GET /chat/admin/messages/</code></a>, a page at a time. While <code>has_more</code> is true, ask again with <code>before</code> set to <code>next_before</code>.</li>
+<li><strong>Open a picture or file:</strong> a file is in a message's <code>content</code> as <code>[name](/user_uploads/...)</code>. Fetch it with <a href="#ep-chat-admin-files-get"><code>GET /chat/admin/files/</code></a>.</li>
+</ol>
+<div class="code-block standalone" data-lang="rest">
+<div class="code-header"><span class="code-lang">REST</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># 1. Users</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span>
+
+<span class="cm"># 2. One user's conversations</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span>
+
+<span class="cm"># 3. One conversation (use group_id=... for a group)</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span>
+
+<span class="cm"># 4. A picture or file from a message</span>
+curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
+  --data-urlencode <span class="str">"user=asha@example.com"</span> \
+  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
+  -o photo.jpg</code></pre>
+</div>
+<div class="code-block standalone" data-lang="python" data-side="server">
+<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.21.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
+
+admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
+
+users = admin.get_users(search=<span class="str">"ash"</span>)
+chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)          <span class="cm"># newest first</span>
+page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)
+<span class="kw">if</span> page[<span class="str">"has_more"</span>]:
+    older = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, before=page[<span class="str">"next_before"</span>])
+group = admin.get_messages(<span class="str">"asha@example.com"</span>, group_id=chats[0][<span class="str">"group_id"</span>])   <span class="cm"># when chats[0] is a group</span>
+
+content, content_type = admin.get_file(<span class="str">"/user_uploads/27/b0/AbCdEf/photo.jpg"</span>, <span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone" data-lang="javascript" data-side="server">
+<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 2.0.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY });
+
+<span class="kw">const</span> users = <span class="kw">await</span> client.admin.getUsers({ search: <span class="str">'ash'</span> });
+<span class="kw">const</span> chats = <span class="kw">await</span> client.admin.getConversations({ user: <span class="str">'asha@example.com'</span> });   <span class="cm">// newest first</span>
+<span class="kw">const</span> page = <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });
+<span class="kw">if</span> (page.has_more) {
+  <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, before: page.next_before });
+}
+
+<span class="kw">const</span> { blob, contentType } = <span class="kw">await</span> client.admin.getFile({ user: <span class="str">'asha@example.com'</span>, path: <span class="str">'/user_uploads/27/b0/AbCdEf/photo.jpg'</span> });</code></pre>
+</div>
+<ul>
+<li>Messages come oldest first; the first page is the newest part of the conversation.</li>
+<li>For a deactivated user, send <code>user_id</code> instead of the email.</li>
+<li>Channel messages are not included, only 1-to-1 and group conversations. System messages are left out.</li>
+<li>Do not poll. Load a conversation when the administrator opens it. The key has the usual limit of 1,000 requests an hour.</li>
+<li>The admin key works only on these four calls. A chat key, a call key or a user sign-in gets <code>403</code> on them, and so does a project where this is not switched on (<code>"code": "admin_read_off"</code>).</li>
+</ul>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>
@@ -6932,6 +7018,186 @@ curl -X DELETE \
   </div>
 </div>
 
+<div class="endpoint" id="ep-chat-admin-users-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/users/</span>
+    <span class="endpoint-desc">Admin: list users</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Your chat users, sorted by name, for the first screen of an admin view. System accounts are left out. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>search</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Only users whose name or email contains this text</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"users"</span>: [
+    {
+      <span class="prop">"user_id"</span>: <span class="num">1234</span>,
+      <span class="prop">"email"</span>: <span class="str">"asha@example.com"</span>,
+      <span class="prop">"full_name"</span>: <span class="str">"Asha"</span>,
+      <span class="prop">"avatar_url"</span>: <span class="str">"https://..."</span>,
+      <span class="prop">"is_active"</span>: <span class="kw">true</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-admin-conversations-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/conversations/</span>
+    <span class="endpoint-desc">Admin: list a user's conversations</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The 1-to-1 and group conversations of one chat user, newest first. For a <code>direct</code> conversation use <code>with[0].email</code> as <code>with_user</code> in the next call; for a <code>group</code> use <code>group_id</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>scan</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>How many of the user's latest messages to look through. Default 1000, most 5000</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"conversations"</span>: [
+    {
+      <span class="prop">"type"</span>: <span class="str">"direct"</span>,
+      <span class="prop">"group_id"</span>: <span class="kw">null</span>,
+      <span class="prop">"with"</span>: [
+        { <span class="prop">"user_id"</span>: <span class="num">5678</span>, <span class="prop">"full_name"</span>: <span class="str">"Ravi"</span>, <span class="prop">"email"</span>: <span class="str">"ravi@example.com"</span>, <span class="prop">"is_bot"</span>: <span class="kw">false</span>, <span class="prop">"is_active"</span>: <span class="kw">true</span> }
+      ],
+      <span class="prop">"last_message"</span>: {
+        <span class="prop">"id"</span>: <span class="num">90123</span>,
+        <span class="prop">"content"</span>: <span class="str">"Hi"</span>,
+        <span class="prop">"sender_user_id"</span>: <span class="num">5678</span>,
+        <span class="prop">"sender_email"</span>: <span class="str">"ravi@example.com"</span>,
+        <span class="prop">"sent_at"</span>: <span class="str">"2026-12-27T20:33:20Z"</span>
+      },
+      <span class="prop">"message_count"</span>: <span class="num">14</span>
+    }
+  ]
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-admin-messages-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/messages/</span>
+    <span class="endpoint-desc">Admin: read a conversation</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>The messages of one conversation, oldest first; the first page is the newest part. Send exactly one of <code>with_user</code>, <code>with_user_id</code> or <code>group_id</code>. A picture or file is inside <code>content</code> as <code>[name](/user_uploads/...)</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>with_user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the other user, for a 1-to-1 conversation</td></tr>
+        <tr><td><code>with_user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>with_user</code>, when the other user is deactivated</td></tr>
+        <tr><td><code>group_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>The group, for a group conversation</td></tr>
+        <tr><td><code>limit</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Messages per page. Default 50, most 200</td></tr>
+        <tr><td><code>before</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>A message id: only older messages. Send <code>next_before</code> of the page before</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span></code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 200</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>{
+  <span class="prop">"messages"</span>: [
+    {
+      <span class="prop">"id"</span>: <span class="num">90121</span>,
+      <span class="prop">"sender_user_id"</span>: <span class="num">5678</span>,
+      <span class="prop">"sender_email"</span>: <span class="str">"ravi@example.com"</span>,
+      <span class="prop">"sender_full_name"</span>: <span class="str">"Ravi"</span>,
+      <span class="prop">"content"</span>: <span class="str">"[photo.jpg](/user_uploads/27/b0/AbCdEf/photo.jpg)"</span>,
+      <span class="prop">"sent_at"</span>: <span class="str">"2026-12-27T20:30:41Z"</span>,
+      <span class="prop">"edited"</span>: <span class="kw">false</span>,
+      <span class="prop">"has_attachment"</span>: <span class="kw">true</span>
+    }
+  ],
+  <span class="prop">"has_more"</span>: <span class="kw">true</span>,
+  <span class="prop">"next_before"</span>: <span class="num">90120</span>
+}</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-admin-files-get">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method get">GET</span>
+    <span class="endpoint-path">/api/gateway/chat/admin/files/</span>
+    <span class="endpoint-desc">Admin: open a file</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>A picture or file that was sent in one of the user's conversations. The answer is the file itself, not JSON: <code>Content-Type</code> is the file's type. A file that was not sent in that user's conversations answers <code>404</code>. <strong>Admin key only</strong> (<code>wb_admin_</code>), from your server; see <a href="#chat-admin-read">Admin: read users' conversations</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Email of the chat user whose conversations are read. Send <code>user</code> or <code>user_id</code>, not both</td></tr>
+        <tr><td><code>user_id</code></td><td><code>integer</code></td><td><span class="badge-optional">Optional</span></td><td>Instead of <code>user</code>, for a deactivated user</td></tr>
+        <tr><td><code>path</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The path from the message, for example <code>/user_uploads/27/b0/AbCdEf/photo.jpg</code>. URL-encode it</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl \
+  -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
+  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
+  --data-urlencode <span class="str">"user=asha@example.com"</span> \
+  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
+  -o photo.jpg</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-moderation-status-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -8549,6 +8815,8 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>listModerationEvents(opts?)</code>, <code>updateModerationEvent(id, status)</code></td><td><code>{ status?, action?, rule?, user?, before?, limit? }</code> / <code>number, string</code></td><td>A page of caught messages / the changed one. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>warnUser(email, reason)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes?, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A ban without <code>duration_minutes</code> has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>client.admin.getUsers(opts?)</code>, <code>client.admin.getConversations(opts)</code></td><td><code>{ search? }</code>, <code>{ user | userId, scan? }</code></td><td><code>Promise&lt;AdminUser[]&gt;</code>, <code>Promise&lt;AdminConversation[]&gt;</code>. <a href="#chat-admin-read">Admin key</a> only, from your server. 2.0.0+</td></tr>
+    <tr><td><code>client.admin.getMessages(opts)</code>, <code>client.admin.getFile(opts)</code></td><td><code>{ user | userId, withUser | withUserId | groupId, before?, limit? }</code>, <code>{ user | userId, path }</code></td><td><code>Promise&lt;AdminMessagePage&gt;</code>, <code>Promise&lt;{ blob, contentType }&gt;</code>. Admin key only. 2.0.0+</td></tr>
     <tr><td><code>listRestrictions(opts?)</code>, <code>liftRestriction(id)</code></td><td><code>{ active?, kind?, user?, before?, limit? }</code> / <code>number</code></td><td>A page of restrictions / the lifted one. Organization key only. 1.9.0+</td></tr>
   </tbody>
 </table>
@@ -8777,6 +9045,10 @@ chat = <span class="ty">WibechatChat</span>(
     <tr><td><code>list_moderation_events()</code></td><td>status?, action?, rule?, user?, before?, limit?</td><td>dict: <code>events</code>, <code>has_more</code>, <code>next_before</code>, <code>pending_count</code> (0.18.0+)</td></tr>
     <tr><td><code>update_moderation_event()</code></td><td>event_id, status</td><td>dict: the caught message (0.18.0+)</td></tr>
     <tr><td><code>warn_user()</code>, <code>ban_user()</code></td><td>email, reason / email, reason?, minutes?</td><td>dict: the restriction (0.18.0+)</td></tr>
+    <tr><td><code>WibechatAdmin(api_key=)</code></td><td>your <code>wb_admin_</code> key, or env <code>WIBECHAT_ADMIN_API_KEY</code></td><td>The read-only <a href="#chat-admin-read">admin client</a> (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_users()</code>, <code>admin.get_conversations()</code></td><td>search? / user or user_id=, scan?</td><td>list of dict (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_messages()</code></td><td>user or user_id=, one of with_user= / with_user_id= / group_id=, before?, limit?</td><td>dict: <code>messages</code>, <code>has_more</code>, <code>next_before</code> (0.21.0+)</td></tr>
+    <tr><td><code>admin.get_file()</code></td><td>path, user or user_id=</td><td>tuple: the file's bytes and its type (0.21.0+)</td></tr>
     <tr><td><code>list_restrictions()</code>, <code>lift_restriction()</code></td><td>active?, kind?, user?, before?, limit? / restriction_id</td><td>dict: a page of restrictions / the lifted one (0.18.0+)</td></tr>
     <tr><td><code>moderation_status()</code></td><td>user</td><td>dict: <code>can_send</code>, <code>restriction</code>, <code>warnings</code> (0.18.0+)</td></tr>
     <tr><td><code>upload_file()</code></td><td>file (path or binary file), filename?, user?</td><td>dict with <code>uri</code></td></tr>
@@ -8972,6 +9244,8 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getModerationPolicy()</code>, <code>updateModerationPolicy(changes)</code></td><td><code>{ enabled?, rules? }</code></td><td><code>Promise&lt;ModerationPolicy&gt;</code>. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>listModerationEvents(opts?)</code>, <code>updateModerationEvent(id, status)</code></td><td><code>{ status?, action?, rule?, user?, before?, limit? }</code> / <code>number, string</code></td><td>A page of caught messages / the changed one. Organization key only. 1.9.0+</td></tr>
     <tr><td><code>warnUser(email, reason)</code>, <code>banUser(email, opts?)</code></td><td><code>{ duration_minutes?, reason? }</code></td><td><code>Promise&lt;Restriction&gt;</code>. A ban without <code>duration_minutes</code> has no end. Organization key only. 1.9.0+</td></tr>
+    <tr><td><code>client.admin.getUsers(opts?)</code>, <code>client.admin.getConversations(opts)</code></td><td><code>{ search? }</code>, <code>{ user | userId, scan? }</code></td><td><code>Promise&lt;AdminUser[]&gt;</code>, <code>Promise&lt;AdminConversation[]&gt;</code>. <a href="#chat-admin-read">Admin key</a> only, from your server. 2.0.0+</td></tr>
+    <tr><td><code>client.admin.getMessages(opts)</code>, <code>client.admin.getFile(opts)</code></td><td><code>{ user | userId, withUser | withUserId | groupId, before?, limit? }</code>, <code>{ user | userId, path }</code></td><td><code>Promise&lt;AdminMessagePage&gt;</code>, <code>Promise&lt;{ blob, contentType }&gt;</code>. Admin key only. 2.0.0+</td></tr>
     <tr><td><code>listRestrictions(opts?)</code>, <code>liftRestriction(id)</code></td><td><code>{ active?, kind?, user?, before?, limit? }</code> / <code>number</code></td><td>A page of restrictions / the lifted one. Organization key only. 1.9.0+</td></tr>
   </tbody>
 </table>
@@ -9285,6 +9559,10 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><span class="endpoint-method patch" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#F59E0B">PATCH</span></td><td><code>/api/gateway/chat/moderation/events/{id}/</code></td><td>Mark a caught message reviewed or dismissed (organization key only)</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/chat/moderation/restrictions/</code></td><td>Warn or ban a user (GET to list; organization key only)</td></tr>
     <tr><td><span class="endpoint-method delete" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#EF4444">DELETE</span></td><td><code>/api/gateway/chat/moderation/restrictions/{id}/</code></td><td>Lift a ban (organization key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/users/</code></td><td>Admin: list users (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/conversations/</code></td><td>Admin: list a user's conversations (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/messages/</code></td><td>Admin: read a conversation (admin key only)</td></tr>
+    <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/chat/admin/files/</code></td><td>Admin: open a file (admin key only)</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/token/</code></td><td>Generate a call token</td></tr>
     <tr><td><span class="endpoint-method get" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#22C55E">GET</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>List active call rooms</td></tr>
     <tr><td><span class="endpoint-method post" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;color:#fff;background:#3B82F6">POST</span></td><td><code>/api/gateway/calls/rooms/</code></td><td>Create a call room</td></tr>
@@ -9439,6 +9717,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Change</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td>Admin reading</td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <a href="#chat-admin-read">read your users' conversations</a> for an admin screen, with a separate read-only admin key (<code>wb_admin_</code>) that WibeChat switches on per project. Four calls: <a href="#ep-chat-admin-users-get">users</a>, <a href="#ep-chat-admin-conversations-get">conversations</a>, <a href="#ep-chat-admin-messages-get">messages</a>, <a href="#ep-chat-admin-files-get">files</a>.</td></tr>
 <tr><td>Reports and mute removed</td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use them.</strong> User reports are removed: <code>POST /chat/users/{email}/report/</code> and <code>/chat/reports/</code> now answer <code>404</code>. Mute is removed: <a href="#ep-chat-moderation-restrictions-post">restricting a user</a> takes <code>kind</code> <code>warn</code> or <code>ban</code> only, and <code>mute</code> answers <code>400</code>. Use a ban with <code>duration_minutes</code> for a ban that ends. Warnings, bans and the message rules work as before.</td></tr>
 <tr><td>Change a profile name</td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <a href="#ep-chat-user-patch"><code>PATCH /chat/users/{email}/</code></a> with the chat key, and <a href="#ep-chat-me-patch"><code>PATCH /chat/me/</code></a> with a user sign-in for their own name. Body: <code>full_name</code>.</td></tr>
 <tr><td>Users page in the dashboard</td><td style="white-space:nowrap">28 Dec 2026</td><td>The dashboard has a new <strong>Users</strong> page: the people in your chat, with search, and buttons to deactivate, reactivate or delete a user. See <a href="#chat-user-management">Manage users</a>.</td></tr>
@@ -9455,7 +9734,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
-<tr><td><code>0.21.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use them.</strong> Removed: <code>report_user()</code>, <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code> and <code>mute_user()</code>. Use <code>ban_user(email, reason, minutes=)</code> for a ban that ends.</td></tr>
+<tr><td><code>0.21.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>WibechatAdmin</code>, the read-only <a href="#chat-admin-read">admin client</a> (<code>get_users()</code>, <code>get_conversations()</code>, <code>get_messages()</code>, <code>get_file()</code>). <strong>Action needed if you use them.</strong> Removed: <code>report_user()</code>, <code>get_reports()</code>, <code>get_report()</code>, <code>update_report()</code> and <code>mute_user()</code>. Use <code>ban_user(email, reason, minutes=)</code> for a ban that ends.</td></tr>
 <tr><td><code>0.20.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>update_user(email, full_name=)</code>, with the chat key.</td></tr>
 <tr><td><code>0.19.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>get_user()</code>, <code>reactivate_user()</code>, <code>delete_user()</code>, <code>set_avatar()</code>, <code>remove_avatar()</code>, <code>block_user()</code>, <code>unblock_user()</code>, <code>get_blocked_users()</code>; <code>get_users()</code> takes <code>search</code> and <code>emails</code>; <code>deactivate_user()</code> works for any user of your chat.</td></tr>
 <tr><td><code>0.18.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>get_moderation_policy()</code>, <code>update_moderation_policy()</code>, <code>list_moderation_events()</code>, <code>update_moderation_event()</code>, <code>list_restrictions()</code>, <code>warn_user()</code>, <code>ban_user()</code>, <code>lift_restriction()</code>, <code>moderation_status()</code>. Sending or editing a message raises <code>MessageBlockedError</code> or <code>SendingRestrictedError</code> (both a <code>WibechatAPIError</code>) when moderation refuses it.</td></tr>
@@ -9501,7 +9780,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
-<tr><td><code>2.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use them.</strong> Removed: <code>reportUser()</code>, <code>getReports()</code>, <code>getReport()</code>, <code>updateReport()</code>, <code>muteUser()</code> and their types. Use <code>banUser(email, { duration_minutes })</code> for a ban that ends. Everything else works as in 1.11.0.</td></tr>
+<tr><td><code>2.0.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <code>client.admin</code>, read-only <a href="#chat-admin-read">admin reading</a> (<code>getUsers()</code>, <code>getConversations()</code>, <code>getMessages()</code>, <code>getFile()</code>). <strong>Action needed if you use them.</strong> Removed: <code>reportUser()</code>, <code>getReports()</code>, <code>getReport()</code>, <code>updateReport()</code>, <code>muteUser()</code> and their types. Use <code>banUser(email, { duration_minutes })</code> for a ban that ends. Everything else works as in 1.11.0.</td></tr>
 <tr><td><code>1.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateUser(email, { fullName })</code> on your server, <code>updateProfile({ fullName })</code> in the user's app.</td></tr>
 <tr><td><code>1.10.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-user-management">Manage users</a>: <code>getUser()</code>, <code>reactivateUser()</code>, <code>deleteUser()</code>, <code>deactivateAccount()</code>, <code>deleteAccount()</code>, <code>setAvatar()</code>, <code>removeAvatar()</code>, <code>blockUser()</code>, <code>unblockUser()</code>, <code>getBlockedUsers()</code>; <code>getUsers()</code> takes <code>search</code> and <code>emails</code>. The key-only user methods now refuse a user sign-in before sending a request.</td></tr>
 <tr><td><code>1.9.0</code></td><td style="white-space:nowrap">28 Dec 2026</td><td><a href="#chat-moderation">Moderation</a>: <code>MessageBlockedError</code> and <code>SendingRestrictedError</code> (a <code>ForbiddenError</code>, with <code>restriction</code> and <code>restrictedUntil</code>) when a message is refused; <code>client.chat.moderationStatus()</code> for the app; for your server <code>getModerationPolicy()</code>, <code>updateModerationPolicy()</code>, <code>listModerationEvents()</code>, <code>updateModerationEvent()</code>, <code>listRestrictions()</code>, <code>warnUser()</code>, <code>banUser()</code>, <code>liftRestriction()</code>.</td></tr>

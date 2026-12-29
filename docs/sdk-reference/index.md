@@ -388,6 +388,8 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
 | `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
 | `warnUser(email, reason)`, `banUser(email, opts?)` | `{ duration_minutes?, reason? }` | `Promise<Restriction>`. A ban without `duration_minutes` has no end. Organization key only. 1.9.0+ |
+| `client.admin.getUsers(opts?)`, `client.admin.getConversations(opts)` | `{ search? }`, `{ user \| userId, scan? }` | `Promise<AdminUser[]>`, `Promise<AdminConversation[]>`. [Admin key](https://developer.wibechat.com/chat/#chat-admin-read) only, from your server. 2.0.0+ |
+| `client.admin.getMessages(opts)`, `client.admin.getFile(opts)` | `{ user \| userId, withUser \| withUserId \| groupId, before?, limit? }`, `{ user \| userId, path }` | `Promise<AdminMessagePage>`, `Promise<{ blob, contentType }>`. Admin key only. 2.0.0+ |
 | `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
 
 ## client.calls — Calling Methods
@@ -607,6 +609,10 @@ chat = WibechatChat(
 | `list_moderation_events()` | status?, action?, rule?, user?, before?, limit? | dict: `events`, `has_more`, `next_before`, `pending_count` (0.18.0+) |
 | `update_moderation_event()` | event_id, status | dict: the caught message (0.18.0+) |
 | `warn_user()`, `ban_user()` | email, reason / email, reason?, minutes? | dict: the restriction (0.18.0+) |
+| `WibechatAdmin(api_key=)` | your `wb_admin_` key, or env `WIBECHAT_ADMIN_API_KEY` | The read-only [admin client](https://developer.wibechat.com/chat/#chat-admin-read) (0.21.0+) |
+| `admin.get_users()`, `admin.get_conversations()` | search? / user or user_id=, scan? | list of dict (0.21.0+) |
+| `admin.get_messages()` | user or user_id=, one of with_user= / with_user_id= / group_id=, before?, limit? | dict: `messages`, `has_more`, `next_before` (0.21.0+) |
+| `admin.get_file()` | path, user or user_id= | tuple: the file's bytes and its type (0.21.0+) |
 | `list_restrictions()`, `lift_restriction()` | active?, kind?, user?, before?, limit? / restriction_id | dict: a page of restrictions / the lifted one (0.18.0+) |
 | `moderation_status()` | user | dict: `can_send`, `restriction`, `warnings` (0.18.0+) |
 | `upload_file()` | file (path or binary file), filename?, user? | dict with `uri` |
@@ -809,6 +815,8 @@ Give either `apiKey` or `userLogin`; giving both, or neither, throws.
 | `getModerationPolicy()`, `updateModerationPolicy(changes)` | `{ enabled?, rules? }` | `Promise<ModerationPolicy>`. Organization key only. 1.9.0+ |
 | `listModerationEvents(opts?)`, `updateModerationEvent(id, status)` | `{ status?, action?, rule?, user?, before?, limit? }` / `number, string` | A page of caught messages / the changed one. Organization key only. 1.9.0+ |
 | `warnUser(email, reason)`, `banUser(email, opts?)` | `{ duration_minutes?, reason? }` | `Promise<Restriction>`. A ban without `duration_minutes` has no end. Organization key only. 1.9.0+ |
+| `client.admin.getUsers(opts?)`, `client.admin.getConversations(opts)` | `{ search? }`, `{ user \| userId, scan? }` | `Promise<AdminUser[]>`, `Promise<AdminConversation[]>`. [Admin key](https://developer.wibechat.com/chat/#chat-admin-read) only, from your server. 2.0.0+ |
+| `client.admin.getMessages(opts)`, `client.admin.getFile(opts)` | `{ user \| userId, withUser \| withUserId \| groupId, before?, limit? }`, `{ user \| userId, path }` | `Promise<AdminMessagePage>`, `Promise<{ blob, contentType }>`. Admin key only. 2.0.0+ |
 | `listRestrictions(opts?)`, `liftRestriction(id)` | `{ active?, kind?, user?, before?, limit? }` / `number` | A page of restrictions / the lifted one. Organization key only. 1.9.0+ |
 
 ## client.calls — Calling Methods
@@ -1079,6 +1087,10 @@ https://gateway.wibechat.com
 | PATCH | `/api/gateway/chat/moderation/events/{id}/` | Mark a caught message reviewed or dismissed (organization key only) |
 | POST | `/api/gateway/chat/moderation/restrictions/` | Warn or ban a user (GET to list; organization key only) |
 | DELETE | `/api/gateway/chat/moderation/restrictions/{id}/` | Lift a ban (organization key only) |
+| GET | `/api/gateway/chat/admin/users/` | Admin: list users (admin key only) |
+| GET | `/api/gateway/chat/admin/conversations/` | Admin: list a user's conversations (admin key only) |
+| GET | `/api/gateway/chat/admin/messages/` | Admin: read a conversation (admin key only) |
+| GET | `/api/gateway/chat/admin/files/` | Admin: open a file (admin key only) |
 | POST | `/api/gateway/calls/token/` | Generate a call token |
 | GET | `/api/gateway/calls/rooms/` | List active call rooms |
 | POST | `/api/gateway/calls/rooms/` | Create a call room |
