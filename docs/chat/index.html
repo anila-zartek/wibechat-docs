@@ -827,7 +827,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.13.0</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.14.0</code>).</p>
 <div class="code-block standalone" data-lang="flutter" data-side="app">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -867,6 +867,18 @@ chat.connectionState.addListener(showConnection);
 <p>The <strong>Flutter package</strong> (0.7.0 and later) does this for you: loads made at the same moment share one request, the conversation, contact, user and channel lists are reused for 2 seconds (pass <code>refresh: true</code> for pull to refresh), a failed read is tried again up to 2 times with a growing wait, sending is never repeated, and after a <code>429</code> every request waits as long as the server asked. When a call still fails, <code>WibeChatChatException</code> has <code>isTemporary</code> (trying later can work) and <code>retryAfter</code>.</p>
 <p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="/api-reference/">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (<code>read-by</code>). See <a href="/api-reference/#rate-limits">Rate limits</a>.</p>
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="/api-reference/#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
+
+<h4 id="chat-push">Notifications while the app is closed (Android)</h4>
+<p>The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with <code>firebase_messaging</code>); WibeChat only needs to know where to send it.</p>
+<div class="code-block standalone" data-lang="flutter">
+<div class="code-header"><span class="code-lang">Flutter</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> token = <span class="kw">await</span> FirebaseMessaging.instance.getToken();
+<span class="kw">if</span> (token != <span class="kw">null</span>) <span class="kw">await</span> chat.registerPushDevice(token);          <span class="cm">// after sign-in</span>
+FirebaseMessaging.instance.onTokenRefresh.listen(chat.registerPushDevice);  <span class="cm">// when the token changes</span>
+
+<span class="kw">await</span> chat.removePushDevice(token);                             <span class="cm">// when the user logs out</span></code></pre>
+</div>
+<p>Other apps call <a href="/api-reference/#ep-chat-push-devices-post">Register a user's phone</a> and <a href="/api-reference/#ep-chat-push-devices-delete">Remove a user's phone</a> with the user sign-in. Android only for now. If your app already registered phones with the chat server directly, those registrations keep working.</p>
 
 <h3 class="section-subtitle" id="chat-contacts">Chats Screen: Contacts and Pins</h3>
 <p>For the list of people on your app's chats screen, ask for the user's <strong>contacts</strong>: everyone they have a 1-to-1 chat with, in <strong>one call</strong>, pinned people first and then the newest conversation first, each with the unread count and a one-line preview of the last message. Do not load every user of your organization, and do not look people up by email one by one: both are slow with many users and use up the request limit.</p>

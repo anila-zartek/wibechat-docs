@@ -672,7 +672,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.13.0`).
+**Flutter** (`wibechat_flutter: ^0.14.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -716,6 +716,26 @@ The **Flutter package** (0.7.0 and later) does this for you: loads made at the s
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
+### Notifications while the app is closed (Android)
+
+The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it.
+
+<!--wb:only flutter-->
+
+`Flutter`:
+
+```
+final token = await FirebaseMessaging.instance.getToken();
+if (token != null) await chat.registerPushDevice(token);          // after sign-in
+FirebaseMessaging.instance.onTokenRefresh.listen(chat.registerPushDevice);  // when the token changes
+
+await chat.removePushDevice(token);                             // when the user logs out
+```
+
+<!--/wb:only-->
+
+Other apps call [Register a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [Remove a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) with the user sign-in. Android only for now. If your app already registered phones with the chat server directly, those registrations keep working.
 
 ## Chats Screen: Contacts and Pins
 

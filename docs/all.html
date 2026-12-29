@@ -1156,7 +1156,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "flutter": {
    "name": "Flutter app for Android and iOS",
    "lines": [
-    "Add wibechat_flutter ^0.13.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
+    "Add wibechat_flutter ^0.14.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).",
     "Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.",
     "Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.",
     "Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).",
@@ -1201,7 +1201,7 @@ curl -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
   "- https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)",
   "- https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)",
   "Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.",
-  "Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.13.0.",
+  "Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.14.0.",
   "",
   "Keys",
   "- I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).",
@@ -1411,7 +1411,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, &quot;down&quot;) to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.13.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.14.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -2176,7 +2176,7 @@ client.events.onStateChange((state) =&gt; showConnection(state));
 <span class="kw">const</span> channels = <span class="kw">await</span> client.chat.getChannels();        <span class="cm">// each has is_member</span>
 <span class="kw">await</span> client.chat.joinChannel(<span class="str">'general'</span>);                 <span class="cm">// public channels</span></code></pre>
 </div>
-<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.13.0</code>).</p>
+<p><strong>Flutter</strong> (<code>wibechat_flutter: ^0.14.0</code>).</p>
 <div class="code-block standalone" data-lang="flutter" data-side="app">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code><span class="kw">import</span> <span class="str">'package:wibechat_flutter/wibechat_flutter.dart'</span>;
@@ -2216,6 +2216,18 @@ chat.connectionState.addListener(showConnection);
 <p>The <strong>Flutter package</strong> (0.7.0 and later) does this for you: loads made at the same moment share one request, the conversation, contact, user and channel lists are reused for 2 seconds (pass <code>refresh: true</code> for pull to refresh), a failed read is tried again up to 2 times with a growing wait, sending is never repeated, and after a <code>429</code> every request waits as long as the server asked. When a call still fails, <code>WibeChatChatException</code> has <code>isTemporary</code> (trying later can work) and <code>retryAfter</code>.</p>
 <p><strong>Other platforms</strong> (Swift, Kotlin, React Native) use the same sign-in over REST: send <code>Authorization: Bearer wbu_&lt;token&gt;</code>, where the token is the text <code>email:api_key</code> encoded as URL-safe base64 without padding. No <code>user</code> field is needed. The chat endpoints that accept it are marked "user sign-in" in the <a href="#api-reference">API Reference</a>. Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (<code>read-by</code>). See <a href="#rate-limits">Rate limits</a>.</p>
 <p><strong>Uploaded files are private.</strong> A message holds a link such as <code>/user_uploads/…/photo.jpg</code>. To show the photo or play the voice note, ask for a viewable address with <a href="#ep-chat-files-url-get">Get a link to a file</a> just before; it works for about a minute.</p>
+
+<h4 id="chat-push">Notifications while the app is closed (Android)</h4>
+<p>The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with <code>firebase_messaging</code>); WibeChat only needs to know where to send it.</p>
+<div class="code-block standalone" data-lang="flutter">
+<div class="code-header"><span class="code-lang">Flutter</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="kw">final</span> token = <span class="kw">await</span> FirebaseMessaging.instance.getToken();
+<span class="kw">if</span> (token != <span class="kw">null</span>) <span class="kw">await</span> chat.registerPushDevice(token);          <span class="cm">// after sign-in</span>
+FirebaseMessaging.instance.onTokenRefresh.listen(chat.registerPushDevice);  <span class="cm">// when the token changes</span>
+
+<span class="kw">await</span> chat.removePushDevice(token);                             <span class="cm">// when the user logs out</span></code></pre>
+</div>
+<p>Other apps call <a href="#ep-chat-push-devices-post">Register a user's phone</a> and <a href="#ep-chat-push-devices-delete">Remove a user's phone</a> with the user sign-in. Android only for now. If your app already registered phones with the chat server directly, those registrations keep working.</p>
 
 <h3 class="section-subtitle" id="chat-contacts">Chats Screen: Contacts and Pins</h3>
 <p>For the list of people on your app's chats screen, ask for the user's <strong>contacts</strong>: everyone they have a 1-to-1 chat with, in <strong>one call</strong>, pinned people first and then the newest conversation first, each with the unread count and a one-line preview of the last message. Do not load every user of your organization, and do not look people up by email one by one: both are slow with many users and use up the request limit.</p>
@@ -3246,7 +3258,7 @@ console.<span class="fn">log</span>(<span class="var">token</span>); <span class
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.13.0</code></pre>
+  wibechat_flutter: ^0.14.0</code></pre>
 </div>
 </div>
 <div class="step">
@@ -5075,7 +5087,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.13.0 on pub.dev</td></tr>
+    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.14.0 on pub.dev</td></tr>
     <tr><td>Works with</td><td>Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web.</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, and a backend of your own in any language</td></tr>
@@ -5143,7 +5155,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.13.0</code></pre>
+  wibechat_flutter: ^0.14.0</code></pre>
 </div>
 <p>Then run <code>flutter pub get</code>. One package covers chat and calls.</p>
 </div>
@@ -5337,6 +5349,7 @@ chat.connectionState.addListener(showConnection);
     <tr><td><code>uploadFile(bytes, filename)</code></td><td>Upload a file; returns its link. Send it in a message as <code>[name](link)</code></td></tr>
     <tr><td><code>getFileUrl(link)</code></td><td>A short-lived address that shows an uploaded picture or file</td></tr>
     <tr><td><code>setPresence()</code></td><td>Mark the user online. Call about every minute while the app is open</td></tr>
+    <tr><td><code>registerPushDevice(token)</code>, <code>removePushDevice(token)</code></td><td>Register the phone for notifications while the app is closed (Android), and remove it at logout. See <a href="#chat-push">Notifications while the app is closed</a></td></tr>
   </tbody>
 </table>
 </div>
@@ -8292,6 +8305,78 @@ curl -X DELETE \
 <h3 class="section-subtitle" id="api-chat-moderation">Chat: Moderation</h3>
 <p>Message rules, caught messages, warnings and bans.</p>
 
+<div class="endpoint" id="ep-chat-push-devices-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/push/devices/</span>
+    <span class="endpoint-desc">Register a user's phone for notifications</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Registers an Android phone for one chat user, so they get a notification for a new message while your app is closed. Call it after sign-in and whenever the phone's token changes; registering the same token again is fine. See <a href="#chat-push">Notifications while the app is closed</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user. Leave it out with a <a href="#chat-in-app">user sign-in</a>: it is filled in</td></tr>
+        <tr><td><code>token</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The phone's Firebase Cloud Messaging token</td></tr>
+        <tr><td><code>platform</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"android"</code> (the only value for now, and the default)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","token":"&lt;fcm token&gt;"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-push-devices-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/push/devices/</span>
+    <span class="endpoint-desc">Remove a user's phone</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Stops notifications to this phone. Call it when the user logs out, with the same token. A token that was never registered is not an error.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user. Leave it out with a <a href="#chat-in-app">user sign-in</a>: it is filled in</td></tr>
+        <tr><td><code>token</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The phone's Firebase Cloud Messaging token</td></tr>
+        <tr><td><code>platform</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"android"</code> (the only value for now, and the default)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","token":"&lt;fcm token&gt;"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
 <div class="endpoint" id="ep-chat-moderation-status-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">
     <span class="endpoint-method get">GET</span>
@@ -10555,6 +10640,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
     <tr><td><code>getReadBy(id)</code></td><td>Who has read a message (read ticks)</td></tr>
     <tr><td><code>setTyping({to | channel, typing})</code></td><td>Shows or stops "typing…" for the others</td></tr>
     <tr><td><code>setPresence({idle})</code>, <code>getPresence()</code></td><td>Marks the user online; reads everyone's online status</td></tr>
+    <tr><td><code>registerPushDevice(token)</code>, <code>removePushDevice(token)</code></td><td>Registers or removes the phone's push token (Android) for notifications while the app is closed</td></tr>
     <tr><td><code>uploadFile(bytes, filename)</code>, <code>getFileUrl(link)</code></td><td>Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute)</td></tr>
     <tr><td><code>getChannels()</code>, <code>getUsers()</code></td><td>Channels open to the user; people in the organization's chat</td></tr>
     <tr><td><code>events</code></td><td>Stream of live updates: <code>message</code>, <code>typing</code>, <code>presence</code>, <code>reaction</code>, <code>update_message</code>, <code>delete_message</code>, <code>read</code>. Reconnects by itself</td></tr>
@@ -10829,6 +10915,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Change</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td>Push devices</td><td style="white-space:nowrap">30 Dec 2026</td><td>New: <a href="#ep-chat-push-devices-post">register</a> and <a href="#ep-chat-push-devices-delete">remove</a> a user's phone (<code>POST</code> / <code>DELETE /chat/push/devices/</code>), for notifications while the app is closed. Android.</td></tr>
 <tr><td>Existing users</td><td style="white-space:nowrap">30 Dec 2026</td><td>Users who already had a chat account can now sign in through the packages: ask for their login once with their chat password (<code>POST /chat/users/token/</code>) and they are linked to your project. See <a href="#chat-existing-users">Users who already had a chat account</a>. No package update is needed.</td></tr>
 <tr><td>Admin reading</td><td style="white-space:nowrap">29 Dec 2026</td><td>New: <a href="#chat-admin-read">read your users' conversations</a> for an admin screen, with a separate read-only admin key (<code>wb_admin_</code>) that WibeChat switches on per project. Four calls: <a href="#ep-chat-admin-users-get">users</a>, <a href="#ep-chat-admin-conversations-get">conversations</a>, <a href="#ep-chat-admin-messages-get">messages</a>, <a href="#ep-chat-admin-files-get">files</a>.</td></tr>
 <tr><td>Reports and mute removed</td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use them.</strong> User reports are removed: <code>POST /chat/users/{email}/report/</code> and <code>/chat/reports/</code> now answer <code>404</code>. Mute is removed: <a href="#ep-chat-moderation-restrictions-post">restricting a user</a> takes <code>kind</code> <code>warn</code> or <code>ban</code> only, and <code>mute</code> answers <code>400</code>. Use a ban with <code>duration_minutes</code> for a ban that ends. Warnings, bans and the message rules work as before.</td></tr>
@@ -10919,6 +11006,7 @@ createUserEvents(login, { baseUrl? })             <span class="cm">// only the l
 <table>
   <thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead>
   <tbody>
+<tr><td><code>0.14.0</code></td><td style="white-space:nowrap">30 Dec 2026</td><td>Notifications while the app is closed (Android): <code>chat.registerPushDevice(token)</code> and <code>chat.removePushDevice(token)</code>. See <a href="#chat-push">Notifications while the app is closed</a>. Existing code keeps working.</td></tr>
 <tr><td><code>0.13.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td>Every chat request now carries <code>X-WibeChat-SDK: flutter/&lt;version&gt;</code>, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change.</td></tr>
 <tr><td><code>0.12.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><strong>Action needed if you use it.</strong> Removed: <code>reportUser()</code>, <code>ChatReport</code> and <code>ChatReportReason</code>. Everything else works as in 0.11.0.</td></tr>
 <tr><td><code>0.11.0</code></td><td style="white-space:nowrap">29 Dec 2026</td><td><a href="#chat-user-management">Change a profile name</a>: <code>updateProfile(fullName:)</code> for the signed-in user.</td></tr>

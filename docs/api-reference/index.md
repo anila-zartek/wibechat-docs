@@ -1407,6 +1407,58 @@ curl -X POST \
 
 Message rules, caught messages, warnings and bans.
 
+### POST `/api/gateway/chat/push/devices/` — Register a user's phone for notifications
+
+Registers an Android phone for one chat user, so they get a notification for a new message while your app is closed. Call it after sign-in and whenever the phone's token changes; registering the same token again is fine. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/push/devices/` — Remove a user's phone
+
+Stops notifications to this phone. Call it when the user logs out, with the same token. A token that was never registered is not an error.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 
 Whether a chat user can send messages now, and the warnings they were given. Made for the app: call it with the user's own [sign-in](https://developer.wibechat.com/chat/#chat-in-app) and no parameter. With the organization key, send `user`.
