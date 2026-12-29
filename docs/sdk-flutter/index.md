@@ -5,7 +5,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.10.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.12.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -22,9 +22,32 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the [SDK Reference](https://developer.wibechat.com/sdk-reference/) (Flutter tab).
 
-## Set up in 5 steps
+## Integrate step by step
+
+Pick what you are adding. The steps below change to match, and the numbers stay in order.
 
 > **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in the app. Anyone can extract a key from an app. Your server uses them; the app only receives a chat login for one user and a call token for one room.
+
+### Get your keys
+
+In the [dashboard](https://dashboard.wibechat.com), open Profile, then API Credentials, and copy:
+
+- the **chat key**, which starts with `wb_chat_`
+- the **call key**, which starts with `wb_call_`
+
+Save them on your backend only, as environment variables:
+
+`.env on your backend`:
+
+```bash
+WIBECHAT_CHAT_API_KEY=wb_chat_xxxxxxxxxxxx
+```
+
+`.env on your backend`:
+
+```bash
+WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx
+```
 
 ### Add the package
 
@@ -34,12 +57,24 @@ The package gives you the logic, not the screens: you build the chat and call sc
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.10.0
+  wibechat_flutter: ^0.12.0
 ```
 
 <!--/wb:only-->
 
-### Add the permissions
+Then run `flutter pub get`. One package covers chat and calls.
+
+### Check the internet permission
+
+Chat only needs internet access. Android release builds need this line in `android/app/src/main/AndroidManifest.xml`, inside `<manifest>`. iOS needs nothing.
+
+`AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+### Add the call permissions
 
 Calls need the camera and microphone. Android:
 
@@ -75,16 +110,17 @@ iOS (minimum deployment target 12.1):
 </array>
 ```
 
-### Add two endpoints to your backend
+### Prepare your backend
 
-Both check who the logged-in user is, and use your keys there:
+The app never talks to WibeChat with your keys. It asks your backend, and your backend checks who the logged-in user is. Add:
 
-- `GET /chat/login` returns the user's own chat login, `{"email": ..., "api_key": ...}`.
+- **At sign-up:** create the user in chat once, with their email and name.
+- `GET /chat/login` returns that user's own chat login, `{"email": ..., "api_key": ...}`.
 - `POST /calls/token` takes `{"room": ...}` and returns `{"token": ..., "server_url": "wss://call.wibechat.com"}`.
 
-Ready code for both is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and in [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app). Any other language can use the [REST API](https://developer.wibechat.com/api-reference/). Create each chat user once, when they sign up in your app.
+Ready code is in the [Quick Start](https://developer.wibechat.com/quickstart/) for Python (Django, FastAPI) and JavaScript, and on the [Python SDK](https://developer.wibechat.com/sdk-python/) and [JavaScript SDK](https://developer.wibechat.com/sdk-javascript/) pages. Any other language can use the [REST API](https://developer.wibechat.com/api-reference/).
 
-### Chat
+### Add chat to the app
 
 After your own login, fetch the chat login from your backend and create one `WibeChatChat` for the whole app.
 
@@ -120,7 +156,7 @@ chat.connectionState.addListener(showConnection);
 
 Load the conversation list once, when chat opens, and keep it up to date from `chat.events`. See [Load once, and wait before trying again](https://developer.wibechat.com/chat/#chat-loading-rules).
 
-### Calls
+### Add calls to the app
 
 Create one `WibeChatCall` per call. Audio and video calls use the same code: an audio call leaves the camera off.
 
@@ -154,6 +190,21 @@ await call.leave();
 <!--/wb:only-->
 
 Rebuild your call screen from `call.status`, and show `call.remoteVideo` for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in [Calling Integration](https://developer.wibechat.com/calling/) (Flutter tab).
+
+### Ring the other person
+
+WibeChat connects the call; it does not ring the other phone. Your app and backend do that:
+
+- The caller's app asks your backend to start a call. Your backend picks a room name and sends a push notification (for example with Firebase Cloud Messaging) to the other person, with the room name in it.
+- The other person's app shows your incoming-call screen. On Accept it calls `call.join(roomName)` with the same room name; the caller joins the same room.
+- If you have chat as well, you can also send the room name as a chat message, so the call shows in the conversation.
+
+### Test it
+
+- Sign in as two users on two devices. Send a message from one: it appears on the other without refreshing, and the read tick changes when it is opened.
+- Join the same room from two real phones. You hear each other, and mute, camera and speaker work. The iOS simulator has no camera.
+- Turn the network off and on during a call: the call comes back by itself.
+- Open the dashboard: the chat users and messages are counted under Usage, and the call shows under Usage, Audio or Video, Sessions.
 
 ## Every function
 
@@ -259,7 +310,7 @@ On `WibeChatCallRecorder`, through your backend. REST: [Call recordings endpoint
 
 ## What your app does itself
 
-- **Ringing.** WibeChat does not ring the other phone. Your backend sends a push notification, and the app shows the incoming call screen and joins the room.
+- **Ringing.** WibeChat does not ring the other phone; see the "Ring the other person" step above.
 - **Screens.** The chat and call screens are yours to design.
 - **Real phones.** Test calls on real devices. The iOS simulator has no camera.
 
