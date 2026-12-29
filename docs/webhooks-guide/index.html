@@ -8,7 +8,7 @@
 <meta name="description" content="Get a request on your own server when a call starts or ends, or when an invoice is created or paid: the events, how to set up an endpoint, sample data for each event, and working examples.">
 <link rel="canonical" href="https://developer.wibechat.com/webhooks-guide/">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/docs.css?v=85b1443eaf">
+<link rel="stylesheet" href="/assets/docs.css?v=5b0b357145">
 <script>if(location.hostname==='developer.wibechat.com'){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zqcymg3ldo')}</script>
 </head>
 <body data-page="webhooks-guide">
@@ -421,7 +421,7 @@ X-WibeChat-Signature: t=1766480400,v1=5f8e2c…</code></pre>
 <h3 class="section-subtitle" id="wh-examples">Examples</h3>
 <p>Each example is a complete endpoint: it checks the signature, ignores a repeated event, and handles two events.</p>
 <h4 id="wh-example-python">Python (FastAPI)</h4>
-<div class="code-block standalone">
+<div class="code-block standalone" data-lang="python" data-side="server">
 <div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>import hashlib, hmac, json, os, time
 
@@ -468,7 +468,7 @@ async def wibechat_webhook(
     return {"ok": True}</code></pre>
 </div>
 <h4 id="wh-example-node">Node.js (Express)</h4>
-<div class="code-block standalone">
+<div class="code-block standalone" data-lang="javascript">
 <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>const crypto = require("crypto");
 const express = require("express");
@@ -624,6 +624,6 @@ app.listen(3000);</code></pre>
 </div><!-- /main-content -->
 </div><!-- /page-layout -->
 
-<script src="/assets/docs.js?v=85b1443eaf"></script>
+<script src="/assets/docs.js?v=5b0b357145"></script>
 </body>
 </html>

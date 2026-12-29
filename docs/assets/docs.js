@@ -569,7 +569,7 @@ function setGlobalPlatform(platform) {
   document.querySelectorAll('.global-platform-pill').forEach(pill => {
     pill.classList.toggle('active', pill.dataset.platform === platform);
   });
-  keepPosition(firstVisibleHeading(), () => { switchAllTabs(platform); syncPicksToPlatform(platform); });
+  keepPosition(firstVisibleHeading(), () => { switchAllTabs(platform); filterExamples(platform); syncPicksToPlatform(platform); });
   revealActivePill();
   document.dispatchEvent(new CustomEvent('wb-platform', { detail: platform }));
 }
@@ -1233,11 +1233,79 @@ function initPlayground() {
 }
 
 // ============================================================
+// EXAMPLES FOLLOW THE PLATFORM
+// ============================================================
+// A code example outside the platform tabs carries data-lang (react, javascript,
+// flutter, python, rest) and sometimes data-side (app or server). Only the ones
+// for the chosen platform are shown. Where a run of examples has none for it, a
+// short note says which it is written for and offers to show them.
+const LANG_NAMES = { react: 'React', javascript: 'JavaScript', flutter: 'Flutter', python: 'Python', rest: 'REST API' };
+const PACKAGE_LANGS = new Set(['react', 'javascript', 'flutter', 'python', 'rest']);
+
+function exampleFits(block, platform) {
+  const def = platformById(platform) || {};
+  const lang = PACKAGE_LANGS.has(def.alias || platform) ? (def.alias || platform) : 'rest';
+  if (!block.dataset.lang.split(' ').includes(lang)) return false;
+  const side = block.dataset.side;
+  if (!side || platform === 'rest') return true;
+  return side === (def.side === 'backend' ? 'server' : 'app');
+}
+
+// The examples under one heading belong together.
+function exampleGroupOf(block) {
+  let el = block.previousElementSibling;
+  while (el && !/^H[2-5]$/.test(el.tagName)) el = el.previousElementSibling;
+  return el || block.parentElement;
+}
+
+function filterExamples(platform) {
+  document.querySelectorAll('.lang-note').forEach(note => note.remove());
+  document.querySelectorAll('p.lang-hidden').forEach(lead => lead.classList.remove('lang-hidden'));
+  const groups = new Map();
+  document.querySelectorAll('.code-block.standalone[data-lang]').forEach(block => {
+    const key = exampleGroupOf(block);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(block);
+  });
+  const name = (platformById(platform) || {}).name || platform;
+  groups.forEach(group => {
+    const fits = group.filter(block => exampleFits(block, platform));
+    group.forEach(block => block.classList.toggle('lang-hidden', !fits.includes(block)));
+    if (fits.length) {
+      // A lead-in line ("in the app:") whose examples are all hidden goes with them.
+      group.forEach(block => {
+        const lead = block.previousElementSibling;
+        if (!lead || lead.tagName !== 'P' || !/[:,]\s*$/.test(lead.textContent)) return;
+        let next = block, allHidden = true;
+        while (next && next.matches('.code-block.standalone[data-lang]')) {
+          if (!next.classList.contains('lang-hidden')) allHidden = false;
+          next = next.nextElementSibling;
+        }
+        if (allHidden) lead.classList.add('lang-hidden');
+      });
+      return;
+    }
+    const labels = [...new Set(group.map(block =>
+      block.querySelector('.code-lang').textContent.split(/[(,:]/)[0].trim()))];
+    const note = document.createElement('p');
+    note.className = 'lang-note';
+    note.textContent = `No ${name} example for this part. It has examples for ${labels.join(', ')}.`;
+    const show = document.createElement('button');
+    show.type = 'button';
+    show.textContent = 'Show them';
+    show.onclick = () => { group.forEach(block => block.classList.remove('lang-hidden')); note.remove(); };
+    note.appendChild(show);
+    group[0].before(note);
+  });
+}
+
+// ============================================================
 // INIT
 // ============================================================
 buildGlobalPills();
 addAliasTabs();
 switchAllTabs(activePlatform);
+filterExamples(activePlatform);
 setFramework(localStorage.getItem('wb-docs-python-framework') || 'django');
 initPicks();
 syncPicksToPlatform(activePlatform);
