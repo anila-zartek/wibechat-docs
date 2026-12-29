@@ -5066,7 +5066,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <p>The package gives you the logic, not the screens: you build the chat and call screens in your own design. Every class and method is in the <a href="#sdk-reference">SDK Reference</a> (Flutter tab).</p>
 
 <h3 class="section-subtitle" id="sdk-flutter-setup">Integrate step by step</h3>
-<p>Pick what you are adding. The steps below change to match, and the numbers stay in order.</p>
+<p>Pick what you are adding. The steps below change to match, and the numbers stay in order. Each step is marked <b>Backend</b> or <b>Flutter app</b>, so you can see who does it.</p>
 <div class="fl-mode" id="flutterMode" role="tablist" aria-label="What are you adding?">
   <button type="button" class="fl-mode-btn" data-mode="chat" onclick="setFlutterMode('chat')">Chat only</button>
   <button type="button" class="fl-mode-btn" data-mode="call" onclick="setFlutterMode('call')">Calls only</button>
@@ -5081,13 +5081,9 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 </div>
 <div class="steps fl-steps" id="flutterSteps" data-flutter-mode="both">
 <div class="step">
-<h4 id="sdk-flutter-step-keys">Get your keys</h4>
-<p>In the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a>, open Profile, then API Credentials, and copy:</p>
-<ul>
-  <li data-flutter-for="chat">the <b>chat key</b>, which starts with <code>wb_chat_</code></li>
-  <li data-flutter-for="call">the <b>call key</b>, which starts with <code>wb_call_</code></li>
-</ul>
-<p>Save them on your backend only, as environment variables:</p>
+<h4 id="sdk-flutter-step-backend">Backend: add the keys and routes <span class="step-tag backend">Backend</span></h4>
+<p><b>This step is done on your backend, not in the Flutter app.</b> The Flutter package never takes a <code>wb_chat_</code> or <code>wb_call_</code> key. If someone else builds the backend, send them this step.</p>
+<p>From the <a href="https://dashboard.wibechat.com" target="_blank" rel="noopener">dashboard</a> (Profile, then API Credentials), the backend developer copies <span data-flutter-for="chat">the chat key (<code>wb_chat_</code>)</span><span data-flutter-for="both"> and </span><span data-flutter-for="call">the call key (<code>wb_call_</code>)</span> into the backend's environment:</p>
 <div data-flutter-for="chat">
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">.env on your backend</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5100,9 +5096,17 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <pre><code>WIBECHAT_CALL_API_KEY=wb_call_xxxxxxxxxxxx</code></pre>
 </div>
 </div>
+<p>Then the backend adds:</p>
+<ul>
+  <li data-flutter-for="chat"><b>At sign-up:</b> create the user in chat once, with their email and name.</li>
+  <li data-flutter-for="chat"><code>GET /chat/login</code> returns that user's own chat login, <code>{"email": ..., "api_key": ...}</code>.</li>
+  <li data-flutter-for="call"><code>POST /calls/token</code> takes <code>{"room": ...}</code> and returns <code>{"token": ..., "server_url": "wss://call.wibechat.com"}</code>.</li>
+</ul>
+<p>Ready code is in the <a href="#quickstart">Quick Start</a> for Python (Django, FastAPI) and JavaScript, and on the <a href="#sdk-python">Python SDK</a> and <a href="#sdk-javascript">JavaScript SDK</a> pages. Any other language can use the <a href="#api-reference">REST API</a>.</p>
+<p>What the Flutter app receives from these routes: <span data-flutter-for="chat">the user's own chat login</span><span data-flutter-for="both"> and </span><span data-flutter-for="call">a call token for one room</span>. That is all the app needs.</p>
 </div>
 <div class="step">
-<h4 id="sdk-flutter-step-package">Add the package</h4>
+<h4 id="sdk-flutter-step-package">Add the package <span class="step-tag app">Flutter app</span></h4>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
@@ -5111,7 +5115,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 <p>Then run <code>flutter pub get</code>. One package covers chat and calls.</p>
 </div>
 <div class="step" data-flutter-for="chat-only">
-<h4 id="sdk-flutter-step-permissions-chat">Check the internet permission</h4>
+<h4 id="sdk-flutter-step-permissions-chat">Check the internet permission <span class="step-tag app">Flutter app</span></h4>
 <p>Chat only needs internet access. Android release builds need this line in <code>android/app/src/main/AndroidManifest.xml</code>, inside <code>&lt;manifest&gt;</code>. iOS needs nothing.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">AndroidManifest.xml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5119,7 +5123,7 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 </div>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-flutter-step-permissions">Add the call permissions</h4>
+<h4 id="sdk-flutter-step-permissions">Add the call permissions <span class="step-tag app">Flutter app</span></h4>
 <p>Calls need the camera and microphone. Android:</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">AndroidManifest.xml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5149,18 +5153,8 @@ client.disconnectRealTime();   <span class="cm">// when the user leaves</span></
 &lt;/array&gt;</code></pre>
 </div>
 </div>
-<div class="step">
-<h4 id="sdk-flutter-step-backend">Prepare your backend</h4>
-<p>The app never talks to WibeChat with your keys. It asks your backend, and your backend checks who the logged-in user is. Add:</p>
-<ul>
-  <li data-flutter-for="chat"><b>At sign-up:</b> create the user in chat once, with their email and name.</li>
-  <li data-flutter-for="chat"><code>GET /chat/login</code> returns that user's own chat login, <code>{"email": ..., "api_key": ...}</code>.</li>
-  <li data-flutter-for="call"><code>POST /calls/token</code> takes <code>{"room": ...}</code> and returns <code>{"token": ..., "server_url": "wss://call.wibechat.com"}</code>.</li>
-</ul>
-<p>Ready code is in the <a href="#quickstart">Quick Start</a> for Python (Django, FastAPI) and JavaScript, and on the <a href="#sdk-python">Python SDK</a> and <a href="#sdk-javascript">JavaScript SDK</a> pages. Any other language can use the <a href="#api-reference">REST API</a>.</p>
-</div>
 <div class="step" data-flutter-for="chat">
-<h4 id="sdk-flutter-step-chat">Add chat to the app</h4>
+<h4 id="sdk-flutter-step-chat">Add chat to the app <span class="step-tag app">Flutter app</span></h4>
 <p>After your own login, fetch the chat login from your backend and create one <code>WibeChatChat</code> for the whole app.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">Dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5191,7 +5185,7 @@ chat.connectionState.addListener(showConnection);
 <p>Load the conversation list once, when chat opens, and keep it up to date from <code>chat.events</code>. See <a href="#chat-loading-rules">Load once, and wait before trying again</a>.</p>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-flutter-step-calls">Add calls to the app</h4>
+<h4 id="sdk-flutter-step-calls">Add calls to the app <span class="step-tag app">Flutter app</span></h4>
 <p>Create one <code>WibeChatCall</code> per call. Audio and video calls use the same code: an audio call leaves the camera off.</p>
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">lib/call.dart</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
@@ -5219,7 +5213,7 @@ chat.connectionState.addListener(showConnection);
 <p>Rebuild your call screen from <code>call.status</code>, and show <code>call.remoteVideo</code> for the other person's camera. The full call screen, the status table and how to test with a backend on your computer are in <a href="#calling">Calling Integration</a> (Flutter tab).</p>
 </div>
 <div class="step" data-flutter-for="call">
-<h4 id="sdk-flutter-step-ringing">Ring the other person</h4>
+<h4 id="sdk-flutter-step-ringing">Ring the other person <span class="step-tag both">Backend + Flutter app</span></h4>
 <p>WibeChat connects the call; it does not ring the other phone. Your app and backend do that:</p>
 <ul>
   <li>The caller's app asks your backend to start a call. Your backend picks a room name and sends a push notification (for example with Firebase Cloud Messaging) to the other person, with the room name in it.</li>
