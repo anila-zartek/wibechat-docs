@@ -180,7 +180,7 @@
 <table>
   <thead><tr><th>At a glance</th><th></th></tr></thead>
   <tbody>
-    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.13.0 on pub.dev</td></tr>
+    <tr><td>Package</td><td><a href="https://pub.dev/packages/wibechat_flutter" target="_blank" rel="noopener"><code>wibechat_flutter</code></a> 0.14.0 on pub.dev</td></tr>
     <tr><td>Works with</td><td>Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web.</td></tr>
     <tr><td>Features</td><td>Chat, audio calls, video calls</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, and a backend of your own in any language</td></tr>
@@ -248,7 +248,7 @@
 <div class="code-block standalone">
 <div class="code-header"><span class="code-lang">pubspec.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
 <pre><code>dependencies:
-  wibechat_flutter: ^0.13.0</code></pre>
+  wibechat_flutter: ^0.14.0</code></pre>
 </div>
 <p>Then run <code>flutter pub get</code>. One package covers chat and calls.</p>
 </div>
@@ -442,6 +442,7 @@ chat.connectionState.addListener(showConnection);
     <tr><td><code>uploadFile(bytes, filename)</code></td><td>Upload a file; returns its link. Send it in a message as <code>[name](link)</code></td></tr>
     <tr><td><code>getFileUrl(link)</code></td><td>A short-lived address that shows an uploaded picture or file</td></tr>
     <tr><td><code>setPresence()</code></td><td>Mark the user online. Call about every minute while the app is open</td></tr>
+    <tr><td><code>registerPushDevice(token)</code>, <code>removePushDevice(token)</code></td><td>Register the phone for notifications while the app is closed (Android), and remove it at logout. See <a href="/chat/#chat-push">Notifications while the app is closed</a></td></tr>
   </tbody>
 </table>
 </div>

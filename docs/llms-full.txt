@@ -748,7 +748,7 @@ Read these first, and do not guess method names or endpoints:
 - https://developer.wibechat.com/llms-full.txt (the full WibeChat docs)
 - https://developer.wibechat.com/ai/AGENTS.md (rules for using WibeChat correctly)
 Use only the SDKs, methods and endpoints shown there. If something is not in the docs, tell me instead of inventing it.
-Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.13.0.
+Minimum versions: @wibechat/react 2.7.0, @wibechat/core 1.10.0, wibechat (Python) 0.19.0, wibechat_flutter 0.14.0.
 
 Keys
 - I have two keys from https://dashboard.wibechat.com (Profile > API Credentials): a chat key (starts with wb_chat_) and a call key (starts with wb_call_).
@@ -795,7 +795,7 @@ Rules that make it feel right (each one is a bug testers report when it is missi
 Backend details
 - Install the Python SDK: pip install "wibechat>=0.19.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -829,7 +829,7 @@ When you are done
 ```text
 - Install the Python SDK: pip install "wibechat>=0.19.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -846,7 +846,7 @@ When you are done
 - Install the Python SDK: pip install "wibechat>=0.19.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once and reuse it.
 - The SDK is synchronous: call it through run_in_threadpool in async routes.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -862,7 +862,7 @@ When you are done
 ```text
 - Install the Python SDK: pip install "wibechat>=0.19.0". Use WibechatChat (chat key) for chat and WibechatClient (call key) for calls. Create each client once (for example in the app factory) and reuse it.
 - Chat users: chat.create_user(email=..., full_name=...) once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) returns chat.get_user_login(<the logged-in user's email>) as {"email": ..., "api_key": ...}. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with chat.add_channel_members(channel, [emails]) or chat.create_channel(name=..., members=[...]); chat.get_channel_members(channel) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -878,7 +878,7 @@ When you are done
 ```text
 - Install the JavaScript SDK: npm install @wibechat/core (1.9.0 or later). Use one new WibeChatClient({ apiKey }) per key: the chat key for chat, the call key for calls.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -893,7 +893,7 @@ When you are done
 ```text
 - Install the JavaScript SDK: npm install @wibechat/core (1.9.0 or later). Wrap it in one injectable WibeChatService that holds a WibeChatClient for the chat key and one for the call key, read through ConfigService.
 - Chat users: client.chat.createUser({ email, full_name }) once at sign-up.
-- Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login behind my existing guard returns client.chat.getUserLogin(<the logged-in user's email>) as { email, api_key }. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with client.chat.addChannelMembers(name, emails) after client.chat.createChannel({ name }); client.chat.getChannelMembers(name) lists them.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -909,7 +909,7 @@ When you are done
 - There is no WibeChat SDK for PHP yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Laravel's Http client (Http::withToken(...)->timeout(10)). Read the keys through config/services.php (env() only inside config files).
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -925,7 +925,7 @@ When you are done
 - There is no WibeChat SDK for Java yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Spring's RestClient (or WebClient) with timeouts. Bind the keys from application.properties, for example wibechat.chat-api-key=${WIBECHAT_CHAT_API_KEY}.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -941,7 +941,7 @@ When you are done
 - There is no WibeChat SDK for Go yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses net/http with an http.Client that has a Timeout. Read the keys with os.Getenv at start-up and stop with a clear error if one is missing.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -957,7 +957,7 @@ When you are done
 - There is no WibeChat SDK for Ruby yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses Faraday (or Net::HTTP) with timeouts. Read the keys with ENV.fetch, or from Rails credentials.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -973,7 +973,7 @@ When you are done
 - There is no WibeChat SDK for C# yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses a typed HttpClient registered with IHttpClientFactory. Read the keys from configuration (environment variables), never from appsettings.json in git.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -989,7 +989,7 @@ When you are done
 - There is no WibeChat SDK for Rust yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small client struct that uses reqwest with a timeout and serde for the JSON, kept in the app state and reused. Read the keys with std::env::var at start-up and stop with a clear error if one is missing.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -1005,7 +1005,7 @@ When you are done
 - There is no WibeChat SDK for Kotlin yet, so call the WibeChat REST API from the backend: base URL https://gateway.wibechat.com/api/gateway/, header Authorization: Bearer <key>. Every endpoint and field is in https://developer.wibechat.com/openapi.json.
 - Put all WibeChat calls in one small service class that uses the Ktor HttpClient (or Spring's RestClient) with timeouts and kotlinx.serialization for the JSON. Read the keys from the environment (System.getenv or application.conf), never from a file in git.
 - Chat users: POST chat/users/ with {"email": ..., "full_name": ...} and the chat key, once at sign-up.
-- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request.
+- Chat login: GET /chat/login (logged-in users only) calls POST chat/users/token/ with {"email": <the logged-in user's email>} and the chat key, and returns {"email": ..., "api_key": ...} to the app. The app signs in to WibeChat with it. Never take the email from the request. If my users already had chat accounts before this, do not create them again: when the login by email alone answers 404, ask again with the user's existing chat password, once; that links them.
 - Channels: only a member gets a channel's messages live. Add users with POST chat/channels/members/ {"channel": ..., "emails": [...]} and the chat key (DELETE removes them), or send "members" when creating the channel with POST chat/channels/.
 - Message rules (optional, admin only, chat key): GET / PATCH chat/moderation/ reads and changes the rules (blocked words, phone numbers, emails, links, handles; each with action flag | mask | block), GET chat/moderation/events/ lists caught messages, POST chat/moderation/restrictions/ with {"user": "<email>", "kind": "warn" | "ban", "reason", "duration_minutes"} warns or bans a user (a ban without duration_minutes has no end) and DELETE chat/moderation/restrictions/<id>/ lifts it. The same is in the dashboard under Moderation, so build this only if I ask for my own admin screen. When my backend sends a message as a user, pass the 422 (code message_blocked) or 403 (code sending_restricted) answer on to the app unchanged.
 - Admin reading (optional, only if I ask for an admin screen that shows users' chats, and only when my project has an admin key wb_admin_...): with that key, on the backend only, GET chat/admin/users/?search=, GET chat/admin/conversations/?user=<email>, GET chat/admin/messages/?user=<email>&with_user=<email> (or &group_id=; page back with before=<next_before>), GET chat/admin/files/?user=<email>&path=<path from the message> (answers the file). Python: WibechatAdmin(api_key=...); JavaScript: client.admin on a WibeChatClient made with the admin key. Read only. Never put the admin key in the app; my backend checks the person is an administrator first.
@@ -1044,7 +1044,7 @@ When you are done
 #### App: Flutter app for Android and iOS
 
 ```text
-- Add wibechat_flutter ^0.13.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
+- Add wibechat_flutter ^0.14.0 to pubspec.yaml (not an older ^0.x.0 line: that installs only that 0.x series).
 - Chat: after login, fetch the chat login from my backend (GET /chat/login) and create one WibeChatChat(email: ..., apiKey: ...) for the whole app. Use its methods for every chat action and listen to chat.events for live updates and chat.connectionState for the connection banner. Call chat.dispose() on logout. Build the screens with Flutter widgets.
 - Chats screen: chat.getContacts(search: ...) (one request, pinned first), chat.pinContact(email) / unpinContact(email). Delete: chat.deleteMessage(id) for everyone, deleteMessage(id, forMe: true) for me, deleteMessages(ids), clearConversation(email). Replies: getReplies(id, beforeId: ...), addReply(id, content), deleteReply(replyId), addReplyReaction / removeReplyReaction.
 - Channels: the Flutter package has no join method yet, so add users to channels from my backend (see Backend details).
@@ -1218,7 +1218,7 @@ Backend:
 - Add a test for the endpoint (logged-out user gets 401, logged-in user gets a token; mock the SDK, and make the mock fail with WibechatAPIError(503, "down") to test the 503).
 
 Flutter:
-- Add wibechat_flutter ^0.13.0 and the Android and iOS camera/microphone permissions from the docs.
+- Add wibechat_flutter ^0.14.0 and the Android and iOS camera/microphone permissions from the docs.
 - Use WibeChatCall with backendTokenProvider pointing at my /calls/token endpoint and my login token in the headers.
 - Build a call screen: join, mute, camera on/off, switch camera, speaker, leave, and show call.status and call.remoteVideo. Join with speakerphone: true for video calls and false for voice calls; the Speaker button calls setSpeakerphoneEnabled(on, force: true).
 - The call key must never be in the Flutter app.
@@ -1615,11 +1615,48 @@ const login = await client.chat.getUserLogin('asha@example.com');
 await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 ```
 
-Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+
+### Users who already had a chat account
+
+If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers `409`). Instead, ask for their login **with their chat password**, once:
+
+*Python, your server*:
+
+```
+# The first time: send the password your backend already uses for this user's chat account.
+login = chat.get_user_login("asha@example.com", password=chat_password)
+
+# After that, the email alone is enough, like for a user you created here.
+login = chat.get_user_login("asha@example.com")
+```
+
+*Node.js, your server*:
+
+```
+// The first time: send the password your backend already uses for this user's chat account.
+const login = await client.chat.getUserLogin('asha@example.com', chatPassword);
+
+// After that, the email alone is enough, like for a user you created here.
+const again = await client.chat.getUserLogin('asha@example.com');
+```
+
+```bash
+curl -X POST https://gateway.wibechat.com/api/gateway/chat/users/token/ \
+  -H "Authorization: Bearer $WIBECHAT_CHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "asha@example.com", "password": "<their chat password>"}'
+```
+
+That first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app)), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.
+
+- A practical way to move a live app over: in your "get chat login" route, try the email alone first; if the answer is `404`, send it again with the password. Each user is linked the first time they open the updated app.
+- Bots and workspace administrators are not linked. They still get their login, but the packages' app sign-in is not available for them.
+- A wrong password answers `401` and links nothing.
 
 ## Build a Chat App (1-to-1, Ticks, Typing)
 
-Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
+Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post), or one who [already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) and has been linked. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
 
 | Feature | How |
 |---|---|
@@ -1853,7 +1890,7 @@ const channels = await client.chat.getChannels();        // each has is_member
 await client.chat.joinChannel('general');                 // public channels
 ```
 
-**Flutter** (`wibechat_flutter: ^0.13.0`).
+**Flutter** (`wibechat_flutter: ^0.14.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -1895,6 +1932,22 @@ The **Flutter package** (0.7.0 and later) does this for you: loads made at the s
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
+### Notifications while the app is closed (Android)
+
+The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it.
+
+`Flutter`:
+
+```
+final token = await FirebaseMessaging.instance.getToken();
+if (token != null) await chat.registerPushDevice(token);          // after sign-in
+FirebaseMessaging.instance.onTokenRefresh.listen(chat.registerPushDevice);  // when the token changes
+
+await chat.removePushDevice(token);                             // when the user logs out
+```
+
+Other apps call [Register a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [Remove a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) with the user sign-in. Android only for now. If your app already registered phones with the chat server directly, those registrations keep working.
 
 ## Chats Screen: Contacts and Pins
 
@@ -2889,7 +2942,7 @@ Your backend needs one endpoint the app can call, for example `POST /calls/token
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.13.0
+  wibechat_flutter: ^0.14.0
 ```
 
 ### Add the permissions
@@ -4527,7 +4580,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.13.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.14.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -4584,7 +4637,7 @@ What the Flutter app receives from these routes: the user's own chat login and a
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.13.0
+  wibechat_flutter: ^0.14.0
 ```
 
 Then run `flutter pub get`. One package covers chat and calls.
@@ -4774,6 +4827,7 @@ REST: [Channels](https://developer.wibechat.com/api-reference/#api-chat-channels
 | `uploadFile(bytes, filename)` | Upload a file; returns its link. Send it in a message as `[name](link)` |
 | `getFileUrl(link)` | A short-lived address that shows an uploaded picture or file |
 | `setPresence()` | Mark the user online. Call about every minute while the app is open |
+| `registerPushDevice(token)`, `removePushDevice(token)` | Register the phone for notifications while the app is closed (Android), and remove it at logout. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push) |
 
 ### Moderation
 
@@ -5949,7 +6003,7 @@ Returns what an app needs to use chat as one user: their `api_key` and the `serv
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `email` | `string` | Required | The user's email |
-| `password` | `string` | Optional | Needed only for users that were not created with `POST /chat/users/` |
+| `password` | `string` | Optional | The user's chat password. Needed the first time for a user that was not created with `POST /chat/users/`; that request also links the user, so later requests need only the email. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) |
 
 *Example Request*:
 
@@ -5971,7 +6025,7 @@ curl -X POST \
 }
 ```
 
-Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key and no password sent.
+Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key (and not linked yet) and no password sent.
 
 ### GET `/api/gateway/chat/users/{email}/` — A user's profile
 
@@ -7240,6 +7294,58 @@ curl -X POST \
 ## Chat: Moderation
 
 Message rules, caught messages, warnings and bans.
+
+### POST `/api/gateway/chat/push/devices/` — Register a user's phone for notifications
+
+Registers an Android phone for one chat user, so they get a notification for a new message while your app is closed. Call it after sign-in and whenever the phone's token changes; registering the same token again is fine. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/push/devices/` — Remove a user's phone
+
+Stops notifications to this phone. Call it when the user logs out, with the same token. A token that was never registered is not an error.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
 
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 
@@ -9182,6 +9288,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `getReadBy(id)` | Who has read a message (read ticks) |
 | `setTyping({to \| channel, typing})` | Shows or stops "typing…" for the others |
 | `setPresence({idle})`, `getPresence()` | Marks the user online; reads everyone's online status |
+| `registerPushDevice(token)`, `removePushDevice(token)` | Registers or removes the phone's push token (Android) for notifications while the app is closed |
 | `uploadFile(bytes, filename)`, `getFileUrl(link)` | Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute) |
 | `getChannels()`, `getUsers()` | Channels open to the user; people in the organization's chat |
 | `events` | Stream of live updates: `message`, `typing`, `presence`, `reaction`, `update_message`, `delete_message`, `read`. Reconnects by itself |
@@ -9382,6 +9489,8 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Change | Date | What changed |
 |---|---|---|
+| Push devices | 30 Dec 2026 | New: [register](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [remove](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) a user's phone (`POST` / `DELETE /chat/push/devices/`), for notifications while the app is closed. Android. |
+| Existing users | 30 Dec 2026 | Users who already had a chat account can now sign in through the packages: ask for their login once with their chat password (`POST /chat/users/token/`) and they are linked to your project. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users). No package update is needed. |
 | Admin reading | 29 Dec 2026 | New: [read your users' conversations](https://developer.wibechat.com/chat/#chat-admin-read) for an admin screen, with a separate read-only admin key (`wb_admin_`) that WibeChat switches on per project. Four calls: [users](https://developer.wibechat.com/api-reference/#ep-chat-admin-users-get), [conversations](https://developer.wibechat.com/api-reference/#ep-chat-admin-conversations-get), [messages](https://developer.wibechat.com/api-reference/#ep-chat-admin-messages-get), [files](https://developer.wibechat.com/api-reference/#ep-chat-admin-files-get). |
 | Reports and mute removed | 29 Dec 2026 | **Action needed if you use them.** User reports are removed: `POST /chat/users/{email}/report/` and `/chat/reports/` now answer `404`. Mute is removed: [restricting a user](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-post) takes `kind` `warn` or `ban` only, and `mute` answers `400`. Use a ban with `duration_minutes` for a ban that ends. Warnings, bans and the message rules work as before. |
 | Change a profile name | 29 Dec 2026 | New: [`PATCH /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-patch) with the chat key, and [`PATCH /chat/me/`](https://developer.wibechat.com/api-reference/#ep-chat-me-patch) with a user sign-in for their own name. Body: `full_name`. |
@@ -9455,6 +9564,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.14.0` | 30 Dec 2026 | Notifications while the app is closed (Android): `chat.registerPushDevice(token)` and `chat.removePushDevice(token)`. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push). Existing code keeps working. |
 | `0.13.0` | 29 Dec 2026 | Every chat request now carries `X-WibeChat-SDK: flutter/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.12.0` | 29 Dec 2026 | **Action needed if you use it.** Removed: `reportUser()`, `ChatReport` and `ChatReportReason`. Everything else works as in 0.11.0. |
 | `0.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateProfile(fullName:)` for the signed-in user. |

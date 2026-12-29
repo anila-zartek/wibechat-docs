@@ -115,7 +115,7 @@ Returns what an app needs to use chat as one user: their `api_key` and the `serv
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `email` | `string` | Required | The user's email |
-| `password` | `string` | Optional | Needed only for users that were not created with `POST /chat/users/` |
+| `password` | `string` | Optional | The user's chat password. Needed the first time for a user that was not created with `POST /chat/users/`; that request also links the user, so later requests need only the email. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) |
 
 *Example Request*:
 
@@ -137,7 +137,7 @@ curl -X POST \
 }
 ```
 
-Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key and no password sent.
+Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key (and not linked yet) and no password sent.
 
 ### GET `/api/gateway/chat/users/{email}/` — A user's profile
 
@@ -1406,6 +1406,58 @@ curl -X POST \
 ## Chat: Moderation
 
 Message rules, caught messages, warnings and bans.
+
+### POST `/api/gateway/chat/push/devices/` — Register a user's phone for notifications
+
+Registers an Android phone for one chat user, so they get a notification for a new message while your app is closed. Call it after sign-in and whenever the phone's token changes; registering the same token again is fine. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push).
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
+
+### DELETE `/api/gateway/chat/push/devices/` — Remove a user's phone
+
+Stops notifications to this phone. Call it when the user logs out, with the same token. A token that was never registered is not an error.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `user` | `string` | Required | Email of the chat user. Leave it out with a [user sign-in](https://developer.wibechat.com/chat/#chat-in-app): it is filled in |
+| `token` | `string` | Required | The phone's Firebase Cloud Messaging token |
+| `platform` | `string` | Optional | `"android"` (the only value for now, and the default) |
+
+*Example Request*:
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer wb_chat_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"alice@example.com","token":"<fcm token>"}' \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/
+```
+
+*Response 204*:
+
+```
+(empty)
+```
 
 ### GET `/api/gateway/chat/moderation/status/` — Moderation status of a user
 

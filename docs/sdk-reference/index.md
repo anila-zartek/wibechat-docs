@@ -996,6 +996,7 @@ Chat as one user, with the login from your backend. See [Chat Inside Your App](h
 | `getReadBy(id)` | Who has read a message (read ticks) |
 | `setTyping({to \| channel, typing})` | Shows or stops "typing…" for the others |
 | `setPresence({idle})`, `getPresence()` | Marks the user online; reads everyone's online status |
+| `registerPushDevice(token)`, `removePushDevice(token)` | Registers or removes the phone's push token (Android) for notifications while the app is closed |
 | `uploadFile(bytes, filename)`, `getFileUrl(link)` | Uploads a file and returns its link; turns a link into an address that can be shown or played (about a minute) |
 | `getChannels()`, `getUsers()` | Channels open to the user; people in the organization's chat |
 | `events` | Stream of live updates: `message`, `typing`, `presence`, `reaction`, `update_message`, `delete_message`, `read`. Reconnects by itself |

@@ -347,11 +347,56 @@ await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 
 <!--/wb:only-->
 
-Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+
+### Users who already had a chat account
+
+If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers `409`). Instead, ask for their login **with their chat password**, once:
+
+<!--wb:only python-->
+
+*Python, your server*:
+
+```
+# The first time: send the password your backend already uses for this user's chat account.
+login = chat.get_user_login("asha@example.com", password=chat_password)
+
+# After that, the email alone is enough, like for a user you created here.
+login = chat.get_user_login("asha@example.com")
+```
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+*Node.js, your server*:
+
+```
+// The first time: send the password your backend already uses for this user's chat account.
+const login = await client.chat.getUserLogin('asha@example.com', chatPassword);
+
+// After that, the email alone is enough, like for a user you created here.
+const again = await client.chat.getUserLogin('asha@example.com');
+```
+
+<!--/wb:only-->
+
+```bash
+curl -X POST https://gateway.wibechat.com/api/gateway/chat/users/token/ \
+  -H "Authorization: Bearer $WIBECHAT_CHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "asha@example.com", "password": "<their chat password>"}'
+```
+
+That first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app)), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.
+
+- A practical way to move a live app over: in your "get chat login" route, try the email alone first; if the answer is `404`, send it again with the password. Each user is linked the first time they open the updated app.
+- Bots and workspace administrators are not linked. They still get their login, but the packages' app sign-in is not available for them.
+- A wrong password answers `401` and links nothing.
 
 ## Build a Chat App (1-to-1, Ticks, Typing)
 
-Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
+Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post), or one who [already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) and has been linked. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
 
 | Feature | How |
 |---|---|
@@ -627,7 +672,7 @@ await client.chat.joinChannel('general');                 // public channels
 
 <!--wb:only flutter-->
 
-**Flutter** (`wibechat_flutter: ^0.13.0`).
+**Flutter** (`wibechat_flutter: ^0.14.0`).
 
 ```dart
 import 'package:wibechat_flutter/wibechat_flutter.dart';
@@ -671,6 +716,26 @@ The **Flutter package** (0.7.0 and later) does this for you: loads made at the s
 **Other platforms** (Swift, Kotlin, React Native) use the same sign-in over REST: send `Authorization: Bearer wbu_<token>`, where the token is the text `email:api_key` encoded as URL-safe base64 without padding. No `user` field is needed. The chat endpoints that accept it are marked "user sign-in" in the [API Reference](https://developer.wibechat.com/api-reference/). Each signed-in user has their own limit of 1,000 requests an hour, plus a separate 1,000 an hour for read checks (`read-by`). See [Rate limits](https://developer.wibechat.com/api-reference/#rate-limits).
 
 **Uploaded files are private.** A message holds a link such as `/user_uploads/…/photo.jpg`. To show the photo or play the voice note, ask for a viewable address with [Get a link to a file](https://developer.wibechat.com/api-reference/#ep-chat-files-url-get) just before; it works for about a minute.
+
+### Notifications while the app is closed (Android)
+
+The live connection only runs while the app is open. For a notification when the app is closed, give WibeChat the phone's Firebase Cloud Messaging token after sign-in. Your app still gets the token and shows the notification itself (for example with `firebase_messaging`); WibeChat only needs to know where to send it.
+
+<!--wb:only flutter-->
+
+`Flutter`:
+
+```
+final token = await FirebaseMessaging.instance.getToken();
+if (token != null) await chat.registerPushDevice(token);          // after sign-in
+FirebaseMessaging.instance.onTokenRefresh.listen(chat.registerPushDevice);  // when the token changes
+
+await chat.removePushDevice(token);                             // when the user logs out
+```
+
+<!--/wb:only-->
+
+Other apps call [Register a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [Remove a user's phone](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) with the user sign-in. Android only for now. If your app already registered phones with the chat server directly, those registrations keep working.
 
 ## Chats Screen: Contacts and Pins
 

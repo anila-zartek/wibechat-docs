@@ -5,7 +5,7 @@ Add chat and audio/video calls to a Flutter app with `wibechat_flutter`, for And
 
 | At a glance |  |
 |---|---|
-| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.13.0 on pub.dev |
+| Package | [`wibechat_flutter`](https://pub.dev/packages/wibechat_flutter) 0.14.0 on pub.dev |
 | Works with | Flutter 3.24 or later (Dart 3.5 or later). Android, iOS (12.1 or later) and web. |
 | Features | Chat, audio calls, video calls |
 | You also need | A WibeChat account with its keys, and a backend of your own in any language |
@@ -64,7 +64,7 @@ What the Flutter app receives from these routes: the user's own chat login and a
 
 ```yaml
 dependencies:
-  wibechat_flutter: ^0.13.0
+  wibechat_flutter: ^0.14.0
 ```
 
 <!--/wb:only-->
@@ -264,6 +264,7 @@ REST: [Channels](https://developer.wibechat.com/api-reference/#api-chat-channels
 | `uploadFile(bytes, filename)` | Upload a file; returns its link. Send it in a message as `[name](link)` |
 | `getFileUrl(link)` | A short-lived address that shows an uploaded picture or file |
 | `setPresence()` | Mark the user online. Call about every minute while the app is open |
+| `registerPushDevice(token)`, `removePushDevice(token)` | Register the phone for notifications while the app is closed (Android), and remove it at logout. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push) |
 
 ### Moderation
 

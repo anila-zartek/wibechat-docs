@@ -340,7 +340,7 @@
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>email</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The user's email</td></tr>
-        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Needed only for users that were not created with <code>POST /chat/users/</code></td></tr>
+        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The user's chat password. Needed the first time for a user that was not created with <code>POST /chat/users/</code>; that request also links the user, so later requests need only the email. See <a href="/chat/#chat-existing-users">Users who already had a chat account</a></td></tr>
       </tbody>
     </table>
     </div>
@@ -360,7 +360,7 @@
   <span class="prop">"server_url"</span>: <span class="str">"https://your-workspace-address"</span>
 }</code></pre>
     </div>
-    <p>Errors: <code>401</code> wrong password, <code>403</code> user deactivated, <code>404</code> user not created with the chat key and no password sent.</p>
+    <p>Errors: <code>401</code> wrong password, <code>403</code> user deactivated, <code>404</code> user not created with the chat key (and not linked yet) and no password sent.</p>
     </div>
   </div>
 </div>
@@ -1970,6 +1970,78 @@ curl -X DELETE \
 
 <h3 class="section-subtitle" id="api-chat-moderation">Chat: Moderation</h3>
 <p>Message rules, caught messages, warnings and bans.</p>
+
+<div class="endpoint" id="ep-chat-push-devices-post">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method post">POST</span>
+    <span class="endpoint-path">/api/gateway/chat/push/devices/</span>
+    <span class="endpoint-desc">Register a user's phone for notifications</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Registers an Android phone for one chat user, so they get a notification for a new message while your app is closed. Call it after sign-in and whenever the phone's token changes; registering the same token again is fine. See <a href="/chat/#chat-push">Notifications while the app is closed</a>.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user. Leave it out with a <a href="/chat/#chat-in-app">user sign-in</a>: it is filled in</td></tr>
+        <tr><td><code>token</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The phone's Firebase Cloud Messaging token</td></tr>
+        <tr><td><code>platform</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"android"</code> (the only value for now, and the default)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","token":"&lt;fcm token&gt;"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="endpoint" id="ep-chat-push-devices-delete">
+  <div class="endpoint-header" onclick="toggleEndpoint(this)">
+    <span class="endpoint-method delete">DELETE</span>
+    <span class="endpoint-path">/api/gateway/chat/push/devices/</span>
+    <span class="endpoint-desc">Remove a user's phone</span>
+    <svg class="endpoint-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="endpoint-body">
+    <div class="endpoint-body-inner">
+    <p>Stops notifications to this phone. Call it when the user logs out, with the same token. A token that was never registered is not an error.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>user</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>Email of the chat user. Leave it out with a <a href="/chat/#chat-in-app">user sign-in</a>: it is filled in</td></tr>
+        <tr><td><code>token</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The phone's Firebase Cloud Messaging token</td></tr>
+        <tr><td><code>platform</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td><code>"android"</code> (the only value for now, and the default)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Example Request</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X DELETE \
+  -H <span class="str">"Authorization: Bearer wb_chat_xxxxxxxxxxxx"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"user":"alice@example.com","token":"&lt;fcm token&gt;"}'</span> \
+  https://gateway.wibechat.com/api/gateway/chat/push/devices/</code></pre>
+    </div>
+    <div class="code-block standalone">
+    <div class="code-header"><span class="code-lang">Response 204</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>(empty)</code></pre>
+    </div>
+    </div>
+  </div>
+</div>
 
 <div class="endpoint" id="ep-chat-moderation-status-get">
   <div class="endpoint-header" onclick="toggleEndpoint(this)">

@@ -7,6 +7,8 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Change | Date | What changed |
 |---|---|---|
+| Push devices | 30 Dec 2026 | New: [register](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [remove](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) a user's phone (`POST` / `DELETE /chat/push/devices/`), for notifications while the app is closed. Android. |
+| Existing users | 30 Dec 2026 | Users who already had a chat account can now sign in through the packages: ask for their login once with their chat password (`POST /chat/users/token/`) and they are linked to your project. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users). No package update is needed. |
 | Admin reading | 29 Dec 2026 | New: [read your users' conversations](https://developer.wibechat.com/chat/#chat-admin-read) for an admin screen, with a separate read-only admin key (`wb_admin_`) that WibeChat switches on per project. Four calls: [users](https://developer.wibechat.com/api-reference/#ep-chat-admin-users-get), [conversations](https://developer.wibechat.com/api-reference/#ep-chat-admin-conversations-get), [messages](https://developer.wibechat.com/api-reference/#ep-chat-admin-messages-get), [files](https://developer.wibechat.com/api-reference/#ep-chat-admin-files-get). |
 | Reports and mute removed | 29 Dec 2026 | **Action needed if you use them.** User reports are removed: `POST /chat/users/{email}/report/` and `/chat/reports/` now answer `404`. Mute is removed: [restricting a user](https://developer.wibechat.com/api-reference/#ep-chat-moderation-restrictions-post) takes `kind` `warn` or `ban` only, and `mute` answers `400`. Use a ban with `duration_minutes` for a ban that ends. Warnings, bans and the message rules work as before. |
 | Change a profile name | 29 Dec 2026 | New: [`PATCH /chat/users/{email}/`](https://developer.wibechat.com/api-reference/#ep-chat-user-patch) with the chat key, and [`PATCH /chat/me/`](https://developer.wibechat.com/api-reference/#ep-chat-me-patch) with a user sign-in for their own name. Body: `full_name`. |
@@ -80,6 +82,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 
 | Version | Date | What changed |
 |---|---|---|
+| `0.14.0` | 30 Dec 2026 | Notifications while the app is closed (Android): `chat.registerPushDevice(token)` and `chat.removePushDevice(token)`. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push). Existing code keeps working. |
 | `0.13.0` | 29 Dec 2026 | Every chat request now carries `X-WibeChat-SDK: flutter/<version>`, so your dashboard can show which package and version your project uses. No key, user or message data is in it, and existing code needs no change. |
 | `0.12.0` | 29 Dec 2026 | **Action needed if you use it.** Removed: `reportUser()`, `ChatReport` and `ChatReportReason`. Everything else works as in 0.11.0. |
 | `0.11.0` | 29 Dec 2026 | [Change a profile name](https://developer.wibechat.com/chat/#chat-user-management): `updateProfile(fullName:)` for the signed-in user. |
