@@ -347,11 +347,56 @@ await client.chat.deactivateUser('asha@example.com');  // when the user leaves
 
 <!--/wb:only-->
 
-Users who already had a chat account before you used these endpoints can still get a login: send their `password` too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see [Manage users](https://developer.wibechat.com/chat/#chat-user-management).
+
+### Users who already had a chat account
+
+If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers `409`). Instead, ask for their login **with their chat password**, once:
+
+<!--wb:only python-->
+
+*Python, your server*:
+
+```
+# The first time: send the password your backend already uses for this user's chat account.
+login = chat.get_user_login("asha@example.com", password=chat_password)
+
+# After that, the email alone is enough, like for a user you created here.
+login = chat.get_user_login("asha@example.com")
+```
+
+<!--/wb:only-->
+
+<!--wb:only node-->
+
+*Node.js, your server*:
+
+```
+// The first time: send the password your backend already uses for this user's chat account.
+const login = await client.chat.getUserLogin('asha@example.com', chatPassword);
+
+// After that, the email alone is enough, like for a user you created here.
+const again = await client.chat.getUserLogin('asha@example.com');
+```
+
+<!--/wb:only-->
+
+```bash
+curl -X POST https://gateway.wibechat.com/api/gateway/chat/users/token/ \
+  -H "Authorization: Bearer $WIBECHAT_CHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "asha@example.com", "password": "<their chat password>"}'
+```
+
+That first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app)), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.
+
+- A practical way to move a live app over: in your "get chat login" route, try the email alone first; if the answer is `404`, send it again with the password. Each user is linked the first time they open the updated app.
+- Bots and workspace administrators are not linked. They still get their login, but the packages' app sign-in is not available for them.
+- A wrong password answers `401` and links nothing.
 
 ## Build a Chat App (1-to-1, Ticks, Typing)
 
-Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post). Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
+Everything a chat app needs works **as one of your users**: pass `user` (their email) and the action is done by that user, not by your organization. The user must be one you made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post), or one who [already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) and has been linked. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.
 
 | Feature | How |
 |---|---|

@@ -115,7 +115,7 @@ Returns what an app needs to use chat as one user: their `api_key` and the `serv
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `email` | `string` | Required | The user's email |
-| `password` | `string` | Optional | Needed only for users that were not created with `POST /chat/users/` |
+| `password` | `string` | Optional | The user's chat password. Needed the first time for a user that was not created with `POST /chat/users/`; that request also links the user, so later requests need only the email. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users) |
 
 *Example Request*:
 
@@ -137,7 +137,7 @@ curl -X POST \
 }
 ```
 
-Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key and no password sent.
+Errors: `401` wrong password, `403` user deactivated, `404` user not created with the chat key (and not linked yet) and no password sent.
 
 ### GET `/api/gateway/chat/users/{email}/` — A user's profile
 

@@ -574,10 +574,43 @@ chat.<span class="fn">deactivate_user</span>(<span class="str">"asha@example.com
 
 <span class="kw">await</span> client.chat.<span class="fn">deactivateUser</span>(<span class="str">'asha@example.com'</span>);  <span class="cm">// when the user leaves</span></code></pre>
 </div>
-<p>Users who already had a chat account before you used these endpoints can still get a login: send their <code>password</code> too. Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see <a href="#chat-user-management">Manage users</a>.</p>
+<p>Creating a user never changes an account that already exists. To deactivate, reactivate or delete any user of your chat, see <a href="#chat-user-management">Manage users</a>.</p>
+
+<h4 id="chat-existing-users">Users who already had a chat account</h4>
+<p>If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers <code>409</code>). Instead, ask for their login <strong>with their chat password</strong>, once:</p>
+<div class="code-block standalone" data-lang="python" data-side="server">
+<div class="code-header"><span class="code-lang">Python, your server</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm"># The first time: send the password your backend already uses for this user's chat account.</span>
+login = chat.<span class="fn">get_user_login</span>(<span class="str">"asha@example.com"</span>, password=chat_password)
+
+<span class="cm"># After that, the email alone is enough, like for a user you created here.</span>
+login = chat.<span class="fn">get_user_login</span>(<span class="str">"asha@example.com"</span>)</code></pre>
+</div>
+<div class="code-block standalone" data-lang="javascript" data-side="server">
+<div class="code-header"><span class="code-lang">Node.js, your server</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code><span class="cm">// The first time: send the password your backend already uses for this user's chat account.</span>
+<span class="kw">const</span> login = <span class="kw">await</span> client.chat.<span class="fn">getUserLogin</span>(<span class="str">'asha@example.com'</span>, chatPassword);
+
+<span class="cm">// After that, the email alone is enough, like for a user you created here.</span>
+<span class="kw">const</span> again = <span class="kw">await</span> client.chat.<span class="fn">getUserLogin</span>(<span class="str">'asha@example.com'</span>);</code></pre>
+</div>
+<div class="code-block standalone" data-lang="rest" data-side="server">
+<div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+<pre><code>curl -X POST https://gateway.wibechat.com/api/gateway/chat/users/token/ \
+  -H <span class="str">"Authorization: Bearer $WIBECHAT_CHAT_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"email": "asha@example.com", "password": "&lt;their chat password&gt;"}'</span></code></pre>
+</div>
+<p>That first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see <a href="#chat-in-app">Chat Inside Your App</a>), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.</p>
+<ul>
+  <li>A practical way to move a live app over: in your "get chat login" route, try the email alone first; if the answer is <code>404</code>, send it again with the password. Each user is linked the first time they open the updated app.</li>
+  <li>Bots and workspace administrators are not linked. They still get their login, but the packages' app sign-in is not available for them.</li>
+  <li>A wrong password answers <code>401</code> and links nothing.</li>
+</ul>
+
 
 <h3 class="section-subtitle" id="chat-app">Build a Chat App (1-to-1, Ticks, Typing)</h3>
-<p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="/api-reference/#ep-chat-users-post">Create a chat user</a>. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>
+<p>Everything a chat app needs works <strong>as one of your users</strong>: pass <code>user</code> (their email) and the action is done by that user, not by your organization. The user must be one you made with <a href="/api-reference/#ep-chat-users-post">Create a chat user</a>, or one who <a href="#chat-existing-users">already had a chat account</a> and has been linked. Your chat key stays on your server: your app calls your backend, and your backend calls WibeChat.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Feature</th><th>How</th></tr></thead>

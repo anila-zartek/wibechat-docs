@@ -340,7 +340,7 @@
       <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>email</code></td><td><code>string</code></td><td><span class="badge-required">Required</span></td><td>The user's email</td></tr>
-        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>Needed only for users that were not created with <code>POST /chat/users/</code></td></tr>
+        <tr><td><code>password</code></td><td><code>string</code></td><td><span class="badge-optional">Optional</span></td><td>The user's chat password. Needed the first time for a user that was not created with <code>POST /chat/users/</code>; that request also links the user, so later requests need only the email. See <a href="/chat/#chat-existing-users">Users who already had a chat account</a></td></tr>
       </tbody>
     </table>
     </div>
@@ -360,7 +360,7 @@
   <span class="prop">"server_url"</span>: <span class="str">"https://your-workspace-address"</span>
 }</code></pre>
     </div>
-    <p>Errors: <code>401</code> wrong password, <code>403</code> user deactivated, <code>404</code> user not created with the chat key and no password sent.</p>
+    <p>Errors: <code>401</code> wrong password, <code>403</code> user deactivated, <code>404</code> user not created with the chat key (and not linked yet) and no password sent.</p>
     </div>
   </div>
 </div>
