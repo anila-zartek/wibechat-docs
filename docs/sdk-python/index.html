@@ -182,7 +182,7 @@
   <tbody>
     <tr><td>Package</td><td><a href="https://pypi.org/project/wibechat/" target="_blank" rel="noopener"><code>wibechat</code></a> 0.22.0 on PyPI</td></tr>
     <tr><td>Works with</td><td>Python 3.10 or later, any framework. Its only dependency is <code>requests</code>.</td></tr>
-    <tr><td>Features</td><td>Chat, audio and video calls, call recording, moderation, admin reading</td></tr>
+    <tr><td>Features</td><td>Chat, audio and video calls, call recording, moderation</td></tr>
     <tr><td>You also need</td><td>A WibeChat account with its keys, from the dashboard's Profile page</td></tr>
   </tbody>
 </table>
@@ -194,7 +194,6 @@
   <tbody>
     <tr><td><code>WibechatChat</code></td><td><code>wb_chat_</code></td><td>Everything in chat: your app's users, messages, conversations, channels, files, presence, moderation and live events</td></tr>
     <tr><td><code>WibechatClient</code></td><td><code>wb_call_</code></td><td>Calls: a call token for a user, rooms, the people in a room, and recordings</td></tr>
-    <tr><td><code>WibechatAdmin</code></td><td><code>wb_admin_</code></td><td>Read-only: your users' conversations, for an admin screen. Only for projects where WibeChat has switched it on</td></tr>
   </tbody>
 </table>
 </div>
@@ -384,28 +383,6 @@ chat.send_direct_message(to=[<span class="str">"ravi@example.com"</span>], conte
     ...   <span class="cm"># a rule blocked it: answer your app with 422 and e.message</span>
 <span class="kw">except</span> SendingRestrictedError <span class="kw">as</span> e:
     ...   <span class="cm"># the sender is banned: answer with 403, e.restricted_until</span></code></pre>
-</div>
-
-<h4 id="sdk-python-admin">Admin reading</h4>
-<p>Read your users' conversations for an admin screen. On <code>admin = WibechatAdmin(...)</code>, with the admin key. See <a href="/chat/#chat-admin-read">Admin: read users' conversations</a>. REST: <a href="/api-reference/#api-chat-admin">Admin reading endpoints</a>.</p>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Function</th><th>What it does</th></tr></thead>
-  <tbody>
-    <tr><td><code>get_users(search=None)</code></td><td>Your chat users, sorted by name</td></tr>
-    <tr><td><code>get_conversations(user)</code></td><td>One user's conversations, newest first</td></tr>
-    <tr><td><code>get_messages(user, with_user= | group_id=, before=None, limit=None)</code></td><td>One conversation, a page at a time</td></tr>
-    <tr><td><code>get_file(path, user)</code></td><td>A picture or file from a message: <code>(bytes, content_type)</code></td></tr>
-  </tbody>
-</table>
-</div>
-<div class="code-block standalone">
-<div class="code-header"><span class="code-lang">Python</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
-
-admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
-chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)
-page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)</code></pre>
 </div>
 
 <h4 id="sdk-python-calls">Calls</h4>

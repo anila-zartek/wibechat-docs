@@ -7,17 +7,17 @@ Use WibeChat from JavaScript or TypeScript with `@wibechat/core`: on a Node.js s
 |---|---|
 | Package | [`@wibechat/core`](https://www.npmjs.com/package/@wibechat/core) 2.1.0 on npm |
 | Works with | Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies |
-| Features | Chat, call tokens and rooms, call recording, moderation, admin reading, live events |
+| Features | Chat, call tokens and rooms, call recording, moderation, live events |
 | Using React? | Use the [React SDK](https://developer.wibechat.com/sdk-react/), which has ready components and hooks on top of this package |
 
 ## Two ways to use it
 
 | Where | How you create the client | What it can do |
 |---|---|---|
-| Your server (Node.js) | `new WibeChatClient({ apiKey })` with a `wb_chat_`, `wb_call_` or `wb_admin_` key | Everything that key allows, for any of your users |
+| Your server (Node.js) | `new WibeChatClient({ apiKey })` with a `wb_chat_` or `wb_call_` key | Everything that key allows, for any of your users |
 | A user's app (browser) | `createUserClient(login)` with that user's chat login, which your server hands out | Only what that one user may do: their own messages, profile and chats |
 
-> **Your keys stay on your server:** The `wb_chat_`, `wb_call_` and `wb_admin_` keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.
+> **Your keys stay on your server:** The `wb_chat_` and `wb_call_` keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.
 
 ## Set up in 3 steps
 
@@ -232,29 +232,6 @@ try {
   else if (error instanceof SendingRestrictedError) showNotice(error.message);  // the sender is banned
   else throw error;
 }
-```
-
-<!--/wb:only-->
-
-### Admin reading
-
-Read your users' conversations for an admin screen. On `client.admin`, with a client made with the admin key. See [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read). REST: [Admin reading endpoints](https://developer.wibechat.com/api-reference/#api-chat-admin).
-
-| Function | Where | What it does |
-|---|---|---|
-| `admin.getUsers({ search? })` | Server | Your chat users, sorted by name |
-| `admin.getConversations({ user })` | Server | One user's conversations, newest first |
-| `admin.getMessages({ user, withUser \| groupId, before?, limit? })` | Server | One conversation, a page at a time |
-| `admin.getFile({ user, path })` | Server | A picture or file from a message: `{ blob, contentType }` |
-
-<!--wb:only node-->
-
-*Node.js, your server*:
-
-```
-const admin = new WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY }).admin;
-const chats = await admin.getConversations({ user: 'asha@example.com' });
-const page = await admin.getMessages({ user: 'asha@example.com', withUser: 'ravi@example.com', limit: 50 });
 ```
 
 <!--/wb:only-->

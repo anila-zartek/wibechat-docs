@@ -182,7 +182,7 @@
   <tbody>
     <tr><td>Package</td><td><a href="https://www.npmjs.com/package/@wibechat/core" target="_blank" rel="noopener"><code>@wibechat/core</code></a> 2.1.0 on npm</td></tr>
     <tr><td>Works with</td><td>Node.js 18 or later and every modern browser. TypeScript types included, no other dependencies</td></tr>
-    <tr><td>Features</td><td>Chat, call tokens and rooms, call recording, moderation, admin reading, live events</td></tr>
+    <tr><td>Features</td><td>Chat, call tokens and rooms, call recording, moderation, live events</td></tr>
     <tr><td>Using React?</td><td>Use the <a href="/sdk-react/">React SDK</a>, which has ready components and hooks on top of this package</td></tr>
   </tbody>
 </table>
@@ -192,7 +192,7 @@
 <table>
   <thead><tr><th>Where</th><th>How you create the client</th><th>What it can do</th></tr></thead>
   <tbody>
-    <tr><td>Your server (Node.js)</td><td><code>new WibeChatClient({ apiKey })</code> with a <code>wb_chat_</code>, <code>wb_call_</code> or <code>wb_admin_</code> key</td><td>Everything that key allows, for any of your users</td></tr>
+    <tr><td>Your server (Node.js)</td><td><code>new WibeChatClient({ apiKey })</code> with a <code>wb_chat_</code> or <code>wb_call_</code> key</td><td>Everything that key allows, for any of your users</td></tr>
     <tr><td>A user's app (browser)</td><td><code>createUserClient(login)</code> with that user's chat login, which your server hands out</td><td>Only what that one user may do: their own messages, profile and chats</td></tr>
   </tbody>
 </table>
@@ -201,7 +201,7 @@
   <div class="callout-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
   <div class="callout-body">
     <span class="callout-title">Your keys stay on your server</span>
-    <p>The <code>wb_chat_</code>, <code>wb_call_</code> and <code>wb_admin_</code> keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.</p>
+    <p>The <code>wb_chat_</code> and <code>wb_call_</code> keys are never placed in browser code: anyone can read them there. The browser only gets one user's chat login and a call token for one room.</p>
   </div>
 </div>
 <h3 class="section-subtitle" id="sdk-javascript-setup">Set up in 3 steps</h3>
@@ -397,26 +397,6 @@ client.events.on(<span class="str">'message'</span>, (e) =&gt; console.log(e.pay
   <span class="kw">else</span> <span class="kw">if</span> (error instanceof SendingRestrictedError) showNotice(error.message);  <span class="cm">// the sender is banned</span>
   <span class="kw">else</span> <span class="kw">throw</span> error;
 }</code></pre>
-</div>
-
-<h4 id="sdk-javascript-admin">Admin reading</h4>
-<p>Read your users' conversations for an admin screen. On <code>client.admin</code>, with a client made with the admin key. See <a href="/chat/#chat-admin-read">Admin: read users' conversations</a>. REST: <a href="/api-reference/#api-chat-admin">Admin reading endpoints</a>.</p>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Function</th><th>Where</th><th>What it does</th></tr></thead>
-  <tbody>
-    <tr><td><code>admin.getUsers({ search? })</code></td><td>Server</td><td>Your chat users, sorted by name</td></tr>
-    <tr><td><code>admin.getConversations({ user })</code></td><td>Server</td><td>One user's conversations, newest first</td></tr>
-    <tr><td><code>admin.getMessages({ user, withUser | groupId, before?, limit? })</code></td><td>Server</td><td>One conversation, a page at a time</td></tr>
-    <tr><td><code>admin.getFile({ user, path })</code></td><td>Server</td><td>A picture or file from a message: <code>{ blob, contentType }</code></td></tr>
-  </tbody>
-</table>
-</div>
-<div class="code-block standalone">
-<div class="code-header"><span class="code-lang">Node.js, your server</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">const</span> admin = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY }).admin;
-<span class="kw">const</span> chats = <span class="kw">await</span> admin.getConversations({ user: <span class="str">'asha@example.com'</span> });
-<span class="kw">const</span> page = <span class="kw">await</span> admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });</code></pre>
 </div>
 
 <h4 id="sdk-javascript-calls">Calls</h4>
