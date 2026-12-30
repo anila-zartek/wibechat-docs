@@ -6356,6 +6356,8 @@ A channel message has `type: "stream"` and `display_recipient` is the channel na
 | `user` | `string` | Optional | Read as this chat user (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
 | `with` | `string` | Optional | The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel` |
 
+If `with` names someone who is not a user of your project's chat, the answer is `404` with `code: "user_not_found"`. The usual cause is mixing projects, for example a test contact list with a live sign-in.
+
 *Example Request*:
 
 ```bash
@@ -9501,6 +9503,7 @@ What changed in each SDK release, newest first. Changes that need an edit in you
 |---|---|---|
 | Dashboard | 30 Dec 2026 | New: **Push notifications** on the Profile page, where a project uploads its Firebase key so chat can notify phones. See [Notifications while the app is closed](https://developer.wibechat.com/chat/#chat-push). |
 | Push devices | 30 Dec 2026 | New: [register](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-post) and [remove](https://developer.wibechat.com/api-reference/#ep-chat-push-devices-delete) a user's phone (`POST` / `DELETE /chat/push/devices/`), for notifications while the app is closed. Android. |
+| Messages with an unknown user | 30 Dec 2026 | [`GET /chat/messages/`](https://developer.wibechat.com/api-reference/#ep-chat-messages-get) with a `with` email that is not a user of your project now answers `404` with `code: "user_not_found"` instead of `502`, so an app can show a message instead of a loading state. |
 | Existing users, no extra step | 30 Dec 2026 | A user who already had a chat account can now sign in inside your app with the chat login the app already holds (their email and own chat API key). WibeChat links them to your project on first use; no password request from your backend is needed. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users). |
 | Existing users | 30 Dec 2026 | Users who already had a chat account can now sign in through the packages: ask for their login once with their chat password (`POST /chat/users/token/`) and they are linked to your project. See [Users who already had a chat account](https://developer.wibechat.com/chat/#chat-existing-users). No package update is needed. |
 | Admin reading | 29 Dec 2026 | New: [read your users' conversations](https://developer.wibechat.com/chat/#chat-admin-read) for an admin screen, with a separate read-only admin key (`wb_admin_`) that WibeChat switches on per project. Four calls: [users](https://developer.wibechat.com/api-reference/#ep-chat-admin-users-get), [conversations](https://developer.wibechat.com/api-reference/#ep-chat-admin-conversations-get), [messages](https://developer.wibechat.com/api-reference/#ep-chat-admin-messages-get), [files](https://developer.wibechat.com/api-reference/#ep-chat-admin-files-get). |
