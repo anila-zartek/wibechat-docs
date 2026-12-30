@@ -351,7 +351,11 @@ Creating a user never changes an account that already exists. To deactivate, rea
 
 ### Users who already had a chat account
 
-If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers `409`). Instead, ask for their login **with their chat password**, once:
+If your app used chat before you started using these endpoints, your users already exist in the chat workspace. Do not create them again (that answers `409`). There are two ways to bring them in, and nothing is changed in their account either way.
+
+**1. Your app already holds the user's chat login.** If your app already has the user's email and their own chat API key (from the way it signed in before), pass those to the package's sign-in as they are. WibeChat checks the login with your chat workspace the first time, links the user to your project, and the request goes through. There is nothing to add on your server and no extra step for the user.
+
+**2. Your backend hands out the login.** Ask for the user's login **with their chat password**, once:
 
 <!--wb:only python-->
 
@@ -388,9 +392,10 @@ curl -X POST https://gateway.wibechat.com/api/gateway/chat/users/token/ \
   -d '{"email": "asha@example.com", "password": "<their chat password>"}'
 ```
 
-That first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app)), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.
+Either way, the first request links the user to your project. From then on they can sign in inside your app with the React, JavaScript and Flutter packages (see [Chat Inside Your App](https://developer.wibechat.com/chat/#chat-in-app)), and you can manage them like any other user. Nothing is changed in their account: messages, contacts and history stay as they are.
 
 - A practical way to move a live app over: in your "get chat login" route, try the email alone first; if the answer is `404`, send it again with the password. Each user is linked the first time they open the updated app.
+- A user's own login that the workspace does not accept answers `401`. The same login is not checked again for five minutes, so correct it before retrying.
 - Bots and workspace administrators are not linked. They still get their login, but the packages' app sign-in is not available for them.
 - A wrong password answers `401` and links nothing.
 
