@@ -634,7 +634,6 @@ login = chat.<span class="fn">get_user_login</span>(<span class="str">"asha@exam
     <tr><td>Delete for me, delete several, clear chat</td><td><a href="#chat-delete-clear">Delete and clear</a></td></tr>
     <tr><td>Replies under a message</td><td><a href="#chat-replies">Reply threads</a>, with their own reactions</td></tr>
     <tr><td>Profile picture, block a person, delete my account</td><td><a href="#chat-user-management">Manage users</a></td></tr>
-    <tr><td>An admin screen that shows what users wrote to each other</td><td><a href="#chat-admin-read">Admin: read users' conversations</a>, with the admin key</td></tr>
     <tr><td>Blocked words, contact details filter, warn and ban</td><td><a href="#chat-moderation">Moderation</a>: rules you switch on, and two errors your app shows</td></tr>
   </tbody>
 </table>
@@ -1399,79 +1398,6 @@ blocked = chat.<span class="fn">get_blocked_users</span>(user=<span class="str">
 chat.<span class="fn">dispose</span>();                        <span class="cm">// after either, sign the user out</span></code></pre>
 </div>
 <p>An administrator of your chat (your organization's own chat account is one) and bots cannot be changed, deactivated or deleted with these endpoints (<code>400</code>). A name is 2 to 100 characters and cannot contain <code>* ` \ &gt; " @</code>.</p>
-
-<h3 class="section-subtitle" id="chat-admin-read">Admin: Read Users' Conversations</h3>
-<p>For your own admin screen: an administrator of your project can read the 1-to-1 and group conversations of your chat users. It is read only. Nothing can be sent, changed or deleted this way.</p>
-<p>It uses a separate key, the <strong>admin key</strong>, which starts with <code>wb_admin_</code>. WibeChat switches this on per project: once it is on, the key is on the dashboard's Profile page under API Credentials. If you do not see it, ask WibeChat support.</p>
-<div class="callout warning">
-  <div class="callout-body">
-    <p><strong>Keep the admin key on your server.</strong> It can read every private conversation in your project. Your admin screen should call your own backend, which checks that the person is an administrator and then calls WibeChat with the key. Never put it in an app your users install. Tell your users in your terms or privacy policy that an administrator can read their chats.</p>
-  </div>
-</div>
-<ol>
-<li><strong>List the users:</strong> <a href="/api-reference/#ep-chat-admin-users-get"><code>GET /chat/admin/users/</code></a>, with an optional <code>search</code>.</li>
-<li><strong>List one user's conversations:</strong> <a href="/api-reference/#ep-chat-admin-conversations-get"><code>GET /chat/admin/conversations/</code></a>, newest first.</li>
-<li><strong>Read a conversation:</strong> <a href="/api-reference/#ep-chat-admin-messages-get"><code>GET /chat/admin/messages/</code></a>, a page at a time. While <code>has_more</code> is true, ask again with <code>before</code> set to <code>next_before</code>.</li>
-<li><strong>Open a picture or file:</strong> a file is in a message's <code>content</code> as <code>[name](/user_uploads/...)</code>. Fetch it with <a href="/api-reference/#ep-chat-admin-files-get"><code>GET /chat/admin/files/</code></a>.</li>
-</ol>
-<div class="code-block standalone" data-lang="rest">
-<div class="code-header"><span class="code-lang">REST</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="cm"># 1. Users</span>
-curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/users/?search=ash"</span>
-
-<span class="cm"># 2. One user's conversations</span>
-curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/conversations/?user=asha@example.com"</span>
-
-<span class="cm"># 3. One conversation (use group_id=... for a group)</span>
-curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
-  <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/messages/?user=asha@example.com&amp;with_user=ravi@example.com&amp;limit=50"</span>
-
-<span class="cm"># 4. A picture or file from a message</span>
-curl -H <span class="str">"Authorization: Bearer wb_admin_xxxxxxxxxxxx"</span> \
-  -G <span class="str">"https://gateway.wibechat.com/api/gateway/chat/admin/files/"</span> \
-  --data-urlencode <span class="str">"user=asha@example.com"</span> \
-  --data-urlencode <span class="str">"path=/user_uploads/27/b0/AbCdEf/photo.jpg"</span> \
-  -o photo.jpg</code></pre>
-</div>
-<div class="code-block standalone" data-lang="python" data-side="server">
-<div class="code-header"><span class="code-lang">Python, your server (wibechat 0.21.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">from</span> wibechat <span class="kw">import</span> WibechatAdmin
-
-admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
-
-users = admin.get_users(search=<span class="str">"ash"</span>)
-chats = admin.get_conversations(<span class="str">"asha@example.com"</span>)          <span class="cm"># newest first</span>
-page = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, limit=50)
-<span class="kw">if</span> page[<span class="str">"has_more"</span>]:
-    older = admin.get_messages(<span class="str">"asha@example.com"</span>, with_user=<span class="str">"ravi@example.com"</span>, before=page[<span class="str">"next_before"</span>])
-group = admin.get_messages(<span class="str">"asha@example.com"</span>, group_id=chats[0][<span class="str">"group_id"</span>])   <span class="cm"># when chats[0] is a group</span>
-
-content, content_type = admin.get_file(<span class="str">"/user_uploads/27/b0/AbCdEf/photo.jpg"</span>, <span class="str">"asha@example.com"</span>)</code></pre>
-</div>
-<div class="code-block standalone" data-lang="javascript" data-side="server">
-<div class="code-header"><span class="code-lang">JavaScript / Node.js, your server (@wibechat/core 2.0.0 or later)</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
-<pre><code><span class="kw">import</span> { WibeChatClient } <span class="kw">from</span> <span class="str">'@wibechat/core'</span>;
-
-<span class="kw">const</span> client = <span class="kw">new</span> WibeChatClient({ apiKey: process.env.WIBECHAT_ADMIN_API_KEY });
-
-<span class="kw">const</span> users = <span class="kw">await</span> client.admin.getUsers({ search: <span class="str">'ash'</span> });
-<span class="kw">const</span> chats = <span class="kw">await</span> client.admin.getConversations({ user: <span class="str">'asha@example.com'</span> });   <span class="cm">// newest first</span>
-<span class="kw">const</span> page = <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, limit: 50 });
-<span class="kw">if</span> (page.has_more) {
-  <span class="kw">await</span> client.admin.getMessages({ user: <span class="str">'asha@example.com'</span>, withUser: <span class="str">'ravi@example.com'</span>, before: page.next_before });
-}
-
-<span class="kw">const</span> { blob, contentType } = <span class="kw">await</span> client.admin.getFile({ user: <span class="str">'asha@example.com'</span>, path: <span class="str">'/user_uploads/27/b0/AbCdEf/photo.jpg'</span> });</code></pre>
-</div>
-<ul>
-<li>Messages come oldest first; the first page is the newest part of the conversation.</li>
-<li>For a deactivated user, send <code>user_id</code> instead of the email.</li>
-<li>Channel messages are not included, only 1-to-1 and group conversations. System messages are left out.</li>
-<li>Do not poll. Load a conversation when the administrator opens it. The key has the usual limit of 1,000 requests an hour.</li>
-<li>The admin key works only on these four calls. A chat key, a call key or a user sign-in gets <code>403</code> on them, and so does a project where this is not switched on (<code>"code": "admin_read_off"</code>).</li>
-</ul>
 
 <h3 class="section-subtitle" id="chat-users-presence">Users &amp; Presence</h3>
 <p>Show online/idle/offline status for users in your organization.</p>

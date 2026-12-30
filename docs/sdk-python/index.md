@@ -7,7 +7,7 @@ Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or an
 |---|---|
 | Package | [`wibechat`](https://pypi.org/project/wibechat/) 0.22.0 on PyPI |
 | Works with | Python 3.10 or later, any framework. Its only dependency is `requests`. |
-| Features | Chat, audio and video calls, call recording, moderation, admin reading |
+| Features | Chat, audio and video calls, call recording, moderation |
 | You also need | A WibeChat account with its keys, from the dashboard's Profile page |
 
 ## What you get
@@ -16,7 +16,6 @@ Add chat and audio/video calls to a Python backend (Django, FastAPI, Flask or an
 |---|---|---|
 | `WibechatChat` | `wb_chat_` | Everything in chat: your app's users, messages, conversations, channels, files, presence, moderation and live events |
 | `WibechatClient` | `wb_call_` | Calls: a call token for a user, rooms, the people in a room, and recordings |
-| `WibechatAdmin` | `wb_admin_` | Read-only: your users' conversations, for an admin screen. Only for projects where WibeChat has switched it on |
 
 Your app (web or mobile) never gets these keys. It asks your backend, and your backend uses the package.
 
@@ -220,29 +219,6 @@ except MessageBlockedError as e:
     ...   # a rule blocked it: answer your app with 422 and e.message
 except SendingRestrictedError as e:
     ...   # the sender is banned: answer with 403, e.restricted_until
-```
-
-<!--/wb:only-->
-
-### Admin reading
-
-Read your users' conversations for an admin screen. On `admin = WibechatAdmin(...)`, with the admin key. See [Admin: read users' conversations](https://developer.wibechat.com/chat/#chat-admin-read). REST: [Admin reading endpoints](https://developer.wibechat.com/api-reference/#api-chat-admin).
-
-| Function | What it does |
-|---|---|
-| `get_users(search=None)` | Your chat users, sorted by name |
-| `get_conversations(user)` | One user's conversations, newest first |
-| `get_messages(user, with_user= \| group_id=, before=None, limit=None)` | One conversation, a page at a time |
-| `get_file(path, user)` | A picture or file from a message: `(bytes, content_type)` |
-
-<!--wb:only python-->
-
-```python
-from wibechat import WibechatAdmin
-
-admin = WibechatAdmin(api_key=settings.WIBECHAT_ADMIN_API_KEY)
-chats = admin.get_conversations("asha@example.com")
-page = admin.get_messages("asha@example.com", with_user="ravi@example.com", limit=50)
 ```
 
 <!--/wb:only-->
