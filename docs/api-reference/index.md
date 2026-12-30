@@ -458,6 +458,8 @@ A channel message has `type: "stream"` and `display_recipient` is the channel na
 | `user` | `string` | Optional | Read as this chat user (one made with [Create a chat user](https://developer.wibechat.com/api-reference/#ep-chat-users-post)) |
 | `with` | `string` | Optional | The 1-to-1 conversation between `user` and this email (comma-separated for a group). Needs `user`; not with `channel` |
 
+If `with` names someone who is not a user of your project's chat, the answer is `404` with `code: "user_not_found"`. The usual cause is mixing projects, for example a test contact list with a live sign-in.
+
 *Example Request*:
 
 ```bash
